@@ -35,11 +35,11 @@ bool superMarioBros::MarioHelpers::DoesPlayerHitBottomOfBlock(const sf::Vector2f
 
     const sf::Vector2f rel = playerCenter - blockCenter;
     const float coordAlongTangent = rel.x * tangent.x + rel.y * tangent.y;
-    const float halfExtentAlongTangent = std::abs(tangent.x) * halfExtents.x + std::abs(tangent.y) * halfExtents.y + 8.f;
+    const float halfExtentAlongTangent = std::abs(tangent.x) * halfExtents.x + std::abs(tangent.y) * halfExtents.y + 8.0f;
 
     // is block above player center
     const bool noHit = std::abs(coordAlongTangent) > halfExtentAlongTangent;
-    if (!noHit)
+    if (noHit == false)
         diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_bump.wav", false);
     
     return noHit;
@@ -48,22 +48,19 @@ bool superMarioBros::MarioHelpers::DoesPlayerHitBottomOfBlock(const sf::Vector2f
 void superMarioBros::MarioHelpers::CheckForCollisionAboveBlock(const diji::Collider* collider)
 {
     const sf::Vector2f origin = collider->GetPosition();
-    const sf::Vector2f dir = { 0, -1 };
-    constexpr float offset = 23.f;
-    const sf::Vector2f TopLeft = { origin.x - offset, origin.y - offset };
-    const sf::Vector2f TopRight = { origin.x + offset, origin.y - offset };
-    
-    if (const auto hit =  diji::SceneManager::GetInstance().GetPhysicsWorld()->Raycast(TopLeft, dir, 15.f, collider))
-    {
-        if (hit->info.hasCollision && (hit->collider->GetTag() == "enemy" || hit->collider->GetTag() == "powerUp" || hit->collider->GetTag() == "coin"))
-            diji::InterfaceRegistry::GetInterface<superMarioBros::IBumpable>(hit->collider->GetParent())->HandleBumpedBehavior(true);
+    constexpr float offset = 23.0f;
+    constexpr float height = 15.0f;
+    const sf::FloatRect area{ sf::Vector2f{ origin.x - offset, origin.y - offset - height }, sf::Vector2f{ offset * 2.0f, height } };
 
-    }
+    std::vector<const diji::Collider*> hits;
+    diji::SceneManager::GetInstance().GetPhysicsWorld()->OverlapAABB(area, hits, collider);
 
-    if (const auto hit =  diji::SceneManager::GetInstance().GetPhysicsWorld()->Raycast(TopRight, dir, 15.f, collider))
+    for (const diji::Collider* hit : hits)
     {
-        if (hit->info.hasCollision && (hit->collider->GetTag() == "enemy" || hit->collider->GetTag() == "powerUp" || hit->collider->GetTag() == "coin"))
-            diji::InterfaceRegistry::GetInterface<superMarioBros::IBumpable>(hit->collider->GetParent())->HandleBumpedBehavior(true);
+        const std::string& tag = hit->GetTag();
+        if (tag != "enemy" && tag != "powerUp" && tag != "coin") continue;
+
+        diji::InterfaceRegistry::GetInterface<superMarioBros::IBumpable>(hit->GetParent())->HandleBumpedBehavior(true);
     }
 }
 
@@ -88,5 +85,5 @@ void superMarioBros::MarioHelpers::SpawnCoinAboveBlock(const sf::Vector2f& colli
     coinTest->SetObjectPosition(sf::Vector2f{ 600,0 });
     coinTest->AddComponent<diji::SpriteRenderComponent>("graphics/smallCoins.png", sf::Vector2i{ 25,50 }, 4, 0.03f);
     coinTest->AddComponent<SmallCoinScript>();
-    diji::SceneManager::GetInstance().SpawnGameObject("G_SmallCoin", std::move(coinTest), { colliderCenterPos.x, colliderCenterPos.y - 50.f });
+    diji::SceneManager::GetInstance().SpawnGameObject("G_SmallCoin", std::move(coinTest), { colliderCenterPos.x, colliderCenterPos.y - 50.0f });
 }

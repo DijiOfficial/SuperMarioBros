@@ -267,6 +267,31 @@ std::optional<diji::RaycastHit> diji::PhysicsWorld::Raycast(const sf::Vector2f& 
     return closestHit;
 }
 
+void diji::PhysicsWorld::OverlapAABB(const sf::FloatRect& area, std::vector<const Collider*>& outColliders, const Collider* collider) const
+{
+    outColliders.clear();
+
+    if (m_IsEnabled == false)
+        return;
+
+    auto collectOverlaps = [&](const DynamicAABBTree& tree)
+    {
+        tree.Query(area, m_OverlapCandidates);
+        for (const int32_t proxyId : m_OverlapCandidates)
+        {
+            const Collider* other = tree.GetCollider(proxyId);
+            if (other == collider) continue;
+            if (collider != nullptr && collider->IsIgnoringCollider(other)) continue;
+            if (AABBOverlap(area, other->GetAABB()) == false) continue;
+
+            outColliders.push_back(other);
+        }
+    };
+
+    collectOverlaps(m_DynamicTree);
+    collectOverlaps(m_StaticTree);
+}
+
 void diji::PhysicsWorld::GenerateEvents(const std::vector<Prediction>& predictionsVec)
 {
     for (const Prediction& prediction : predictionsVec)

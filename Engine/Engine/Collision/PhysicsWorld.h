@@ -66,6 +66,7 @@ namespace diji
 		static float Top(const sf::FloatRect& r)	{ return r.position.y; }
 
 		std::optional<RaycastHit> Raycast(const sf::Vector2f& origin, const sf::Vector2f& direction, float maxDistance, const Collider* collider = nullptr, bool ignoreOverlapColliders = false) const;
+		void OverlapAABB(const sf::FloatRect& area, std::vector<const Collider*>& outColliders, const Collider* collider = nullptr) const;
 
 	private:
 		std::vector<Collider*> m_DynamicColliders;
@@ -79,6 +80,7 @@ namespace diji
 		std::vector<size_t> m_DynamicCandidates;
 		std::vector<Collider*> m_SleepingCandidates;
 		mutable std::vector<int32_t> m_RaycastCandidates;
+		mutable std::vector<int32_t> m_OverlapCandidates;
 
 		sf::Vector2f m_Gravity{ 0.0f, 980.0f }; // This doesn't need to be a vector unless we want to simulate planets or some shit
 		const TimeSingleton& m_TimeSingletonInstance = TimeSingleton::GetInstance();
