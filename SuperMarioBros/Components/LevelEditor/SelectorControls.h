@@ -87,6 +87,8 @@ namespace superMarioBros
         void EnterMenu();
         void ResetSpecialMenu();
         void ChooseMenuItem(int index);
+        template<typename T>
+        void ChooseMenuItem();
         void OnPlayTestToggled(bool isPlayTesting);
     };
 }

@@ -1,6 +1,9 @@
 ﻿#include "SelectorControls.h"
 
 #include "Selector.h"
+#include "MenuItems/BlockSelector.h"
+#include "MenuItems/LoadMenu.h"
+#include "MenuItems/SaveMenu.h"
 #include "../../Helpers/WorldBuilder.h"
 #include "../../Singletons/LevelEditorManager.h"
 #include "Engine/Components/Render.h"
@@ -11,6 +14,20 @@
 #include "Engine/Components/TextureComp.h"
 
 #include <cmath>
+
+template<typename T>
+void superMarioBros::SelectorControls::ChooseMenuItem()
+{
+    const auto it = std::ranges::find_if(m_MenuEntries, [](const MenuEntry& entry)
+    {
+        return entry.menuItemPtr->GetOwner()->GetComponent<T>() != nullptr;
+    });
+
+    if (it == m_MenuEntries.end())
+        return;
+
+    ChooseMenuItem(static_cast<int>(it - m_MenuEntries.begin()));
+}
 
 void superMarioBros::SelectorControls::Init()
 {
@@ -128,7 +145,7 @@ void superMarioBros::SelectorControls::OpenSaveMenu()
     
     EnterMenu();
     m_IsInMenu = true;
-    ChooseMenuItem(1);
+    ChooseMenuItem<SaveMenu>();
     SelectCurrentMenuItem();
 }
 
@@ -142,7 +159,7 @@ void superMarioBros::SelectorControls::OpenBlocksMenu()
     
     EnterMenu();
     m_IsInMenu = true;
-    ChooseMenuItem(3); //todo remove literals
+    ChooseMenuItem<BlockSelector>();
     SelectCurrentMenuItem();
 }
 
@@ -151,7 +168,7 @@ void superMarioBros::SelectorControls::OpenWarpTargetMenu()
     m_ShouldExitMenuOnClose = true;
     EnterMenu();
     m_IsInMenu = true;
-    ChooseMenuItem(0);
+    ChooseMenuItem<LoadMenu>();
     SelectCurrentMenuItem();
 }
 
