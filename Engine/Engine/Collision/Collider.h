@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "../Components/Component.h"
 #include "CollisionShape.h"
+#include "DynamicAABBTree.h"
 #include "../Singleton/TimeSingleton.h"
 
 #include <memory>
@@ -163,6 +164,7 @@ namespace diji
         sf::Vector2f m_NetForce{ 0.0f, 0.0f };
         mutable SleepState m_SleepState = SleepState::Awake;
         float m_SleepTimer = 0.0f;
+        int32_t m_ProxyId = DynamicAABBTree::NULL_NODE;
         float m_Mass = 1.0f;
         float m_KineticFriction = 0.5f; // [0,1]
         float m_StaticFriction = 0.5f; // [0,1]

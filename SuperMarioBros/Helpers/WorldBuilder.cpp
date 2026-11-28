@@ -316,6 +316,7 @@ void superMarioBros::WorldBuilder::Init()
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>("graphics/staticCoin.png", sf::Vector2i{50,50}, 6, 0.135f);
         go->GetComponent<diji::SpriteRenderComponent>()->SetUseGlobalClock(true);
+        go->SetRenderLayer(1);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
         go->AddComponent<StaticCoin>();
 

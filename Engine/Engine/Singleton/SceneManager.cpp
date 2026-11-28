@@ -49,8 +49,6 @@ void diji::SceneManager::Start() const
 {
     TimeSingleton::GetInstance().StartGlobalClock();
     m_ScenesUPtrMap.at(m_ActiveSceneId)->Start();
-
-    m_PhysicsWorldUPtr->Init();
 }
 
 void diji::SceneManager::FixedUpdate() const

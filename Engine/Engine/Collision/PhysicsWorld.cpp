@@ -11,13 +11,14 @@
 void diji::PhysicsWorld::Reset()
 {
     m_DynamicColliders = std::vector<Collider*>();
-    m_StaticInfos = std::vector<StaticColliderInfo>();
     m_ActiveTriggers = std::vector<TriggerPair>();
     m_PreviousFrameTriggers = std::vector<TriggerPair>();
     m_HitEventTriggers = std::vector<TriggerPair>();
-    m_WorldBounds = sf::FloatRect();
     m_Predictions = std::vector<Prediction>();
     m_SleepingColliders = std::unordered_set<SleepingCollider, SleepingColliderHash, SleepingColliderEqual>();
+    m_StaticTree.Clear();
+    m_DynamicTree.Clear();
+    m_PredictionIndexByProxy = std::vector<int32_t>();
 }
 
 void diji::PhysicsWorld::AddCollider(Collider* collider)
@@ -25,53 +26,38 @@ void diji::PhysicsWorld::AddCollider(Collider* collider)
     if (collider == nullptr)
         throw std::runtime_error("Ya done did fucked up");
 
-    UpdateWorldBounds(collider->GetAABB());
-
     if (collider->IsStatic())
     {
-        // Create lightweight static entry
-        StaticColliderInfo info;
-        info.aabb = collider->GetAABB();
-        info.collider = collider;
-
-        // Check for existing static collider?
-        m_StaticInfos.emplace_back(info);
+        if (m_StaticTree.IsProxyOf(collider->m_ProxyId, collider) == false)
+            collider->m_ProxyId = m_StaticTree.CreateProxy(collider->GetAABB(), collider);
     }
     else
     {
         if (std::ranges::find(m_DynamicColliders, collider) == m_DynamicColliders.end())
+        {
             m_DynamicColliders.emplace_back(collider);
+            collider->m_ProxyId = m_DynamicTree.CreateProxy(collider->GetAABB(), collider);
+        }
     }
 }
 
 void diji::PhysicsWorld::RemoveCollider(Collider* collider)
 {
-    std::erase(m_DynamicColliders, collider);
-
-    const auto it = std::ranges::find_if(m_StaticInfos,
-        [collider](const StaticColliderInfo& sColInfo)
-        { 
-            return sColInfo.collider == collider; 
-        });
-
-    if (it != m_StaticInfos.end())
-        m_StaticInfos.erase(it);
+    if (std::erase(m_DynamicColliders, collider) > 0)
+    {
+        m_DynamicTree.DestroyProxy(collider->m_ProxyId);
+        collider->m_ProxyId = DynamicAABBTree::NULL_NODE;
+    }
+    else if (m_StaticTree.IsProxyOf(collider->m_ProxyId, collider))
+    {
+        m_StaticTree.DestroyProxy(collider->m_ProxyId);
+        collider->m_ProxyId = DynamicAABBTree::NULL_NODE;
+    }
 
     if (const auto sleepingColliderIt = m_SleepingColliders.find(collider); sleepingColliderIt != m_SleepingColliders.end())
         m_SleepingColliders.erase(sleepingColliderIt);
         
     RemoveFromTriggerLists(collider);
-}
-
-void diji::PhysicsWorld::Init()
-{
-    m_StaticsBVHTree = std::make_unique<BVHTree>();
-    RefreshStaticColliders();
-}
-
-void diji::PhysicsWorld::RefreshStaticColliders() const
-{
-    m_StaticsBVHTree->Build(m_StaticInfos);
 }
 
 void diji::PhysicsWorld::FixedUpdate()
@@ -84,6 +70,7 @@ void diji::PhysicsWorld::FixedUpdate()
     PredictMovement(m_Predictions);
 
     // Phase 2: Detect collisions using predicted positions
+    UpdateDynamicTree(m_Predictions);
     DetectCollisions(m_Predictions);
 
     // Phase 2.1: Filter aligned boxes
@@ -122,6 +109,8 @@ void diji::PhysicsWorld::FixedUpdate()
 
         UpdateFinalPosition(prediction);
     }
+
+    SyncDynamicProxies(m_Predictions);
 
     ProcessTriggerEvents();
 }
@@ -169,6 +158,7 @@ void diji::PhysicsWorld::EndFrameUpdate()
             collider->SetVelocity({0.0f, 0.0f});
             collider->ClearNetForce();
             collider->m_SleepState = SleepState::Sleeping;
+            m_DynamicTree.MoveProxy(collider->m_ProxyId, collider->GetAABB(), sf::Vector2f{ 0.0f, 0.0f });
             m_SleepingColliders.insert({.collider = collider, .prediction = { .collider= collider, .AABB= collider->GetAABB(), .pos= collider->GetPosition(), .vel= sf::Vector2f{ 0.0f, 0.0f }, .collisionInfoVec={} } });
             break;
 
@@ -253,8 +243,10 @@ std::optional<diji::RaycastHit> diji::PhysicsWorld::Raycast(const sf::Vector2f& 
     };
 
     // 1) Dynamic colliders
-    for (const Collider* col : m_DynamicColliders)
+    m_DynamicTree.RayCast(origin, direction, maxDistance, m_RaycastCandidates);
+    for (const int32_t proxyId : m_RaycastCandidates)
     {
+        const Collider* col = m_DynamicTree.GetCollider(proxyId);
         if (collider == nullptr || col == collider || collider->IsIgnoringCollider(col))
             continue;
 
@@ -262,13 +254,14 @@ std::optional<diji::RaycastHit> diji::PhysicsWorld::Raycast(const sf::Vector2f& 
     }
 
     // 2) Static colliders
-    for (const auto& [aabb, colliderPtr] : m_StaticInfos)
+    m_StaticTree.RayCast(origin, direction, maxDistance, m_RaycastCandidates);
+    for (const int32_t proxyId : m_RaycastCandidates)
     {
+        const Collider* colliderPtr = m_StaticTree.GetCollider(proxyId);
         if (colliderPtr == nullptr || collider == nullptr || colliderPtr == collider || collider->IsIgnoringCollider(colliderPtr))
             continue;
 
-        // testCollider(colliderPtr, colliderPtr->GetShape()->GetLocalShapeBounds());
-        testCollider(colliderPtr, aabb);
+        testCollider(colliderPtr, colliderPtr->GetAABB());
     }
 
     return closestHit;
@@ -371,6 +364,27 @@ void diji::PhysicsWorld::PredictMovement(std::vector<Prediction>& predictionsVec
     }
 }
 
+void diji::PhysicsWorld::UpdateDynamicTree(const std::vector<Prediction>& predictionsVec)
+{
+    for (const Prediction& prediction : predictionsVec)
+        m_DynamicTree.MoveProxy(prediction.collider->m_ProxyId, prediction.AABB, prediction.vel * m_TimeSingletonInstance.GetFixedUpdateDeltaTime());
+
+    m_PredictionIndexByProxy.assign(static_cast<size_t>(m_DynamicTree.GetNodeCapacity()), -1);
+    for (size_t i = 0; i < predictionsVec.size(); ++i)
+        m_PredictionIndexByProxy[predictionsVec[i].collider->m_ProxyId] = static_cast<int32_t>(i);
+}
+
+void diji::PhysicsWorld::SyncDynamicProxies(const std::vector<Prediction>& predictionsVec)
+{
+    for (const Prediction& prediction : predictionsVec)
+    {
+        const Collider* collider = prediction.collider;
+        const sf::FloatRect finalAABB = collider->GetAABBAt(collider->GetParent()->GetObjectPosition());
+
+        m_DynamicTree.MoveProxy(collider->m_ProxyId, UnionAABB(collider->GetAABB(), finalAABB), prediction.vel * m_TimeSingletonInstance.GetFixedUpdateDeltaTime());
+    }
+}
+
 void diji::PhysicsWorld::DetectCollisions(std::vector<Prediction>& predictionsVec)
 {
     // todo: I believe this can be multithreaded?
@@ -390,11 +404,13 @@ void diji::PhysicsWorld::DetectCollisions(std::vector<Prediction>& predictionsVe
             continue;
         
         // STATIC COLLISIONS: Check against all static colliders
-        for (const auto& [aabb, staticCollider] : m_StaticsBVHTree->Query(predictedAABB))
+        m_StaticTree.Query(predictedAABB, m_CandidateProxies);
+        for (const int32_t proxyId : m_CandidateProxies)
         {
+            const Collider* staticCollider = m_StaticTree.GetCollider(proxyId);
             if (staticCollider->IsColliderActive() == false) continue;
             if (colliderPtr->IsIgnoringCollider(staticCollider) || staticCollider->IsIgnoringCollider(colliderPtr)) continue;
-            if (AABBOverlap(predictedAABB, aabb) == false) continue;
+            if (AABBOverlap(predictedAABB, staticCollider->GetAABB()) == false) continue;
             
             const auto [Overlap, Hit] = HandleStaticCollisions(predictionsVec[i], staticCollider);
             
@@ -413,8 +429,26 @@ void diji::PhysicsWorld::DetectCollisions(std::vector<Prediction>& predictionsVe
         if (colliderPtr->IsIgnoringAllDynamicColliders())
             continue;
         
+        m_DynamicTree.Query(predictedAABB, m_CandidateProxies);
+        m_DynamicCandidates.clear();
+        m_SleepingCandidates.clear();
+
+        for (const int32_t proxyId : m_CandidateProxies)
+        {
+            Collider* candidate = m_DynamicTree.GetCollider(proxyId);
+            if (candidate == colliderPtr) continue;
+
+            if (const int32_t predictionIndex = m_PredictionIndexByProxy[proxyId]; predictionIndex > static_cast<int32_t>(i))
+                m_DynamicCandidates.push_back(static_cast<size_t>(predictionIndex));
+
+            if (candidate->IsSleeping() || candidate->IsPendingAwake())
+                m_SleepingCandidates.push_back(candidate);
+        }
+
+        std::ranges::sort(m_DynamicCandidates);
+
         // DYNAMIC COLLISIONS: Check against remaining dynamic colliders (avoid duplicates)
-        for (size_t j = i + 1; j < size; ++j)
+        for (const size_t j : m_DynamicCandidates)
         {
             Prediction& otherPrediction = predictionsVec[j];
             if (otherPrediction.collider->IsColliderActive() == false) continue;
@@ -449,8 +483,12 @@ void diji::PhysicsWorld::DetectCollisions(std::vector<Prediction>& predictionsVe
         }
 
         // SLEEPING COLLISIONS: Check against sleeping colliders
-        for (auto& [collider, prediction] : m_SleepingColliders)
+        for (Collider* collider : m_SleepingCandidates)
         {
+            const auto sleepingIt = m_SleepingColliders.find(collider);
+            if (sleepingIt == m_SleepingColliders.end()) continue;
+
+            const Prediction& prediction = sleepingIt->prediction;
             if (collider->IsColliderActive() == false) continue;
             if (collider->GetCollisionResponse() == Collider::CollisionResponse::Ignore) continue;
             if (collider->IsIgnoringAllDynamicColliders()) continue;
@@ -909,23 +947,4 @@ diji::PhysicsWorld::CollisionDetectionResult diji::PhysicsWorld::HandleDynamicCo
 {
     static CollisionDispatcher dispatcher;
     return dispatcher.Dispatch(dynamicColliderA, dynamicColliderB, dynamicColliderA.collider, dynamicColliderB.collider);
-}
-
-void diji::PhysicsWorld::UpdateWorldBounds(const sf::FloatRect& aabb)
-{
-    if (m_DynamicColliders.empty() && m_StaticInfos.empty())
-    {
-        m_WorldBounds = aabb;
-        return;
-    }
-
-    const float left   = std::min(m_WorldBounds.position.x, aabb.position.x);
-    const float top    = std::min(m_WorldBounds.position.y, aabb.position.y);
-    const float right  = std::max(m_WorldBounds.position.x + m_WorldBounds.size.x, aabb.position.x + aabb.size.x);
-    const float bottom = std::max(m_WorldBounds.position.y + m_WorldBounds.size.y, aabb.position.y + aabb.size.y);
-
-    m_WorldBounds.position.x   = left;
-    m_WorldBounds.position.y    = top;
-    m_WorldBounds.size.x  = right - left;
-    m_WorldBounds.size.y = bottom - top;
 }

@@ -1,15 +1,15 @@
 ﻿#pragma once
 #include "../Singleton/TimeSingleton.h"
-#include "BVHTree.h"
+#include "CollisionStructs.h"
+#include "DynamicAABBTree.h"
 
-#include <memory>
+#include <algorithm>
 #include <optional>
 #include <unordered_set>
 #include <SFML/System/Vector2.hpp>
 
 namespace diji
 {
-	class BVHTree;
 	class Collider;
 	class QuadTree;
 
@@ -27,8 +27,6 @@ namespace diji
 		void Reset();
 		void AddCollider(Collider* collider);
 		void RemoveCollider(Collider* collider);
-		void Init();
-		void RefreshStaticColliders() const;
 		void FixedUpdate();
 		void LateFixedUpdate() const;
 		void EndFrameUpdate();
@@ -53,6 +51,15 @@ namespace diji
 					Bottom(a) <= Top(b) ||
 					Bottom(b) <= Top(a)) == false;
 		}
+		static sf::FloatRect UnionAABB(const sf::FloatRect& a, const sf::FloatRect& b)
+		{
+			const float left = std::min(Left(a), Left(b));
+			const float top = std::min(Top(a), Top(b));
+			const float right = std::max(Right(a), Right(b));
+			const float bottom = std::max(Bottom(a), Bottom(b));
+
+			return sf::FloatRect{ sf::Vector2f{ left, top }, sf::Vector2f{ right - left, bottom - top } };
+		}
 		static float Right(const sf::FloatRect& r)  { return r.position.x + r.size.x; }
 		static float Left(const sf::FloatRect& r)	{ return r.position.x; }
 		static float Bottom(const sf::FloatRect& r) { return r.position.y  + r.size.y; }
@@ -62,13 +69,16 @@ namespace diji
 
 	private:
 		std::vector<Collider*> m_DynamicColliders;
-		std::vector<StaticColliderInfo> m_StaticInfos; // I could in theory get rid of this completely and have it stored in the BVH
 		std::unordered_set<SleepingCollider, SleepingColliderHash, SleepingColliderEqual> m_SleepingColliders;
 		std::vector<Prediction> m_Predictions;
-		std::unique_ptr<BVHTree> m_StaticsBVHTree = nullptr;
-		
-		sf::FloatRect m_WorldBounds;
-		
+		DynamicAABBTree m_StaticTree;
+		DynamicAABBTree m_DynamicTree;
+		std::vector<int32_t> m_PredictionIndexByProxy;
+		std::vector<int32_t> m_CandidateProxies;
+		std::vector<size_t> m_DynamicCandidates;
+		std::vector<Collider*> m_SleepingCandidates;
+		mutable std::vector<int32_t> m_RaycastCandidates;
+
 		sf::Vector2f m_Gravity{ 0.0f, 980.0f }; // This doesn't need to be a vector unless we want to simulate planets or some shit
 		const TimeSingleton& m_TimeSingletonInstance = TimeSingleton::GetInstance();
 
@@ -100,7 +110,9 @@ namespace diji
 		static void NotifyHitEvent(const TriggerPair& trigger, EventType eventType);
 		
 		void PredictMovement(std::vector<Prediction>& predictionsVec) const;
+		void UpdateDynamicTree(const std::vector<Prediction>& predictionsVec);
 		void DetectCollisions(std::vector<Prediction>& predictionsVec);
+		void SyncDynamicProxies(const std::vector<Prediction>& predictionsVec);
 		static sf::Vector2f ResolveCollision(Prediction& prediction, const CollisionInfo& collision);
 
 		static void UpdateFinalPosition(const Prediction& prediction);
@@ -112,9 +124,6 @@ namespace diji
 		void ApplyFrictionOnce(Prediction& prediction) const;
 		void ApplyFriction(Prediction& prediction, const CollisionInfo& collision) const;
 		static void ApplyFriction(Prediction& prediction);
-		
-		// QuadTree Functions
-		void UpdateWorldBounds(const sf::FloatRect& aabb);
 	};
 }
 

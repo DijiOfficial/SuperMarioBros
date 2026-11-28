@@ -272,7 +272,6 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
     });
 
     backgroundRendererComp->SetFollowTransform(player->GetRootComponent());
-    sceneManager.GetPhysicsWorld()->RefreshStaticColliders();
     sceneManager.GetPhysicsWorld()->EnablePhysics();
     sceneManager.GetPhysicsWorld()->SetGravity(WorldBuilder::WorldSettings::GRAVITY);
     SceneLoader::BindPlayerCommands(player);

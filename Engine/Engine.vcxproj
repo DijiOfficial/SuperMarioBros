@@ -25,6 +25,7 @@
     <ClInclude Include="Engine\Collision\CollisionShape.h" />
     <ClInclude Include="Engine\Collision\CollisionsHelper.h" />
     <ClInclude Include="Engine\Collision\CollisionStructs.h" />
+    <ClInclude Include="Engine\Collision\DynamicAABBTree.h" />
     <ClInclude Include="Engine\Collision\PhysicsWorld.h" />
     <ClInclude Include="Engine\Collision\PhysicsWorldQuadTree.h" />
     <ClInclude Include="Engine\Components\AutoDestroy.h" />
@@ -75,6 +76,7 @@
     <ClCompile Include="Engine\Collision\CollisionDispatcher.cpp" />
     <ClCompile Include="Engine\Collision\CollisionShape.cpp" />
     <ClCompile Include="Engine\Collision\CollisionsHelper.cpp" />
+    <ClCompile Include="Engine\Collision\DynamicAABBTree.cpp" />
     <ClCompile Include="Engine\Collision\PhysicsWorld.cpp" />
     <ClCompile Include="Engine\Collision\PhysicsWorldQuadTree.cpp" />
     <ClCompile Include="Engine\Components\AutoDestroy.cpp" />
