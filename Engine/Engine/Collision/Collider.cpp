@@ -134,6 +134,16 @@ void diji::Collider::ResizeCollider(const float radius) const
     m_Shape->UpdateAABB(m_TransformCompPtr->GetWorldPosition());
 }
 
+void diji::Collider::SetColliderOffset(const sf::Vector2f& offset) const
+{
+    if (m_Type == CollisionShape::ShapeType::RECT)
+        m_Shape->SetOffset(offset);
+    else
+        throw std::logic_error("SetColliderOffset is only valid for RECT shape type.");
+
+    m_Shape->UpdateAABB(m_TransformCompPtr->GetWorldPosition());
+}
+
 sf::Vector2f diji::Collider::GetSurfaceNormalAt(const sf::Vector2f& point) const
 {
     return m_Shape->GetSurfaceNormalAt(point);

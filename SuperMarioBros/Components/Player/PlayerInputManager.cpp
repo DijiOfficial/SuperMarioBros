@@ -33,6 +33,7 @@ void superMarioBros::PlayerInputManager::Init()
 void superMarioBros::PlayerInputManager::Update()
 {
     CheckIfPlayerIsGrounded();
+    UpdateCrouchHitbox();
 
     if (m_StoppedSprinting)
         DecelerateAfterSprint();
@@ -44,11 +45,14 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
 
     if (m_MovementDirection != MovementDirection::None)
     {
-        const float multiplier = m_IsOnGround ? 1.f : 0.75f;
+        const float multiplier = m_IsOnGround ? 1.0f : 0.75f;
         const sf::Vector2f direction = m_MovementDirection == MovementDirection::Right ? sf::Vector2f{ 1, 0 } : sf::Vector2f{ -1, 0 };
-        // const float acceleration = diji::Helpers::isZero(m_CurrSpeed.x) ? m_Acceleration * 5.f : m_Acceleration;
+        // const float acceleration = diji::Helpers::isZero(m_CurrSpeed.x) ? m_Acceleration * 5.0f : m_Acceleration;
         m_ColliderCompPtr->ApplyForce(direction * m_Acceleration * multiplier);
     }
+
+    if (m_IsPushedOutOfCeiling)
+        m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_CeilingPushDirection * CEILING_PUSH_SPEED, m_ColliderCompPtr->GetVelocity().y });
 
     const float multiplier = 1 + (std::abs(m_CurrSpeed.x) / m_SprintMaxVelocity.x) * 0.25f;
     if (m_IsJumping)
@@ -56,7 +60,7 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
         m_JumpTime += diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
 
         if (m_JumpTime < m_MaxJumpTime)
-            m_ColliderCompPtr->ApplyForce({ 0.f, -m_JumpForce * 1.5f * multiplier });
+            m_ColliderCompPtr->ApplyForce({ 0.0f, -m_JumpForce * 1.5f * multiplier });
     }
 }
 
@@ -71,7 +75,7 @@ void superMarioBros::PlayerInputManager::LateUpdate()
     {
         if (m_IsOnGround)
         {
-            if (diji::Helpers::isZero(m_CurrSpeed.x) && !m_IsAgainstCameraEdge)
+            if (diji::Helpers::isZero(m_CurrSpeed.x) && m_IsAgainstCameraEdge == false)
             {
                 if (currentState != PlayerStates::PlayerState::Idle)
                     m_PlayerCharacterCompPtr->ChangeState<IdleState>();
@@ -114,7 +118,7 @@ void superMarioBros::PlayerInputManager::LateUpdate()
 
         if (m_PlayerCharacterCompPtr->IsFireMario())
         {
-            if (m_IsCrouched)
+            if (m_PlayerCharacterCompPtr->HasCrouchHitbox() && m_IsPushedOutOfCeiling == false)
             {
                 m_PlayerCharacterCompPtr->ChangeState<FireCrouchingState>();
             }
@@ -160,7 +164,7 @@ void superMarioBros::PlayerInputManager::LateUpdate()
         }
         else
         {
-            if (m_IsCrouched)
+            if (m_PlayerCharacterCompPtr->HasCrouchHitbox() && m_IsPushedOutOfCeiling == false)
             {
                 m_PlayerCharacterCompPtr->ChangeState<CrouchingState>();
             }
@@ -209,9 +213,15 @@ void superMarioBros::PlayerInputManager::LateUpdate()
 
 void superMarioBros::PlayerInputManager::Move(const sf::Vector2f& direction)
 {
-    if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_IsCrouched) return;
+    if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
 
-    m_MovementDirection = direction.x > 0.f ? MovementDirection::Right : (direction.x < 0.f ? MovementDirection::Left : MovementDirection::None);
+    if ((m_IsCrouched && m_IsOnGround) || m_IsPushedOutOfCeiling)
+    {
+        StopMove();
+        return;
+    }
+
+    m_MovementDirection = direction.x > 0.0f ? MovementDirection::Right : (direction.x < 0.0f ? MovementDirection::Left : MovementDirection::None);
 
     if (m_MovementDirection != m_LookDirection)
     {
@@ -228,12 +238,12 @@ void superMarioBros::PlayerInputManager::StopMove()
 void superMarioBros::PlayerInputManager::Jump()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
-    if (!m_IsOnGround || m_IsJumping) return;
-    if (!m_CanJump) return;
-    if (m_IsCrouched) return;
+    if (m_IsOnGround == false || m_IsJumping) return;
+    if (m_CanJump == false) return;
+    if (m_IsPushedOutOfCeiling) return;
 
-    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.f });
-    m_ColliderCompPtr->ApplyImpulse({ 0.f, -m_JumpForce * 0.9f});
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
+    m_ColliderCompPtr->ApplyImpulse({ 0.0f, -m_JumpForce * 0.9f});
     m_IsOnGround = false;
     m_IsJumping = true;
     m_CanJump = false;
@@ -252,7 +262,7 @@ void superMarioBros::PlayerInputManager::ClearJump()
 
 void superMarioBros::PlayerInputManager::Sprint()
 {
-    if (!m_IsOnGround || m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+    if (m_IsOnGround == false || m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
     
     m_Acceleration = m_SprintAcceleration;
     m_ColliderCompPtr->SetMaxVelocity(m_SprintMaxVelocity);
@@ -265,15 +275,15 @@ void superMarioBros::PlayerInputManager::StopSprint()
     
     m_Acceleration = m_BaseAcceleration;
     m_StoppedSprinting = true;
-    m_SprintDecelerationTimer = 1.f;
+    m_SprintDecelerationTimer = 1.0f;
 }
 
 void superMarioBros::PlayerInputManager::Attack()
 {
-    if (!m_CanAttack) return;
+    if (m_CanAttack == false) return;
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
-    if (!m_PlayerCharacterCompPtr->IsFireMario()) return;
-    if (!GameManager::GetInstance().CanSpawnFireball()) return;
+    if (m_PlayerCharacterCompPtr->IsFireMario() == false) return;
+    if (GameManager::GetInstance().CanSpawnFireball() == false) return;
 
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_fireball.wav", false);
 
@@ -284,7 +294,7 @@ void superMarioBros::PlayerInputManager::Attack()
     fireBall->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ 24, 24 });
     fireBall->AddComponent<FireBall>(m_ColliderCompPtr, m_LookDirection != MovementDirection::Left);
 
-    diji::SceneManager::GetInstance().SpawnGameObject("Y_fireBall", std::move(fireBall), m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ m_LookDirection == MovementDirection::Left ? -30.f : 30.f, -10.f });
+    diji::SceneManager::GetInstance().SpawnGameObject("Y_fireBall", std::move(fireBall), m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ m_LookDirection == MovementDirection::Left ? -30.0f : 30.0f, -10.0f });
     m_PlayerCharacterCompPtr->ChangeState<ThrowingFireballState>();
 
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
@@ -303,7 +313,7 @@ void superMarioBros::PlayerInputManager::Attack()
 
 void superMarioBros::PlayerInputManager::Crouch(const bool isStart)
 {
-    if (!isStart)
+    if (isStart == false)
     {
         m_IsCrouched = false;
         return;
@@ -311,23 +321,84 @@ void superMarioBros::PlayerInputManager::Crouch(const bool isStart)
     m_IsCrouched = true;
 
     StopMove();
-    
-    if (!m_StoppedSprinting)
+
+    if (m_StoppedSprinting == false)
         StopSprint();
+}
+
+void superMarioBros::PlayerInputManager::UpdateCrouchHitbox()
+{
+    if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+
+    if (m_PlayerCharacterCompPtr->IsSmallMario())
+    {
+        m_IsPushedOutOfCeiling = false;
+        return;
+    }
+
+    if (m_IsCrouched)
+    {
+        m_IsPushedOutOfCeiling = false;
+        if (m_PlayerCharacterCompPtr->HasCrouchHitbox() == false)
+            m_PlayerCharacterCompPtr->SetCrouchHitbox(true);
+        return;
+    }
+
+    if (m_PlayerCharacterCompPtr->HasCrouchHitbox() == false || m_IsOnGround == false)
+        return;
+
+    const float pushDirection = FindCeilingPushDirection();
+    if (diji::Helpers::isZero(pushDirection) == false)
+    {
+        if (m_IsPushedOutOfCeiling == false)
+            m_CeilingPushDirection = pushDirection;
+
+        m_IsPushedOutOfCeiling = true;
+        return;
+    }
+
+    m_IsPushedOutOfCeiling = false;
+    m_PlayerCharacterCompPtr->SetCrouchHitbox(false);
+}
+
+float superMarioBros::PlayerInputManager::FindCeilingPushDirection() const
+{
+    const sf::FloatRect crouchAABB = m_ColliderCompPtr->GetAABB();
+    const sf::FloatRect ceilingArea{ sf::Vector2f{ crouchAABB.position.x + 1.0f, crouchAABB.position.y - crouchAABB.size.y }, sf::Vector2f{ crouchAABB.size.x - 2.0f, crouchAABB.size.y } };
+
+    std::vector<const diji::Collider*> hits;
+    diji::SceneManager::GetInstance().GetPhysicsWorld()->OverlapAABB(ceilingArea, hits, m_ColliderCompPtr);
+
+    std::optional<sf::FloatRect> blockingAABB;
+    for (const diji::Collider* hit : hits)
+    {
+        if (hit->GetCollisionResponse() != diji::Collider::CollisionResponse::Block) continue;
+        if (GROUND_TAGS.contains(hit->GetTag()) == false) continue;
+
+        blockingAABB = blockingAABB.has_value() ? diji::PhysicsWorld::UnionAABB(*blockingAABB, hit->GetAABB()) : hit->GetAABB();
+    }
+
+    if (blockingAABB.has_value() == false)
+        return 0.0f;
+
+    const float playerCenterX = crouchAABB.getCenter().x;
+    const float distanceToLeft = playerCenterX - diji::PhysicsWorld::Left(*blockingAABB);
+    const float distanceToRight = diji::PhysicsWorld::Right(*blockingAABB) - playerCenterX;
+    return distanceToLeft < distanceToRight ? -1.0f : 1.0f;
 }
 
 void superMarioBros::PlayerInputManager::Bump()
 {
     m_IsJumping = false;
     m_JumpTime = m_MaxJumpTime;
-    m_MinJumpTime = 0.f;
-    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.f });
+    m_MinJumpTime = 0.0f;
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
     m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 0, m_JumpForce * 0.10f });
 }
 
 void superMarioBros::PlayerInputManager::DecelerateAfterSprint()
 {
-    if (m_SprintDecelerationTimer > 0.f)
+    if (m_SprintDecelerationTimer > 0.0f)
     {
         // Calculate interpolation factor (alpha) from 0 to 1
         constexpr float maxDecelTime = 1.0f;
@@ -352,7 +423,7 @@ void superMarioBros::PlayerInputManager::CheckIfPlayerIsGrounded()
     
     // if(!diji::Helpers::isZero(m_CurrSpeed.y)) return;
 
-    const float offset = m_PlayerCharacterCompPtr->IsSmallMario() ? 22.f : 44.f;
+    const float offset = m_PlayerCharacterCompPtr->IsSmallMario() ? 22.0f : 44.0f;
     const sf::Vector2f origin = m_TransformCompPtr->GetWorldPosition();
     constexpr sf::Vector2f dir = { 0, 1 };
     const sf::Vector2f bottomLeft = { origin.x - 23, origin.y + offset };

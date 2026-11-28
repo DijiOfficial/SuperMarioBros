@@ -30,7 +30,8 @@ void superMarioBros::CheckPlayerTopPixel::Update()
     if (isRising == false && wasRising == false)
         return;
 
-    const float offset = m_PlayerCharacterCompPtr->IsSmallMario() ? 22.0f : 44.0f;
+    const float standingOffset = m_PlayerCharacterCompPtr->IsSmallMario() ? 22.0f : 44.0f;
+    const float offset = m_PlayerCharacterCompPtr->HasCrouchHitbox() ? -2.0f : standingOffset;
     const sf::Vector2f origin = m_TransformCompPtr->GetWorldPosition();
     constexpr sf::Vector2f dir = { 0, -1 };
     const sf::Vector2f top = { origin.x, origin.y - offset };

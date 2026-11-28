@@ -34,6 +34,7 @@ namespace diji
         // figure out how to restrict these functions so they can only be called through the collider class
         virtual void Resize(const sf::Vector2f&) {}
         virtual void Resize(const float) {}
+        virtual void SetOffset(const sf::Vector2f&) {}
 
         // todo: take into account SFML inverted Y axis
         [[nodiscard]] virtual sf::Vector2f GetSurfaceNormalAt(const sf::Vector2f& p) const = 0;
@@ -116,7 +117,13 @@ namespace diji
         void Resize(const sf::Vector2f& size) override
         {
             m_Rect.setSize(size);
-            m_Rect.setOrigin(sf::Vector2f{ size.x * 0.5f, size.y * 0.5f });
+            UpdateOrigin();
+        }
+
+        void SetOffset(const sf::Vector2f& offset) override
+        {
+            m_Offset = offset;
+            UpdateOrigin();
         }
 
         void UpdateAABB(const sf::Vector2f& pos) override
@@ -126,6 +133,9 @@ namespace diji
 
     private:
         sf::RectangleShape m_Rect;
+        sf::Vector2f m_Offset{ 0.0f, 0.0f };
+
+        void UpdateOrigin() { m_Rect.setOrigin(m_Rect.getSize() * 0.5f - m_Offset); }
     };
 
     class Triangle final : public CollisionShape
@@ -140,7 +150,7 @@ namespace diji
             m_Triangle.setPoint(2, c);
 
             // set origin to centroid for easier transforms:
-            const sf::Vector2f centroid{ (a.x + b.x + c.x) / 3.f, (a.y + b.y + c.y) / 3.f };
+            const sf::Vector2f centroid{ (a.x + b.x + c.x) / 3.0f, (a.y + b.y + c.y) / 3.0f };
             m_Triangle.setOrigin(centroid);
         }
 

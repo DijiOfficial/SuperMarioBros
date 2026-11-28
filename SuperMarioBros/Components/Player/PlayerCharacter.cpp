@@ -251,6 +251,22 @@ void superMarioBros::PlayerCharacter::LinkLevelObjects()
         flag->GetComponent<Flag>()->OnFlagAnimationFinishedEvent.AddListener(this, &PlayerCharacter::StopFlagAnimAndMoveToCastle);
 }
 
+void superMarioBros::PlayerCharacter::SetCrouchHitbox(const bool isCrouched)
+{
+    m_HasCrouchHitbox = isCrouched;
+
+    if (isCrouched)
+    {
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH });
+        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, PLAYER_WIDTH * 0.5f });
+    }
+    else
+    {
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH * 2.0f });
+        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, 0.0f });
+    }
+}
+
 void superMarioBros::PlayerCharacter::LoadPosition() const
 {
     const bool isInLevel = static_cast<superMarioBrosState>(diji::GameStateManager::GetInstance().GetCurrentGameState()) == superMarioBrosState::Level;
@@ -272,9 +288,9 @@ void superMarioBros::PlayerCharacter::PlayGrowthAnimation()
     m_CurrentStateUPtr = std::move(newState);
     m_CurrentStateUPtr->OnEnter(GetOwner());
 
-    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ 48, 96 });
-    m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -24.0f });
-    
+    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH * 2.0f });
+    m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -PLAYER_WIDTH * 0.5f });
+
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
     {
         std::unique_ptr<PlayerStates> newBigState = std::make_unique<BigIdleState>();
@@ -313,7 +329,9 @@ void superMarioBros::PlayerCharacter::PlayShrinkAnimation()
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
     {
         m_ColliderCompPtr->SetAffectedByGravity(true);
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ 48, 48 });
+        m_HasCrouchHitbox = false;
+        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, 0.0f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH });
 
         std::unique_ptr<PlayerStates> newBigState = std::make_unique<IdleState>();
         m_CurrentStateUPtr = std::move(newBigState);
@@ -741,8 +759,8 @@ void superMarioBros::PlayerCharacter::CheckForSavedState()
 
     if (m_PowerUpState != PowerUpState::Small)
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ 48, 96 });
-        m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -24.0f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH * 2.0f });
+        m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -PLAYER_WIDTH * 0.5f });
 
         std::unique_ptr<PlayerStates> newState;
         if (m_PowerUpState == PowerUpState::Fire)

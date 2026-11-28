@@ -69,6 +69,7 @@ namespace superMarioBros
         bool m_CanJump = true;
         bool m_CanAttack = true;
         bool m_IsAgainstCameraEdge = false;
+        bool m_IsPushedOutOfCeiling = false;
 
         float m_JumpForce = 950.0f;
         float m_BaseAcceleration = 1000.0f;
@@ -79,8 +80,12 @@ namespace superMarioBros
         float m_MinJumpTime = 0.25f;
         float m_SprintDecelerationTimer = 0.0f;
         float m_AttackFireballCooldownTimer = 0.1f;
+        float m_CeilingPushDirection = 0.0f;
+        const float CEILING_PUSH_SPEED = 180.0f;
 
         void DecelerateAfterSprint();
         void CheckIfPlayerIsGrounded();
+        void UpdateCrouchHitbox();
+        [[nodiscard]] float FindCeilingPushDirection() const;
     };
 }

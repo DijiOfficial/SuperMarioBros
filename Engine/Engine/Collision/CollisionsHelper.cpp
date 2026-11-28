@@ -84,7 +84,7 @@ diji::PhysicsWorld::CollisionDetectionResult diji::CollisionsHelper::ProcessCirc
     }
     
     // Determine direction to push (centerB - centerA along the axis)
-    const sf::Vector2f centerDelta = rect.getPosition() - circleA.getPosition();
+    const sf::Vector2f centerDelta = rect.getGlobalBounds().getCenter() - circleA.getPosition();
     if (Helpers::DotProduct(centerDelta, smallestAxis) >= 0.0f)
         smallestAxis = -smallestAxis;
 
@@ -120,8 +120,8 @@ diji::PhysicsWorld::CollisionDetectionResult diji::CollisionsHelper::ProcessBoxT
     const auto axesA = GetBoxAxes(cornersA);
     const auto axesB = GetBoxAxes(cornersB);
 
-    const sf::Vector2f centerA = rectA.getPosition();
-    const sf::Vector2f centerB = rectB.getPosition();
+    const sf::Vector2f centerA = rectA.getGlobalBounds().getCenter();
+    const sf::Vector2f centerB = rectB.getGlobalBounds().getCenter();
 
     float minOverlap = std::numeric_limits<float>::max();
     sf::Vector2f smallestAxis;
@@ -187,7 +187,7 @@ void diji::CollisionsHelper::FilterAlignedBoxCollisions(Prediction& pred)
     const bool preferHorizontal = xAxis > yAxis + moveDeadzone;
     const bool preferVertical = yAxis > xAxis + moveDeadzone;
 
-    const sf::FloatRect movingAABB{ pred.pos - pred.AABB.size * 0.5f, pred.AABB.size };
+    const sf::FloatRect& movingAABB = pred.AABB;
 
     std::vector<char> keep(pred.collisionInfoVec.size(), 1);
     for (size_t i = 0; i < pred.collisionInfoVec.size(); ++i)

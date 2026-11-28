@@ -48,6 +48,7 @@ namespace superMarioBros
         void KillPlayer() { OnFallingInHoleEvent.Broadcast(); HandleDeathSequence(); }
         void OnPowerUpCollected(PowerUpType power) override;
         void LinkLevelObjects();
+        void SetCrouchHitbox(bool isCrouched);
 
         template <typename T, typename... Args>
         void ChangeState(Args&&... args)
@@ -64,6 +65,7 @@ namespace superMarioBros
         [[nodiscard]] bool IsDeadOrPaused() const { return m_IsDead || m_IsPaused; }
         [[nodiscard]] bool IsSmallMario() const { return m_PowerUpState == PowerUpState::Small; }
         [[nodiscard]] bool IsFireMario() const { return m_PowerUpState == PowerUpState::Fire; }
+        [[nodiscard]] bool HasCrouchHitbox() const { return m_HasCrouchHitbox; }
 
         diji::Event<> OnHitByEnemyEvent;
         diji::Event<> OnFallingInHoleEvent;
@@ -111,6 +113,7 @@ namespace superMarioBros
         bool m_IsFlagTriggered = false;
         bool m_KoopaStompToggle = false;
         bool m_HasStompedThisStep = false;
+        bool m_HasCrouchHitbox = false;
 
         void HandleDeathSequence();
         void PlayDeathSequence() const;

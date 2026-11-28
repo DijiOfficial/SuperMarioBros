@@ -115,6 +115,7 @@ namespace diji
 
         void ResizeCollider(const sf::Vector2f& size) const;
         void ResizeCollider(float radius) const;
+        void SetColliderOffset(const sf::Vector2f& offset) const;
         
         // not a fan of string tags perhaps use enums?
         void SetTag (const std::string& tag) { m_Tag = tag; }
