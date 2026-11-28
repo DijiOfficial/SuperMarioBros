@@ -71,6 +71,7 @@ namespace diji
 		std::vector<Collider*> m_DynamicColliders;
 		std::unordered_set<SleepingCollider, SleepingColliderHash, SleepingColliderEqual> m_SleepingColliders;
 		std::vector<Prediction> m_Predictions;
+		// todo: static colliders never move, so their proxies don't need AABB_MARGIN. use a margin of 0 for the static tree to avoid false candidates
 		DynamicAABBTree m_StaticTree;
 		DynamicAABBTree m_DynamicTree;
 		std::vector<int32_t> m_PredictionIndexByProxy;

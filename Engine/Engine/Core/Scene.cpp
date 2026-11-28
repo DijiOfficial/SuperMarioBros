@@ -619,12 +619,10 @@ void diji::Scene::RegisterToChunk(const GameObject* object)
     if (it == m_ObjectsUPtrMap.end() || it->second.get() != object)
         return;
 
-    const auto layer = object->GetRenderLayer();
-    
     RemovePendingChunkModifications(object);
-    
-    m_RenderChunkModifications.push_back({.object= object, .chunk= oldCoord, .layer= layer, .shouldAdd=false});
-    m_RenderChunkModifications.push_back({.object= object, .chunk= newCoord, .layer= layer, .shouldAdd= true});
+
+    m_RenderChunkModifications.push_back({.object= object, .chunk= oldCoord, .layer= object->GetChunkRenderLayer(), .shouldAdd=false});
+    m_RenderChunkModifications.push_back({.object= object, .chunk= newCoord, .layer= object->GetRenderLayer(), .shouldAdd= true});
 }
 
 std::pair<diji::GameObject::ChunkCoord, diji::GameObject::ChunkCoord> diji::Scene::GetVisibleChunkRange(const sf::View& view) const
@@ -648,7 +646,7 @@ void diji::Scene::RemoveFromChunk(const std::unordered_map<std::string, std::uni
     const auto* object = it->second.get();
 
     std::erase_if(m_RenderChunkModifications, [object](const auto& modification) { return modification.object == object && modification.shouldAdd; });
-    m_RenderChunkModifications.push_back({ .object = object, .chunk = object->GetChunkCoord(), .layer = object->GetRenderLayer(), .shouldAdd = false });
+    m_RenderChunkModifications.push_back({ .object = object, .chunk = object->GetChunkCoord(), .layer = object->GetChunkRenderLayer(), .shouldAdd = false });
 }
 
 void diji::Scene::DestroyFromChunks(const std::unordered_map<std::string, std::unique_ptr<GameObject>>::iterator& it)
@@ -658,7 +656,7 @@ void diji::Scene::DestroyFromChunks(const std::unordered_map<std::string, std::u
 
     const auto* object = it->second.get();
     const auto chunk = object->GetChunkCoord();
-    const auto layer = object->GetRenderLayer();
+    const auto layer = object->GetChunkRenderLayer();
 
     std::erase_if(m_RenderChunkModifications, [object](const auto& modification) { return modification.object == object; });
 
@@ -694,7 +692,7 @@ void diji::Scene::UpdateGameObjectRenderLayerInChunk(const GameObject* gameObjec
 
     RemovePendingChunkModifications(gameObject);
 
-    m_RenderChunkModifications.push_back({ .object= gameObject, .chunk= coords, .layer= oldLayer, .shouldAdd= false});
+    m_RenderChunkModifications.push_back({ .object= gameObject, .chunk= coords, .layer= gameObject->GetChunkRenderLayer(), .shouldAdd= false});
     m_RenderChunkModifications.push_back({ .object= gameObject, .chunk= WorldToChunk(gameObject->GetRootComponent()->GetWorldPosition()), .layer= newLayer, .shouldAdd= true});
 }
 
@@ -731,7 +729,7 @@ void diji::Scene::ProcessRenderChunkModifications()
         if (shouldAdd)
         {
             m_RenderChunks[chunk].objects[layer].insert(object);
-            object->SetChunkCoord(chunk);
+            object->SetChunkCoord(chunk, layer);
         }
         else if (it != m_RenderChunks.end())
         {

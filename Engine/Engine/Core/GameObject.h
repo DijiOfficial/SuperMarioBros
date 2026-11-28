@@ -211,8 +211,10 @@ namespace diji
 			bool operator==(const ChunkCoord& other) const = default;
 		};
 		mutable ChunkCoord m_ChunkCoord;
-		void SetChunkCoord(const ChunkCoord& coord) const { m_ChunkCoord = coord; }
+		mutable RenderLayer m_ChunkRenderLayer = 0;
+		void SetChunkCoord(const ChunkCoord& coord, const RenderLayer layer) const { m_ChunkCoord = coord; m_ChunkRenderLayer = layer; }
 		[[nodiscard]] const ChunkCoord& GetChunkCoord() const { return m_ChunkCoord; }
+		[[nodiscard]] RenderLayer GetChunkRenderLayer() const { return m_ChunkRenderLayer; }
 
 		void SetChildrenPendingDestroy() const;
 		void SetName(const std::string& name) { m_Name = name; }
