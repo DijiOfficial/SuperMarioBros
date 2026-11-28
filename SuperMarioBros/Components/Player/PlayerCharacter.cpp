@@ -85,6 +85,11 @@ void superMarioBros::PlayerCharacter::Update()
     }
 }
 
+void superMarioBros::PlayerCharacter::FixedUpdate()
+{
+    m_HasStompedThisStep = false;
+}
+
 void superMarioBros::PlayerCharacter::LateUpdate()
 {
     if (m_IsDead || m_IsPaused) return;
@@ -151,7 +156,7 @@ bool superMarioBros::PlayerCharacter::IsValidStomp(const diji::Collider* other) 
 {
     const bool isAbove = m_TransformCompPtr->GetWorldPosition().y <= other->GetPosition().y;
 
-    bool isValid = m_ColliderCompPtr->GetVelocity().y > 0.0f;
+    bool isValid = m_ColliderCompPtr->GetVelocity().y > 0.0f || m_HasStompedThisStep;
     if (isValid == false)
         isValid = other->GetVelocity().y < 0.0f;
 
@@ -406,11 +411,15 @@ void superMarioBros::PlayerCharacter::StompEnemy(const diji::Collider* other)
     // I'm capping vertical velocity so max it out to ensure the bounce is same height as normal jump
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
     m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -DEATH_BUMP_STRENGTH));
-    
+
+    if (m_HasStompedThisStep)
+        ++m_BounceScoreMultiplier;
+
     ++m_BounceScoreMultiplier;
+    m_HasStompedThisStep = true;
     const std::string& pointsString = MarioHelpers::GetStompPointsAsString(m_BounceScoreMultiplier);
     OnEnemyStompedEvent.Broadcast(other, pointsString);
-    
+
     m_ColliderCompPtr->IgnoreCollider(other);
 }
 
@@ -420,6 +429,7 @@ void superMarioBros::PlayerCharacter::StompKoopa(const diji::Collider* other)
     m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -DEATH_BUMP_STRENGTH));
 
     m_KoopaStompToggle = !m_KoopaStompToggle;
+    m_HasStompedThisStep = true;
 
     if (m_KoopaStompToggle)
         ++m_BounceScoreMultiplier;

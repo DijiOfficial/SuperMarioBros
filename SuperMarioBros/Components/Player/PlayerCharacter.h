@@ -34,7 +34,7 @@ namespace superMarioBros
         void Start() override;
         
         void Update() override;
-        void FixedUpdate() override {}
+        void FixedUpdate() override;
         void LateUpdate() override;
 
         void OnDisable() override {}
@@ -110,6 +110,7 @@ namespace superMarioBros
         bool m_IsStartPoweredUp = false;
         bool m_IsFlagTriggered = false;
         bool m_KoopaStompToggle = false;
+        bool m_HasStompedThisStep = false;
 
         void HandleDeathSequence();
         void PlayDeathSequence() const;
