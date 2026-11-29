@@ -75,6 +75,7 @@ namespace superMarioBros
         diji::Event<> OnLevelFinishedEvent;
         diji::Event<> OnCastleReachedEvent;
         diji::Event<bool> OnPipeTransitionEvent;
+        diji::Event<> OnPipeExitStartedEvent;
 
     private:
         const diji::TimeSingleton& m_TimeSingletonInstance = diji::TimeSingleton::GetInstance();

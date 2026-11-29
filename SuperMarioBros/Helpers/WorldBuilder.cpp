@@ -372,13 +372,14 @@ void superMarioBros::WorldBuilder::Init()
         plant->AddComponent<diji::SpriteRenderComponent>("graphics/piranhaPlant.png", sf::Vector2i{50,75}, 2, 0.135f);
         const PiranhaPlantData& piranhaPlantData = GameData::GetInstance().GetPiranhaPlantData();
         AddEnemyCollider(plant.get(), piranhaPlantData.hitbox, 75.0f, piranhaPlantData.heightScale);
-        plant->AddComponent<diji::ShapeRender>(true);
+        // plant->AddComponent<diji::ShapeRender>(true);
         plant->AddComponent<PiranhaPlant>();
         plant->GetComponent<PiranhaPlant>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         plant->SetActive(false);
 
         const auto collider = plant->GetComponent<diji::Collider>();
         collider->SetIsMoveable(false);
+        collider->SetCanSleep(false);
         collider->SetTag("plant");
         collider->SetAffectedByGravity(false);
         collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);

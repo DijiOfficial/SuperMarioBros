@@ -18,6 +18,7 @@ void superMarioBros::PiranhaPlant::Start()
         player->GetComponent<PlayerCharacter>()->OnHitByEnemyEvent.AddListener(this, &PiranhaPlant::PauseTimeline);
         player->GetComponent<PlayerCharacter>()->OnPoweringUpEvent.AddListener(this, &PiranhaPlant::PauseTimeline);
         player->GetComponent<PlayerCharacter>()->OnPipeTransitionEvent.AddListener(this, &PiranhaPlant::PauseTimeline);
+        player->GetComponent<PlayerCharacter>()->OnPipeExitStartedEvent.AddListener(this, &PiranhaPlant::OnPipeExitStarted);
     }
 
     CreateTimeLine();
@@ -35,6 +36,7 @@ void superMarioBros::PiranhaPlant::Update()
     
     m_TimelinePtr->PlayFromStart();
     m_CanAttack = false;
+    m_IsAttacking = true;
     m_IsEventTriggered = false;
 }
 
@@ -80,7 +82,8 @@ void superMarioBros::PiranhaPlant::CreateTimeLine()
         { .time= piranhaPlantData.lowerEndTime, .value= 0.0f },
     };
 
-    const sf::Vector2f originalPos = m_TransformCompPtr->GetWorldPosition();
+    m_HiddenPosition = m_TransformCompPtr->GetWorldPosition();
+    const sf::Vector2f originalPos = m_HiddenPosition;
     const auto transformPtr = m_TransformCompPtr;
     track.onValue = [originalPos, transformPtr](const float y)
     {
@@ -94,6 +97,7 @@ void superMarioBros::PiranhaPlant::CreateTimeLine()
             {
                 if (m_IsEventTriggered) return;
                 m_IsEventTriggered = true;
+                m_IsAttacking = false;
 
                 m_TimerHandle = diji::TimerManager::GetInstance().SetTimer(this, [&]()
                 {
@@ -114,6 +118,26 @@ void superMarioBros::PiranhaPlant::PauseTimeline(const bool isPaused) const
 {
     if (isPaused)
         m_TimelinePtr->Pause();
-    else
-        m_TimelinePtr->Play();  
+    else if (m_IsAttacking)
+        m_TimelinePtr->Play();
+}
+
+void superMarioBros::PiranhaPlant::OnPipeExitStarted()
+{
+    const float triggerDistance = GameData::GetInstance().GetPiranhaPlantData().triggerDistance;
+    const float distance = m_TransformCompPtr->GetWorldPosition().x - m_PlayerTransformCompPtr->GetWorldPosition().x;
+    if (distance * distance > triggerDistance * triggerDistance) return;
+
+    ResetToHiddenState();
+}
+
+void superMarioBros::PiranhaPlant::ResetToHiddenState()
+{
+    diji::TimerManager::GetInstance().ClearTimer(m_TimerHandle);
+    m_TimelinePtr->Stop();
+    m_TransformCompPtr->SetWorldPosition(m_HiddenPosition);
+
+    m_IsAttacking = false;
+    m_IsEventTriggered = false;
+    m_CanAttack = true;
 }

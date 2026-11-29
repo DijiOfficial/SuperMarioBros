@@ -32,7 +32,7 @@ void superMarioBros::BaseBlock::Bump()
         return;
 
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_bump.wav", false);
-    if (!m_AudioName.empty())
+    if (m_AudioName.empty() == false)
         diji::ServiceLocator::GetSoundSystem().AddSoundRequest(std::format("sound/{}", m_AudioName), false);
 
     MarioHelpers::CheckForCollisionAboveBlock(m_ColliderCompPtr);
@@ -57,7 +57,7 @@ void superMarioBros::BaseBlock::CreateTimeline()
     m_TimelinePtr = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
 
     auto &track = m_TimelinePtr->AddFloatTrack("MoveVertically");
-    track.keys = { { .time= 0.f, .value= 0.f }, { .time= 0.1f, .value= -20.f }, { .time= 0.2f, .value= 0.f } };
+    track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= 0.1f, .value= -20.0f }, { .time= 0.2f, .value= 0.0f } };
     
     diji::Transform* transformPtr = GetOwner()->GetRootComponent();
     sf::Vector2f originalPos = transformPtr->GetWorldPosition();
@@ -74,8 +74,12 @@ void superMarioBros::BaseBlock::CreateTimeline()
             {
                 OnAnimationEnd();
                 
-                if (m_ItemTemplateUPtr)
-                    (void)diji::SceneManager::GetInstance().SpawnGameObject("C_PowerUp", m_ItemTemplateUPtr.get(), m_TransformCompPtr->GetWorldPosition());
+                if (m_ItemTemplateUPtr == nullptr)
+                    return;
+
+                const diji::GameObject* item = diji::SceneManager::GetInstance().SpawnGameObject("C_PowerUp", m_ItemTemplateUPtr.get(), m_TransformCompPtr->GetWorldPosition());
+                if (const diji::Transform* worldTransform = m_TransformCompPtr->GetParent())
+                    item->AttachToObject(worldTransform->GetGameObject(), true);
             }
         }
     };
