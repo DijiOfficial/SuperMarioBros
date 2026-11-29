@@ -458,7 +458,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
 {
     Init();
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
-    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvABCDEFH" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
+    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvzABCDEFHI" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
 
     auto attachToWorldObject = [&](const diji::GameObject* object) -> void
     {
