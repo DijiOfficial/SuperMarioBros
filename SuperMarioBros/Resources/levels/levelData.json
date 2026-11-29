@@ -28,6 +28,25 @@
             "file": "BonusAreaA.txt",
             "type": "Bonus"
         },
+        "BonusAreaB": {
+            "arrival": {
+                "cell": [
+                    13,
+                    1
+                ],
+                "exit": "Drop"
+            },
+            "background": "black",
+            "exit": {
+                "cell": [
+                    25,
+                    9
+                ],
+                "enter": "Right"
+            },
+            "file": "BonusAreaB.txt",
+            "type": "Bonus"
+        },
         "Level 1-1": {
             "file": "level 1-1.txt",
             "start": [
@@ -60,6 +79,25 @@
             "start": [
                 2,
                 1
+            ],
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            104,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaB",
+                    "return": {
+                        "cell": [
+                            116,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
             ]
         },
         "Level 2-1": {
