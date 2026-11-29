@@ -124,7 +124,7 @@ void diji::PhysicsWorld::LateFixedUpdate() const
     const float dt = m_TimeSingletonInstance.GetFixedUpdateDeltaTime();
     for (const auto& collider : m_DynamicColliders)
     {
-        if (collider->IsSleeping())
+        if (collider->IsSleeping() || collider->CanSleep() == false)
             continue;
 
         const auto velocity = collider->GetVelocity();

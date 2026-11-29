@@ -136,7 +136,10 @@ namespace diji
 
         void SetIsOnlyApplyingGroundFriction(const bool isApplied) { m_IsOnlyApplyingGroundFriction = isApplied; }
         [[nodiscard]]  bool IsOnlyApplyingGroundFriction() const { return m_IsOnlyApplyingGroundFriction; }
-        
+
+        void SetCanSleep(const bool canSleep) { m_CanSleep = canSleep; }
+        [[nodiscard]] bool CanSleep() const { return m_CanSleep; }
+
         [[nodiscard]] sf::Vector2f GetSurfaceNormalAt(const sf::Vector2f& point) const;
 
         void RemoveDestroyedColliders(const std::unordered_set<const Collider*>& destroyedColliders);
@@ -177,6 +180,7 @@ namespace diji
         bool m_IsIgnoringDynamicColliders = false; // todo: this should be like Unreal collision settings instead
         bool m_IsActive = true;
         bool m_IsOnlyApplyingGroundFriction = false;
+        bool m_CanSleep = true;
         bool m_IsInitialized = false;
   
         std::string m_Tag = "Untagged";
