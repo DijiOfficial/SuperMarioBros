@@ -175,6 +175,8 @@ namespace superMarioBros
             { 'u', {3, 8} }, // Star
             { 'v', {1, 8} }, // Mushroom
             { 'I', {1, 8} }, // Mushroom
+            { 'J', {2, 8} }, // 1up Mushroom
+            { 'K', {2, 8} }, // 1up Mushroom
             { 'r', {3, 5} }, // CheckPoint
         };
 
@@ -182,7 +184,8 @@ namespace superMarioBros
         {
             {'!', {'v', 'I'}},
             {'q', {'f', 'z'}},
-            {'$', {'i', 'u'}}
+            {'$', {'i', 'u'}},
+            {'"', {'J', 'K'}}
         };
     };
 }

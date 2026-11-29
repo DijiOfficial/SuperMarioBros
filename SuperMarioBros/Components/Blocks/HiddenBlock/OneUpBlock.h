@@ -10,6 +10,7 @@ namespace superMarioBros
         ~OneUpBlock() noexcept override = default;
 
         void Init() override;
+        [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateOneUpMushroomTemplate();
         
     private:
         void CreateItemTemplate() override;

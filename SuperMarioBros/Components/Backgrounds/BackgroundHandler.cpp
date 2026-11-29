@@ -61,6 +61,8 @@ void superMarioBros::BackgroundHandler::Init()
         { 'H', {0, 4} }, // BreakableBlock Green (invisible tile because it's rendered by BreakableBlock component)
         { 'z', {0, 4} }, // BreakableBlock Green + multi coin
         { 'I', {0, 4} }, // BreakableBlock Green + powerUp
+        { 'J', {0, 4} }, // BreakableBlock + 1up mushroom
+        { 'K', {0, 4} }, // BreakableBlock Green + 1up mushroom
         // ... etc.
     };
 

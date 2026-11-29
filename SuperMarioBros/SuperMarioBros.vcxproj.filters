@@ -42,6 +42,9 @@
     <ClCompile Include="Components\Blocks\SharedBehaviour\PowerUpBlock.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Blocks\SharedBehaviour\OneUpBrick.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Blocks\SharedBehaviour\StarBlock.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -159,6 +162,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Blocks\SharedBehaviour\PowerUpBlock.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Blocks\SharedBehaviour\OneUpBrick.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Blocks\SharedBehaviour\StarBlock.h">

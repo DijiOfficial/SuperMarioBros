@@ -14,6 +14,7 @@
 #include "../Components/Blocks/UniqueBehaviour/MultiCoinBlock.h"
 #include "../Components/Enemies/GoombaAI.h"
 #include "../Components/Blocks/SharedBehaviour/StarBlock.h"
+#include "../Components/Blocks/SharedBehaviour/OneUpBrick.h"
 #include "../Components/Other/LevelObjects/Flag.h"
 #include "../Components/Blocks/HiddenBlock/OneUpBlock.h"
 #include "../Components/Enemies/KoopaTroopa.h"
@@ -95,7 +96,7 @@ void superMarioBros::WorldBuilder::Init()
     // 3) Breakable / special blocks: d,f,i,n,t,u,v
     m_Handlers['d'] = m_Handlers['f'] = m_Handlers['i'] = m_Handlers['n'] =
     m_Handlers['t'] = m_Handlers['u'] = m_Handlers['v'] = m_Handlers['H'] =
-    m_Handlers['z'] = m_Handlers['I'] = 
+    m_Handlers['z'] = m_Handlers['I'] = m_Handlers['J'] = m_Handlers['K'] =
     [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
@@ -109,7 +110,7 @@ void superMarioBros::WorldBuilder::Init()
 
         const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
         spr->SetStartingFrameX(1);
-        if (tile == 'H' || tile == 'z' || tile == 'u' || tile == 'I')
+        if (tile == 'H' || tile == 'z' || tile == 'u' || tile == 'I' || tile == 'K')
             spr->SetStartingFrameY(1);
         spr->SetLooping(false);
         spr->SkipStart();
@@ -141,6 +142,8 @@ void superMarioBros::WorldBuilder::Init()
         }
         else if (tile == 'v' || tile == 'I')
             go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::PowerUp);
+        else if (tile == 'J' || tile == 'K')
+            go->AddComponent<OneUpBrick>(BaseBlock::ItemSpawnType::OneUpMushroom);
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_breakableBlock", std::move(go), center);
         AttachToWorldObject(world, object);
@@ -369,6 +372,7 @@ void superMarioBros::WorldBuilder::Init()
         plant->AddComponent<diji::SpriteRenderComponent>("graphics/piranhaPlant.png", sf::Vector2i{50,75}, 2, 0.135f);
         const PiranhaPlantData& piranhaPlantData = GameData::GetInstance().GetPiranhaPlantData();
         AddEnemyCollider(plant.get(), piranhaPlantData.hitbox, 75.0f, piranhaPlantData.heightScale);
+        plant->AddComponent<diji::ShapeRender>(true);
         plant->AddComponent<PiranhaPlant>();
         plant->GetComponent<PiranhaPlant>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         plant->SetActive(false);
@@ -458,7 +462,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
 {
     Init();
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
-    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvzABCDEFHI" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
+    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvzABCDEFHIJK" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
 
     auto attachToWorldObject = [&](const diji::GameObject* object) -> void
     {

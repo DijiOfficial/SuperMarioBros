@@ -179,6 +179,7 @@
     <ClCompile Include="Components\Blocks\HiddenBlock\OneUpBlock.cpp" />
     <ClCompile Include="Components\Blocks\Others\Debris.cpp" />
     <ClCompile Include="Components\Blocks\SharedBehaviour\PowerUpBlock.cpp" />
+    <ClCompile Include="Components\Blocks\SharedBehaviour\OneUpBrick.cpp" />
     <ClCompile Include="Components\Blocks\SharedBehaviour\StarBlock.cpp" />
     <ClCompile Include="Components\Blocks\UniqueBehaviour\BreakableBlock.cpp" />
     <ClCompile Include="Components\Blocks\UniqueBehaviour\MultiCoinBlock.cpp" />
@@ -238,6 +239,7 @@
     <ClInclude Include="Components\Blocks\HiddenBlock\OneUpBlock.h" />
     <ClInclude Include="Components\Blocks\Others\Debris.h" />
     <ClInclude Include="Components\Blocks\SharedBehaviour\PowerUpBlock.h" />
+    <ClInclude Include="Components\Blocks\SharedBehaviour\OneUpBrick.h" />
     <ClInclude Include="Components\Blocks\SharedBehaviour\StarBlock.h" />
     <ClInclude Include="Components\Blocks\UniqueBehaviour\BreakableBlock.h" />
     <ClInclude Include="Components\Blocks\UniqueBehaviour\MultiCoinBlock.h" />
