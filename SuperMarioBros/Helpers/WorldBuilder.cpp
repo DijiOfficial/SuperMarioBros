@@ -7,6 +7,7 @@
 #include "Engine/Components/TextComp.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Components/Render.h"
+#include "Engine/Components/ShapeRender.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "../Components/Blocks/SharedBehaviour/PowerUpBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/BreakableBlock.h"
@@ -23,8 +24,12 @@
 #include "../Components/Blocks/BaseBlock.h"
 #include "../Components/Other/LevelObjects/BonusArea.h"
 #include "../Singletons/GameManager.h"
+#include "../Singletons/LevelEditorManager.h"
+#include "../Core/GameState.h"
+#include "Engine/Singleton/GameStateManager.h"
 #include "Engine/Singleton/Helpers.h"
 
+#include <algorithm>
 #include <functional>
 #include <string>
 #include <memory>
@@ -152,7 +157,7 @@ void superMarioBros::WorldBuilder::Init()
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>("graphics/goomba.png", sf::Vector2i{50,50}, 2, 0.15f);
-        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
+        AddEnemyCollider(go.get(), WorldSettings::SMALL_ENEMY_HITBOX, 50.0f);
         go->AddComponent<GoombaAI>();
         go->GetComponent<GoombaAI>()->SetActivationMilestone(col - 20);
         go->SetActive(false);
@@ -258,7 +263,7 @@ void superMarioBros::WorldBuilder::Init()
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>("graphics/koopaTroopa.png", sf::Vector2i{50,75}, 2, 0.15f);
-        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,75});
+        AddEnemyCollider(go.get(), WorldSettings::TALL_ENEMY_HITBOX, 75.0f);
         go->AddComponent<KoopaTroopa>();
         go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - 20);
         go->SetActive(false);
@@ -359,7 +364,7 @@ void superMarioBros::WorldBuilder::Init()
         auto plant = std::make_unique<diji::GameObject>();
         plant->SetObjectPosition(center);
         plant->AddComponent<diji::SpriteRenderComponent>("graphics/piranhaPlant.png", sf::Vector2i{50,75}, 2, 0.135f);
-        plant->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,75});
+        AddEnemyCollider(plant.get(), WorldSettings::PIRANHA_PLANT_HITBOX, 75.0f, WorldSettings::PIRANHA_PLANT_HEIGHT_SCALE);
         plant->AddComponent<PiranhaPlant>();
         plant->GetComponent<PiranhaPlant>()->SetActivationMilestone(col - 20);
         plant->SetActive(false);
@@ -373,7 +378,9 @@ void superMarioBros::WorldBuilder::Init()
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("BA_PiranhaPlant", std::move(plant), center);
         AttachToWorldObject(world, object);
 
-        SpawnVerticalPipeOverlay(world, row, col);
+        const bool isInEditor = static_cast<superMarioBrosState>(diji::GameStateManager::GetInstance().GetCurrentGameState()) == superMarioBrosState::LevelEditor;
+        if (isInEditor == false || LevelEditorManager::GetInstance().IsPlayTesting())
+            SpawnVerticalPipeOverlay(world, row, col);
 
         // spawn a ground collider under the plant (mirrors original)
         auto ground = std::make_unique<diji::GameObject>();
@@ -525,6 +532,17 @@ void superMarioBros::WorldBuilder::AttachToWorldObject(const diji::GameObject* w
 {
     object->AttachToObject(world, true);
     m_LastGameObjectsCreated.push_back(object);
+}
+
+void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight, const float heightScale)
+{
+    const sf::Vector2f hitboxSize = originalHitboxSize * WorldSettings::NES_PIXEL_SIZE;
+    const float bottom = spriteHeight * 0.5f;
+    const float height = std::min(bottom + hitboxSize.y * 0.5f, WorldSettings::MAX_ENEMY_HITBOX_HEIGHT) * heightScale;
+
+    enemy->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ hitboxSize.x, height });
+    enemy->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, bottom - height * 0.5f });
+    // enemy->AddComponent<diji::ShapeRender>(true);
 }
 
 void superMarioBros::WorldBuilder::SpawnForegroundTile(const diji::GameObject* world, const int row, const int col, const sf::Vector2i& atlasPos)
