@@ -30,7 +30,7 @@
 
 #include "../Components/Other/SceneLoader.h"
 #include "../Components/Player/CheckPlayerTopPixel.h"
-#include "../Helpers/WorldBuilder.h"
+#include "../Singletons/GameData.h"
 #include "Engine/Components/ShapeRender.h"
 #include "Engine/Core/Renderer.h"
 
@@ -44,6 +44,8 @@ void SceneLoader::GameStartUp()
     ServiceLocator::RegisterSoundSystem(std::make_unique<ISFMLSoundSystem>());
 #endif
 
+    superMarioBros::GameData::GetInstance().Load();
+
     //todo: this would be better if it was part of the CreateScene function.
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::Level), Level);
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::StartMenu), StartMenu);
@@ -52,9 +54,9 @@ void SceneLoader::GameStartUp()
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel), TransitionToNextLevel);
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor), LevelEditor);
 
-    StartMenu();
+    // StartMenu();
     // Level();
-    // LevelEditor();
+    LevelEditor();
 }
 
 #pragma region Menus
@@ -443,7 +445,7 @@ void SceneLoader::TransitionToNextLevel()
     SceneManager::GetInstance().SetActiveScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel));
     const auto& scene = SceneManager::GetInstance().CreateScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel));
     GameStateManager::GetInstance().SetNewGameState(static_cast<GameState>(superMarioBros::superMarioBrosState::TransitionToNextLevel));
-    Renderer::GetInstance().SetBackgroundColor(superMarioBros::WorldBuilder::WorldSettings::SKY_COLOR);
+    Renderer::GetInstance().SetBackgroundColor(superMarioBros::GameData::GetInstance().GetWorldData().skyColor);
 
     const auto sceneChanger = scene->CreateCameraObject("A_sceneChanger");
     const auto& loader = sceneChanger->AddComponent<superMarioBros::SceneLoader>(5.6f);
@@ -455,8 +457,8 @@ void SceneLoader::TransitionToNextLevel()
     const auto camera = scene->CreateCameraObject("A_Camera");
     camera->SetObjectPosition({ 0, 0 });
     camera->AddComponent<Camera>(sf::Vector2f{ 1920.0f, 1080.0f });
-    camera->GetComponent<Camera>()->SetLevelBoundaries(superMarioBros::WorldBuilder::WorldSettings::ARENA_SIZE);
-    const sf::FloatRect& arena = superMarioBros::WorldBuilder::WorldSettings::ARENA_SIZE;
+    camera->GetComponent<Camera>()->SetLevelBoundaries(superMarioBros::GameData::GetInstance().GetWorldData().arenaBounds);
+    const sf::FloatRect& arena = superMarioBros::GameData::GetInstance().GetWorldData().arenaBounds;
     camera->GetComponent<Camera>()->ForceCameraPosition(sf::Vector2f{ arena.position.x + 1920.0f * 0.5f, arena.position.y + 1080.0f * 0.5f });
 
     const auto player = scene->CreateGameObject("X_PlayerChar");
@@ -578,7 +580,7 @@ void SceneLoader::Level()
     SceneManager::GetInstance().SetActiveScene(static_cast<int>(superMarioBros::superMarioBrosState::Level));
     const auto& scene = SceneManager::GetInstance().CreateScene(static_cast<int>(superMarioBros::superMarioBrosState::Level));
     GameStateManager::GetInstance().SetNewGameState(static_cast<GameState>(superMarioBros::superMarioBrosState::Level));
-    Renderer::GetInstance().SetBackgroundColor(superMarioBros::WorldBuilder::WorldSettings::SKY_COLOR);
+    Renderer::GetInstance().SetBackgroundColor(superMarioBros::GameData::GetInstance().GetWorldData().skyColor);
 
     const auto player = scene->CreateGameObject("X_PlayerChar");
     const auto staticBackground = scene->CreateGameObject("A_StaticBackground");
@@ -606,12 +608,12 @@ void SceneLoader::Level()
     const auto camera = scene->CreateCameraObject("A_Camera");
     camera->SetObjectPosition({ 0, 0 });
     camera->AddComponent<Camera>(sf::Vector2f{ 1920.0f, 1080.0f });
-    camera->GetComponent<Camera>()->SetLevelBoundaries(superMarioBros::WorldBuilder::WorldSettings::ARENA_SIZE);
+    camera->GetComponent<Camera>()->SetLevelBoundaries(superMarioBros::GameData::GetInstance().GetWorldData().arenaBounds);
 
     player->SetObjectPosition({ 200, 0 });
     AddPlayerComponents(player);
 
-    SceneManager::GetInstance().GetPhysicsWorld()->SetGravity(superMarioBros::WorldBuilder::WorldSettings::GRAVITY);
+    SceneManager::GetInstance().GetPhysicsWorld()->SetGravity(superMarioBros::GameData::GetInstance().GetWorldData().gravity);
 
     // const auto testObject = scene->CreateGameObject("Y_testObject");
     // // auto testObject = std::make_unique<diji::GameObject>();
@@ -773,19 +775,21 @@ void SceneLoader::Level()
 
 void SceneLoader::AddPlayerComponents(GameObject* player)
 {
-    player->AddComponent<SpriteRenderComponent>("graphics/player.png", sf::Vector2i{ 16, 16 }, 3, 0.05f);
-    player->GetComponent<SpriteRenderComponent>()->SetScale(3);
-    player->AddComponent<Collider>(CollisionShape::ShapeType::RECT, sf::Vector2f{ 48, 48 });
+    const superMarioBros::PlayerData& playerData = superMarioBros::GameData::GetInstance().GetPlayerData();
+
+    player->AddComponent<SpriteRenderComponent>("graphics/player.png", sf::Vector2i{ 16, 16 }, 3, playerData.spriteFrameTime);
+    player->GetComponent<SpriteRenderComponent>()->SetScale(playerData.spriteScale);
+    player->AddComponent<Collider>(CollisionShape::ShapeType::RECT, sf::Vector2f{ playerData.width, playerData.width });
     player->GetComponent<Collider>()->SetRestitution(0.0f);
-    player->GetComponent<Collider>()->SetMass(0.89f);
-    player->GetComponent<Collider>()->SetStaticFriction(0.25f);
-    player->GetComponent<Collider>()->SetKineticFriction(0.15f);
+    player->GetComponent<Collider>()->SetMass(playerData.mass);
+    player->GetComponent<Collider>()->SetStaticFriction(playerData.staticFriction);
+    player->GetComponent<Collider>()->SetKineticFriction(playerData.kineticFriction);
     player->GetComponent<Collider>()->SetGenerateHitEvents(true);
     player->GetComponent<Collider>()->SetIsOnlyApplyingGroundFriction(true);
-    player->GetComponent<Collider>()->SetMaxVelocity(sf::Vector2f{ 800.0f, 1000.0f });
+    player->GetComponent<Collider>()->SetMaxVelocity(playerData.colliderMaxVelocity);
     player->GetComponent<Collider>()->SetTag("player");
     player->AddComponent<superMarioBros::PlayerCharacter>();
-    player->AddComponent<superMarioBros::PlayerInputManager>(0.5f);
+    player->AddComponent<superMarioBros::PlayerInputManager>();
     player->AddComponent<superMarioBros::CameraClamping>();
     player->AddComponent<superMarioBros::BroadcastPlayerPosition>();
     player->AddComponent<superMarioBros::CheckPlayerTopPixel>();
