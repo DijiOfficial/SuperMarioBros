@@ -10,7 +10,7 @@ namespace superMarioBros
         ~StarPower() noexcept override = default;
 
         void Init() override;
-        void OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo& hitInfo) override;
+        void OnHitEvent(const diji::Collider* other, const diji::CollisionInfo& hitInfo) override;
 
     protected:
         void OnAnimationComplete() override;

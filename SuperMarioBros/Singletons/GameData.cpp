@@ -169,7 +169,9 @@ void superMarioBros::GameData::LoadPowerUpData()
     m_StarData = StarData
     {
         .restitution = starData.at("restitution").get<float>(),
-        .maxVelocity = ReadVector2f(starData, "maxVelocity")
+        .maxVelocity = ReadVector2f(starData, "maxVelocity"),
+        .horizontalSpeed = starData.at("horizontalSpeed").get<float>(),
+        .bounceSpeed = starData.at("bounceSpeed").get<float>()
     };
 
     const JSONLoader::json fireBallData = LoadDataFile("fireBall.json");

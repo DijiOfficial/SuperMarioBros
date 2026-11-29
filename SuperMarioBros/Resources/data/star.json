@@ -1,4 +1,6 @@
 {
-    "restitution": 1.5,
-    "maxVelocity": [600.0, 800.0]
+    "restitution": 0.0,
+    "maxVelocity": [600.0, 800.0],
+    "horizontalSpeed": 300.0,
+    "bounceSpeed": 800.0
 }

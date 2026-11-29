@@ -121,6 +121,8 @@ namespace superMarioBros
     {
         float restitution{};
         sf::Vector2f maxVelocity{};
+        float horizontalSpeed{};
+        float bounceSpeed{};
     };
 
     struct FireBallData

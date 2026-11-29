@@ -13,22 +13,28 @@ void superMarioBros::StarPower::Init()
     m_ColliderCompPtr->SetAffectedByGravity(false);
 }
 
-void superMarioBros::StarPower::OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo& hitInfo)
+void superMarioBros::StarPower::OnHitEvent(const diji::Collider*, const diji::CollisionInfo& hitInfo)
 {
-    if (other->GetTag() == "ground")
-    {
-        const auto& velocity = m_ColliderCompPtr->GetVelocity() * 1.2f;
-        if (diji::Helpers::isZero(hitInfo.normal.y))
-            m_ColliderCompPtr->SetVelocity(sf::Vector2f{ velocity.x * hitInfo.normal.x, velocity.y });
-        else
-            m_ColliderCompPtr->SetVelocity(sf::Vector2f{ velocity.x, velocity.y * hitInfo.normal.y });
-    }
+    const sf::Vector2f velocity = m_ColliderCompPtr->GetVelocity();
 
-    BasePowerUp::OnTriggerEnter(other, hitInfo);
+    if (hitInfo.normal.y < -0.5f)
+        m_ColliderCompPtr->SetVelocity(sf::Vector2f{ velocity.x, -GameData::GetInstance().GetStarData().bounceSpeed });
+    else if (hitInfo.normal.y > 0.5f)
+        m_ColliderCompPtr->SetVelocity(sf::Vector2f{ velocity.x, std::abs(velocity.y) });
+    else
+        m_Speed = std::abs(m_Speed) * hitInfo.normal.x;
 }
 
 void superMarioBros::StarPower::OnAnimationComplete()
 {
+    const StarData& starData = GameData::GetInstance().GetStarData();
+
+    m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Block);
+    m_ColliderCompPtr->SetGenerateHitEvents(true);
     m_ColliderCompPtr->SetAffectedByGravity(true);
-    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 300.0f, -800.0f });
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ starData.horizontalSpeed, -starData.bounceSpeed });
+
+    m_Speed = starData.horizontalSpeed;
+    m_CanMove = true;
+    m_Paused = false;
 }
