@@ -27,11 +27,11 @@ void superMarioBros::PiranhaPlant::Start()
 void superMarioBros::PiranhaPlant::Update()
 {
     if (m_Paused) return;
-    if (!m_CanAttack) return;
+    if (m_CanAttack == false) return;
 
-    constexpr float triggerDistance = 100.f * 100.f;
+    const float triggerDistance = GameData::GetInstance().GetPiranhaPlantData().triggerDistance;
     const float distance = m_TransformCompPtr->GetWorldPosition().x - m_PlayerTransformCompPtr->GetWorldPosition().x;
-    if (distance * distance <= triggerDistance) return;
+    if (distance * distance <= triggerDistance * triggerDistance) return;
     
     m_TimelinePtr->PlayFromStart();
     m_CanAttack = false;
@@ -59,7 +59,7 @@ void superMarioBros::PiranhaPlant::Kill(const bool, const bool addPoints)
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_kick.wav", false);
     m_Paused = true;
 
-    if (!addPoints) return;
+    if (addPoints == false) return;
     GameManager::SpawnPointsText(m_TransformCompPtr->GetWorldPosition(), "200");
     GameManager::GetInstance().OnScoreAddedEvent.Broadcast(200);
 
@@ -71,7 +71,14 @@ void superMarioBros::PiranhaPlant::CreateTimeLine()
     m_TimelinePtr = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
 
     auto &track = m_TimelinePtr->AddFloatTrack("MoveVertically");
-    track.keys = { { .time= 0.f, .value= 0.f }, { .time= 0.9f, .value= -80.f }, { .time= 1.9f, .value= -80.f }, { .time= 2.8f, .value= 0.f }, };
+    const PiranhaPlantData& piranhaPlantData = GameData::GetInstance().GetPiranhaPlantData();
+    track.keys =
+    {
+        { .time= 0.0f, .value= 0.0f },
+        { .time= piranhaPlantData.riseEndTime, .value= -piranhaPlantData.riseHeight },
+        { .time= piranhaPlantData.lowerStartTime, .value= -piranhaPlantData.riseHeight },
+        { .time= piranhaPlantData.lowerEndTime, .value= 0.0f },
+    };
 
     const sf::Vector2f originalPos = m_TransformCompPtr->GetWorldPosition();
     const auto transformPtr = m_TransformCompPtr;
@@ -83,7 +90,7 @@ void superMarioBros::PiranhaPlant::CreateTimeLine()
     auto& [eventName, eventKeysVec] = m_TimelinePtr->AddEventTrack("OnAnimationEnd");
     eventKeysVec =
     {
-        { .time= 2.8f, .callback= [&]()
+        { .time= piranhaPlantData.lowerEndTime, .callback= [&]()
             {
                 if (m_IsEventTriggered) return;
                 m_IsEventTriggered = true;
@@ -91,7 +98,7 @@ void superMarioBros::PiranhaPlant::CreateTimeLine()
                 m_TimerHandle = diji::TimerManager::GetInstance().SetTimer(this, [&]()
                 {
                     m_CanAttack = true;
-                }, 1.f, false);
+                }, GameData::GetInstance().GetPiranhaPlantData().attackCooldown, false);
                 m_TimelinePtr->Stop();
             }
         }

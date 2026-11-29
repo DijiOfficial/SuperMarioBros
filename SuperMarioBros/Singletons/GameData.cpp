@@ -1,0 +1,227 @@
+#include "GameData.h"
+
+#include "Engine/Singleton/JSONLoader.h"
+
+#include <cstdint>
+
+namespace
+{
+    JSONLoader::json LoadDataFile(const std::string& fileName)
+    {
+        return JSONLoader::Load(superMarioBros::DATA_PATH + fileName);
+    }
+
+    sf::Vector2f ReadVector2f(const JSONLoader::json& data, const std::string& key)
+    {
+        const JSONLoader::json& values = data.at(key);
+        return sf::Vector2f{ values.at(0).get<float>(), values.at(1).get<float>() };
+    }
+
+    sf::Color ReadColor(const JSONLoader::json& data, const std::string& key)
+    {
+        const JSONLoader::json& values = data.at(key);
+        return sf::Color{ values.at(0).get<std::uint8_t>(), values.at(1).get<std::uint8_t>(), values.at(2).get<std::uint8_t>() };
+    }
+}
+
+void superMarioBros::GameData::Load()
+{
+    LoadWorldData();
+    LoadPlayerData();
+    LoadEnemyData();
+    LoadPowerUpData();
+    LoadBlockData();
+    LoadHudData();
+    LoadEditorData();
+}
+
+void superMarioBros::GameData::LoadWorldData()
+{
+    const JSONLoader::json data = LoadDataFile("world.json");
+
+    m_WorldData = WorldData
+    {
+        .tileSize = data.at("tileSize").get<float>(),
+        .maxLevelHeight = data.at("maxLevelHeight").get<int>(),
+        .nesPixelsPerTile = data.at("nesPixelsPerTile").get<float>(),
+        .arenaSize = ReadVector2f(data, "arenaSize"),
+        .arenaTopOffset = data.at("arenaTopOffset").get<float>(),
+        .groundMergeStopTiles = data.at("groundMergeStopTiles").get<std::string>(),
+        .gravity = ReadVector2f(data, "gravity"),
+        .skyColor = ReadColor(data, "skyColor"),
+        .bonusAreaColumnOffset = data.at("bonusAreaColumnOffset").get<int>(),
+        .enemyActivationDistance = data.at("enemyActivationDistance").get<int>(),
+        .firstPlayerMilestone = data.at("firstPlayerMilestone").get<int>(),
+        .backgroundScale = data.at("backgroundScale").get<float>(),
+        .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea")
+    };
+
+    m_WorldData.nesPixelSize = m_WorldData.tileSize / m_WorldData.nesPixelsPerTile;
+
+    const float arenaTop = -(m_WorldData.tileSize * static_cast<float>(m_WorldData.maxLevelHeight) * 0.5f + m_WorldData.arenaTopOffset);
+    m_WorldData.arenaBounds = sf::FloatRect{ sf::Vector2f{ 0.0f, arenaTop }, m_WorldData.arenaSize };
+}
+
+void superMarioBros::GameData::LoadPlayerData()
+{
+    const JSONLoader::json data = LoadDataFile("player.json");
+
+    m_PlayerData = PlayerData
+    {
+        .spriteFrameTime = data.at("spriteFrameTime").get<float>(),
+        .spriteScale = data.at("spriteScale").get<float>(),
+        .width = data.at("width").get<float>(),
+        .mass = data.at("mass").get<float>(),
+        .staticFriction = data.at("staticFriction").get<float>(),
+        .kineticFriction = data.at("kineticFriction").get<float>(),
+        .colliderMaxVelocity = ReadVector2f(data, "colliderMaxVelocity"),
+        .baseMaxVelocity = ReadVector2f(data, "baseMaxVelocity"),
+        .sprintMaxVelocity = ReadVector2f(data, "sprintMaxVelocity"),
+        .baseAcceleration = data.at("baseAcceleration").get<float>(),
+        .sprintAcceleration = data.at("sprintAcceleration").get<float>(),
+        .jumpForce = data.at("jumpForce").get<float>(),
+        .maxJumpTime = data.at("maxJumpTime").get<float>(),
+        .minJumpTime = data.at("minJumpTime").get<float>(),
+        .sprintDecelerationTime = data.at("sprintDecelerationTime").get<float>(),
+        .fireballCooldown = data.at("fireballCooldown").get<float>(),
+        .ceilingPushSpeed = data.at("ceilingPushSpeed").get<float>(),
+        .stompThreshold = data.at("stompThreshold").get<float>(),
+        .stompRayOffset = data.at("stompRayOffset").get<float>(),
+        .deathBumpStrength = data.at("deathBumpStrength").get<float>(),
+        .pipeTransitionDuration = data.at("pipeTransitionDuration").get<float>(),
+        .pipeBlackScreenDuration = data.at("pipeBlackScreenDuration").get<float>(),
+        .pipeTravelDistanceMultiplier = data.at("pipeTravelDistanceMultiplier").get<float>(),
+        .starFlashSpeed = data.at("starFlashSpeed").get<float>(),
+        .flagSlideTimePerUnit = data.at("flagSlideTimePerUnit").get<float>(),
+        .flagPoints = data.at("flagPoints").get<std::vector<int>>(),
+        .debugRandomImpulse = data.at("debugRandomImpulse").get<float>()
+    };
+}
+
+void superMarioBros::GameData::LoadEnemyData()
+{
+    const JSONLoader::json enemyData = LoadDataFile("enemy.json");
+    m_EnemyData = EnemyData
+    {
+        .baseSpeed = enemyData.at("baseSpeed").get<float>(),
+        .maxHitboxHeight = enemyData.at("maxHitboxHeight").get<float>()
+    };
+
+    const JSONLoader::json goombaData = LoadDataFile("goomba.json");
+    m_GoombaData = GoombaData
+    {
+        .hitbox = ReadVector2f(goombaData, "hitbox"),
+        .mass = goombaData.at("mass").get<float>(),
+        .staticFriction = goombaData.at("staticFriction").get<float>(),
+        .kineticFriction = goombaData.at("kineticFriction").get<float>(),
+        .maxVelocity = ReadVector2f(goombaData, "maxVelocity"),
+        .bumpImpulse = ReadVector2f(goombaData, "bumpImpulse"),
+        .stompDespawnTime = goombaData.at("stompDespawnTime").get<float>()
+    };
+
+    const JSONLoader::json koopaData = LoadDataFile("koopa.json");
+    m_KoopaData = KoopaData
+    {
+        .hitbox = ReadVector2f(koopaData, "hitbox"),
+        .mass = koopaData.at("mass").get<float>(),
+        .staticFriction = koopaData.at("staticFriction").get<float>(),
+        .kineticFriction = koopaData.at("kineticFriction").get<float>(),
+        .maxVelocity = ReadVector2f(koopaData, "maxVelocity"),
+        .shellSpeed = koopaData.at("shellSpeed").get<float>(),
+        .baseComboIndex = koopaData.at("baseComboIndex").get<int>(),
+        .killImpulse = ReadVector2f(koopaData, "killImpulse"),
+        .shellWakeUpDelay = koopaData.at("shellWakeUpDelay").get<float>(),
+        .shellWakeUpDuration = koopaData.at("shellWakeUpDuration").get<float>()
+    };
+
+    const JSONLoader::json piranhaPlantData = LoadDataFile("piranhaPlant.json");
+    m_PiranhaPlantData = PiranhaPlantData
+    {
+        .hitbox = ReadVector2f(piranhaPlantData, "hitbox"),
+        .heightScale = piranhaPlantData.at("heightScale").get<float>(),
+        .triggerDistance = piranhaPlantData.at("triggerDistance").get<float>(),
+        .riseHeight = piranhaPlantData.at("riseHeight").get<float>(),
+        .riseEndTime = piranhaPlantData.at("riseEndTime").get<float>(),
+        .lowerStartTime = piranhaPlantData.at("lowerStartTime").get<float>(),
+        .lowerEndTime = piranhaPlantData.at("lowerEndTime").get<float>(),
+        .attackCooldown = piranhaPlantData.at("attackCooldown").get<float>()
+    };
+}
+
+void superMarioBros::GameData::LoadPowerUpData()
+{
+    const JSONLoader::json powerUpData = LoadDataFile("powerUp.json");
+    m_PowerUpData = PowerUpData
+    {
+        .walkSpeed = powerUpData.at("walkSpeed").get<float>(),
+        .pointsTextOffset = powerUpData.at("pointsTextOffset").get<float>()
+    };
+
+    const JSONLoader::json mushroomData = LoadDataFile("mushroom.json");
+    m_MushroomData = MushroomData
+    {
+        .bumpImpulse = ReadVector2f(mushroomData, "bumpImpulse"),
+        .mass = mushroomData.at("mass").get<float>(),
+        .staticFriction = mushroomData.at("staticFriction").get<float>()
+    };
+
+    const JSONLoader::json starData = LoadDataFile("star.json");
+    m_StarData = StarData
+    {
+        .restitution = starData.at("restitution").get<float>(),
+        .maxVelocity = ReadVector2f(starData, "maxVelocity")
+    };
+
+    const JSONLoader::json fireBallData = LoadDataFile("fireBall.json");
+    m_FireBallData = FireBallData
+    {
+        .launchImpulse = ReadVector2f(fireBallData, "launchImpulse"),
+        .restitution = fireBallData.at("restitution").get<float>(),
+        .mass = fireBallData.at("mass").get<float>(),
+        .maxVelocity = ReadVector2f(fireBallData, "maxVelocity")
+    };
+}
+
+void superMarioBros::GameData::LoadBlockData()
+{
+    const JSONLoader::json data = LoadDataFile("block.json");
+
+    m_BlockData = BlockData
+    {
+        .multiCoinCount = data.at("multiCoinCount").get<int>(),
+        .debrisOffset = data.at("debrisOffset").get<float>(),
+        .bumpAreaHalfWidth = data.at("bumpAreaHalfWidth").get<float>(),
+        .bumpAreaHeight = data.at("bumpAreaHeight").get<float>()
+    };
+}
+
+void superMarioBros::GameData::LoadHudData()
+{
+    const JSONLoader::json data = LoadDataFile("hud.json");
+
+    m_HudData = HudData
+    {
+        .pointsRiseSpeed = data.at("pointsRiseSpeed").get<float>(),
+        .timerTickTime = data.at("timerTickTime").get<float>()
+    };
+}
+
+void superMarioBros::GameData::LoadEditorData()
+{
+    const JSONLoader::json data = LoadDataFile("editor.json");
+
+    m_EditorData = EditorData
+    {
+        .loadMenuItemSpacing = data.at("loadMenuItemSpacing").get<int>(),
+        .loadMenuInitialSpacing = data.at("loadMenuInitialSpacing").get<int>(),
+        .menuSelectorSpacing = data.at("menuSelectorSpacing").get<int>(),
+        .errorMessageDuration = data.at("errorMessageDuration").get<float>(),
+        .saveMenuItemSpacing = data.at("saveMenuItemSpacing").get<float>(),
+        .keyboardKeySize = ReadVector2f(data, "keyboardKeySize"),
+        .keyboardKeySpacing = ReadVector2f(data, "keyboardKeySpacing"),
+        .keyboardStartPosition = ReadVector2f(data, "keyboardStartPosition"),
+        .markerRenderLayer = data.at("markerRenderLayer").get<int>(),
+        .selectorInitialMoveDelay = data.at("selectorInitialMoveDelay").get<float>(),
+        .selectorRepeatMoveDelay = data.at("selectorRepeatMoveDelay").get<float>()
+    };
+}

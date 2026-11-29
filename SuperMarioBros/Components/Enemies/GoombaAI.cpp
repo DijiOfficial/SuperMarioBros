@@ -25,9 +25,9 @@ void superMarioBros::GoombaAI::HandleStomp(const diji::Collider* other, const st
     m_SpriteRenderComponent->SetCurrentAnimationFrame(0);
     m_SpriteRenderComponent->UpdateFrame();
 
-    Destroy(0.65f);
+    Destroy(GameData::GetInstance().GetGoombaData().stompDespawnTime);
 
-    m_Speed = 0.f;
+    m_Speed = 0.0f;
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_Speed, m_ColliderCompPtr->GetVelocity().y });
     SpawnPointsText(score);
 }
@@ -36,12 +36,12 @@ void superMarioBros::GoombaAI::OnHitEvent(const diji::Collider* other, const dij
 {
     if (m_Paused) return;
     if (other->GetTag() == "fireBall")
-        return HandleBumpedBehavior(hitInfo.normal.x < 0.f);
+        return HandleBumpedBehavior(hitInfo.normal.x < 0.0f);
 
     if (diji::Helpers::isZero(hitInfo.normal.x))
         return;
 
-    m_Speed = (hitInfo.normal.x < 0.f) ? -std::abs(m_Speed) : std::abs(m_Speed);
+    m_Speed = (hitInfo.normal.x < 0.0f) ? -std::abs(m_Speed) : std::abs(m_Speed);
 }
 
 void superMarioBros::GoombaAI::HandleBumpedBehavior(const bool isBumpingLeft, const bool addPoints)
@@ -51,15 +51,16 @@ void superMarioBros::GoombaAI::HandleBumpedBehavior(const bool isBumpingLeft, co
     
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_kick.wav", false);
 
-    m_TransformCompPtr->SetWorldRotation(sf::degrees(180.f));
+    m_TransformCompPtr->SetWorldRotation(sf::degrees(180.0f));
     GetOwner()->GetComponent<diji::SpriteRenderComponent>()->Pause();
     
-    const sf::Vector2f impulse = isBumpingLeft ? sf::Vector2f{-100.f, -800.f} : sf::Vector2f{100.f, -800.f};
+    const GoombaData& goombaData = GameData::GetInstance().GetGoombaData();
+    const sf::Vector2f impulse = isBumpingLeft ? sf::Vector2f{ -goombaData.bumpImpulse.x, goombaData.bumpImpulse.y } : goombaData.bumpImpulse;
     m_ColliderCompPtr->ApplyImpulse(impulse);
     m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Ignore);
     m_Paused = true;
 
-    if (!addPoints) return;
+    if (addPoints == false) return;
     GameManager::SpawnPointsText(m_TransformCompPtr->GetWorldPosition(), "100");
     GameManager::GetInstance().OnScoreAddedEvent.Broadcast(100);
 }

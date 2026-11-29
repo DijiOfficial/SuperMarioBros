@@ -2,6 +2,7 @@
 #include <memory>
 
 #include "Engine/Components/Component.h"
+#include "../../../Singletons/GameData.h"
 
 namespace onScreenKeyboard
 {
@@ -42,13 +43,7 @@ namespace onScreenKeyboard
         using KeyGrid = std::vector<std::vector<OnScreenKey*>>;
         KeyGrid m_KeyboardGrid;// not needed?
 
-        const float KEY_WIDTH   = 64.f;
-        const float KEY_HEIGHT  = 64.f;
-
-        const float HORIZONTAL_SPACING = 8.f;
-        const float VERTICAL_SPACING   = 8.f;
-
-        const sf::Vector2f START_POSITION = { 0.f, 100.f };
+        const superMarioBros::EditorData& m_EditorData = superMarioBros::GameData::GetInstance().GetEditorData();
         
         enum : char
         {

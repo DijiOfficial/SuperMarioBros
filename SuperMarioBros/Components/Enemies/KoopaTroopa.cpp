@@ -47,9 +47,9 @@ void superMarioBros::KoopaTroopa::OnHitEvent(const diji::Collider* other, const 
     if (diji::Helpers::isZero(hitInfo.normal.x))
         return;
 
-    m_Speed = (hitInfo.normal.x < 0.f) ? -std::abs(m_Speed) : std::abs(m_Speed);
+    m_Speed = (hitInfo.normal.x < 0.0f) ? -std::abs(m_Speed) : std::abs(m_Speed);
 
-    m_SpriteRenderCompPtr->SetScale(std::signbit(m_Speed) ? -1.f : 1.f);
+    m_SpriteRenderCompPtr->SetScale(std::signbit(m_Speed) ? -1.0f : 1.0f);
     m_SpriteRenderCompPtr->InvertSprite();
 }
 
@@ -80,10 +80,10 @@ void superMarioBros::KoopaTroopa::OnTriggerEnter(const diji::Collider* other, co
 
 void superMarioBros::KoopaTroopa::HandleBumpedBehavior(const bool, const bool)
 {
-    // m_TransformCompPtr->SetRotation(180.f);
+    // m_TransformCompPtr->SetRotation(180.0f);
     // GetOwner()->GetComponent<diji::SpriteRenderComponent>()->Pause();
     //
-    // const sf::Vector2f impulse = isBumpingLeft ? sf::Vector2f{-300.f, -1200.f} : sf::Vector2f{300.f, -1200.f};
+    // const sf::Vector2f impulse = isBumpingLeft ? sf::Vector2f{-300.0f, -1200.0f} : sf::Vector2f{300.0f, -1200.0f};
     // m_ColliderCompPtr->ApplyImpulse(impulse);
     // m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
     // m_Paused = true;
@@ -101,7 +101,7 @@ void superMarioBros::KoopaTroopa::Kill(const bool isBumpingLeft, const bool)
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_kick.wav", false);
     
     diji::TimerManager::GetInstance().ClearTimer(m_TimerHandle);
-    m_TransformCompPtr->SetWorldRotation(sf::degrees(180.f));
+    m_TransformCompPtr->SetWorldRotation(sf::degrees(180.0f));
     m_SpriteRenderCompPtr->SetStartingFrame(4, 0);
     m_SpriteRenderCompPtr->SetTotalAnimationFrames(0);
     m_SpriteRenderCompPtr->SetFrameDuration(0.1f);
@@ -112,7 +112,7 @@ void superMarioBros::KoopaTroopa::Kill(const bool isBumpingLeft, const bool)
 
     m_ColliderCompPtr->SetIsMoveable(true);
     m_ColliderCompPtr->ClearAllOverlappedCollider();
-    const sf::Vector2f impulse = isBumpingLeft ? sf::Vector2f{-300.f, -1200.f} : sf::Vector2f{300.f, -1200.f};
+    const sf::Vector2f impulse = isBumpingLeft ? sf::Vector2f{ -m_KoopaData.killImpulse.x, m_KoopaData.killImpulse.y } : m_KoopaData.killImpulse;
     m_ColliderCompPtr->ApplyImpulse(impulse);
     m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Ignore);
     m_Paused = true;
@@ -125,7 +125,7 @@ void superMarioBros::KoopaTroopa::Kill(const bool isBumpingLeft, const bool)
 
 void superMarioBros::KoopaTroopa::Shove(const bool isShovingLeft)
 {
-    m_Speed = isShovingLeft ? -m_ShellSpeed : m_ShellSpeed;
+    m_Speed = isShovingLeft ? -m_KoopaData.shellSpeed : m_KoopaData.shellSpeed;
     m_Paused = false;
 }
 
@@ -174,13 +174,13 @@ void superMarioBros::KoopaTroopa::SetRespawnTimer()
             m_SpriteRenderCompPtr->UpdateFrame();
 
             // can load direction here
-            m_Speed = BASE_SPEED;
-            m_SpriteRenderCompPtr->SetScale(std::signbit(m_Speed) ? -1.f : 1.f);
+            m_Speed = m_EnemyData.baseSpeed;
+            m_SpriteRenderCompPtr->SetScale(std::signbit(m_Speed) ? -1.0f : 1.0f);
             m_SpriteRenderCompPtr->InvertSprite();
             m_Paused = false;
-        }, 1.5f, false);
+        }, m_KoopaData.shellWakeUpDuration, false);
         
-    }, 4.f, false);
+    }, m_KoopaData.shellWakeUpDelay, false);
 }
 
 void superMarioBros::KoopaTroopa::SetShellAppearance() const
@@ -198,7 +198,7 @@ void superMarioBros::KoopaTroopa::HandleStomp()
 {
     SetRespawnTimer();
     
-    m_CurrentComboIndex = BASE_COMBO_INDEX;
+    m_CurrentComboIndex = m_KoopaData.baseComboIndex;
     m_ColliderCompPtr->OverlapCollider(m_EnemyColliderCompPtr);
     m_ColliderCompPtr->SetIsMoveable(false);
     m_ColliderCompPtr->SetStatic(true);
@@ -206,18 +206,18 @@ void superMarioBros::KoopaTroopa::HandleStomp()
     
     SetShellAppearance();
 
-    m_Speed = 0.f;
+    m_Speed = 0.0f;
 }
 
 void superMarioBros::KoopaTroopa::HandleStopBumpMovement()
 {
     SetRespawnTimer();
     m_ColliderCompPtr->ClearAllOverlappedCollider();
-    m_CurrentComboIndex = BASE_COMBO_INDEX;
+    m_CurrentComboIndex = m_KoopaData.baseComboIndex;
     
     m_ColliderCompPtr->OverlapCollider(m_EnemyColliderCompPtr);
     m_ColliderCompPtr->SetIsMoveable(false);
     m_ColliderCompPtr->SetStatic(true);
     m_KoopaTroopaState = KoopaTroopaState::Stomped;
-    m_Speed = 0.f;
+    m_Speed = 0.0f;
 }

@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 #include "Engine/Singleton/TimeSingleton.h"
+#include "../../../Singletons/GameData.h"
 
 namespace diji
 {
@@ -32,6 +33,6 @@ namespace superMarioBros
         bool m_Paused = false;
 
         float m_Timer = 0;
-        float m_TickTime = 0.4f;
+        float m_TickTime = GameData::GetInstance().GetHudData().timerTickTime;
     };
 }

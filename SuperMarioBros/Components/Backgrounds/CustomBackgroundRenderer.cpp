@@ -1,4 +1,5 @@
 ﻿#include "CustomBackgroundRenderer.h"
+#include "../../Singletons/GameData.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/Renderer.h"
@@ -6,7 +7,7 @@
 
 void superMarioBros::CustomBackgroundRenderer::Init()
 {
-    constexpr float scale = 3.1f;
+    const float scale = GameData::GetInstance().GetWorldData().backgroundScale;
     m_OwnerPtr = GetOwner();
     m_OwnerPtr->SetObjectScale2D(sf::Vector2f{ scale, scale });
 

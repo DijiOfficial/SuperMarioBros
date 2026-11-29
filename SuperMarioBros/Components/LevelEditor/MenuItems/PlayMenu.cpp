@@ -42,5 +42,5 @@ void superMarioBros::PlayMenu::ShowError(const std::string& message)
     m_ErrorTimerHandle = diji::TimerManager::GetInstance().SetTimer(this, [this]()
     {
         m_ErrorText->SetActive(false);
-    }, ERROR_MESSAGE_DURATION);
+    }, m_EditorData.errorMessageDuration);
 }

@@ -14,9 +14,8 @@
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
 
-superMarioBros::PlayerInputManager::PlayerInputManager(diji::GameObject* ownerPtr, const float jumpTime)
+superMarioBros::PlayerInputManager::PlayerInputManager(diji::GameObject* ownerPtr)
     : Component{ ownerPtr }
-    , m_MaxJumpTime{ jumpTime }
 {
 }
 
@@ -27,7 +26,7 @@ void superMarioBros::PlayerInputManager::Init()
     m_ColliderCompPtr = GetOwner()->GetComponent<diji::Collider>();
     m_TransformCompPtr = GetOwner()->GetRootComponent();
     
-    m_ColliderCompPtr->SetMaxVelocity(m_BaseMaxVelocity);
+    m_ColliderCompPtr->SetMaxVelocity(m_PlayerData.baseMaxVelocity);
 }
 
 void superMarioBros::PlayerInputManager::Update()
@@ -52,15 +51,15 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
     }
 
     if (m_IsPushedOutOfCeiling)
-        m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_CeilingPushDirection * CEILING_PUSH_SPEED, m_ColliderCompPtr->GetVelocity().y });
+        m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_CeilingPushDirection * m_PlayerData.ceilingPushSpeed, m_ColliderCompPtr->GetVelocity().y });
 
-    const float multiplier = 1 + (std::abs(m_CurrSpeed.x) / m_SprintMaxVelocity.x) * 0.25f;
+    const float multiplier = 1 + (std::abs(m_CurrSpeed.x) / m_PlayerData.sprintMaxVelocity.x) * 0.25f;
     if (m_IsJumping)
     {
         m_JumpTime += diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
 
-        if (m_JumpTime < m_MaxJumpTime)
-            m_ColliderCompPtr->ApplyForce({ 0.0f, -m_JumpForce * 1.5f * multiplier });
+        if (m_JumpTime < m_PlayerData.maxJumpTime)
+            m_ColliderCompPtr->ApplyForce({ 0.0f, -m_PlayerData.jumpForce * 1.5f * multiplier });
     }
 }
 
@@ -94,7 +93,7 @@ void superMarioBros::PlayerInputManager::LateUpdate()
                 }
                 else
                 {
-                    if (std::abs(m_CurrSpeed.x) > m_BaseMaxVelocity.x)
+                    if (std::abs(m_CurrSpeed.x) > m_PlayerData.baseMaxVelocity.x)
                     {                               
                         if (currentState != PlayerStates::PlayerState::Running)
                             m_PlayerCharacterCompPtr->ChangeState<RunningState>();
@@ -143,7 +142,7 @@ void superMarioBros::PlayerInputManager::LateUpdate()
                     }
                     else
                     {
-                        if (std::abs(m_CurrSpeed.x) > m_BaseMaxVelocity.x)
+                        if (std::abs(m_CurrSpeed.x) > m_PlayerData.baseMaxVelocity.x)
                         {                               
                             if (currentState != PlayerStates::PlayerState::BigRunning)
                                 m_PlayerCharacterCompPtr->ChangeState<FireRunningState>();
@@ -189,7 +188,7 @@ void superMarioBros::PlayerInputManager::LateUpdate()
                     }
                     else
                     {
-                        if (std::abs(m_CurrSpeed.x) > m_BaseMaxVelocity.x)
+                        if (std::abs(m_CurrSpeed.x) > m_PlayerData.baseMaxVelocity.x)
                         {                               
                             if (currentState != PlayerStates::PlayerState::BigRunning)
                                 m_PlayerCharacterCompPtr->ChangeState<BigRunningState>();
@@ -243,11 +242,11 @@ void superMarioBros::PlayerInputManager::Jump()
     if (m_IsPushedOutOfCeiling) return;
 
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
-    m_ColliderCompPtr->ApplyImpulse({ 0.0f, -m_JumpForce * 0.9f});
+    m_ColliderCompPtr->ApplyImpulse({ 0.0f, -m_PlayerData.jumpForce * 0.9f});
     m_IsOnGround = false;
     m_IsJumping = true;
     m_CanJump = false;
-    m_MinJumpTime = m_MaxJumpTime * 0.15f;
+    m_MinJumpTime = m_PlayerData.maxJumpTime * 0.15f;
     
     const std::string sound = m_PlayerCharacterCompPtr->IsSmallMario() ? "sound/smb_jump-small.wav" : "sound/smb_jump-super.wav";
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(sound, false);
@@ -264,8 +263,8 @@ void superMarioBros::PlayerInputManager::Sprint()
 {
     if (m_IsOnGround == false || m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
     
-    m_Acceleration = m_SprintAcceleration;
-    m_ColliderCompPtr->SetMaxVelocity(m_SprintMaxVelocity);
+    m_Acceleration = m_PlayerData.sprintAcceleration;
+    m_ColliderCompPtr->SetMaxVelocity(m_PlayerData.sprintMaxVelocity);
     m_StoppedSprinting = false;
 }
 
@@ -273,9 +272,9 @@ void superMarioBros::PlayerInputManager::StopSprint()
 {
     if (m_PlayerCharacterCompPtr->IsDead()) return;
     
-    m_Acceleration = m_BaseAcceleration;
+    m_Acceleration = m_PlayerData.baseAcceleration;
     m_StoppedSprinting = true;
-    m_SprintDecelerationTimer = 1.0f;
+    m_SprintDecelerationTimer = m_PlayerData.sprintDecelerationTime;
 }
 
 void superMarioBros::PlayerInputManager::Attack()
@@ -305,7 +304,7 @@ void superMarioBros::PlayerInputManager::Attack()
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
     {
         m_CanAttack = true;
-    }, m_AttackFireballCooldownTimer, false);
+    }, m_PlayerData.fireballCooldown, false);
 
     GameManager::GetInstance().FireballAdded();
     m_CanAttack = false;
@@ -390,10 +389,10 @@ float superMarioBros::PlayerInputManager::FindCeilingPushDirection() const
 void superMarioBros::PlayerInputManager::Bump()
 {
     m_IsJumping = false;
-    m_JumpTime = m_MaxJumpTime;
+    m_JumpTime = m_PlayerData.maxJumpTime;
     m_MinJumpTime = 0.0f;
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
-    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 0, m_JumpForce * 0.10f });
+    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 0, m_PlayerData.jumpForce * 0.10f });
 }
 
 void superMarioBros::PlayerInputManager::DecelerateAfterSprint()
@@ -401,11 +400,10 @@ void superMarioBros::PlayerInputManager::DecelerateAfterSprint()
     if (m_SprintDecelerationTimer > 0.0f)
     {
         // Calculate interpolation factor (alpha) from 0 to 1
-        constexpr float maxDecelTime = 1.0f;
-        const float t = diji::Helpers::clamp01(m_SprintDecelerationTimer / maxDecelTime);
+        const float t = diji::Helpers::clamp01(m_SprintDecelerationTimer / m_PlayerData.sprintDecelerationTime);
 
         // Interpolate from sprint to base velocity
-        const sf::Vector2f newVel = diji::Helpers::lerp(m_SprintMaxVelocity, m_BaseMaxVelocity, 1.0f - t);
+        const sf::Vector2f newVel = diji::Helpers::lerp(m_PlayerData.sprintMaxVelocity, m_PlayerData.baseMaxVelocity, 1.0f - t);
 
         m_ColliderCompPtr->SetMaxVelocity(newVel);
         m_SprintDecelerationTimer -= m_TimeSingletonInstance.GetDeltaTime();
@@ -413,7 +411,7 @@ void superMarioBros::PlayerInputManager::DecelerateAfterSprint()
     else
     {
         m_StoppedSprinting = false;
-        m_ColliderCompPtr->SetMaxVelocity(m_BaseMaxVelocity);
+        m_ColliderCompPtr->SetMaxVelocity(m_PlayerData.baseMaxVelocity);
     }
 }
 

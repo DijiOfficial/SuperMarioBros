@@ -53,7 +53,6 @@ namespace superMarioBros
         static constexpr sf::Vector2i START_TOOL_FRAME{ 2, 4 };
         static constexpr sf::Vector2i WARP_TOOL_FRAME{ 3, 4 };
         static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 2, 5 };
-        static constexpr int MARKER_RENDER_LAYER = 4;
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
         inline static const std::string ENEMIES_SELECTION_SHEET = "graphics/enemies_sheet_selection.png";

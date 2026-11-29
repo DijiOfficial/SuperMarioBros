@@ -1,5 +1,6 @@
 ﻿#include "BreakableBlock.h"
 #include "../Others/Debris.h"
+#include "../../../Singletons/GameData.h"
 #include "../../../Singletons/GameManager.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Core/GameObject.h"
@@ -21,9 +22,9 @@ void superMarioBros::BreakableBlock::OnAnimationStart()
     if (GameManager::GetInstance().GetCurrentPlayerState() == PlayerHealthState::Small) return;
     
     const sf::Vector2f& center = GetOwner()->GetRootComponent()->GetWorldPosition();
-    constexpr float offset = 15.f;
+    const float offset = GameData::GetInstance().GetBlockData().debrisOffset;
 
-    constexpr std::array offsets =
+    const std::array offsets =
     {
         sf::Vector2f{-offset, -offset},
         sf::Vector2f{+offset, -offset},

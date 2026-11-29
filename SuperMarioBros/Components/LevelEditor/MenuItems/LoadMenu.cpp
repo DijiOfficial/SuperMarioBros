@@ -37,7 +37,7 @@ bool superMarioBros::LoadMenu::ActivateMenu()
     m_IsChoosingWarpTarget = LevelEditorManager::GetInstance().IsWaitingForWarpTarget();
     auto& firstEntryText = m_LevelNameObjects[0]->GetComponent<diji::TextComp>()->GetText();
     firstEntryText.setString(m_IsChoosingWarpTarget ? "New Bonus Area" : "New Level");
-    m_LevelData[0].Position.x = m_LevelNameObjects[0]->GetRootComponent()->GetWorldPosition().x - firstEntryText.getGlobalBounds().size.x * 0.5f - SELECTOR_SPACING;
+    m_LevelData[0].Position.x = m_LevelNameObjects[0]->GetRootComponent()->GetWorldPosition().x - firstEntryText.getGlobalBounds().size.x * 0.5f - m_EditorData.menuSelectorSpacing;
 
     m_MenuArrow->SetObjectPosition(sf::Vector2f{ m_LevelData[m_SpecialMenuIndex].Position });
     m_MenuArrow->SetActive(true);
@@ -120,15 +120,15 @@ void superMarioBros::LoadMenu::AddNewName(const std::string& newLevelName)
 
 void superMarioBros::LoadMenu::LoadMenuItems()
 {
-    const float xPos = m_TransformCompPtr->GetWorldPosition().x + INITIAL_SPACING;
-    float yPos = m_TransformCompPtr->GetWorldPosition().y + INITIAL_SPACING;
+    const float xPos = m_TransformCompPtr->GetWorldPosition().x + m_EditorData.loadMenuInitialSpacing;
+    float yPos = m_TransformCompPtr->GetWorldPosition().y + m_EditorData.loadMenuInitialSpacing;
 
-    yPos += ITEM_SPACING;
+    yPos += m_EditorData.loadMenuItemSpacing;
     CreateMenuItem("New Level", xPos, yPos);
     
     for (const std::string& levelName : m_LevelNames)
     {
-        yPos += ITEM_SPACING;
+        yPos += m_EditorData.loadMenuItemSpacing;
         CreateMenuItem(levelName, xPos, yPos);
     }
 }
@@ -142,6 +142,6 @@ void superMarioBros::LoadMenu::CreateMenuItem(const std::string& levelName, cons
     textComp.setString(levelName);
 
     const sf::FloatRect bounds = textComp.getGlobalBounds();
-    const sf::Vector2f pos = sf::Vector2f{ levelNameObject->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - SELECTOR_SPACING, yPos };
+    const sf::Vector2f pos = sf::Vector2f{ levelNameObject->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - m_EditorData.menuSelectorSpacing, yPos };
     m_LevelData.emplace_back(LoadingLevelData{ .Position= pos, .Name= levelName });
 }

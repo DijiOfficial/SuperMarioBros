@@ -226,6 +226,7 @@
     <ClCompile Include="Input\CustomCommands.cpp" />
     <ClCompile Include="Input\LevelEditorCommands.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="Singletons\GameData.cpp" />
     <ClCompile Include="Singletons\GameManager.cpp" />
     <ClCompile Include="Singletons\LevelEditorManager.cpp" />
   </ItemGroup>
@@ -292,6 +293,7 @@
     <ClInclude Include="Interfaces\IPlayerBumpable.h" />
     <ClInclude Include="Interfaces\IPowerUp.h" />
     <ClInclude Include="Interfaces\IShoveable.h" />
+    <ClInclude Include="Singletons\GameData.h" />
     <ClInclude Include="Singletons\GameManager.h" />
     <ClInclude Include="Singletons\LevelEditorManager.h" />
   </ItemGroup>

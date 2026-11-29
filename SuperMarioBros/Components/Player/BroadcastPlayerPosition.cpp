@@ -1,4 +1,5 @@
 ﻿#include "BroadcastPlayerPosition.h"
+#include "../../Singletons/GameData.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 
@@ -9,7 +10,7 @@ void superMarioBros::BroadcastPlayerPosition::Init()
 
 void superMarioBros::BroadcastPlayerPosition::LateUpdate()
 {
-    const int currentXMilestone = m_IsFirstUpdate ? 20 : static_cast<int>(std::floor(m_TransformCompPtr->GetWorldPosition().x / static_cast<float>(BLOCK_SIZE)));
+    const int currentXMilestone = m_IsFirstUpdate ? GameData::GetInstance().GetWorldData().firstPlayerMilestone : static_cast<int>(std::floor(m_TransformCompPtr->GetWorldPosition().x / GameData::GetInstance().GetWorldData().tileSize));
     m_IsFirstUpdate = false;
     
     if (currentXMilestone >= m_LastBroadcastedMileStone)

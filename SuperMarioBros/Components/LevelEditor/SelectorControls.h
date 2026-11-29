@@ -56,8 +56,6 @@ namespace superMarioBros
         sf::Vector2f m_ArenaBoundsHorizontal{ 25.0f, 12000.0f };
         sf::Vector2f m_ArenaBoundsVertical{ 25.0f, 625.0f };
 
-        const float INITIAL_DELAY_BEFORE_MOVE = 0.25f;
-        const float DELAY_BETWEEN_MOVE = 0.03f;
         float m_MenuYPosition = -25.0f;
         float m_MenuRenderRatio = 1.0f;
         int m_CurrentMenuIndex = 0;

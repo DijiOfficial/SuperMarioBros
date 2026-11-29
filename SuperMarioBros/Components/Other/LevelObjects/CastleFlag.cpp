@@ -2,6 +2,7 @@
 
 #include "../HUD/HudManager.h"
 #include "../../../Singletons/GameManager.h"
+#include "../../../Singletons/GameData.h"
 #include "Engine/Components/AutoDestroy.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Singleton/SceneManager.h"
@@ -29,7 +30,7 @@ void superMarioBros::CastleFlag::StartAnimation(const int fireworksToSpawn)
     const auto timeline = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
 
     auto &track = timeline->AddFloatTrack("MoveVertically");
-    track.keys = { { .time= 0.f, .value= 0.f }, { .time= 0.5f, .value= 75.f }, };
+    track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= 0.5f, .value= 75.0f }, };
     
     diji::Transform* transformPtr = GetOwner()->GetRootComponent();
     sf::Vector2f originalPos = transformPtr->GetWorldPosition();
@@ -71,8 +72,8 @@ void superMarioBros::CastleFlag::SpawnFirework()
 
     const sf::Vector2f center = GetOwner()->GetRootComponent()->GetWorldPosition();
 
-    constexpr float halfWidth = 400.0f;
-    constexpr float heightAbove = 400.0f;
+    const float halfWidth = GameData::GetInstance().GetWorldData().fireworksSpawnArea.x;
+    const float heightAbove = GameData::GetInstance().GetWorldData().fireworksSpawnArea.y;
     const float xMin = m_LastFireworkSpawnedIsOnLeftSide ? (center.x - halfWidth) : center.x;
     const float xMax = m_LastFireworkSpawnedIsOnLeftSide ? center.x : (center.x + halfWidth);
     const float randomX = diji::RandNumber::GetRandomRangeFloat(xMin, xMax);

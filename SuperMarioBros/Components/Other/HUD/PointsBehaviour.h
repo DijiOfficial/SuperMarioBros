@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
+#include "../../../Singletons/GameData.h"
 
 namespace diji
 {
@@ -31,8 +32,8 @@ namespace superMarioBros
 
     private:
         diji::Transform* m_TransformCompPtr = nullptr;
-        float m_MaxHeight = -10000.f;
-        float m_Speed = -90.f;
+        float m_MaxHeight = -10000.0f;
+        float m_Speed = GameData::GetInstance().GetHudData().pointsRiseSpeed;
         bool m_ShouldIgnoreLifetime = false;
     };
 }

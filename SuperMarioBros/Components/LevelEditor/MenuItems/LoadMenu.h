@@ -34,8 +34,6 @@ namespace superMarioBros
         std::vector<diji::GameObject*> m_LevelNameObjects;
         std::vector<LoadingLevelData> m_LevelData;
 
-        const int ITEM_SPACING = 60;
-        const int INITIAL_SPACING = 150;
         int m_SpecialMenuIndex = 0;
         bool m_IsChoosingWarpTarget = false;
 

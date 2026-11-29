@@ -2,6 +2,7 @@
 
 #include "../Components/Other/Coins/SmallCoinScript.h"
 #include "../Interfaces/IBumpable.h"
+#include "../Singletons/GameData.h"
 #include "../Singletons/GameManager.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Collision/Collider.h"
@@ -48,8 +49,8 @@ bool superMarioBros::MarioHelpers::DoesPlayerHitBottomOfBlock(const sf::Vector2f
 void superMarioBros::MarioHelpers::CheckForCollisionAboveBlock(const diji::Collider* collider)
 {
     const sf::Vector2f origin = collider->GetPosition();
-    constexpr float offset = 23.0f;
-    constexpr float height = 15.0f;
+    const float offset = GameData::GetInstance().GetBlockData().bumpAreaHalfWidth;
+    const float height = GameData::GetInstance().GetBlockData().bumpAreaHeight;
     const sf::FloatRect area{ sf::Vector2f{ origin.x - offset, origin.y - offset - height }, sf::Vector2f{ offset * 2.0f, height } };
 
     std::vector<const diji::Collider*> hits;

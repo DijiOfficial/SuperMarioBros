@@ -1,0 +1,6 @@
+{
+    "launchImpulse": [850.0, 850.0],
+    "restitution": 1.2,
+    "mass": 0.5,
+    "maxVelocity": [850.0, 600.0]
+}

@@ -5,6 +5,7 @@
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../Components/Player/PlayerCharacter.h"
 #include "../Core/GameLoader.h"
+#include "GameData.h"
 #include "../Helpers/WorldBuilder.h"
 #include "Engine/Collision/PhysicsWorld.h"
 #include "Engine/Components/Camera.h"
@@ -240,7 +241,7 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
     const auto& sceneManager = diji::SceneManager::GetInstance();
 
     auto* cameraComp = sceneManager.GetMainCamera()->GetComponent<diji::Camera>();
-    cameraComp->SetLevelBoundaries(WorldBuilder::WorldSettings::ARENA_SIZE);
+    cameraComp->SetLevelBoundaries(GameData::GetInstance().GetWorldData().arenaBounds);
 
     auto playerUPtr = std::make_unique<diji::GameObject>();
     SceneLoader::AddPlayerComponents(playerUPtr.get());
@@ -273,7 +274,7 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
 
     backgroundRendererComp->SetFollowTransform(player->GetRootComponent());
     sceneManager.GetPhysicsWorld()->EnablePhysics();
-    sceneManager.GetPhysicsWorld()->SetGravity(WorldBuilder::WorldSettings::GRAVITY);
+    sceneManager.GetPhysicsWorld()->SetGravity(GameData::GetInstance().GetWorldData().gravity);
     SceneLoader::BindPlayerCommands(player);
     SceneLoader::BindPlayTestCommands();
 }
@@ -351,15 +352,15 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
     if (x < 0)
         return -1;
 
-    if (y < 0 || y >= WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT)
+    if (y < 0 || y >= GameData::GetInstance().GetWorldData().maxLevelHeight)
         return -1;
 
     if (x >= m_LevelWidth)
     {
         const int newWidth = x + 1;
 
-        std::vector newLevel(static_cast<size_t>(newWidth) * WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT, '0');
-        for (int row = 0; row < WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT; ++row)
+        std::vector newLevel(static_cast<size_t>(newWidth) * GameData::GetInstance().GetWorldData().maxLevelHeight, '0');
+        for (int row = 0; row < GameData::GetInstance().GetWorldData().maxLevelHeight; ++row)
         {
             for (int col = 0; col < m_LevelWidth; ++col)
             {
@@ -378,10 +379,10 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
 
 char superMarioBros::LevelEditorManager::GetLevelInfoAtPos(const int x, const int y) const
 {
-    if (x < 0 || y < 0 || y >= WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT)
+    if (x < 0 || y < 0 || y >= GameData::GetInstance().GetWorldData().maxLevelHeight)
         return '0';
 
-    const int cols = static_cast<int>(m_LevelInfo.size()) / WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT;
+    const int cols = static_cast<int>(m_LevelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
 
     if (x >= cols)
         return '0';
@@ -391,10 +392,10 @@ char superMarioBros::LevelEditorManager::GetLevelInfoAtPos(const int x, const in
 
 void superMarioBros::LevelEditorManager::SaveLevelInfo(const std::string& filepath) const
 {
-    if (m_LevelInfo.size() % WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT != 0)
+    if (m_LevelInfo.size() % static_cast<size_t>(GameData::GetInstance().GetWorldData().maxLevelHeight) != 0)
         throw std::runtime_error("Level data is not divisible by 13.");
 
-    constexpr int rows = WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT;
+    const int rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
     const int cols = static_cast<int>(m_LevelInfo.size()) / rows;
     
     std::ofstream file(filepath);
@@ -424,11 +425,11 @@ void superMarioBros::LevelEditorManager::RecalculateLevelWidth()
         return;
     }
 
-    const int rowWidth = static_cast<int>(m_LevelInfo.size()) / WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT;
+    const int rowWidth = static_cast<int>(m_LevelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
 
     int maxWidth = 0;
 
-    for (int y = 0; y < WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT; ++y)
+    for (int y = 0; y < GameData::GetInstance().GetWorldData().maxLevelHeight; ++y)
     {
         const int rowStart = y * rowWidth;
         if (m_LevelInfo[rowStart + rowWidth] != '0')

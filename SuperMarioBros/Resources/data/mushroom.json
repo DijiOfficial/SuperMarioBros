@@ -1,0 +1,5 @@
+{
+    "bumpImpulse": [200.0, -800.0],
+    "mass": 0.89,
+    "staticFriction": 0.25
+}

@@ -15,6 +15,7 @@
 #include <fstream>
 
 #include "LevelEditorManager.h"
+#include "GameData.h"
 #include "../Helpers/WorldBuilder.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/TimerManager.h"
@@ -30,7 +31,7 @@ void superMarioBros::GameManager::LoadLevel()
     m_ShouldPlayTransition = false;
 
     const MapInfo& mapInfo = GetMapInfo(isTransitionLevel ? m_TransitionMapName : GetCurrentLevelEntry().map);
-    m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(mapInfo.start.value()) * WorldBuilder::WorldSettings::TILE_SIZE);
+    m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(mapInfo.start.value()) * GameData::GetInstance().GetWorldData().tileSize);
     m_LevelBackground = mapInfo.background;
     diji::TimerManager::GetInstance().DelayUntilNextTick([background = m_LevelBackground]
     {
@@ -114,7 +115,7 @@ void superMarioBros::GameManager::UnloadBonusArea()
 void superMarioBros::GameManager::BuildEditorWorld(const std::vector<char>& levelInfo)
 {
     m_LevelInfo = levelInfo;
-    m_Rows = WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT;
+    m_Rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
     m_Cols = static_cast<int>(m_LevelInfo.size()) / m_Rows;
     CreateWorld();
 }
@@ -125,7 +126,7 @@ void superMarioBros::GameManager::PrepareLevelTest(const sf::Vector2i& startCell
     m_CurrentPlayerState = PlayerHealthState::Small;
     m_LastPlayerState = PlayerHealthState::Small;
     m_TotalFireballsInLevel = 0;
-    m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(startCell) * WorldBuilder::WorldSettings::TILE_SIZE);
+    m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(startCell) * GameData::GetInstance().GetWorldData().tileSize);
 }
 
 void superMarioBros::GameManager::CreateWorld()
@@ -261,7 +262,7 @@ void superMarioBros::GameManager::ApplyBackground(const std::string& background)
         return;
     }
 
-    diji::Renderer::GetInstance().SetBackgroundColor(WorldBuilder::WorldSettings::SKY_COLOR);
+    diji::Renderer::GetInstance().SetBackgroundColor(GameData::GetInstance().GetWorldData().skyColor);
     backgroundRendererComp->SetBackgroundTexture("graphics/" + background);
     backgroundRendererComp->EnableRender();
 }
@@ -344,7 +345,7 @@ void superMarioBros::GameManager::HideCurrentArea() const
     }
 
     auto* camera = sceneManager.GetMainCamera()->GetComponent<diji::Camera>();
-    const float bonusAreaCenterX = (static_cast<float>(BONUS_AREA_COLUMN_OFFSET) + static_cast<float>(m_BonusAreaCols) * 0.5f) * WorldBuilder::WorldSettings::TILE_SIZE;
+    const float bonusAreaCenterX = (static_cast<float>(GameData::GetInstance().GetWorldData().bonusAreaColumnOffset) + static_cast<float>(m_BonusAreaCols) * 0.5f) * GameData::GetInstance().GetWorldData().tileSize;
     camera->ForceCameraPosition(sf::Vector2f{ bonusAreaCenterX, camera->GetCameraView().getCenter().y });
 
     ApplyBackground(m_BonusAreaBackground);
@@ -390,11 +391,11 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaBackground = bonusMapInfo.background;
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
 
-    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, BONUS_AREA_COLUMN_OFFSET);
-    WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, BONUS_AREA_COLUMN_OFFSET);
+    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
+    WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
     m_BonusAreaWorldGameObject->SetActive(false);
 
-    m_BonusAreaArrival = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(bonusMapInfo.arrival.value().cell, bonusMapInfo.arrival.value().exitType, BONUS_AREA_COLUMN_OFFSET), .exitType = bonusMapInfo.arrival.value().exitType };
+    m_BonusAreaArrival = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(bonusMapInfo.arrival.value().cell, bonusMapInfo.arrival.value().exitType, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset), .exitType = bonusMapInfo.arrival.value().exitType };
     m_BonusAreaReturn = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(warp.returnPoint.cell, warp.returnPoint.exitType), .exitType = warp.returnPoint.exitType };
 }
 

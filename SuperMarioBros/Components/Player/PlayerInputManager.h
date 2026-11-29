@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 #include "Engine/Singleton/TimeSingleton.h"
+#include "../../Singletons/GameData.h"
 
 namespace diji
 {
@@ -16,7 +17,7 @@ namespace superMarioBros
     class PlayerInputManager final : public diji::Component
     {
     public:
-        explicit PlayerInputManager(diji::GameObject* ownerPtr, float jumpTime);
+        explicit PlayerInputManager(diji::GameObject* ownerPtr);
         ~PlayerInputManager() noexcept override = default;
 
         void Init() override;
@@ -44,13 +45,12 @@ namespace superMarioBros
 
     private:
         const diji::TimeSingleton& m_TimeSingletonInstance = diji::TimeSingleton::GetInstance();
+        const PlayerData& m_PlayerData = GameData::GetInstance().GetPlayerData();
         diji::SpriteRenderComponent* m_SpriteRenderCompPtr = nullptr;
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         diji::Collider* m_ColliderCompPtr = nullptr;
 
-        sf::Vector2f m_BaseMaxVelocity = { 350.0f, 1000.0f }; // const?
-        sf::Vector2f m_SprintMaxVelocity = { 500.0f, 1000.0f };
         sf::Vector2f m_CurrSpeed = { 0.0f, 0.0f };
 
         enum class MovementDirection : uint8_t
@@ -71,17 +71,11 @@ namespace superMarioBros
         bool m_IsAgainstCameraEdge = false;
         bool m_IsPushedOutOfCeiling = false;
 
-        float m_JumpForce = 950.0f;
-        float m_BaseAcceleration = 1000.0f;
-        float m_Acceleration = m_BaseAcceleration;
-        float m_SprintAcceleration = 1500.0f;
+        float m_Acceleration = m_PlayerData.baseAcceleration;
         float m_JumpTime = 0.0f;
-        float m_MaxJumpTime = 0.25f;
-        float m_MinJumpTime = 0.25f;
+        float m_MinJumpTime = m_PlayerData.minJumpTime;
         float m_SprintDecelerationTimer = 0.0f;
-        float m_AttackFireballCooldownTimer = 0.1f;
         float m_CeilingPushDirection = 0.0f;
-        const float CEILING_PUSH_SPEED = 180.0f;
 
         void DecelerateAfterSprint();
         void CheckIfPlayerIsGrounded();

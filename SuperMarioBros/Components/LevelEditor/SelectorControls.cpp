@@ -4,7 +4,7 @@
 #include "MenuItems/BlockSelector.h"
 #include "MenuItems/LoadMenu.h"
 #include "MenuItems/SaveMenu.h"
-#include "../../Helpers/WorldBuilder.h"
+#include "../../Singletons/GameData.h"
 #include "../../Singletons/LevelEditorManager.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Core/GameObject.h"
@@ -63,7 +63,7 @@ void superMarioBros::SelectorControls::OnPlayTestToggled(const bool isPlayTestin
         return;
     }
 
-    constexpr float tileSize = WorldBuilder::WorldSettings::TILE_SIZE;
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
     const sf::Vector2f& exitPosition = LevelEditorManager::GetInstance().GetPlayTestExitPosition();
     const float x = std::floor(exitPosition.x / tileSize) * tileSize + tileSize * 0.5f;
     const float y = std::floor(exitPosition.y / tileSize) * tileSize + tileSize * 0.5f;
@@ -115,7 +115,7 @@ void superMarioBros::SelectorControls::Move(const sf::Vector2f& direction, const
         if (CanMove(direction) == false)
             return;
 
-        m_TransformCompPtr->AddWorldOffset(sf::Vector2f{ direction.x * WorldBuilder::WorldSettings::TILE_SIZE, direction.y * WorldBuilder::WorldSettings::TILE_SIZE });
+        m_TransformCompPtr->AddWorldOffset(sf::Vector2f{ direction.x * GameData::GetInstance().GetWorldData().tileSize, direction.y * GameData::GetInstance().GetWorldData().tileSize });
         m_SelectorRef->UpdatePreviewItems();
         m_MoveTimerHandle = diji::TimerManager::GetInstance().SetTimer(this, 
             [this, direction]()
@@ -123,10 +123,10 @@ void superMarioBros::SelectorControls::Move(const sf::Vector2f& direction, const
                 if (CanMove(direction) == false)
                     return;
 
-                m_TransformCompPtr->AddWorldOffset(sf::Vector2f{ direction.x * WorldBuilder::WorldSettings::TILE_SIZE, direction.y * WorldBuilder::WorldSettings::TILE_SIZE });
+                m_TransformCompPtr->AddWorldOffset(sf::Vector2f{ direction.x * GameData::GetInstance().GetWorldData().tileSize, direction.y * GameData::GetInstance().GetWorldData().tileSize });
                 m_SelectorRef->UpdatePreviewItems();
             },
-            DELAY_BETWEEN_MOVE, true, INITIAL_DELAY_BEFORE_MOVE
+            GameData::GetInstance().GetEditorData().selectorRepeatMoveDelay, true, GameData::GetInstance().GetEditorData().selectorInitialMoveDelay
         );
 
         return;

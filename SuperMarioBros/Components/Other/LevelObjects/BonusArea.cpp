@@ -2,7 +2,7 @@
 
 #include "../../../Input/CustomCommands.h"
 #include "../../../Singletons/GameManager.h"
-#include "../../../Helpers/WorldBuilder.h"
+#include "../../../Singletons/GameData.h"
 #include "../../Player/PlayerInputManager.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
@@ -78,7 +78,7 @@ bool superMarioBros::BonusArea::IsPlayerAlignedWithPipe() const
         return playerBottom > pipeCenter.y && m_PlayerColliderPtr->GetOwner()->GetComponent<PlayerInputManager>()->IsOnGround();
     }
 
-    constexpr float maxEntryOffset = WorldBuilder::WorldSettings::TILE_SIZE * 0.4f;
+    const float maxEntryOffset = GameData::GetInstance().GetWorldData().tileSize * 0.4f;
 
     return std::abs(m_PlayerColliderPtr->GetPosition().x - pipeCenter.x) <= maxEntryOffset;
 }

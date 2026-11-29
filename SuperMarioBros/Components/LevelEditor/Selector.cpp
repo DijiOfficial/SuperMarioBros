@@ -3,7 +3,7 @@
 #include <ranges>
 
 #include "SelectorControls.h"
-#include "../../Helpers/WorldBuilder.h"
+#include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
 #include "../../Singletons/LevelEditorManager.h"
 #include "../Backgrounds/BackgroundHandler.h"
@@ -394,7 +394,7 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
         return;
 
     const bool isPlayTesting = LevelEditorManager::GetInstance().IsPlayTesting();
-    const int cols = static_cast<int>(levelInfo.size()) / WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT;
+    const int cols = static_cast<int>(levelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
     for (int index = 0; index < static_cast<int>(levelInfo.size()); ++index)
     {
         const char item = levelInfo[index];
@@ -463,7 +463,7 @@ void superMarioBros::Selector::RemoveAllCheckPoints()
     if (levelInfo.empty())
         return;
 
-    const int cols = static_cast<int>(levelInfo.size()) / WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT;
+    const int cols = static_cast<int>(levelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
     std::vector<GridPos> checkPointPositions;
     for (int index = 0; index < static_cast<int>(levelInfo.size()); ++index)
     {
@@ -643,11 +643,11 @@ void superMarioBros::Selector::RefreshMarkers()
 
 void superMarioBros::Selector::SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame)
 {
-    constexpr float tileSize = WorldBuilder::WorldSettings::TILE_SIZE;
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
     const sf::Vector2f position{ static_cast<float>(cell.x) * tileSize + tileSize * 0.5f, static_cast<float>(cell.y) * tileSize + tileSize * 0.5f };
 
     const auto& marker = diji::SceneManager::GetInstance().SpawnGameObject("X_MarkerTexture", m_ItemTemplateUPtr.get(), position);
-    marker->SetRenderLayer(MARKER_RENDER_LAYER);
+    marker->SetRenderLayer(GameData::GetInstance().GetEditorData().markerRenderLayer);
 
     const auto& sprite = marker->GetComponent<diji::SpriteRenderComponent>();
     sprite->SetStartingFrame(frame.x, frame.y);

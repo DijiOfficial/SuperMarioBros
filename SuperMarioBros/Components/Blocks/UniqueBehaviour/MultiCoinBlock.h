@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "../BaseBlock.h"
 #include "Engine/Singleton/TimerManager.h"
+#include "../../../Singletons/GameData.h"
 
 namespace superMarioBros
 {
@@ -14,7 +15,7 @@ namespace superMarioBros
         
     private:
         diji::TimerManager::TimerHandle m_TimerHandle{ std::numeric_limits<std::size_t>::max() };
-        int m_CoinsLeft = 10;
+        int m_CoinsLeft = GameData::GetInstance().GetBlockData().multiCoinCount;
         bool m_IsLastHit = false;
         bool m_CanBeHit = true;
 

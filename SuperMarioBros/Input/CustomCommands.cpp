@@ -2,6 +2,7 @@
 #include "Engine/Singleton/SceneManager.h"
 #include "../Components/Player/PlayerInputManager.h"
 #include "../Core/GameState.h"
+#include "../Singletons/GameData.h"
 #include "Engine/Collision/Collider.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/GameStateManager.h"
@@ -48,7 +49,8 @@ superMarioBros::TempAddImpulse::TempAddImpulse(diji::GameObject* actor)
 
 void superMarioBros::TempAddImpulse::Execute()
 {
-    m_Collider->ApplyImpulse({ diji::RandNumber::GetRandomRangeFloat(-m_RandomForce, m_RandomForce), diji::RandNumber::GetRandomRangeFloat(-m_RandomForce, m_RandomForce) });
+    const float randomImpulse = GameData::GetInstance().GetPlayerData().debugRandomImpulse;
+    m_Collider->ApplyImpulse({ diji::RandNumber::GetRandomRangeFloat(-randomImpulse, randomImpulse), diji::RandNumber::GetRandomRangeFloat(-randomImpulse, randomImpulse) });
 }
 
 superMarioBros::Sprint::Sprint(diji::GameObject* actor, const bool isSprinting)

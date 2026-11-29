@@ -23,6 +23,7 @@
 #include "../Components/Other/Coins/StaticCoin.h"
 #include "../Components/Blocks/BaseBlock.h"
 #include "../Components/Other/LevelObjects/BonusArea.h"
+#include "../Singletons/GameData.h"
 #include "../Singletons/GameManager.h"
 #include "../Singletons/LevelEditorManager.h"
 #include "../Core/GameState.h"
@@ -43,13 +44,13 @@ void superMarioBros::WorldBuilder::Init()
     m_Handlers['w'] = m_Handlers['G'] = 
     [](const diji::GameObject* world, const int row, const int col, char) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ WorldSettings::TILE_SIZE, WorldSettings::TILE_SIZE });
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ GetWorldData().tileSize, GetWorldData().tileSize });
 
         const auto collider = go->GetComponent<diji::Collider>();
         collider->SetStatic(true);
@@ -65,8 +66,8 @@ void superMarioBros::WorldBuilder::Init()
     m_Handlers['e'] = m_Handlers['x'] = m_Handlers['y'] =
     [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         auto go = std::make_unique<diji::GameObject>();
@@ -97,8 +98,8 @@ void superMarioBros::WorldBuilder::Init()
     m_Handlers['z'] = m_Handlers['I'] = 
     [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         auto go = std::make_unique<diji::GameObject>();
@@ -150,24 +151,25 @@ void superMarioBros::WorldBuilder::Init()
     m_Handlers['g'] = m_Handlers['h'] =
     [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>("graphics/goomba.png", sf::Vector2i{50,50}, 2, 0.15f);
-        AddEnemyCollider(go.get(), WorldSettings::SMALL_ENEMY_HITBOX, 50.0f);
+        const GoombaData& goombaData = GameData::GetInstance().GetGoombaData();
+        AddEnemyCollider(go.get(), goombaData.hitbox, 50.0f);
         go->AddComponent<GoombaAI>();
-        go->GetComponent<GoombaAI>()->SetActivationMilestone(col - 20);
+        go->GetComponent<GoombaAI>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         go->SetActive(false);
-        
+
         const auto collider = go->GetComponent<diji::Collider>();
         collider->SetRestitution(0.0f);
-        collider->SetMass(0.89f);
-        collider->SetStaticFriction(0.25f);
-        collider->SetKineticFriction(0.15f);
-        collider->SetMaxVelocity(sf::Vector2f{400.0f, 10000.0f});
+        collider->SetMass(goombaData.mass);
+        collider->SetStaticFriction(goombaData.staticFriction);
+        collider->SetKineticFriction(goombaData.kineticFriction);
+        collider->SetMaxVelocity(goombaData.maxVelocity);
         collider->SetGenerateHitEvents(true);
         collider->SetTag("enemy");
 
@@ -176,7 +178,7 @@ void superMarioBros::WorldBuilder::Init()
         if (tile == 'h')
         {
             center.x += 25.0f;
-            go->GetComponent<GoombaAI>()->SetActivationMilestone(col - 21);
+            go->GetComponent<GoombaAI>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance - 1);
         }
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_Goomba", std::move(go), center);
@@ -187,13 +189,13 @@ void superMarioBros::WorldBuilder::Init()
     // 5) Flag pole
     m_Handlers['k'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         // pole collider
-        const sf::Vector2f poleSize = { 24.0f, 16.0f * WorldSettings::TILE_SIZE };
-        const sf::Vector2f poleCenter = { center.x, bottom + 10.0f * WorldSettings::TILE_SIZE - poleSize.y * 0.5f };
+        const sf::Vector2f poleSize = { 24.0f, 16.0f * GetWorldData().tileSize };
+        const sf::Vector2f poleCenter = { center.x, bottom + 10.0f * GetWorldData().tileSize - poleSize.y * 0.5f };
 
         auto pole = std::make_unique<diji::GameObject>();
         pole->SetObjectPosition(poleCenter);
@@ -230,8 +232,8 @@ void superMarioBros::WorldBuilder::Init()
     // 6) Castle l/m
     m_Handlers['l'] = m_Handlers['m'] = [](const diji::GameObject* world, const int row, const int col, char ) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 25.0f, bottom + 25.0f - 100.0f };
 
         auto castle = std::make_unique<diji::GameObject>();
@@ -256,31 +258,32 @@ void superMarioBros::WorldBuilder::Init()
     // 7) Koopa o/p
     m_Handlers['o'] = m_Handlers['p'] = [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>("graphics/koopaTroopa.png", sf::Vector2i{50,75}, 2, 0.15f);
-        AddEnemyCollider(go.get(), WorldSettings::TALL_ENEMY_HITBOX, 75.0f);
+        const KoopaData& koopaData = GameData::GetInstance().GetKoopaData();
+        AddEnemyCollider(go.get(), koopaData.hitbox, 75.0f);
         go->AddComponent<KoopaTroopa>();
-        go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - 20);
+        go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         go->SetActive(false);
-        
+
         const auto colComp = go->GetComponent<diji::Collider>();
         colComp->SetRestitution(0.0f);
-        colComp->SetMass(0.89f);
-        colComp->SetStaticFriction(0.25f);
-        colComp->SetKineticFriction(0.15f);
-        colComp->SetMaxVelocity(sf::Vector2f{400.0f, 800.0f});
+        colComp->SetMass(koopaData.mass);
+        colComp->SetStaticFriction(koopaData.staticFriction);
+        colComp->SetKineticFriction(koopaData.kineticFriction);
+        colComp->SetMaxVelocity(koopaData.maxVelocity);
         colComp->SetGenerateHitEvents(true);
         colComp->SetTag("koopa");
 
         if (tile == 'p')
         {
             center.x += 25.0f;
-            go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - 21);
+            go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance - 1);
         }
 
         GameManager::GetInstance().AddEnemyCollider(colComp);
@@ -313,8 +316,8 @@ void superMarioBros::WorldBuilder::Init()
     // 9) Static coin q
     m_Handlers['q'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         auto go = std::make_unique<diji::GameObject>();
@@ -340,8 +343,8 @@ void superMarioBros::WorldBuilder::Init()
     // 10) Checkpoint r
     m_Handlers['r'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
         auto go = std::make_unique<diji::GameObject>();
@@ -357,16 +360,17 @@ void superMarioBros::WorldBuilder::Init()
     // 11) Piranha plant s
     m_Handlers['s'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
     {
-        const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
         const sf::Vector2f center = { left + 50.0f, bottom + 45.0f };
 
         auto plant = std::make_unique<diji::GameObject>();
         plant->SetObjectPosition(center);
         plant->AddComponent<diji::SpriteRenderComponent>("graphics/piranhaPlant.png", sf::Vector2i{50,75}, 2, 0.135f);
-        AddEnemyCollider(plant.get(), WorldSettings::PIRANHA_PLANT_HITBOX, 75.0f, WorldSettings::PIRANHA_PLANT_HEIGHT_SCALE);
+        const PiranhaPlantData& piranhaPlantData = GameData::GetInstance().GetPiranhaPlantData();
+        AddEnemyCollider(plant.get(), piranhaPlantData.hitbox, 75.0f, piranhaPlantData.heightScale);
         plant->AddComponent<PiranhaPlant>();
-        plant->GetComponent<PiranhaPlant>()->SetActivationMilestone(col - 20);
+        plant->GetComponent<PiranhaPlant>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         plant->SetActive(false);
 
         const auto collider = plant->GetComponent<diji::Collider>();
@@ -385,7 +389,7 @@ void superMarioBros::WorldBuilder::Init()
         // spawn a ground collider under the plant (mirrors original)
         auto ground = std::make_unique<diji::GameObject>();
         ground->SetObjectPosition(center);
-        ground->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{WorldSettings::TILE_SIZE, WorldSettings::TILE_SIZE});
+        ground->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{GetWorldData().tileSize, GetWorldData().tileSize});
 
         const auto groundCollider = ground->GetComponent<diji::Collider>();
         groundCollider->SetStatic(true);
@@ -408,8 +412,8 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
     {
         SpawnVerticalPipeOverlay(world, row, col);
 
-        const sf::Vector2f center = { static_cast<float>(col + 1) * WorldSettings::TILE_SIZE, static_cast<float>(row) * WorldSettings::TILE_SIZE - 10.0f };
-        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ WorldSettings::TILE_SIZE * 2.0f * 0.8f, 20.0f }, direction);
+        const sf::Vector2f center = { static_cast<float>(col + 1) * GetWorldData().tileSize, static_cast<float>(row) * GetWorldData().tileSize - 10.0f };
+        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ GetWorldData().tileSize * 2.0f * 0.8f, 20.0f }, direction);
         break;
     }
     case diji::Directions::Right:
@@ -421,8 +425,8 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
         SpawnForegroundTile(world, row + 1, col + 1, sf::Vector2i{ 1, 3 });
         SpawnForegroundTile(world, row + 1, col + 2, sf::Vector2i{ 2, 3 });
 
-        const sf::Vector2f center = { static_cast<float>(col) * WorldSettings::TILE_SIZE - 10.0f, static_cast<float>(row + 1) * WorldSettings::TILE_SIZE };
-        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ 20.0f, WorldSettings::TILE_SIZE * 2.0f }, direction);
+        const sf::Vector2f center = { static_cast<float>(col) * GetWorldData().tileSize - 10.0f, static_cast<float>(row + 1) * GetWorldData().tileSize };
+        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ 20.0f, GetWorldData().tileSize * 2.0f }, direction);
         break;
     }
     case diji::Directions::Left:
@@ -442,19 +446,19 @@ void superMarioBros::WorldBuilder::SpawnWarpArrival(const diji::GameObject* worl
 sf::Vector2f superMarioBros::WorldBuilder::GetWarpArrivalPosition(const sf::Vector2i& cell, const WarpExitType exitType, const int colOffset)
 {
     // the player is centered on the 2 tiles wide footprint starting at the cell
-    const float x = static_cast<float>(cell.x + colOffset + 1) * WorldSettings::TILE_SIZE;
+    const float x = static_cast<float>(cell.x + colOffset + 1) * GetWorldData().tileSize;
 
     if (exitType == WarpExitType::Drop)
-        return sf::Vector2f{ x, (static_cast<float>(cell.y) + 0.5f) * WorldSettings::TILE_SIZE };
+        return sf::Vector2f{ x, (static_cast<float>(cell.y) + 0.5f) * GetWorldData().tileSize };
 
-    return sf::Vector2f{ x, static_cast<float>(cell.y) * WorldSettings::TILE_SIZE };
+    return sf::Vector2f{ x, static_cast<float>(cell.y) * GetWorldData().tileSize };
 }
 
 diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset)
 {
     Init();
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
-    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvABCDEFH" } + std::string{ WorldSettings::GROUND_MERGE_STOP_TILES }; //todo: consider inverting this system
+    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvABCDEFH" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
 
     auto attachToWorldObject = [&](const diji::GameObject* object) -> void
     {
@@ -466,19 +470,19 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     {
         const int startC = col;
         int c = col;
-        while (c < cols && levelInfo[row * cols + c] != '0' && WorldSettings::GROUND_MERGE_STOP_TILES.find(levelInfo[row * cols + c]) == std::string_view::npos)
+        while (c < cols && levelInfo[row * cols + c] != '0' && GetWorldData().groundMergeStopTiles.find(levelInfo[row * cols + c]) == std::string::npos)
             ++c;
         const int len = c - startC;
         if (len <= 0) return 1;
 
-        const float left = static_cast<float>(startC + colOffset) * WorldSettings::TILE_SIZE;
-        const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
-        const float width  = static_cast<float>(len) * WorldSettings::TILE_SIZE;
-        const sf::Vector2f center = { left + width * 0.5f, bottom + WorldSettings::TILE_SIZE * 0.5f };
+        const float left = static_cast<float>(startC + colOffset) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const float width  = static_cast<float>(len) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + width * 0.5f, bottom + GetWorldData().tileSize * 0.5f };
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ static_cast<float>(len) * WorldSettings::TILE_SIZE, WorldSettings::TILE_SIZE });
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ static_cast<float>(len) * GetWorldData().tileSize, GetWorldData().tileSize });
 
         const auto collider = go->GetComponent<diji::Collider>();
         collider->SetStatic(true);
@@ -534,11 +538,16 @@ void superMarioBros::WorldBuilder::AttachToWorldObject(const diji::GameObject* w
     m_LastGameObjectsCreated.push_back(object);
 }
 
+const superMarioBros::WorldData& superMarioBros::WorldBuilder::GetWorldData()
+{
+    return GameData::GetInstance().GetWorldData();
+}
+
 void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight, const float heightScale)
 {
-    const sf::Vector2f hitboxSize = originalHitboxSize * WorldSettings::NES_PIXEL_SIZE;
+    const sf::Vector2f hitboxSize = originalHitboxSize * GetWorldData().nesPixelSize;
     const float bottom = spriteHeight * 0.5f;
-    const float height = std::min(bottom + hitboxSize.y * 0.5f, WorldSettings::MAX_ENEMY_HITBOX_HEIGHT) * heightScale;
+    const float height = std::min(bottom + hitboxSize.y * 0.5f, GameData::GetInstance().GetEnemyData().maxHitboxHeight) * heightScale;
 
     enemy->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ hitboxSize.x, height });
     enemy->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, bottom - height * 0.5f });
@@ -547,8 +556,8 @@ void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, con
 
 void superMarioBros::WorldBuilder::SpawnForegroundTile(const diji::GameObject* world, const int row, const int col, const sf::Vector2i& atlasPos)
 {
-    const float left = static_cast<float>(col) * WorldSettings::TILE_SIZE;
-    const float bottom = static_cast<float>(row) * WorldSettings::TILE_SIZE;
+    const float left = static_cast<float>(col) * GetWorldData().tileSize;
+    const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
     const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
 
     auto go = std::make_unique<diji::GameObject>();

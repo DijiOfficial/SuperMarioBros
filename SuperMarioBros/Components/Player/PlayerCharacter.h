@@ -6,6 +6,7 @@
 #include "Engine/Components/Component.h"
 #include "Engine/Collision/Collider.h"
 #include "Engine/Singleton/TimeSingleton.h"
+#include "../../Singletons/GameData.h"
 #include "PlayerStates.h"
 #include "../../Interfaces/IPowerUp.h"
 
@@ -77,6 +78,7 @@ namespace superMarioBros
 
     private:
         const diji::TimeSingleton& m_TimeSingletonInstance = diji::TimeSingleton::GetInstance();
+        const PlayerData& m_PlayerData = GameData::GetInstance().GetPlayerData();
         std::unique_ptr<PlayerStates> m_CurrentStateUPtr = nullptr;
         diji::SpriteRenderComponent* m_SpriteRenderCompPtr = nullptr;
         diji::Timeline* m_FlagPoleTimelinePtr = nullptr;
@@ -95,12 +97,6 @@ namespace superMarioBros
         PowerUpState m_PowerUpState = PowerUpState::Small;
         
         int m_BounceScoreMultiplier = 1;
-        const float STOMP_THRESHOLD = 0.5f;
-        const float DEATH_BUMP_STRENGTH = 950.0f;
-        const float PIPE_TRANSITION_DURATION = 1.0f;
-        const float PIPE_BLACK_SCREEN_DURATION = 0.5f;
-        const float PIPE_TRAVEL_DISTANCE_MULTIPLIER = 2.0f;
-        const float PLAYER_WIDTH = 48.0f; // small mario is 48x48, big mario 48x96
         diji::Collider::CollisionResponse m_PreviousCollisionResponse = diji::Collider::CollisionResponse::Block;
 
         float m_InvincibilityTimer = 0.0f;

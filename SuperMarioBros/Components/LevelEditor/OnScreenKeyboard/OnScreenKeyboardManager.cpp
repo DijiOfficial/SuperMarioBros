@@ -30,19 +30,19 @@ void onScreenKeyboard::OnScreenKeyboardManager::Init()
 
 void onScreenKeyboard::OnScreenKeyboardManager::Move(const sf::Vector2f& direction) //todo add continous move
 {
-    if (direction.x > 0.f)
+    if (direction.x > 0.0f)
     {
         m_CurrentKeyPtr = m_CurrentKeyPtr->GetNeighbour(OnScreenKey::Direction::Right);
     }
-    else if (direction.x < 0.f)
+    else if (direction.x < 0.0f)
     {
         m_CurrentKeyPtr = m_CurrentKeyPtr->GetNeighbour(OnScreenKey::Direction::Left);
     }
-    else if (direction.y > 0.f)
+    else if (direction.y > 0.0f)
     {
         m_CurrentKeyPtr = m_CurrentKeyPtr->GetNeighbour(OnScreenKey::Direction::Down);
     }
-    else if (direction.y < 0.f)
+    else if (direction.y < 0.0f)
     {
         m_CurrentKeyPtr = m_CurrentKeyPtr->GetNeighbour(OnScreenKey::Direction::Up);
     }
@@ -77,12 +77,12 @@ onScreenKeyboard::OnScreenKeyboardManager::KeyGrid onScreenKeyboard::OnScreenKey
     grid.resize(KEYBOARD_DATA.size());
 
     const size_t maxColumns = std::ranges::max(KEYBOARD_DATA, {}, &std::ranges::range_value_t<decltype(KEYBOARD_DATA)>::size).size();
-    const float maxRowWidth = (maxColumns * KEY_WIDTH) + ((maxColumns - 1) * HORIZONTAL_SPACING);
+    const float maxRowWidth = (maxColumns * m_EditorData.keyboardKeySize.x) + ((maxColumns - 1) * m_EditorData.keyboardKeySpacing.x);
 
     for(size_t y = 0; y < KEYBOARD_DATA.size(); y++)
     {
         const auto& layoutRow = KEYBOARD_DATA[y];
-        const float currentRowWidth = (layoutRow.size() * KEY_WIDTH) + ((layoutRow.size() - 1) * HORIZONTAL_SPACING);
+        const float currentRowWidth = (layoutRow.size() * m_EditorData.keyboardKeySize.x) + ((layoutRow.size() - 1) * m_EditorData.keyboardKeySpacing.x);
         const float rowOffsetX = (maxRowWidth - currentRowWidth) * 0.5f;
 
         grid[y].resize(layoutRow.size());
@@ -90,8 +90,8 @@ onScreenKeyboard::OnScreenKeyboardManager::KeyGrid onScreenKeyboard::OnScreenKey
         {
             const sf::Vector2f position =
             {
-                START_POSITION.x + rowOffsetX + x * (KEY_WIDTH + HORIZONTAL_SPACING),
-                START_POSITION.y + y * (KEY_HEIGHT + VERTICAL_SPACING)
+                m_EditorData.keyboardStartPosition.x + rowOffsetX + x * (m_EditorData.keyboardKeySize.x + m_EditorData.keyboardKeySpacing.x),
+                m_EditorData.keyboardStartPosition.y + y * (m_EditorData.keyboardKeySize.y + m_EditorData.keyboardKeySpacing.y)
             };
 
             const auto& key = sceneManager.AddGameObjectToCanvas("A_OnScreenKeyboardKey", m_KeyTemplateUPtr.get(), position);

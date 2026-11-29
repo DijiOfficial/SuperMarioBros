@@ -26,9 +26,8 @@ namespace superMarioBros
     private:
         diji::TimerManager::TimerHandle m_TimerHandle{ std::numeric_limits<std::size_t>::max() };
         diji::Collider* m_EnemyColliderCompPtr = nullptr;
-        const int BASE_COMBO_INDEX = 4;
-        int m_CurrentComboIndex = BASE_COMBO_INDEX;
-        float m_ShellSpeed = 1200.f;
+        const KoopaData& m_KoopaData = GameData::GetInstance().GetKoopaData();
+        int m_CurrentComboIndex = m_KoopaData.baseComboIndex;
 
         enum class KoopaTroopaState : uint8_t
         {

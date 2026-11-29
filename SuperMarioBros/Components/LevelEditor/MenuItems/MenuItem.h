@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 #include "MenuStructs.h"
+#include "../../../Singletons/GameData.h"
 
 namespace superMarioBros
 {
@@ -34,7 +35,6 @@ namespace superMarioBros
         
     protected:
         diji::GameObject* m_MenuArrow = nullptr;
-        const int SELECTOR_SPACING = 20;
-        static constexpr float ERROR_MESSAGE_DURATION = 2.0f;
+        const EditorData& m_EditorData = GameData::GetInstance().GetEditorData();
     };
 }

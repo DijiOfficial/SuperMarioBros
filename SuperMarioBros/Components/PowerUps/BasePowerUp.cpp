@@ -46,13 +46,13 @@ void superMarioBros::BasePowerUp::Start()
 
 void superMarioBros::BasePowerUp::Update()
 {
-    if (m_TransformCompPtr->GetWorldPosition().y > 600.f)
+    if (m_TransformCompPtr->GetWorldPosition().y > 600.0f)
         Destroy();
 }
 
 void superMarioBros::BasePowerUp::FixedUpdate()
 {
-    if (m_Paused || !m_CanMove) return;
+    if (m_Paused || m_CanMove == false) return;
 
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_Speed, m_ColliderCompPtr->GetVelocity().y });
 }
@@ -65,7 +65,7 @@ void superMarioBros::BasePowerUp::OnTriggerEnter(const diji::Collider* other, co
     Destroy();
 
     const auto& pos = m_TransformCompPtr->GetWorldPosition();
-    constexpr float yOffset = 50.f;
+    const float yOffset = GameData::GetInstance().GetPowerUpData().pointsTextOffset;
     const auto& scorePos = sf::Vector2f{ pos.x, pos.y - yOffset };
     GameManager::SpawnPointsText(scorePos, m_PointString);
 
@@ -89,7 +89,7 @@ void superMarioBros::BasePowerUp::PlayStartAnimation()
     m_TimelinePtr = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
 
     auto &track = m_TimelinePtr->AddFloatTrack("MoveVertically");
-    track.keys = { { .time= 0.f, .value= 0.f }, { .time= 0.8f, .value= -50.f } };
+    track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= 0.8f, .value= -50.0f } };
 
     diji::Transform* transformPtr = GetOwner()->GetRootComponent();
     sf::Vector2f originalPos = transformPtr->GetWorldPosition();

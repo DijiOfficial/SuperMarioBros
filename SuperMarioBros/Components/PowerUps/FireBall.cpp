@@ -1,5 +1,6 @@
 ﻿#include "FireBall.h"
 
+#include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
 #include "Engine/Collision/Collider.h"
 #include "Engine/Components/AutoDestroy.h"
@@ -27,13 +28,14 @@ void superMarioBros::FireBall::Init()
     m_CameraPtr = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>();
     m_ColliderCompPtr = GetOwner()->GetComponent<diji::Collider>();
     
+    const FireBallData& fireBallData = GameData::GetInstance().GetFireBallData();
     const auto collider = GetOwner()->GetComponent<diji::Collider>();
-    collider->ApplyImpulse(sf::Vector2f{ m_IsGoingRight ? 850.f : -850.f , 850.f });
-    collider->SetRestitution(1.2f);
-    collider->SetMass(0.5f);
+    collider->ApplyImpulse(sf::Vector2f{ m_IsGoingRight ? fireBallData.launchImpulse.x : -fireBallData.launchImpulse.x, fireBallData.launchImpulse.y });
+    collider->SetRestitution(fireBallData.restitution);
+    collider->SetMass(fireBallData.mass);
     collider->SetStaticFriction(0.0f);
     collider->SetKineticFriction(0.0f);
-    collider->SetMaxVelocity(sf::Vector2f{ 850.f, 600.f });
+    collider->SetMaxVelocity(fireBallData.maxVelocity);
     collider->SetGenerateHitEvents(true);
     collider->SetTag("fireBall");
 
@@ -77,6 +79,6 @@ void superMarioBros::FireBall::SpawnVFX() const
     explosion->SetObjectPosition(sf::Vector2f{ 300, 200 });
     explosion->AddComponent<diji::SpriteRenderComponent>("graphics/explosion.png", sf::Vector2i{ 50,50 }, 4, 0.035f);
     explosion->GetComponent<diji::SpriteRenderComponent>()->SetLooping(false);
-    explosion->AddComponent<diji::AutoDestroy>(1.f);
+    explosion->AddComponent<diji::AutoDestroy>(1.0f);
     diji::SceneManager::GetInstance().SpawnGameObject("Y_fireBallExplosion", std::move(explosion), GetOwner()->GetRootComponent()->GetWorldPosition());
 }

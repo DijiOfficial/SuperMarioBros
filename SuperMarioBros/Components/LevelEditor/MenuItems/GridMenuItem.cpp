@@ -1,7 +1,7 @@
 ﻿#include "GridMenuItem.h"
 
 #include "../SelectorControls.h"
-#include "../../../Helpers/WorldBuilder.h"
+#include "../../../Singletons/GameData.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/SceneManager.h"
@@ -92,8 +92,8 @@ void superMarioBros::GridMenuItem::UpdateSelectorPosition()
 
 void superMarioBros::GridMenuItem::SetAllGridPositions()
 {
-    constexpr float tileSize = WorldBuilder::WorldSettings::TILE_SIZE;
-    constexpr float halfTileSize = tileSize * 0.5f;
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
+    const float halfTileSize = tileSize * 0.5f;
 
     const auto& sceneManager = diji::SceneManager::GetInstance();
 

@@ -1,0 +1,13 @@
+{
+    "loadMenuItemSpacing": 60,
+    "loadMenuInitialSpacing": 150,
+    "menuSelectorSpacing": 20,
+    "errorMessageDuration": 2.0,
+    "saveMenuItemSpacing": 60.0,
+    "keyboardKeySize": [64.0, 64.0],
+    "keyboardKeySpacing": [8.0, 8.0],
+    "keyboardStartPosition": [0.0, 100.0],
+    "markerRenderLayer": 4,
+    "selectorInitialMoveDelay": 0.25,
+    "selectorRepeatMoveDelay": 0.03
+}

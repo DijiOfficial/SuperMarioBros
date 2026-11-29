@@ -30,7 +30,6 @@ namespace superMarioBros
     private:
         diji::Transform* m_TransformCompPtr = nullptr;
 
-        const int BLOCK_SIZE = 50;
         int m_LastBroadcastedMileStone = 0;
         bool m_IsFirstUpdate = true;
     };

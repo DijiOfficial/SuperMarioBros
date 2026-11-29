@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 #include "../../Interfaces/IPowerUp.h"
+#include "../../Singletons/GameData.h"
 
 #include <string>
 
@@ -38,7 +39,7 @@ namespace superMarioBros
         diji::Collider* m_ColliderCompPtr = nullptr;
         std::string m_PointString = "1000";
         IPowerUp::PowerUpType m_PowerUpType = IPowerUp::PowerUpType::None;
-        float m_Speed = 200.f;
+        float m_Speed = GameData::GetInstance().GetPowerUpData().walkSpeed;
         bool m_Paused = true;
         bool m_CanMove = false;
         

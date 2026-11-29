@@ -1,6 +1,6 @@
 ﻿#include "BackgroundHandler.h"
 
-#include "../../Helpers/WorldBuilder.h"
+#include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Components/Sprite.h"
@@ -84,7 +84,7 @@ void superMarioBros::BackgroundHandler::Start()
 void superMarioBros::BackgroundHandler::LoadBonusAreaTiles() const
 {
     const auto& gameManager = GameManager::GetInstance();
-    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), GameManager::BONUS_AREA_COLUMN_OFFSET);
+    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
 }
 
 void superMarioBros::BackgroundHandler::OnNewLevelLoaded() const
@@ -98,7 +98,7 @@ void superMarioBros::BackgroundHandler::OnNewLevelLoaded() const
 
 void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>& levelData, const int rows, const int cols, const int colOffset) const
 {
-    constexpr int tileSize = 50;
+    const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
 
     m_BackgroundSprite->SetTileSize(tileSize);
     m_BackgroundSprite->SetTileCount(rows, cols);
@@ -159,11 +159,11 @@ void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>&
 
 void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, const int cols, const char tileID)
 {
-    constexpr int tileSize = 50;
+    const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
     auto& vertices = m_BackgroundSprite->GetVertexArray();
 
     // safety
-    if (cols == -1 || x < 0 || y < 0 || x >= cols || y >= WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT)
+    if (cols == -1 || x < 0 || y < 0 || x >= cols || y >= GameData::GetInstance().GetWorldData().maxLevelHeight)
         return;
 
     const int vertexIndex = (y * cols + x) * 6;
@@ -210,15 +210,15 @@ void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, cons
 
 void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::vector<char>& levelData)
 {
-    constexpr int tileSize = 50;
+    const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
 
     m_BackgroundSprite->SetTileSize(tileSize);
-    m_BackgroundSprite->SetTileCount(cols, WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT);
+    m_BackgroundSprite->SetTileCount(cols, GameData::GetInstance().GetWorldData().maxLevelHeight);
     m_BackgroundSprite->ResizeVertexArray();
 
     auto& tempVertexArray = m_BackgroundSprite->GetVertexArray();
 
-    for (int y = 0; y < WorldBuilder::WorldSettings::MAX_LEVEL_HEIGHT; ++y)
+    for (int y = 0; y < GameData::GetInstance().GetWorldData().maxLevelHeight; ++y)
     {
         for (int x = 0; x < cols; ++x)
         {

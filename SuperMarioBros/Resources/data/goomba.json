@@ -1,0 +1,9 @@
+{
+    "hitbox": [10.0, 6.0],
+    "mass": 0.89,
+    "staticFriction": 0.25,
+    "kineticFriction": 0.15,
+    "maxVelocity": [400.0, 10000.0],
+    "bumpImpulse": [100.0, -800.0],
+    "stompDespawnTime": 0.65
+}

@@ -48,7 +48,6 @@ namespace superMarioBros
 
     private:
         diji::Collider* m_Collider = nullptr;
-        float m_RandomForce = 2000.f;
     };
 
     class Sprint final : public diji::GameActorCommands

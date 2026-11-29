@@ -1,0 +1,10 @@
+{
+    "hitbox": [8.0, 6.0],
+    "heightScale": 0.5,
+    "triggerDistance": 100.0,
+    "riseHeight": 80.0,
+    "riseEndTime": 0.9,
+    "lowerStartTime": 1.9,
+    "lowerEndTime": 2.8,
+    "attackCooldown": 1.0
+}

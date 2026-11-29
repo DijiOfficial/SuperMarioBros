@@ -2,6 +2,7 @@
 #include "Engine/Components/Component.h"
 #include "../..//Interfaces/IBumpable.h"
 #include "../..//Interfaces/IKillable.h"
+#include "../../Singletons/GameData.h"
 
 #include <algorithm>
 #include <string>
@@ -41,8 +42,8 @@ namespace superMarioBros
         diji::SpriteRenderComponent* m_SpriteRenderCompPtr = nullptr;
         diji::Collider* m_ColliderCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
-        const float BASE_SPEED = -200.0f;
-        float m_Speed = BASE_SPEED;
+        const EnemyData& m_EnemyData = GameData::GetInstance().GetEnemyData();
+        float m_Speed = m_EnemyData.baseSpeed;
         int m_ActivationMilestone = -1;
         bool m_Paused = false;
         bool m_IsDead = false;

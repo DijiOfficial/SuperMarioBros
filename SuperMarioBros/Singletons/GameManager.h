@@ -97,8 +97,6 @@ namespace superMarioBros
         [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, char itemID) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
 
-        static constexpr int BONUS_AREA_COLUMN_OFFSET = -80;
-
         void PrepareLoadBonusArea(diji::Directions direction);
         void HideCurrentArea() const;
         [[nodiscard]] AreaArrival ShowNextArea();

@@ -6,10 +6,10 @@ void superMarioBros::StarPower::Init()
 {
     BasePowerUp::Init();
     
-    m_ColliderCompPtr->SetRestitution(1.5f);
+    m_ColliderCompPtr->SetRestitution(GameData::GetInstance().GetStarData().restitution);
     m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
-    m_ColliderCompPtr->SetStaticFriction(0.f);
-    m_ColliderCompPtr->SetMaxVelocity(sf::Vector2f{ 600.f, 800.f });
+    m_ColliderCompPtr->SetStaticFriction(0.0f);
+    m_ColliderCompPtr->SetMaxVelocity(GameData::GetInstance().GetStarData().maxVelocity);
     m_ColliderCompPtr->SetAffectedByGravity(false);
 }
 
@@ -30,5 +30,5 @@ void superMarioBros::StarPower::OnTriggerEnter(const diji::Collider* other, cons
 void superMarioBros::StarPower::OnAnimationComplete()
 {
     m_ColliderCompPtr->SetAffectedByGravity(true);
-    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 300.f, -800.f });
+    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 300.0f, -800.0f });
 }

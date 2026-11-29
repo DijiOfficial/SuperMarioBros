@@ -23,11 +23,11 @@ void superMarioBros::SaveMenu::Init()
     m_ItemTemplateUPtr->GetComponent<diji::TextComp>()->SetCentered(true);
     m_ItemTemplateUPtr->AddComponent<diji::Render>();
 
-    const auto& buttonSave = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonYES", m_ItemTemplateUPtr.get(), sf::Vector2f{ -ITEM_SPACING * 2, 0 });
-    const auto& buttonReturn = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonNO", m_ItemTemplateUPtr.get(), sf::Vector2f{ ITEM_SPACING * 2, 0 });
+    const auto& buttonSave = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonYES", m_ItemTemplateUPtr.get(), sf::Vector2f{ -m_EditorData.saveMenuItemSpacing * 2, 0 });
+    const auto& buttonReturn = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonNO", m_ItemTemplateUPtr.get(), sf::Vector2f{ m_EditorData.saveMenuItemSpacing * 2, 0 });
     
-    m_FakeCursor = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonNO", m_ItemTemplateUPtr.get(), sf::Vector2f{ ITEM_SPACING * 2, 0 });
-    m_LevelText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_Text", m_ItemTemplateUPtr.get(), sf::Vector2f{ 0, -ITEM_SPACING });
+    m_FakeCursor = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonNO", m_ItemTemplateUPtr.get(), sf::Vector2f{ m_EditorData.saveMenuItemSpacing * 2, 0 });
+    m_LevelText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_Text", m_ItemTemplateUPtr.get(), sf::Vector2f{ 0, -m_EditorData.saveMenuItemSpacing });
     m_LevelText->SetObjectPosition(m_ConfirmMenu->GetObjectPosition() - sf::Vector2f{ 0, window::VIEWPORT.y * 0.05f });
     m_FakeCursor->SetObjectPosition(m_LevelText->GetObjectPosition());
     const auto& blink = m_FakeCursor->AddComponent<diji::Blinking>(0.2f, 0.2f);
@@ -48,9 +48,9 @@ void superMarioBros::SaveMenu::Init()
 
     //yes no confirmation menu
     m_YesNoMenu = diji::SceneManager::GetInstance().SpawnGameObject("X_YesNoMenu", std::make_unique<diji::GameObject>(), sf::Vector2f{ window::VIEWPORT.x * 0.5f, window::VIEWPORT.y * 0.5f });
-    const auto& yes = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonYES_YES", m_ItemTemplateUPtr.get(), sf::Vector2f{ -ITEM_SPACING * 2, 0 });
-    const auto& no = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonNO_NO", m_ItemTemplateUPtr.get(), sf::Vector2f{ ITEM_SPACING * 2, 0 });
-    const auto& confirmText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ConfirmText", m_ItemTemplateUPtr.get(), sf::Vector2f{ 0, ITEM_SPACING * -2 });
+    const auto& yes = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonYES_YES", m_ItemTemplateUPtr.get(), sf::Vector2f{ -m_EditorData.saveMenuItemSpacing * 2, 0 });
+    const auto& no = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonNO_NO", m_ItemTemplateUPtr.get(), sf::Vector2f{ m_EditorData.saveMenuItemSpacing * 2, 0 });
+    const auto& confirmText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ConfirmText", m_ItemTemplateUPtr.get(), sf::Vector2f{ 0, m_EditorData.saveMenuItemSpacing * -2 });
 
     yes->AttachToObject(m_YesNoMenu, false);
     no->AttachToObject(m_YesNoMenu, false);
@@ -244,7 +244,7 @@ sf::Vector2f superMarioBros::SaveMenu::GetSelectorPosition(const diji::GameObjec
 
     return sf::Vector2f
     {
-        button->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - SELECTOR_SPACING,
+        button->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - m_EditorData.menuSelectorSpacing,
         button->GetRootComponent()->GetWorldPosition().y
     };
 }
@@ -254,7 +254,7 @@ sf::Vector2f superMarioBros::SaveMenu::GetSelectorPosition(diji::TextComp* text)
     const sf::FloatRect bounds = text->GetText().getGlobalBounds();
     return sf::Vector2f
     {
-        text->GetOwner()->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - SELECTOR_SPACING,
+        text->GetOwner()->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - m_EditorData.menuSelectorSpacing,
         text->GetOwner()->GetRootComponent()->GetWorldPosition().y
     };
 }
@@ -287,5 +287,5 @@ void superMarioBros::SaveMenu::ShowSaveError(const std::string& message)
     m_SaveErrorTimerHandle = diji::TimerManager::GetInstance().SetTimer(this, [this]()
     {
         m_SaveErrorText->SetActive(false);
-    }, ERROR_MESSAGE_DURATION);
+    }, m_EditorData.errorMessageDuration);
 }

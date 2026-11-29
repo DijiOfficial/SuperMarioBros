@@ -1,0 +1,15 @@
+{
+    "tileSize": 50.0,
+    "maxLevelHeight": 14,
+    "nesPixelsPerTile": 16.0,
+    "arenaSize": [12000.0, 1080.0],
+    "arenaTopOffset": 100.0,
+    "groundMergeStopTiles": "H",
+    "gravity": [0.0, 2940.0],
+    "skyColor": [92, 148, 252],
+    "bonusAreaColumnOffset": -80,
+    "enemyActivationDistance": 20,
+    "firstPlayerMilestone": 20,
+    "backgroundScale": 3.1,
+    "fireworksSpawnArea": [400.0, 400.0]
+}

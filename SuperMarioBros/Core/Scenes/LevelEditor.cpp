@@ -11,7 +11,7 @@
 #include "../../Components/LevelEditor/MenuItems/EnemySelector.h"
 #include "../../Components/LevelEditor/MenuItems/PlayMenu.h"
 #include "../../Components/LevelEditor/OnScreenKeyboard/OnScreenKeyboardManager.h"
-#include "../../Helpers/WorldBuilder.h"
+#include "../../Singletons/GameData.h"
 #include "../../Input/LevelEditorCommands.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Core/Renderer.h"
@@ -33,7 +33,7 @@ void SceneLoader::LevelEditor()
     SceneManager::GetInstance().SetActiveScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor));
     const auto& scene = SceneManager::GetInstance().CreateScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor));
     GameStateManager::GetInstance().SetNewGameState(static_cast<GameState>(superMarioBros::superMarioBrosState::LevelEditor));
-    Renderer::GetInstance().SetBackgroundColor(superMarioBros::WorldBuilder::WorldSettings::SKY_COLOR);
+    Renderer::GetInstance().SetBackgroundColor(superMarioBros::GameData::GetInstance().GetWorldData().skyColor);
 
     SceneManager::GetInstance().GetPhysicsWorld()->DisablePhysics();
 
@@ -51,7 +51,7 @@ void SceneLoader::LevelEditor()
     const auto& selectorControlsComp = selector->AddComponent<superMarioBros::SelectorControls>();
     const auto& selectorComp = selector->AddComponent<superMarioBros::Selector>();
     selector->AddComponent<Camera>(sf::Vector2f{ 1920.0f, 1080.0f });
-    selector->GetComponent<Camera>()->SetLevelBoundaries(superMarioBros::WorldBuilder::WorldSettings::ARENA_SIZE);
+    selector->GetComponent<Camera>()->SetLevelBoundaries(superMarioBros::GameData::GetInstance().GetWorldData().arenaBounds);
     selector->SetRenderLayer(10);
     
     // todo: fix background to only parse the visible background

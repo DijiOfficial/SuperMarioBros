@@ -232,7 +232,7 @@ void superMarioBros::PlayerCharacter::PlayDeathSequence() const
     m_ColliderCompPtr->SetAffectedByGravity(true);
     m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
 
-    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 0, -DEATH_BUMP_STRENGTH });
+    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f{ 0, -m_PlayerData.deathBumpStrength });
 
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
     {
@@ -257,12 +257,12 @@ void superMarioBros::PlayerCharacter::SetCrouchHitbox(const bool isCrouched)
 
     if (isCrouched)
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH });
-        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, PLAYER_WIDTH * 0.5f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width });
+        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, m_PlayerData.width * 0.5f });
     }
     else
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH * 2.0f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width * 2.0f });
         m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, 0.0f });
     }
 }
@@ -288,8 +288,8 @@ void superMarioBros::PlayerCharacter::PlayGrowthAnimation()
     m_CurrentStateUPtr = std::move(newState);
     m_CurrentStateUPtr->OnEnter(GetOwner());
 
-    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH * 2.0f });
-    m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -PLAYER_WIDTH * 0.5f });
+    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width * 2.0f });
+    m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.width * 0.5f });
 
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
     {
@@ -331,7 +331,7 @@ void superMarioBros::PlayerCharacter::PlayShrinkAnimation()
         m_ColliderCompPtr->SetAffectedByGravity(true);
         m_HasCrouchHitbox = false;
         m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, 0.0f });
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width });
 
         std::unique_ptr<PlayerStates> newBigState = std::make_unique<IdleState>();
         m_CurrentStateUPtr = std::move(newBigState);
@@ -397,7 +397,7 @@ void superMarioBros::PlayerCharacter::CheckEnemyStomp()
 {
     const sf::Vector2f origin = m_ColliderCompPtr->GetPosition();
     constexpr sf::Vector2f dir = { 0, 1 };
-    constexpr float offset = 23.0f;
+    const float offset = m_PlayerData.stompRayOffset;
     const sf::Vector2f TopLeft = { origin.x - offset, origin.y + offset };
     const sf::Vector2f TopRight = { origin.x + offset, origin.y + offset };
     
@@ -428,7 +428,7 @@ void superMarioBros::PlayerCharacter::StompEnemy(const diji::Collider* other)
 {
     // I'm capping vertical velocity so max it out to ensure the bounce is same height as normal jump
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
-    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -DEATH_BUMP_STRENGTH));
+    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -m_PlayerData.deathBumpStrength));
 
     if (m_HasStompedThisStep)
         ++m_BounceScoreMultiplier;
@@ -444,7 +444,7 @@ void superMarioBros::PlayerCharacter::StompEnemy(const diji::Collider* other)
 void superMarioBros::PlayerCharacter::StompKoopa(const diji::Collider* other)
 {
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
-    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -DEATH_BUMP_STRENGTH));
+    m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -m_PlayerData.deathBumpStrength));
 
     m_KoopaStompToggle = !m_KoopaStompToggle;
     m_HasStompedThisStep = true;
@@ -513,9 +513,9 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
     m_ColliderCompPtr->SetAffectedByGravity(false);
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
 
-    const float playerSize = direction.y != 0.0f ? GetPlayerHeight() : PLAYER_WIDTH;
+    const float playerSize = direction.y != 0.0f ? GetPlayerHeight() : m_PlayerData.width;
 
-    MoveThroughPipe(direction, playerSize * PIPE_TRAVEL_DISTANCE_MULTIPLIER, playerSize, false, [this]()
+    MoveThroughPipe(direction, playerSize * m_PlayerData.pipeTravelDistanceMultiplier, playerSize, false, [this]()
     {
         GameManager::GetInstance().HideCurrentArea();
 
@@ -532,7 +532,7 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
             }
 
             const float height = GetPlayerHeight();
-            const float distance = height * PIPE_TRAVEL_DISTANCE_MULTIPLIER;
+            const float distance = height * m_PlayerData.pipeTravelDistanceMultiplier;
             TeleportPlayer(sf::Vector2f{ nextArea.position.x, nextArea.position.y - height * 0.5f + distance });
             diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_pipe.wav", false);
 
@@ -540,7 +540,7 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
             {
                 EndPipeTransition();
             });
-        }, PIPE_BLACK_SCREEN_DURATION, false);
+        }, m_PlayerData.pipeBlackScreenDuration, false);
     });
 }
 
@@ -555,7 +555,7 @@ void superMarioBros::PlayerCharacter::MoveThroughPipe(const sf::Vector2f& direct
     track.keys =
     {
         { .time = 0.0f,                     .value = 0.0f },
-        { .time = PIPE_TRANSITION_DURATION, .value = distance }
+        { .time = m_PlayerData.pipeTransitionDuration, .value = distance }
     };
 
     track.onValue = [this, originalPos, direction, distance, playerSize, isExitingPipe](const float currentDistance)
@@ -572,7 +572,7 @@ void superMarioBros::PlayerCharacter::MoveThroughPipe(const sf::Vector2f& direct
     auto& [eventName, eventKeysVec] = m_PipeTimelinePtr->GetEventTrack("OnAnimationEnd");
     eventKeysVec =
     {
-        { .time= PIPE_TRANSITION_DURATION, .callback= onFinished }
+        { .time= m_PlayerData.pipeTransitionDuration, .callback= onFinished }
     };
 }
 
@@ -606,7 +606,7 @@ void superMarioBros::PlayerCharacter::TeleportPlayer(const sf::Vector2f& positio
 
 float superMarioBros::PlayerCharacter::GetPlayerHeight() const
 {
-    return m_PowerUpState == PowerUpState::Small ? PLAYER_WIDTH : PLAYER_WIDTH * 2.0f;
+    return m_PowerUpState == PowerUpState::Small ? m_PlayerData.width : m_PlayerData.width * 2.0f;
 }
 
 void superMarioBros::PlayerCharacter::HandleStarPickup()
@@ -626,8 +626,7 @@ void superMarioBros::PlayerCharacter::UpdateStarPowerShader()
     
     starShader->setUniform("texture", sf::Shader::CurrentTexture);
     starShader->setUniform("time", m_StarPowerTimer);
-    constexpr float flashSpeed = 16.0f;  // 8 cycles per second
-    const int paletteIndex = static_cast<int>(m_StarPowerTimer * flashSpeed) % 4;
+    const int paletteIndex = static_cast<int>(m_StarPowerTimer * m_PlayerData.starFlashSpeed) % 4;
     starShader->setUniform("paletteIndex", paletteIndex);
 
     if (m_StarPowerTimer >= 11.0f)
@@ -667,9 +666,8 @@ void superMarioBros::PlayerCharacter::HandleLevelCompletion(const sf::Vector2f& 
 
     const float groundDistance = m_PowerUpState == PowerUpState::Small ? 476.0f : 452.0f;
     const float distanceToMove = groundDistance - originalPos.y;
-    constexpr float moveDuration = 2.0f/15.0f / 50.0f; // 8frames to move 50 units
     auto &track = m_FlagPoleTimelinePtr->AddFloatTrack("MoveVertically");
-    track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= distanceToMove * moveDuration, .value= distanceToMove } };
+    track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= distanceToMove * m_PlayerData.flagSlideTimePerUnit, .value= distanceToMove } };
     
     track.onValue = [&, originalPos](const float y)
     {
@@ -678,9 +676,8 @@ void superMarioBros::PlayerCharacter::HandleLevelCompletion(const sf::Vector2f& 
 
     // handle pole score
     const int flagPoleChunk = static_cast<int>(std::floorf(distanceToMove * 0.01f));
-    constexpr std::array flagPointTable = { 100, 400, 800, 2000, 5000 };
-    const int index = std::clamp(flagPoleChunk, 0, static_cast<int>(flagPointTable.size() - 1));
-    const int flagPoints = flagPointTable[index];
+    const int index = std::clamp(flagPoleChunk, 0, static_cast<int>(m_PlayerData.flagPoints.size() - 1));
+    const int flagPoints = m_PlayerData.flagPoints[static_cast<size_t>(index)];
 
     GameManager::GetInstance().OnScoreAddedEvent.Broadcast(flagPoints);
     const std::string pointsString = std::to_string(flagPoints);
@@ -759,8 +756,8 @@ void superMarioBros::PlayerCharacter::CheckForSavedState()
 
     if (m_PowerUpState != PowerUpState::Small)
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ PLAYER_WIDTH, PLAYER_WIDTH * 2.0f });
-        m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -PLAYER_WIDTH * 0.5f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width * 2.0f });
+        m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.width * 0.5f });
 
         std::unique_ptr<PlayerStates> newState;
         if (m_PowerUpState == PowerUpState::Fire)
