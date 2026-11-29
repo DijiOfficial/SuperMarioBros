@@ -131,7 +131,9 @@ void superMarioBros::GameData::LoadEnemyData()
         .baseComboIndex = koopaData.at("baseComboIndex").get<int>(),
         .killImpulse = ReadVector2f(koopaData, "killImpulse"),
         .shellWakeUpDelay = koopaData.at("shellWakeUpDelay").get<float>(),
-        .shellWakeUpDuration = koopaData.at("shellWakeUpDuration").get<float>()
+        .shellWakeUpDuration = koopaData.at("shellWakeUpDuration").get<float>(),
+        .ledgeLookAhead = koopaData.at("ledgeLookAhead").get<float>(),
+        .ledgeRayLength = koopaData.at("ledgeRayLength").get<float>()
     };
 
     const JSONLoader::json piranhaPlantData = LoadDataFile("piranhaPlant.json");

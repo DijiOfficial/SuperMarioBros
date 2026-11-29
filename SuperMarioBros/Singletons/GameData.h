@@ -90,6 +90,8 @@ namespace superMarioBros
         sf::Vector2f killImpulse{};
         float shellWakeUpDelay{};
         float shellWakeUpDuration{};
+        float ledgeLookAhead{};
+        float ledgeRayLength{};
     };
 
     struct PiranhaPlantData

@@ -63,6 +63,8 @@ void superMarioBros::BackgroundHandler::Init()
         { 'I', {0, 4} }, // BreakableBlock Green + powerUp
         { 'J', {0, 4} }, // BreakableBlock + 1up mushroom
         { 'K', {0, 4} }, // BreakableBlock Green + 1up mushroom
+        { 'L', {0, 4} }, // Red Koopa Troopa
+        { 'M', {0, 4} }, // Red Koopa Troopa offset by 25
         // ... etc.
     };
 

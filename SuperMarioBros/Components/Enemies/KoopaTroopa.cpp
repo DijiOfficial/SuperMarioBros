@@ -1,6 +1,7 @@
 ﻿#include "KoopaTroopa.h"
 
 #include "../../Helpers/MarioHelpers.h"
+#include "../Player/PlayerInformation.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Collision/Collider.h"
@@ -16,6 +17,17 @@ void superMarioBros::KoopaTroopa::Start()
     
     const auto player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar");
     m_EnemyColliderCompPtr = player->GetComponent<diji::Collider>();
+}
+
+void superMarioBros::KoopaTroopa::FixedUpdate()
+{
+    if (IsAtLedge())
+    {
+        m_Speed = -m_Speed;
+        UpdateFacingDirection();
+    }
+
+    BaseEnemy::FixedUpdate();
 }
 
 void superMarioBros::KoopaTroopa::HandleStomp(const diji::Collider* other, const std::string& score)
@@ -48,9 +60,7 @@ void superMarioBros::KoopaTroopa::OnHitEvent(const diji::Collider* other, const 
         return;
 
     m_Speed = (hitInfo.normal.x < 0.0f) ? -std::abs(m_Speed) : std::abs(m_Speed);
-
-    m_SpriteRenderCompPtr->SetScale(std::signbit(m_Speed) ? -1.0f : 1.0f);
-    m_SpriteRenderCompPtr->InvertSprite();
+    UpdateFacingDirection();
 }
 
 void superMarioBros::KoopaTroopa::OnTriggerExit(const diji::Collider* other, const diji::CollisionInfo&)
@@ -175,8 +185,7 @@ void superMarioBros::KoopaTroopa::SetRespawnTimer()
 
             // can load direction here
             m_Speed = m_EnemyData.baseSpeed;
-            m_SpriteRenderCompPtr->SetScale(std::signbit(m_Speed) ? -1.0f : 1.0f);
-            m_SpriteRenderCompPtr->InvertSprite();
+            UpdateFacingDirection();
             m_Paused = false;
         }, m_KoopaData.shellWakeUpDuration, false);
         
@@ -220,4 +229,29 @@ void superMarioBros::KoopaTroopa::HandleStopBumpMovement()
     m_ColliderCompPtr->SetStatic(true);
     m_KoopaTroopaState = KoopaTroopaState::Stomped;
     m_Speed = 0.0f;
+}
+
+void superMarioBros::KoopaTroopa::UpdateFacingDirection() const
+{
+    m_SpriteRenderCompPtr->SetScale(std::signbit(m_Speed) ? -1.0f : 1.0f);
+    m_SpriteRenderCompPtr->InvertSprite();
+}
+
+bool superMarioBros::KoopaTroopa::IsAtLedge() const
+{
+    if (m_IsTurningAtLedges == false || m_Paused || m_KoopaTroopaState != KoopaTroopaState::Alive)
+        return false;
+
+    const float frontOffset = m_ColliderCompPtr->GetAABB().size.x * 0.5f + m_KoopaData.ledgeLookAhead;
+    return IsGroundBelow(0.0f) && IsGroundBelow(std::signbit(m_Speed) ? -frontOffset : frontOffset) == false;
+}
+
+bool superMarioBros::KoopaTroopa::IsGroundBelow(const float xOffset) const
+{
+    const sf::FloatRect aabb = m_ColliderCompPtr->GetAABB();
+    const sf::Vector2f origin{ aabb.getCenter().x + xOffset, aabb.position.y + aabb.size.y - m_KoopaData.ledgeRayLength * 0.5f };
+    constexpr sf::Vector2f dir = { 0.0f, 1.0f };
+
+    const auto hit = diji::SceneManager::GetInstance().GetPhysicsWorld()->Raycast(origin, dir, m_KoopaData.ledgeRayLength, m_ColliderCompPtr, true);
+    return hit.has_value() && hit->info.hasCollision && GROUND_TAGS.contains(hit->collider->GetTag());
 }

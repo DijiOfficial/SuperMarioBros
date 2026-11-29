@@ -8,5 +8,7 @@
     "baseComboIndex": 4,
     "killImpulse": [300.0, -1200.0],
     "shellWakeUpDelay": 4.0,
-    "shellWakeUpDuration": 1.5
+    "shellWakeUpDuration": 1.5,
+    "ledgeLookAhead": 2.0,
+    "ledgeRayLength": 10.0
 }

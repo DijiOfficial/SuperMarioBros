@@ -215,7 +215,7 @@ void superMarioBros::Selector::UpdatePreviewItems()
             if (m_PreviewItemsMap.contains(cell))
                 continue;
 
-            sf::Vector2f worldPos{ col * 50.0f + 25.0f, row * 50.0f + 25.0f };
+            const sf::Vector2f worldPos{ col * 50.0f + 25.0f, row * 50.0f + 25.0f };
             m_PreviewItemsMap[cell]= diji::SceneManager::GetInstance().SpawnGameObject("X_PreviewTexture", GetPreviewTemplate(), worldPos + GetPreviewOffset());
         }
     }
@@ -298,7 +298,7 @@ const diji::GameObject* superMarioBros::Selector::GetPreviewTemplate() const
 sf::Vector2f superMarioBros::Selector::GetPreviewOffset() const
 {
     const char itemChar = GetSelectedItemChar();
-    if (itemChar == 'h' || itemChar == 'p')
+    if (itemChar == 'h' || itemChar == 'p' || itemChar == 'M')
         return ENEMY_OFFSET;
 
     return sf::Vector2f{ 0.0f, 0.0f };

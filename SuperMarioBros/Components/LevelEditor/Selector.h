@@ -127,6 +127,8 @@ namespace superMarioBros
             { {2, 0}, 'o' }, // Koopa Troopa
             { {3, 0}, 'p' }, // Koopa Troopa offset by 25
             { {0, 1}, 's' }, // Piranha Plant
+            { {2, 1}, 'L' }, // Red Koopa Troopa
+            { {3, 1}, 'M' }, // Red Koopa Troopa offset by 25
         };
 
         std::unordered_map<sf::Vector2i, char, Vector2iHash> m_GridToCharMap =

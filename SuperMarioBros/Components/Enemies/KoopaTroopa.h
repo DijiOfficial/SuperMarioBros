@@ -8,10 +8,11 @@ namespace superMarioBros
     class KoopaTroopa final : public BaseEnemy, public IShoveable
     {
     public:
-        explicit KoopaTroopa(diji::GameObject* ownerPtr) : BaseEnemy{ ownerPtr } {}
+        explicit KoopaTroopa(diji::GameObject* ownerPtr, const bool isTurningAtLedges) : BaseEnemy{ ownerPtr }, m_IsTurningAtLedges{ isTurningAtLedges } {}
         ~KoopaTroopa() noexcept override = default;
 
         void Start() override;
+        void FixedUpdate() override;
 
         void HandleStomp(const diji::Collider* other, const std::string& score) override;
         void OnHitEvent(const diji::Collider* other, const diji::CollisionInfo& hitInfo) override;
@@ -28,6 +29,7 @@ namespace superMarioBros
         diji::Collider* m_EnemyColliderCompPtr = nullptr;
         const KoopaData& m_KoopaData = GameData::GetInstance().GetKoopaData();
         int m_CurrentComboIndex = m_KoopaData.baseComboIndex;
+        bool m_IsTurningAtLedges = false;
 
         enum class KoopaTroopaState : uint8_t
         {
@@ -43,5 +45,8 @@ namespace superMarioBros
 
         void SetRespawnTimer();
         void SetShellAppearance() const;
+        void UpdateFacingDirection() const;
+        [[nodiscard]] bool IsAtLedge() const;
+        [[nodiscard]] bool IsGroundBelow(float xOffset) const;
     };
 }

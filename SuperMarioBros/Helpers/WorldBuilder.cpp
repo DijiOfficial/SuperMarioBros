@@ -258,8 +258,8 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
 
-    // 7) Koopa o/p
-    m_Handlers['o'] = m_Handlers['p'] = [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
+    // 7) Koopa o/p, Red Koopa L/M
+    m_Handlers['o'] = m_Handlers['p'] = m_Handlers['L'] = m_Handlers['M'] = [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -267,10 +267,11 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::SpriteRenderComponent>("graphics/koopaTroopa.png", sf::Vector2i{50,75}, 2, 0.15f);
+        const bool isRedKoopa = tile == 'L' || tile == 'M';
+        go->AddComponent<diji::SpriteRenderComponent>(isRedKoopa ? "graphics/koopaTroopaRed.png" : "graphics/koopaTroopa.png", sf::Vector2i{50,75}, 2, 0.15f);
         const KoopaData& koopaData = GameData::GetInstance().GetKoopaData();
         AddEnemyCollider(go.get(), koopaData.hitbox, 75.0f);
-        go->AddComponent<KoopaTroopa>();
+        go->AddComponent<KoopaTroopa>(isRedKoopa);
         go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         go->SetActive(false);
 
@@ -283,7 +284,7 @@ void superMarioBros::WorldBuilder::Init()
         colComp->SetGenerateHitEvents(true);
         colComp->SetTag("koopa");
 
-        if (tile == 'p')
+        if (tile == 'p' || tile == 'M')
         {
             center.x += 25.0f;
             go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance - 1);
@@ -463,7 +464,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
 {
     Init();
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
-    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvzABCDEFHIJK" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
+    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvzABCDEFHIJKLM" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
 
     auto attachToWorldObject = [&](const diji::GameObject* object) -> void
     {
