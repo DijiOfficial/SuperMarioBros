@@ -54,9 +54,9 @@ void SceneLoader::GameStartUp()
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel), TransitionToNextLevel);
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor), LevelEditor);
 
-    // StartMenu();
+    StartMenu();
     // Level();
-    LevelEditor();
+    // LevelEditor();
 }
 
 #pragma region Menus
@@ -292,19 +292,27 @@ void SceneLoader::LivesDisplayMenu()
     scene->SetGameObjectAsCanvasObject(worldCountCentered);
 
     const auto livesDisplay = scene->CreateGameObject("Z_livesDisplay");
-    livesDisplay->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.49f, static_cast<float>(window::VIEWPORT.y) * 0.5f });
-    const std::string livesStr = std::format("   x  {}", superMarioBros::GameManager::GetInstance().GetPlayerInfo().totalLives);
+    const std::string livesStr = std::format("x  {}", superMarioBros::GameManager::GetInstance().GetPlayerInfo().totalLives);
     livesDisplay->AddComponent<TextComp>(livesStr, "fonts/PressStart2P-vaV7.ttf", sf::Color::White, true);
     livesDisplay->GetComponent<TextComp>()->GetText().setCharacterSize(25);
     livesDisplay->GetComponent<TextComp>()->SetCentered(true);
     livesDisplay->AddComponent<Render>();
+
+    constexpr float livesIconSize = 48.0f;
+    constexpr float livesIconGap = 40.0f;
+    const float livesTextWidth = livesDisplay->GetComponent<TextComp>()->GetText().getGlobalBounds().size.x;
+    const float livesGroupLeft = static_cast<float>(window::VIEWPORT.x) * 0.5f - (livesIconSize + livesIconGap + livesTextWidth) * 0.5f;
+    const float livesGroupY = static_cast<float>(window::VIEWPORT.y) * 0.5f;
+
+    livesDisplay->SetObjectPosition({ livesGroupLeft + livesIconSize + livesIconGap + livesTextWidth * 0.5f, livesGroupY });
     scene->SetGameObjectAsCanvasObject(livesDisplay);
 
     const auto player = scene->CreateGameObject("X_PlayerChar");
-    player->SetObjectPosition({ 965.0f, static_cast<float>(window::VIEWPORT.y) * 0.5f });
+    player->SetObjectPosition({ livesGroupLeft + livesIconSize * 0.5f, livesGroupY });
     player->AddComponent<SpriteRenderComponent>("graphics/player.png", sf::Vector2i{ 16, 16 }, 1, 0.05f);
     player->GetComponent<SpriteRenderComponent>()->SetScale(3);
     player->GetComponent<SpriteRenderComponent>()->Pause();
+    scene->SetGameObjectAsCanvasObject(player);
 
     const auto timerName = scene->CreateGameObject("Z_timerName");
     timerName->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.85f, static_cast<float>(window::VIEWPORT.y) * 0.05f });
@@ -575,8 +583,6 @@ void SceneLoader::TransitionToNextLevel()
 
 void SceneLoader::Level()
 {
-    ServiceLocator::GetSoundSystem().AddSoundRequest("sound/LevelMusic.mp3", true);
-
     SceneManager::GetInstance().SetActiveScene(static_cast<int>(superMarioBros::superMarioBrosState::Level));
     const auto& scene = SceneManager::GetInstance().CreateScene(static_cast<int>(superMarioBros::superMarioBrosState::Level));
     GameStateManager::GetInstance().SetNewGameState(static_cast<GameState>(superMarioBros::superMarioBrosState::Level));
