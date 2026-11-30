@@ -104,6 +104,7 @@ void superMarioBros::GameData::Load()
     LoadEditorData();
     LoadTileData();
     LoadPaletteData();
+    LoadMusicData();
 }
 
 const superMarioBros::ColourSwaps* superMarioBros::GameData::FindColourSwaps(const std::string& texturePath, const AreaTheme theme) const
@@ -114,6 +115,15 @@ const superMarioBros::ColourSwaps* superMarioBros::GameData::FindColourSwaps(con
 
     const auto themeIt = textureIt->second.find(theme);
     return themeIt != textureIt->second.end() ? &themeIt->second : nullptr;
+}
+
+const std::string& superMarioBros::GameData::GetThemeMusic(const AreaTheme theme) const
+{
+    const auto it = m_ThemeMusic.find(theme);
+    if (it == m_ThemeMusic.end())
+        throw std::runtime_error("No music set for area theme " + LevelData::AreaThemeToString(theme) + " in music.json.");
+
+    return it->second;
 }
 
 int superMarioBros::GameData::GetThemeFrameRow(const std::string& texturePath, const AreaTheme theme) const
@@ -478,4 +488,13 @@ void superMarioBros::GameData::LoadPaletteData()
                 cellCopies.push_back(CellCopy{ .cell = ReadVector2i(copyData.at("cell")), .sourceTexture = copyData.at("from").get<std::string>(), .sourceCell = ReadVector2i(copyData.at("fromCell")) });
         }
     }
+}
+
+void superMarioBros::GameData::LoadMusicData()
+{
+    const JSONLoader::json data = LoadDataFile("music.json");
+
+    m_ThemeMusic.clear();
+    for (const auto& [themeName, musicPath] : data.at("themeMusic").items())
+        m_ThemeMusic[LevelData::StringToAreaTheme(themeName)] = musicPath.get<std::string>();
 }

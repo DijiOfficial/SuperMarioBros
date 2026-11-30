@@ -38,6 +38,7 @@ void superMarioBros::GameManager::LoadLevel()
     m_ShouldPlayTransition = false;
 
     const MapInfo& mapInfo = GetMapInfo(isTransitionLevel ? m_TransitionMapName : GetCurrentLevelEntry().map);
+    m_LevelMusic = GameData::GetInstance().GetThemeMusic(mapInfo.theme);
     if (mapInfo.start.has_value() == false)
         throw std::runtime_error(std::format("Level {} does not have a start position defined.", mapInfo.file));
     
@@ -59,14 +60,17 @@ void superMarioBros::GameManager::LoadLevel()
         return;
 
     LoadWarps(m_WorldGameObject, mapInfo);
+    PlayAreaMusic();
 }
 
 void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
 {
     LoadLevelData();
     m_LevelBackground = mapInfo.background;
+    m_LevelMusic = GameData::GetInstance().GetThemeMusic(mapInfo.theme);
     ResetBonusArea();
     LoadWarps(m_WorldGameObject, mapInfo);
+    PlayAreaMusic();
 }
 
 void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo)
@@ -390,6 +394,11 @@ void superMarioBros::GameManager::WarpToLevel()
     ResetLevel(false);
 }
 
+void superMarioBros::GameManager::PlayAreaMusic() const
+{
+    diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_IsInBonusArea ? m_BonusAreaMusic : m_LevelMusic, true);
+}
+
 void superMarioBros::GameManager::HideCurrentArea() const
 {
     const auto& sceneManager = diji::SceneManager::GetInstance();
@@ -433,7 +442,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::ShowNextArea()
     {
         m_BonusAreaWorldGameObject->SetActive(true);
         sceneManager.GetGameObject("B_BonusAreaBackground")->GetComponent<diji::Render>()->EnableRender();
-        diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/UndergroundMusic.mp3", true);
+        PlayAreaMusic();
 
         return m_BonusAreaArrival;
     }
@@ -442,7 +451,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::ShowNextArea()
 
     ApplyBackground(m_LevelBackground);
     sceneManager.GetGameObject("B_Background")->GetComponent<diji::Render>()->EnableRender();
-    diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/LevelMusic.mp3", true);
+    PlayAreaMusic();
 
     return m_BonusAreaReturn;
 }
@@ -460,6 +469,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_EnemyColliders = std::unordered_set<diji::Collider*>();
 
     m_LevelBackground = exitMapInfo.background;
+    m_LevelMusic = GameData::GetInstance().GetThemeMusic(exitMapInfo.theme);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
     m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.theme);
     ApplyTileTheme("B_Background", exitMapInfo.theme);
@@ -495,7 +505,7 @@ void superMarioBros::GameManager::RevealExitArea() const
 
     sceneManager.GetGameObject("B_Background")->GetComponent<diji::Render>()->EnableRender();
     ApplyBackground(m_LevelBackground);
-    diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_LevelBackground == "black" ? "sound/UndergroundMusic.mp3" : "sound/LevelMusic.mp3", true);
+    PlayAreaMusic();
 
     if (const diji::GameObject* player = sceneManager.GetGameObject("X_PlayerChar"))
     {
@@ -527,6 +537,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
         throw std::runtime_error(std::format("Warp to bonus map {} does not have a return point defined.", warp.targetMap));
 
     m_BonusAreaBackground = bonusMapInfo.background;
+    m_BonusAreaMusic = GameData::GetInstance().GetThemeMusic(bonusMapInfo.theme);
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
 
     m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.theme);

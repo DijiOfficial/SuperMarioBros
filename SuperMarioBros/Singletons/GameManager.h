@@ -103,6 +103,7 @@ namespace superMarioBros
         [[nodiscard]] bool HasPendingLevelWarp() const { return m_PendingWarpLevel.empty() == false; }
         void WarpToLevel();
         void HideCurrentArea() const;
+        void PlayAreaMusic() const;
         [[nodiscard]] AreaArrival ShowNextArea();
         [[nodiscard]] bool IsInBonusArea() const { return m_IsInBonusArea; }
         [[nodiscard]] const std::vector<char>& GetBonusAreaInfo() const { return m_BonusAreaInfo; }
@@ -138,6 +139,8 @@ namespace superMarioBros
         AreaArrival m_BonusAreaReturn;
         std::string m_LevelBackground;
         std::string m_BonusAreaBackground;
+        std::string m_LevelMusic;
+        std::string m_BonusAreaMusic;
         int m_BonusAreaRows = 0;
         int m_BonusAreaCols = 0;
         bool m_IsInBonusArea = false;

@@ -611,7 +611,7 @@ void superMarioBros::PlayerCharacter::UpdateStarPowerShader()
     {
         m_IsStartPoweredUp = false;
         m_SpriteRenderCompPtr->SetRenderWithShader(false);
-        diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/LevelMusic.mp3", true);
+        GameManager::GetInstance().PlayAreaMusic();
     }
 }
 
