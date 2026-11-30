@@ -469,6 +469,9 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     if (const diji::GameObject* player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar"))
         player->GetComponent<CameraClamping>()->ResetProgress();
 
+    auto* camera = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>();
+    camera->ForceCameraPosition(sf::Vector2f{ camera->GetCameraView().getSize().x * 0.5f, camera->GetCameraView().getCenter().y });
+
     diji::TimerManager::GetInstance().DelayUntilNextTick([this]
     {
         RevealExitArea();
