@@ -173,6 +173,7 @@ void superMarioBros::KoopaTroopa::SetRespawnTimer()
         {
             m_ColliderCompPtr->ClearOverlappedCollider(m_EnemyColliderCompPtr);
             m_ColliderCompPtr->SetIsMoveable(true);
+            m_ColliderCompPtr->SetStatic(false);
             m_KoopaTroopaState = KoopaTroopaState::Alive;
                 
             m_SpriteRenderCompPtr->SetStartingFrame(0, 0);
