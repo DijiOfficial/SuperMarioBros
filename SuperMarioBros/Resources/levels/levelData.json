@@ -7,6 +7,14 @@
         {
             "map": "Level 1-2",
             "name": "1-2"
+        },
+        {
+            "map": "Level 2-1",
+            "name": "2-1"
+        },
+        {
+            "map": "Level 3-1",
+            "name": "3-1"
         }
     ],
     "maps": {
@@ -141,6 +149,26 @@
                         "enter": "Right"
                     },
                     "map": "UndergroundEndLevel"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            187,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "level": "2-1"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            183,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "level": "3-1"
                 }
             ]
         },

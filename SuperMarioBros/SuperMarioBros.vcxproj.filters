@@ -90,6 +90,9 @@
     <ClCompile Include="Components\Other\LevelObjects\MovingPlatform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Other\LevelObjects\WarpZoneText.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Other\LevelObjects\Flag.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -213,6 +216,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\MovingPlatform.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Other\LevelObjects\WarpZoneText.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\Flag.h">

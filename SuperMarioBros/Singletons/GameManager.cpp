@@ -37,6 +37,9 @@ void superMarioBros::GameManager::LoadLevel()
     m_ShouldPlayTransition = false;
 
     const MapInfo& mapInfo = GetMapInfo(isTransitionLevel ? m_TransitionMapName : GetCurrentLevelEntry().map);
+    if (mapInfo.start.has_value() == false)
+        throw std::runtime_error(std::format("Level {} does not have a start position defined.", mapInfo.file));
+    
     m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(mapInfo.start.value()) * GameData::GetInstance().GetWorldData().tileSize);
     m_LevelBackground = mapInfo.background;
     diji::TimerManager::GetInstance().DelayUntilNextTick([background = m_LevelBackground]
@@ -66,9 +69,9 @@ void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
 
 void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo)
 {
-    for (const auto& [entrance, targetMap, returnPoint] : mapInfo.warps)
+    for (const auto& [entrance, targetMap, targetLevel, returnPoint] : mapInfo.warps)
     {
-        WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, 0, targetMap);
+        WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, 0, targetMap, targetLevel);
         if (returnPoint.has_value())
             WorldBuilder::SpawnWarpArrival(world, returnPoint->cell, returnPoint->exitType);
     }
@@ -76,11 +79,13 @@ void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const
     // todo: only one bonus area per level is supported until the bonus background can hold multiple maps
     const auto bonusWarp = std::ranges::find_if(mapInfo.warps, [this](const WarpInfo& warp)
     {
-        return GetMapInfo(warp.targetMap).type == MapType::Bonus;
+        return warp.targetMap.empty() == false && GetMapInfo(warp.targetMap).type == MapType::Bonus;
     });
 
     if (bonusWarp != mapInfo.warps.end())
         LoadBonusArea(*bonusWarp);
+
+    WorldBuilder::SpawnWarpZoneTexts(world, mapInfo.warps);
 }
 
 void superMarioBros::GameManager::LoadLevel(const std::string& levelFilePath)
@@ -345,12 +350,36 @@ void superMarioBros::GameManager::AttachToWorldObject(const diji::GameObject* ob
     object->AttachToObject(m_WorldGameObject, true);
 }
 
-void superMarioBros::GameManager::TriggerWarp(const diji::Directions direction, const std::string& targetMap)
+void superMarioBros::GameManager::TriggerWarp(const diji::Directions direction, const std::string& targetMap, const std::string& targetLevel)
 {
+    m_PendingWarpLevel = targetLevel;
+
     const bool isExitWarp = targetMap.empty() == false && GetMapInfo(targetMap).type == MapType::Exit;
     m_PendingExitMap = isExitWarp ? targetMap : std::string{};
 
     OnBonusAreaTriggeredEvent.Broadcast(direction);
+}
+
+void superMarioBros::GameManager::WarpToLevel()
+{
+    const std::string levelName = std::exchange(m_PendingWarpLevel, std::string{});
+
+    if (LevelEditorManager::GetInstance().IsPlayTesting())
+    {
+        ResetLevel(false);
+        return;
+    }
+
+    const auto level = std::ranges::find(m_Levels, levelName, &LevelEntry::name);
+    if (level == m_Levels.end())
+        throw std::runtime_error("Warp zone level is not in the levels list: " + levelName);
+
+    SavePlayerState();
+    m_PlayerInfo.currentLevel = static_cast<int>(level - m_Levels.begin()) + 1;
+    m_PlayerInfo.checkPointActivated = false;
+
+    OnLevelClearedEvent.Broadcast();
+    ResetLevel(false);
 }
 
 void superMarioBros::GameManager::HideCurrentArea() const
@@ -414,6 +443,9 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
 {
     const MapInfo& exitMapInfo = GetMapInfo(mapName);
 
+    if (exitMapInfo.arrival.has_value() == false)
+        throw std::runtime_error(std::format("Exit map {} does not have an arrival position defined.", exitMapInfo.file));
+
     UnloadBonusArea();
     if (m_WorldGameObject != nullptr)
         m_WorldGameObject->Destroy();
@@ -432,7 +464,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     {
         RevealExitArea();
     });
-
+    
     const auto& [cell, exitType] = exitMapInfo.arrival.value();
     return AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(cell, exitType), .exitType = exitType };
 }
@@ -472,6 +504,15 @@ void superMarioBros::GameManager::ResetBonusArea()
 void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
 {
     const MapInfo& bonusMapInfo = GetMapInfo(warp.targetMap);
+
+    if (bonusMapInfo.arrival.has_value() == false) // todo: handle theses errors differently such that it does safe default back to menu or something instead of crash.
+        throw std::runtime_error(std::format("Bonus map {} does not have an arrival position defined.", bonusMapInfo.file));
+
+    if (bonusMapInfo.exit.has_value() == false)
+        throw std::runtime_error(std::format("Bonus map {} does not have an exit position defined.", bonusMapInfo.file));
+
+    if (warp.returnPoint.has_value() == false)
+        throw std::runtime_error(std::format("Warp to bonus map {} does not have a return point defined.", warp.targetMap));
 
     m_BonusAreaBackground = bonusMapInfo.background;
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);

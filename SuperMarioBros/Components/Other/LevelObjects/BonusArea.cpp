@@ -62,7 +62,7 @@ void superMarioBros::BonusArea::TryTriggerBonusArea()
     if (IsPlayerAlignedWithPipe() == false)
         return;
 
-    GameManager::GetInstance().TriggerWarp(m_BonusAreaEntranceDirection, m_TargetMap);
+    GameManager::GetInstance().TriggerWarp(m_BonusAreaEntranceDirection, m_TargetMap, m_TargetLevel);
     m_IsAlreadyTriggered = true;
 }
 

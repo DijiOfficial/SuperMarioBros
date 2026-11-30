@@ -26,7 +26,8 @@ namespace superMarioBros
         static diji::GameObject* CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, int colOffset = 0, const std::vector<PlatformInfo>& platforms = {});
         static const diji::GameObject* CreatePlatform(const diji::GameObject* world, int row, int col, int width, const PlatformInfo* platformInfo);
         [[nodiscard]] static std::vector<const diji::GameObject*> CreateTileObject(const diji::GameObject* world, int row, int col, char tile);
-        static void SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, diji::Directions direction, int colOffset = 0, const std::string& targetMap = {});
+        static void SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, diji::Directions direction, int colOffset = 0, const std::string& targetMap = {}, const std::string& targetLevel = {});
+        static void SpawnWarpZoneTexts(const diji::GameObject* world, const std::vector<WarpInfo>& warps);
         static void SpawnWarpArrival(const diji::GameObject* world, const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
         [[nodiscard]] static sf::Vector2f GetWarpArrivalPosition(const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
 
@@ -39,7 +40,8 @@ namespace superMarioBros
         static void AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float spriteHeight, float heightScale = 1.0f);
         static void SpawnForegroundTile(const diji::GameObject* world, int row, int col, const sf::Vector2i& atlasPos);
         static void SpawnVerticalPipeOverlay(const diji::GameObject* world, int row, int col);
-        static void SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, diji::Directions entranceDirection, const std::string& targetMap);
+        static void SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, diji::Directions entranceDirection, const std::string& targetMap, const std::string& targetLevel);
+        static void SpawnWarpZoneText(const diji::GameObject* world, const std::string& text, const sf::Vector2f& position, int activationMilestone);
         inline static std::vector<const diji::GameObject*> m_LastGameObjectsCreated;
     };
 }

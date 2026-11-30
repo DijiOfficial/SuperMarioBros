@@ -40,7 +40,8 @@ namespace superMarioBros
         {
             None,
             ChoosingType,
-            ChoosingMap
+            ChoosingMap,
+            ChoosingLevel
         };
 
         int m_SpecialMenuIndex = 0;

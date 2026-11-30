@@ -59,7 +59,8 @@ namespace
                 mapInfo.warps.push_back(superMarioBros::WarpInfo
                 {
                     .entrance = ParseEntrance(warpData.at("entrance")),
-                    .targetMap = warpData.at("map").get<std::string>(),
+                    .targetMap = warpData.value("map", std::string{}),
+                    .targetLevel = warpData.value("level", std::string{}),
                     .returnPoint = warpData.contains("return") ? std::optional{ ParseArrival(warpData.at("return")) } : std::nullopt
                 });
             }
@@ -169,7 +170,13 @@ namespace
         JSONLoader::json warpsData = JSONLoader::json::array();
         for (const superMarioBros::WarpInfo& warp : mapInfo.warps)
         {
-            JSONLoader::json warpData{ { "entrance", WriteEntrance(warp.entrance) }, { "map", warp.targetMap } };
+            JSONLoader::json warpData{ { "entrance", WriteEntrance(warp.entrance) } };
+            if (warp.targetMap.empty() == false)
+                warpData["map"] = warp.targetMap;
+
+            if (warp.targetLevel.empty() == false)
+                warpData["level"] = warp.targetLevel;
+
             if (warp.returnPoint.has_value())
                 warpData["return"] = WriteArrival(warp.returnPoint.value());
 

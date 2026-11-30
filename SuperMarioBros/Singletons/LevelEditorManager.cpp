@@ -102,6 +102,15 @@ std::vector<std::string> superMarioBros::LevelEditorManager::GetMapNames(const M
     return mapNames;
 }
 
+std::vector<std::string> superMarioBros::LevelEditorManager::GetLevelOrderNames()
+{
+    std::vector<std::string> levelNames;
+    for (const auto& [name, map] : LevelData::Load().levels)
+        levelNames.push_back(name);
+
+    return levelNames;
+}
+
 std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() const
 {
     if (m_CurrentMapInfo.type == MapType::Exit)
@@ -187,6 +196,17 @@ void superMarioBros::LevelEditorManager::CompleteOneWayWarp(const std::string& t
     OnMapInfoChangedEvent.Broadcast();
 }
 
+void superMarioBros::LevelEditorManager::CompleteLevelWarp(const std::string& targetLevel)
+{
+    if (IsWaitingForWarpTarget() == false)
+        return;
+
+    m_PendingWarp->targetLevel = targetLevel;
+    m_CurrentMapInfo.warps.push_back(m_PendingWarp.value());
+    m_PendingWarp.reset();
+    OnMapInfoChangedEvent.Broadcast();
+}
+
 void superMarioBros::LevelEditorManager::CancelPendingWarp()
 {
     if (m_PendingWarp.has_value() == false)
@@ -238,6 +258,9 @@ std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() cons
     const LevelDataFile levelData = LevelData::Load();
     for (const WarpInfo& warp : m_CurrentMapInfo.warps)
     {
+        if (warp.targetLevel.empty() == false)
+            continue;
+
         const auto it = levelData.maps.find(warp.targetMap);
         if (it == levelData.maps.end() || it->second.arrival.has_value() == false)
             return warp.targetMap + " needs an arrival";

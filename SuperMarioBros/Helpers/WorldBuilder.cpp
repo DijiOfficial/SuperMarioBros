@@ -28,6 +28,7 @@
 #include "../Components/Other/LevelObjects/CheckPoint.h"
 #include "../Components/Other/LevelObjects/Flag.h"
 #include "../Components/Other/LevelObjects/MovingPlatform.h"
+#include "../Components/Other/LevelObjects/WarpZoneText.h"
 #include "../Core/GameState.h"
 #include "../Singletons/GameData.h"
 #include "../Singletons/GameManager.h"
@@ -416,7 +417,7 @@ void superMarioBros::WorldBuilder::Init()
     };
 }
 
-void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const int colOffset, const std::string& targetMap)
+void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
 {
     const int row = cell.y;
     const int col = cell.x + colOffset;
@@ -428,7 +429,7 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
         SpawnVerticalPipeOverlay(world, row, col);
 
         const sf::Vector2f center = { static_cast<float>(col + 1) * GetWorldData().tileSize, static_cast<float>(row) * GetWorldData().tileSize - 10.0f };
-        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ GetWorldData().tileSize * 2.0f * 0.8f, 20.0f }, direction, targetMap);
+        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ GetWorldData().tileSize * 2.0f * 0.8f, 20.0f }, direction, targetMap, targetLevel);
         break;
     }
     case diji::Directions::Right:
@@ -441,7 +442,7 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
         SpawnForegroundTile(world, row + 1, col + 2, sf::Vector2i{ 2, 3 });
 
         const sf::Vector2f center = { static_cast<float>(col) * GetWorldData().tileSize - 10.0f, static_cast<float>(row + 1) * GetWorldData().tileSize };
-        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ 20.0f, GetWorldData().tileSize * 2.0f }, direction, targetMap);
+        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ 20.0f, GetWorldData().tileSize * 2.0f }, direction, targetMap, targetLevel);
         break;
     }
     case diji::Directions::Left:
@@ -449,6 +450,59 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
     case diji::Directions::None:
         throw std::runtime_error("Warp entrance direction is not supported yet.");
     }
+}
+
+void superMarioBros::WorldBuilder::SpawnWarpZoneTexts(const diji::GameObject* world, const std::vector<WarpInfo>& warps)
+{
+    const float tileSize = GetWorldData().tileSize;
+    const HudData& hudData = GameData::GetInstance().GetHudData();
+
+    bool hasWarpZone = false;
+    int leftmostCol = 0;
+    int topRow = 0;
+    float minCenterX = 0.0f;
+    float maxCenterX = 0.0f;
+
+    for (const WarpInfo& warp : warps)
+    {
+        if (warp.targetLevel.empty())
+            continue;
+
+        const sf::Vector2i& cell = warp.entrance.cell;
+        const float pipeCenterX = static_cast<float>(cell.x + 1) * tileSize;
+        if (hasWarpZone == false)
+        {
+            leftmostCol = cell.x;
+            topRow = cell.y;
+            minCenterX = pipeCenterX;
+            maxCenterX = pipeCenterX;
+            hasWarpZone = true;
+        }
+
+        leftmostCol = std::min(leftmostCol, cell.x);
+        topRow = std::min(topRow, cell.y);
+        minCenterX = std::min(minCenterX, pipeCenterX);
+        maxCenterX = std::max(maxCenterX, pipeCenterX);
+    }
+
+    if (hasWarpZone == false)
+        return;
+
+    const int activationMilestone = std::max(leftmostCol - GetWorldData().enemyActivationDistance, 1);
+
+    for (const WarpInfo& warp : warps)
+    {
+        if (warp.targetLevel.empty())
+            continue;
+
+        const sf::Vector2i& cell = warp.entrance.cell;
+        const std::string worldNumber = warp.targetLevel.substr(0, warp.targetLevel.find('-'));
+        const sf::Vector2f numberPosition{ static_cast<float>(cell.x + 1) * tileSize, (static_cast<float>(cell.y) - 0.5f) * tileSize };
+        SpawnWarpZoneText(world, worldNumber, numberPosition, activationMilestone);
+    }
+
+    const sf::Vector2f welcomePosition{ (minCenterX + maxCenterX) * 0.5f, (static_cast<float>(topRow - hudData.warpZoneTextRowsAbovePipe) + 0.5f) * tileSize };
+    SpawnWarpZoneText(world, hudData.warpZoneText, welcomePosition, activationMilestone);
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpArrival(const diji::GameObject* world, const sf::Vector2i& cell, const WarpExitType exitType, const int colOffset)
@@ -674,12 +728,12 @@ void superMarioBros::WorldBuilder::SpawnVerticalPipeOverlay(const diji::GameObje
     SpawnForegroundTile(world, row + 1, col + 1, sf::Vector2i{ 2, 1 });
 }
 
-void superMarioBros::WorldBuilder::SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, const diji::Directions entranceDirection, const std::string& targetMap)
+void superMarioBros::WorldBuilder::SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, const diji::Directions entranceDirection, const std::string& targetMap, const std::string& targetLevel)
 {
     auto go = std::make_unique<diji::GameObject>();
     go->SetObjectPosition(center);
     go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, size);
-    go->AddComponent<BonusArea>(entranceDirection, targetMap);
+    go->AddComponent<BonusArea>(entranceDirection, targetMap, targetLevel);
 
     const auto collider = go->GetComponent<diji::Collider>();
     collider->SetIsMoveable(false);
@@ -689,5 +743,20 @@ void superMarioBros::WorldBuilder::SpawnBonusAreaTrigger(const diji::GameObject*
     collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_bonusAreaPipe", std::move(go), center);
+    AttachToWorldObject(world, object);
+}
+
+void superMarioBros::WorldBuilder::SpawnWarpZoneText(const diji::GameObject* world, const std::string& text, const sf::Vector2f& position, const int activationMilestone)
+{
+    auto go = std::make_unique<diji::GameObject>();
+    go->SetObjectPosition(position);
+    go->AddComponent<diji::TextComp>(text, "fonts/PressStart2P-vaV7.ttf", sf::Color::White, true);
+    go->GetComponent<diji::TextComp>()->GetText().setCharacterSize(GameData::GetInstance().GetHudData().warpZoneTextSize);
+    go->AddComponent<diji::Render>();
+    go->AddComponent<WarpZoneText>();
+    go->GetComponent<WarpZoneText>()->SetActivationMilestone(activationMilestone);
+    go->SetActive(false);
+
+    const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_warpZoneText", std::move(go), position);
     AttachToWorldObject(world, object);
 }

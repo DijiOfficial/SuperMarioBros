@@ -9,7 +9,7 @@ namespace superMarioBros
     class BonusArea final : public diji::Component
     {
     public:
-        explicit BonusArea(diji::GameObject* ownerPtr, const diji::Directions entranceDirection, std::string targetMap) : Component{ ownerPtr }, m_TargetMap{ std::move(targetMap) }, m_BonusAreaEntranceDirection{ entranceDirection } {}
+        explicit BonusArea(diji::GameObject* ownerPtr, const diji::Directions entranceDirection, std::string targetMap, std::string targetLevel) : Component{ ownerPtr }, m_TargetMap{ std::move(targetMap) }, m_TargetLevel{ std::move(targetLevel) }, m_BonusAreaEntranceDirection{ entranceDirection } {}
         ~BonusArea() noexcept override = default;
 
         void Init() override {}
@@ -31,6 +31,7 @@ namespace superMarioBros
     private:
         const diji::Collider* m_PlayerColliderPtr = nullptr;
         std::string m_TargetMap;
+        std::string m_TargetLevel;
         bool m_PlayerIsOnTarget = false;
         bool m_IsAlreadyTriggered = false;
 

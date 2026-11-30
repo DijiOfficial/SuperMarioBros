@@ -1,4 +1,7 @@
 {
     "pointsRiseSpeed": -90.0,
-    "timerTickTime": 0.4
+    "timerTickTime": 0.4,
+    "warpZoneText": "WELCOME TO WARP ZONE!",
+    "warpZoneTextSize": 25,
+    "warpZoneTextRowsAbovePipe": 4
 }

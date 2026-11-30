@@ -65,9 +65,9 @@ bool superMarioBros::LoadMenu::Select()
     {
     case WarpTargetStage::ChoosingType:
     {
-        if (m_SpecialMenuIndex == 0)
+        if (m_SpecialMenuIndex == 0 || m_SpecialMenuIndex == 2)
         {
-            m_WarpTargetStage = WarpTargetStage::ChoosingMap;
+            m_WarpTargetStage = m_SpecialMenuIndex == 0 ? WarpTargetStage::ChoosingMap : WarpTargetStage::ChoosingLevel;
             ShowEntries(GetMenuEntries());
             return true;
         }
@@ -94,6 +94,11 @@ bool superMarioBros::LoadMenu::Select()
         levelEditorManager.SetPendingWarpTarget(targetMap);
         return false;
     }
+
+    case WarpTargetStage::ChoosingLevel:
+        m_WarpTargetStage = WarpTargetStage::None;
+        levelEditorManager.CompleteLevelWarp(m_LevelData[m_SpecialMenuIndex].Name);
+        return false;
 
     case WarpTargetStage::None:
         break;
@@ -131,7 +136,7 @@ std::vector<std::string> superMarioBros::LoadMenu::GetMenuEntries() const
     switch (m_WarpTargetStage)
     {
     case WarpTargetStage::ChoosingType:
-        return { "Bonus Area", "Exit Area" };
+        return { "Bonus Area", "Exit Area", "Warp Zone" };
 
     case WarpTargetStage::ChoosingMap:
     {
@@ -139,6 +144,9 @@ std::vector<std::string> superMarioBros::LoadMenu::GetMenuEntries() const
         std::ranges::copy(LevelEditorManager::GetInstance().GetMapNames(MapType::Bonus), std::back_inserter(entries));
         return entries;
     }
+
+    case WarpTargetStage::ChoosingLevel:
+        return LevelEditorManager::GetLevelOrderNames();
 
     case WarpTargetStage::None:
         break;

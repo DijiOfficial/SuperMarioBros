@@ -235,6 +235,9 @@ namespace superMarioBros
     {
         float pointsRiseSpeed{};
         float timerTickTime{};
+        std::string warpZoneText;
+        unsigned int warpZoneTextSize{};
+        int warpZoneTextRowsAbovePipe{};
     };
 
     struct EditorData

@@ -315,7 +315,10 @@ void superMarioBros::GameData::LoadHudData()
     m_HudData = HudData
     {
         .pointsRiseSpeed = data.at("pointsRiseSpeed").get<float>(),
-        .timerTickTime = data.at("timerTickTime").get<float>()
+        .timerTickTime = data.at("timerTickTime").get<float>(),
+        .warpZoneText = data.at("warpZoneText").get<std::string>(),
+        .warpZoneTextSize = data.at("warpZoneTextSize").get<unsigned int>(),
+        .warpZoneTextRowsAbovePipe = data.at("warpZoneTextRowsAbovePipe").get<int>()
     };
 }
 

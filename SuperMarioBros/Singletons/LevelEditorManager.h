@@ -22,6 +22,7 @@ namespace superMarioBros
         void SaveMap() ;
         [[nodiscard]] std::vector<std::string> GetLevelNames() const;
         [[nodiscard]] std::vector<std::string> GetMapNames(MapType type) const;
+        [[nodiscard]] static std::vector<std::string> GetLevelOrderNames();
         [[nodiscard]] sf::Vector2f m_SelectorPosition;
 
         [[nodiscard]] const std::string& GetCurrentLevelName() const { return m_CurrentLevelName; }
@@ -44,6 +45,7 @@ namespace superMarioBros
         void SetPendingWarpTarget(const std::string& targetMap);
         void CompleteWarp(const WarpArrival& returnPoint);
         void CompleteOneWayWarp(const std::string& targetMap);
+        void CompleteLevelWarp(const std::string& targetLevel);
         void CancelPendingWarp();
         void SetBackground(const std::string& background);
         [[nodiscard]] const PlatformInfo* FindPlatformInfo(const sf::Vector2i& cell) const;

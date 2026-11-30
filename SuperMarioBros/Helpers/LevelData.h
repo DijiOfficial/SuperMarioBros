@@ -45,6 +45,7 @@ namespace superMarioBros
     {
         WarpEntrance entrance;
         std::string targetMap;
+        std::string targetLevel;
         std::optional<WarpArrival> returnPoint;
     };
 

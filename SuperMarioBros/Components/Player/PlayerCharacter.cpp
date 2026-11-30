@@ -490,6 +490,12 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
 
     MoveThroughPipe(direction, playerSize * m_PlayerData.pipeTravelDistanceMultiplier, playerSize, false, [this]()
     {
+        if (GameManager::GetInstance().HasPendingLevelWarp())
+        {
+            GameManager::GetInstance().WarpToLevel();
+            return;
+        }
+
         GameManager::GetInstance().HideCurrentArea();
 
         (void)diji::TimerManager::GetInstance().SetTimer(this, [this]()
