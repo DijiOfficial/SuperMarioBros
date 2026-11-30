@@ -19,7 +19,7 @@ std::unique_ptr<diji::GameObject> superMarioBros::OneUpBlock::CreateOneUpMushroo
     itemTemplate->AddComponent<diji::TextureComp>("graphics/oneUpMushroom.png");
     itemTemplate->AddComponent<diji::Render>();
     itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ 50, 50 });
-    itemTemplate->AddComponent<MushroomScript>(IPowerUp::PowerUpType::OneUpMushroom, true);
+    itemTemplate->AddComponent<MushroomScript>(IPowerUp::PowerUpType::OneUpMushroom, true, std::string{ "1UP" });
     return itemTemplate;
 }
 
