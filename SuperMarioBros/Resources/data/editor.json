@@ -9,5 +9,6 @@
     "keyboardStartPosition": [0.0, 100.0],
     "markerRenderLayer": 4,
     "selectorInitialMoveDelay": 0.25,
-    "selectorRepeatMoveDelay": 0.03
+    "selectorRepeatMoveDelay": 0.03,
+    "exitAreaMap": "UndergroundEndLevel"
 }

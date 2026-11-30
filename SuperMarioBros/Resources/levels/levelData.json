@@ -131,6 +131,16 @@
                         ],
                         "exit": "RiseFromPipe"
                     }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            167,
+                            5
+                        ],
+                        "enter": "Right"
+                    },
+                    "map": "UndergroundEndLevel"
                 }
             ]
         },
@@ -154,6 +164,18 @@
                 2,
                 2
             ]
+        },
+        "UndergroundEndLevel": {
+            "arrival": {
+                "cell": [
+                    3,
+                    9
+                ],
+                "exit": "RiseFromPipe"
+            },
+            "background": "background.png",
+            "file": "UndergroundEndLevel.txt",
+            "type": "Exit"
         }
     },
     "transitionMap": "Transition Level"

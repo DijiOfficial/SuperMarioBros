@@ -526,7 +526,7 @@ void superMarioBros::Selector::HandleCreatingSpecialBlocks(const char itemChar, 
 
 void superMarioBros::Selector::TryPlaceCheckPoint(const GridPos& gridPos)
 {
-    if (LevelEditorManager::GetInstance().GetCurrentMapInfo().isBonusArea)
+    if (LevelEditorManager::GetInstance().GetCurrentMapInfo().type != MapType::Level)
         return;
 
     RemoveAllCheckPoints();
@@ -621,7 +621,7 @@ void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell) const
 
     if (m_CurrentFramePos == START_TOOL_FRAME)
     {
-        if (levelEditorManager.GetCurrentMapInfo().isBonusArea)
+        if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
             return;
 
         levelEditorManager.SetStartCell(cell);
@@ -659,7 +659,7 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
     }
 
     LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
-    if (levelEditorManager.GetCurrentMapInfo().isBonusArea)
+    if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
     {
         levelEditorManager.SetBonusAreaExit(entrance);
         return;
@@ -672,13 +672,13 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
 void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const char tile) const
 {
     WarpArrival arrival{ .cell = cell, .exitType = WarpExitType::Drop };
-    if (tile == tileIds::PIPE_TOP_LEFT)
+    if (tile == tileIds::PIPE_TOP_LEFT || tile == tileIds::PIRANHA_PLANT)
         arrival = WarpArrival{ .cell = cell, .exitType = WarpExitType::RiseFromPipe };
     else if (tile == tileIds::PIPE_TOP_RIGHT)
         arrival = WarpArrival{ .cell = sf::Vector2i{ cell.x - 1, cell.y }, .exitType = WarpExitType::RiseFromPipe };
 
     LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
-    if (levelEditorManager.GetCurrentMapInfo().isBonusArea)
+    if (levelEditorManager.GetCurrentMapInfo().type != MapType::Level)
     {
         levelEditorManager.SetBonusAreaArrival(arrival);
         return;
@@ -712,7 +712,8 @@ void superMarioBros::Selector::RefreshMarkers()
     for (const WarpInfo& warp : mapInfo.warps)
     {
         SpawnMarker(warp.entrance.cell, WARP_TOOL_FRAME);
-        SpawnMarker(warp.returnPoint.cell, ARRIVAL_TOOL_FRAME);
+        if (warp.returnPoint.has_value())
+            SpawnMarker(warp.returnPoint->cell, ARRIVAL_TOOL_FRAME);
     }
 
     if (levelEditorManager.GetPendingWarp().has_value())

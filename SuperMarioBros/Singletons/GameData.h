@@ -250,6 +250,7 @@ namespace superMarioBros
         int markerRenderLayer{};
         float selectorInitialMoveDelay{};
         float selectorRepeatMoveDelay{};
+        std::string exitAreaMap{};
     };
 
     // todo: next step is moving the entity component setups to data files as well, ECS style

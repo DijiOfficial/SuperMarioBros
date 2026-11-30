@@ -2,12 +2,14 @@
 #include "Engine/Components/Component.h"
 #include "Engine/Singleton/Helpers.h"
 
+#include <string>
+
 namespace superMarioBros
 {
     class BonusArea final : public diji::Component
     {
     public:
-        explicit BonusArea(diji::GameObject* ownerPtr, const diji::Directions entranceDirection) : Component{ ownerPtr }, m_BonusAreaEntranceDirection{ entranceDirection } {}
+        explicit BonusArea(diji::GameObject* ownerPtr, const diji::Directions entranceDirection, std::string targetMap) : Component{ ownerPtr }, m_TargetMap{ std::move(targetMap) }, m_BonusAreaEntranceDirection{ entranceDirection } {}
         ~BonusArea() noexcept override = default;
 
         void Init() override {}
@@ -28,6 +30,7 @@ namespace superMarioBros
 
     private:
         const diji::Collider* m_PlayerColliderPtr = nullptr;
+        std::string m_TargetMap;
         bool m_PlayerIsOnTarget = false;
         bool m_IsAlreadyTriggered = false;
 

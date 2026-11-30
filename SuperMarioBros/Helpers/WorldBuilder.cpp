@@ -90,6 +90,9 @@ void superMarioBros::WorldBuilder::Init()
         case BlockItem::PowerUp:
             go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::PowerUp);
             break;
+        case BlockItem::None:
+        case BlockItem::MultiCoin:
+            break;
         default:
             throw std::runtime_error("Lucky block tile '" + tile.name + "' has an unsupported item."); // todo: maybe dont throw? just do nothing instead
         }
@@ -412,7 +415,7 @@ void superMarioBros::WorldBuilder::Init()
     };
 }
 
-void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const int colOffset)
+void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const int colOffset, const std::string& targetMap)
 {
     const int row = cell.y;
     const int col = cell.x + colOffset;
@@ -424,7 +427,7 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
         SpawnVerticalPipeOverlay(world, row, col);
 
         const sf::Vector2f center = { static_cast<float>(col + 1) * GetWorldData().tileSize, static_cast<float>(row) * GetWorldData().tileSize - 10.0f };
-        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ GetWorldData().tileSize * 2.0f * 0.8f, 20.0f }, direction);
+        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ GetWorldData().tileSize * 2.0f * 0.8f, 20.0f }, direction, targetMap);
         break;
     }
     case diji::Directions::Right:
@@ -437,7 +440,7 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
         SpawnForegroundTile(world, row + 1, col + 2, sf::Vector2i{ 2, 3 });
 
         const sf::Vector2f center = { static_cast<float>(col) * GetWorldData().tileSize - 10.0f, static_cast<float>(row + 1) * GetWorldData().tileSize };
-        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ 20.0f, GetWorldData().tileSize * 2.0f }, direction);
+        SpawnBonusAreaTrigger(world, center, sf::Vector2f{ 20.0f, GetWorldData().tileSize * 2.0f }, direction, targetMap);
         break;
     }
     case diji::Directions::Left:
@@ -668,12 +671,12 @@ void superMarioBros::WorldBuilder::SpawnVerticalPipeOverlay(const diji::GameObje
     SpawnForegroundTile(world, row + 1, col + 1, sf::Vector2i{ 2, 1 });
 }
 
-void superMarioBros::WorldBuilder::SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, const diji::Directions entranceDirection)
+void superMarioBros::WorldBuilder::SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, const diji::Directions entranceDirection, const std::string& targetMap)
 {
     auto go = std::make_unique<diji::GameObject>();
     go->SetObjectPosition(center);
     go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, size);
-    go->AddComponent<BonusArea>(entranceDirection);
+    go->AddComponent<BonusArea>(entranceDirection, targetMap);
 
     const auto collider = go->GetComponent<diji::Collider>();
     collider->SetIsMoveable(false);

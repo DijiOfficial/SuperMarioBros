@@ -30,6 +30,8 @@ namespace superMarioBros
         void OnDisable() override {}
         void OnDestroy() override {}
 
+        void ResetProgress();
+
     private:
         PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;
         diji::Transform* m_PlayerTransformCompPtr = nullptr;

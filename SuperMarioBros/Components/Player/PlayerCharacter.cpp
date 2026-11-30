@@ -1,7 +1,4 @@
 ﻿#include "PlayerCharacter.h"
-
-#include <array>
-
 #include "PlayerInformation.h"
 #include "../../Core/GameState.h"
 #include "../../Helpers/MarioHelpers.h"
@@ -16,6 +13,7 @@
 #include "../Other/LevelObjects/Flag.h"
 #include "../Other/HUD/PointsBehaviour.h"
 #include "Engine/Components/Camera.h"
+#include "Engine/Core/Engine.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Components/TextComp.h"
 #include "Engine/Components/Render.h"
@@ -61,10 +59,11 @@ void superMarioBros::PlayerCharacter::Start()
 void superMarioBros::PlayerCharacter::Update()
 {
     // temp
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::T))
+    const bool hasWindowFocus = window::g_window_ptr->hasFocus();
+    if (hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::T))
         m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ 9000, 200 });
 
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::R))
+    if (hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::R))
     {
         GameManager::GetInstance().AddLife();
         PlayDeathSequence();

@@ -98,7 +98,7 @@ namespace superMarioBros
         [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
 
-        void PrepareLoadBonusArea(diji::Directions direction);
+        void TriggerWarp(diji::Directions direction, const std::string& targetMap);
         void HideCurrentArea() const;
         [[nodiscard]] AreaArrival ShowNextArea();
         [[nodiscard]] bool IsInBonusArea() const { return m_IsInBonusArea; }
@@ -139,6 +139,9 @@ namespace superMarioBros
         int m_BonusAreaCols = 0;
         bool m_IsInBonusArea = false;
 
+        // Exit Area
+        std::string m_PendingExitMap;
+
         void LoadLevelData();
         [[nodiscard]] const MapInfo& GetMapInfo(const std::string& mapName) const;
         [[nodiscard]] const LevelEntry& GetCurrentLevelEntry() const;
@@ -148,6 +151,8 @@ namespace superMarioBros
         void ResetBonusArea();
         void LoadBonusArea(const WarpInfo& warp);
         void LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo);
+        [[nodiscard]] AreaArrival LoadExitArea(const std::string& mapName);
+        void RevealExitArea() const;
         void UnloadBonusArea();
         void ClearListeners();
         void SavePlayerState();

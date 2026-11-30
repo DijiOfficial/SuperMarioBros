@@ -3,6 +3,7 @@
 #include "Engine/Components/TextComp.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/Camera.h"
+#include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Core/Renderer.h"
 #include "Engine/Interfaces/ISoundSystem.h"
@@ -10,8 +11,13 @@
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../Components/Other/HUD/PointsBehaviour.h"
 #include "../Components/Player/PlayerCharacter.h"
+#include "../Components/Player/BroadcastPlayerPosition.h"
+#include "../Components/Player/CameraClamping.h"
+#include "../Components/Enemies/BaseEnemy.h"
 
+#include <algorithm>
 #include <format>
+#include <utility>
 #include <fstream>
 
 #include "LevelEditorManager.h"
@@ -39,7 +45,7 @@ void superMarioBros::GameManager::LoadLevel()
     });
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
-    const diji::GameObject* world = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms);
 
     OnNewLevelLoadedEvent.Broadcast();
 
@@ -47,7 +53,7 @@ void superMarioBros::GameManager::LoadLevel()
     if (isTransitionLevel)
         return;
 
-    LoadWarps(world, mapInfo);
+    LoadWarps(m_WorldGameObject, mapInfo);
 }
 
 void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
@@ -60,15 +66,21 @@ void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
 
 void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo)
 {
-    for (const WarpInfo& warp : mapInfo.warps)
+    for (const auto& [entrance, targetMap, returnPoint] : mapInfo.warps)
     {
-        WorldBuilder::SpawnWarpEntrance(world, warp.entrance.cell, warp.entrance.direction);
-        WorldBuilder::SpawnWarpArrival(world, warp.returnPoint.cell, warp.returnPoint.exitType);
+        WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, 0, targetMap);
+        if (returnPoint.has_value())
+            WorldBuilder::SpawnWarpArrival(world, returnPoint->cell, returnPoint->exitType);
     }
 
     // todo: only one bonus area per level is supported until the bonus background can hold multiple maps
-    if (mapInfo.warps.empty() == false)
-        LoadBonusArea(mapInfo.warps.front());
+    const auto bonusWarp = std::ranges::find_if(mapInfo.warps, [this](const WarpInfo& warp)
+    {
+        return GetMapInfo(warp.targetMap).type == MapType::Bonus;
+    });
+
+    if (bonusWarp != mapInfo.warps.end())
+        LoadBonusArea(*bonusWarp);
 }
 
 void superMarioBros::GameManager::LoadLevel(const std::string& levelFilePath)
@@ -333,14 +345,25 @@ void superMarioBros::GameManager::AttachToWorldObject(const diji::GameObject* ob
     object->AttachToObject(m_WorldGameObject, true);
 }
 
-void superMarioBros::GameManager::PrepareLoadBonusArea(const diji::Directions direction)
+void superMarioBros::GameManager::TriggerWarp(const diji::Directions direction, const std::string& targetMap)
 {
+    const bool isExitWarp = targetMap.empty() == false && GetMapInfo(targetMap).type == MapType::Exit;
+    m_PendingExitMap = isExitWarp ? targetMap : std::string{};
+
     OnBonusAreaTriggeredEvent.Broadcast(direction);
 }
 
 void superMarioBros::GameManager::HideCurrentArea() const
 {
     const auto& sceneManager = diji::SceneManager::GetInstance();
+
+    if (m_PendingExitMap.empty() == false)
+    {
+        m_WorldGameObject->SetActive(false);
+        sceneManager.GetGameObject("B_Background")->GetComponent<diji::Render>()->DisableRender();
+        ApplyBackground("black");
+        return;
+    }
 
     if (m_IsInBonusArea)
     {
@@ -360,6 +383,13 @@ void superMarioBros::GameManager::HideCurrentArea() const
 superMarioBros::AreaArrival superMarioBros::GameManager::ShowNextArea()
 {
     const auto& sceneManager = diji::SceneManager::GetInstance();
+
+    if (m_PendingExitMap.empty() == false)
+    {
+        const std::string exitMap = std::exchange(m_PendingExitMap, std::string{});
+        return LoadExitArea(exitMap);
+    }
+
     m_IsInBonusArea = m_IsInBonusArea == false;
 
     if (m_IsInBonusArea)
@@ -378,6 +408,56 @@ superMarioBros::AreaArrival superMarioBros::GameManager::ShowNextArea()
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/LevelMusic.mp3", true);
 
     return m_BonusAreaReturn;
+}
+
+superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std::string& mapName)
+{
+    const MapInfo& exitMapInfo = GetMapInfo(mapName);
+
+    UnloadBonusArea();
+    if (m_WorldGameObject != nullptr)
+        m_WorldGameObject->Destroy();
+    m_EnemyColliders = std::unordered_set<diji::Collider*>();
+
+    m_LevelBackground = exitMapInfo.background;
+    ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms);
+    m_WorldGameObject->SetActive(false);
+    OnNewLevelLoadedEvent.Broadcast();
+
+    if (const diji::GameObject* player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar"))
+        player->GetComponent<CameraClamping>()->ResetProgress();
+
+    diji::TimerManager::GetInstance().DelayUntilNextTick([this]
+    {
+        RevealExitArea();
+    });
+
+    const auto& [cell, exitType] = exitMapInfo.arrival.value();
+    return AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(cell, exitType), .exitType = exitType };
+}
+
+void superMarioBros::GameManager::RevealExitArea() const
+{
+    const auto& sceneManager = diji::SceneManager::GetInstance();
+
+    m_WorldGameObject->SetActive(true);
+    for (const diji::Transform* childTransform : m_WorldGameObject->GetRootComponent()->GetChildren())
+    {
+        diji::GameObject* child = childTransform->GetGameObject();
+        if (child->GetComponent<BaseEnemy>() != nullptr)
+            child->SetActive(false);
+    }
+
+    sceneManager.GetGameObject("B_Background")->GetComponent<diji::Render>()->EnableRender();
+    ApplyBackground(m_LevelBackground);
+    diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_LevelBackground == "black" ? "sound/UndergroundMusic.mp3" : "sound/LevelMusic.mp3", true);
+
+    if (const diji::GameObject* player = sceneManager.GetGameObject("X_PlayerChar"))
+    {
+        player->GetComponent<BroadcastPlayerPosition>()->ResetMilestones();
+        player->GetComponent<PlayerCharacter>()->LinkLevelObjects();
+    }
 }
 
 void superMarioBros::GameManager::ResetBonusArea()
@@ -401,7 +481,8 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaWorldGameObject->SetActive(false);
 
     m_BonusAreaArrival = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(bonusMapInfo.arrival.value().cell, bonusMapInfo.arrival.value().exitType, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset), .exitType = bonusMapInfo.arrival.value().exitType };
-    m_BonusAreaReturn = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(warp.returnPoint.cell, warp.returnPoint.exitType), .exitType = warp.returnPoint.exitType };
+    const auto& [cell, exitType] = warp.returnPoint.value();
+    m_BonusAreaReturn = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(cell, exitType), .exitType = exitType };
 }
 
 std::string superMarioBros::GameManager::GetCurrentLevelName()
@@ -418,11 +499,11 @@ std::string superMarioBros::GameManager::GetCurrentLevelName()
 
 void superMarioBros::GameManager::LoadLevelData()
 {
-    LevelDataFile levelData = LevelData::Load();
+    auto [transitionMap, levels, maps] = LevelData::Load();
 
-    m_TransitionMapName = std::move(levelData.transitionMap);
-    m_Levels = std::move(levelData.levels);
-    m_Maps = std::move(levelData.maps);
+    m_TransitionMapName = std::move(transitionMap);
+    m_Levels = std::move(levels);
+    m_Maps = std::move(maps);
 }
 
 const superMarioBros::MapInfo& superMarioBros::GameManager::GetMapInfo(const std::string& mapName) const

@@ -2,6 +2,8 @@
 #include <SFML/System/Vector2.hpp>
 #include <cmath>
 #include <numbers>
+#include <stdexcept>
+#include <string>
 #include <type_traits>
 #include <SFML/Graphics/Rect.hpp>
 
@@ -99,6 +101,39 @@ namespace diji
             }
 
             return Directions::None;
+        }
+
+        static Directions StringToDirection(const std::string& direction)
+        {
+            if (direction == "Left")
+                return Directions::Left;
+            if (direction == "Right")
+                return Directions::Right;
+            if (direction == "Up")
+                return Directions::Up;
+            if (direction == "Down")
+                return Directions::Down;
+
+            throw std::runtime_error("Invalid direction: " + direction);
+        }
+
+        static std::string DirectionToString(const Directions direction)
+        {
+            switch (direction)
+            {
+            case Directions::Left:
+                return "Left";
+            case Directions::Right:
+                return "Right";
+            case Directions::Up:
+                return "Up";
+            case Directions::Down:
+                return "Down";
+            case Directions::None:
+                break;
+            }
+
+            throw std::runtime_error("Cannot convert Directions::None to a string.");
         }
 
         template<typename T>

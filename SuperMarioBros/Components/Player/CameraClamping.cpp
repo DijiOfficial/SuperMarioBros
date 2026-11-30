@@ -25,6 +25,12 @@ void superMarioBros::CameraClamping::Start()
     m_PlayerHalfWidth = m_ColliderCompPtr->GetShape()->GetShape().getOrigin().x;
 }
 
+void superMarioBros::CameraClamping::ResetProgress()
+{
+    m_LastArenaPosX = m_Arena.position.x;
+    m_CameraPtr->SetLevelBoundaries(m_Arena);
+}
+
 void superMarioBros::CameraClamping::LateUpdate()
 {
     if (m_CameraPtr->IsCameraPositionForced())

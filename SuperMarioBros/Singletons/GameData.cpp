@@ -335,7 +335,8 @@ void superMarioBros::GameData::LoadEditorData()
         .keyboardStartPosition = ReadVector2f(data, "keyboardStartPosition"),
         .markerRenderLayer = data.at("markerRenderLayer").get<int>(),
         .selectorInitialMoveDelay = data.at("selectorInitialMoveDelay").get<float>(),
-        .selectorRepeatMoveDelay = data.at("selectorRepeatMoveDelay").get<float>()
+        .selectorRepeatMoveDelay = data.at("selectorRepeatMoveDelay").get<float>(),
+        .exitAreaMap = data.at("exitAreaMap").get<std::string>()
     };
 }
 

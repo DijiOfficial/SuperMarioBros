@@ -21,6 +21,7 @@ namespace superMarioBros
         void SaveNewMap(const std::string& levelName, const std::string& levelPath);
         void SaveMap() ;
         [[nodiscard]] std::vector<std::string> GetLevelNames() const;
+        [[nodiscard]] std::vector<std::string> GetMapNames(MapType type) const;
         [[nodiscard]] sf::Vector2f m_SelectorPosition;
 
         [[nodiscard]] const std::string& GetCurrentLevelName() const { return m_CurrentLevelName; }
@@ -42,6 +43,7 @@ namespace superMarioBros
         void BeginWarp(const WarpEntrance& entrance);
         void SetPendingWarpTarget(const std::string& targetMap);
         void CompleteWarp(const WarpArrival& returnPoint);
+        void CompleteOneWayWarp(const std::string& targetMap);
         void CancelPendingWarp();
         void SetBackground(const std::string& background);
         [[nodiscard]] const PlatformInfo* FindPlatformInfo(const sf::Vector2i& cell) const;
@@ -56,6 +58,7 @@ namespace superMarioBros
         void RestartPlayTest();
         [[nodiscard]] bool TryRemoveMarkerAt(const sf::Vector2i& cell);
         [[nodiscard]] std::string CreateBonusMap();
+        [[nodiscard]] std::string GetExitMap();
 
         diji::Event<> OnLevelLoadedEvent;
         diji::Event<> OnMapInfoChangedEvent;
@@ -66,6 +69,7 @@ namespace superMarioBros
         std::string m_CurrentLevelName = "New Level";
         int m_LevelWidth = -1;
         std::unordered_map<std::string, std::string> m_LevelNameToFileUMap;
+        std::unordered_map<std::string, MapType> m_MapTypes;
         std::vector<char> m_LevelInfo;
         MapInfo m_CurrentMapInfo;
         std::optional<WarpInfo> m_PendingWarp;
@@ -77,5 +81,6 @@ namespace superMarioBros
         void ReloadWorld();
         void SpawnPlayer() const;
         void RecalculateLevelWidth();
+        void CreateMap(const std::string& mapName, const MapInfo& mapInfo);
     };
 }

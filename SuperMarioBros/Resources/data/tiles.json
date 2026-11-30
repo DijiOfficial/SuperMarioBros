@@ -1,7 +1,7 @@
 {
     "invisibleBackgroundCell": [0, 4],
     "tiles": [
-        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [2, 7], [3, 2], [3, 3], [3, 6], [3, 7]] },
+        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [2, 7], [3, 2], [3, 3], [3, 7]] },
 
         { "id": "1", "name": "Ground", "builder": "ground", "backgroundCell": [0, 0], "paletteCells": [[0, 5]] },
         { "id": "2", "name": "Stair", "builder": "ground", "backgroundCell": [0, 1], "paletteCells": [[0, 6]] },
@@ -54,7 +54,7 @@
 
         { "id": "k", "name": "FlagPole", "builder": "flagPole", "paletteCells": [[3, 0]] },
         { "id": "j", "name": "PoleBody", "builder": "none", "backgroundCell": [3, 1], "paletteCells": [[3, 1]] },
-        { "id": "l", "name": "SmallCastle", "builder": "castle" },
+        { "id": "l", "name": "SmallCastle", "builder": "castle", "paletteCells": [[3, 6]] },
         { "id": "m", "name": "BigCastle", "builder": "castle" },
         { "id": "q", "name": "StaticCoin", "builder": "staticCoin", "toolItem": "multiCoin", "paletteCells": [[0, 8]] },
         { "id": "r", "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[3, 5]], "editorOverlayCell": [3, 5] },

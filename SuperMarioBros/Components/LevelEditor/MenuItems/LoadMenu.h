@@ -1,8 +1,10 @@
 ﻿#pragma once
 #include "MenuItem.h"
 
+#include <cstdint>
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace diji
 {
@@ -34,10 +36,18 @@ namespace superMarioBros
         std::vector<diji::GameObject*> m_LevelNameObjects;
         std::vector<LoadingLevelData> m_LevelData;
 
-        int m_SpecialMenuIndex = 0;
-        bool m_IsChoosingWarpTarget = false;
+        enum class WarpTargetStage : std::uint8_t
+        {
+            None,
+            ChoosingType,
+            ChoosingMap
+        };
 
-        void LoadMenuItems();
+        int m_SpecialMenuIndex = 0;
+        WarpTargetStage m_WarpTargetStage = WarpTargetStage::None;
+
+        [[nodiscard]] std::vector<std::string> GetMenuEntries() const;
+        void ShowEntries(const std::vector<std::string>& entries);
         void CreateMenuItem(const std::string& levelName, float xPos, float yPos);
     };
 }

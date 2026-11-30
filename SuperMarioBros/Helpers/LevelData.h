@@ -16,6 +16,13 @@ namespace superMarioBros
     static const std::string MAPS_PATH = "../SuperMarioBros/Resources/levels/";
     static const std::string LEVEL_DATA_PATH = MAPS_PATH + "levelData.json";
 
+    enum class MapType : std::uint8_t
+    {
+        Level,
+        Bonus,
+        Exit
+    };
+
     enum class WarpExitType : std::uint8_t
     {
         Drop = 0,
@@ -38,7 +45,7 @@ namespace superMarioBros
     {
         WarpEntrance entrance;
         std::string targetMap;
-        WarpArrival returnPoint;
+        std::optional<WarpArrival> returnPoint;
     };
 
     struct PlatformInfo
@@ -52,7 +59,7 @@ namespace superMarioBros
     {
         std::string file;
         std::optional<sf::Vector2i> start;
-        bool isBonusArea = false;
+        MapType type = MapType::Level;
         std::optional<WarpArrival> arrival;
         std::optional<WarpEntrance> exit;
         std::vector<WarpInfo> warps;

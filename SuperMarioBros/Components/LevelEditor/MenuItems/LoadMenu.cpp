@@ -7,6 +7,8 @@
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
 
+#include <iterator>
+
 void superMarioBros::LoadMenu::Init()
 {
     m_ItemTemplateUPtr = std::make_unique<diji::GameObject>();
@@ -21,25 +23,16 @@ void superMarioBros::LoadMenu::Init()
 void superMarioBros::LoadMenu::Start()
 {
     m_LevelNames = LevelEditorManager::GetInstance().GetLevelNames();
-    m_LevelNameObjects.reserve(m_LevelNames.size() + 1);
-    m_LevelData.reserve(m_LevelNames.size() + 1);
 
-    LoadMenuItems();
+    ShowEntries(GetMenuEntries());
     CloseMenu();
 }
 
 bool superMarioBros::LoadMenu::ActivateMenu()
 {
-    for (const auto level : m_LevelNameObjects)
-        level->SetActive(true);
+    m_WarpTargetStage = LevelEditorManager::GetInstance().IsWaitingForWarpTarget() ? WarpTargetStage::ChoosingType : WarpTargetStage::None;
 
-    m_SpecialMenuIndex = 0;
-    m_IsChoosingWarpTarget = LevelEditorManager::GetInstance().IsWaitingForWarpTarget();
-    auto& firstEntryText = m_LevelNameObjects[0]->GetComponent<diji::TextComp>()->GetText();
-    firstEntryText.setString(m_IsChoosingWarpTarget ? "New Bonus Area" : "New Level");
-    m_LevelData[0].Position.x = m_LevelNameObjects[0]->GetRootComponent()->GetWorldPosition().x - firstEntryText.getGlobalBounds().size.x * 0.5f - m_EditorData.menuSelectorSpacing;
-
-    m_MenuArrow->SetObjectPosition(sf::Vector2f{ m_LevelData[m_SpecialMenuIndex].Position });
+    ShowEntries(GetMenuEntries());
     m_MenuArrow->SetActive(true);
     return true;
 }
@@ -66,36 +59,59 @@ void superMarioBros::LoadMenu::Move(const sf::Vector2f& direction, const bool is
 
 bool superMarioBros::LoadMenu::Select()
 {
-    if (m_IsChoosingWarpTarget)
-    {
-        m_IsChoosingWarpTarget = false;
+    LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
 
+    switch (m_WarpTargetStage)
+    {
+    case WarpTargetStage::ChoosingType:
+    {
         if (m_SpecialMenuIndex == 0)
         {
-            const std::string bonusMapName = LevelEditorManager::GetInstance().CreateBonusMap();
-            CloseMenu();
-            AddNewName(bonusMapName);
-            LevelEditorManager::GetInstance().SetPendingWarpTarget(bonusMapName);
-            return false;
+            m_WarpTargetStage = WarpTargetStage::ChoosingMap;
+            ShowEntries(GetMenuEntries());
+            return true;
         }
 
-        LevelEditorManager::GetInstance().SetPendingWarpTarget(m_LevelData[m_SpecialMenuIndex].Name);
+        m_WarpTargetStage = WarpTargetStage::None;
+
+        const std::string exitMap = levelEditorManager.GetExitMap();
+        AddNewName(exitMap);
+        levelEditorManager.CompleteOneWayWarp(exitMap);
         return false;
     }
 
+    case WarpTargetStage::ChoosingMap:
+    {
+        m_WarpTargetStage = WarpTargetStage::None;
+
+        std::string targetMap = m_LevelData[m_SpecialMenuIndex].Name;
+        if (m_SpecialMenuIndex == 0)
+        {
+            targetMap = levelEditorManager.CreateBonusMap();
+            AddNewName(targetMap);
+        }
+
+        levelEditorManager.SetPendingWarpTarget(targetMap);
+        return false;
+    }
+
+    case WarpTargetStage::None:
+        break;
+    }
+
     if (m_SpecialMenuIndex == 0)
-        LevelEditorManager::GetInstance().LoadNewLevel();
+        levelEditorManager.LoadNewLevel();
     else
-        LevelEditorManager::GetInstance().LoadLevel(m_LevelData[m_SpecialMenuIndex].Name);
+        levelEditorManager.LoadLevel(m_LevelData[m_SpecialMenuIndex].Name);
     
     return false;
 }
 
 bool superMarioBros::LoadMenu::Return()
 {
-    if (m_IsChoosingWarpTarget)
+    if (m_WarpTargetStage != WarpTargetStage::None)
     {
-        m_IsChoosingWarpTarget = false;
+        m_WarpTargetStage = WarpTargetStage::None;
         LevelEditorManager::GetInstance().CancelPendingWarp();
     }
 
@@ -108,29 +124,50 @@ void superMarioBros::LoadMenu::AddNewName(const std::string& newLevelName)
         return;
     
     m_LevelNames.emplace_back(newLevelName);
-
-    m_LevelNameObjects = std::vector<diji::GameObject*>();
-    m_LevelData = std::vector<LoadingLevelData>();
-    m_LevelNameObjects.reserve(m_LevelNames.size() + 1);
-    m_LevelData.reserve(m_LevelNames.size() + 1);
-
-    LoadMenuItems();
-    CloseMenu();
 }
 
-void superMarioBros::LoadMenu::LoadMenuItems()
+std::vector<std::string> superMarioBros::LoadMenu::GetMenuEntries() const
 {
+    switch (m_WarpTargetStage)
+    {
+    case WarpTargetStage::ChoosingType:
+        return { "Bonus Area", "Exit Area" };
+
+    case WarpTargetStage::ChoosingMap:
+    {
+        std::vector<std::string> entries{ "New Bonus Area" };
+        std::ranges::copy(LevelEditorManager::GetInstance().GetMapNames(MapType::Bonus), std::back_inserter(entries));
+        return entries;
+    }
+
+    case WarpTargetStage::None:
+        break;
+    }
+
+    std::vector<std::string> entries{ "New Level" };
+    std::ranges::copy(m_LevelNames, std::back_inserter(entries));
+    return entries;
+}
+
+void superMarioBros::LoadMenu::ShowEntries(const std::vector<std::string>& entries)
+{
+    for (const diji::GameObject* entryObject : m_LevelNameObjects)
+        entryObject->Destroy();
+
+    m_LevelNameObjects.clear();
+    m_LevelData.clear();
+
     const float xPos = m_TransformCompPtr->GetWorldPosition().x + m_EditorData.loadMenuInitialSpacing;
     float yPos = m_TransformCompPtr->GetWorldPosition().y + m_EditorData.loadMenuInitialSpacing;
 
-    yPos += m_EditorData.loadMenuItemSpacing;
-    CreateMenuItem("New Level", xPos, yPos);
-    
-    for (const std::string& levelName : m_LevelNames)
+    for (const std::string& entry : entries)
     {
         yPos += m_EditorData.loadMenuItemSpacing;
-        CreateMenuItem(levelName, xPos, yPos);
+        CreateMenuItem(entry, xPos, yPos);
     }
+
+    m_SpecialMenuIndex = 0;
+    m_MenuArrow->SetObjectPosition(m_LevelData[m_SpecialMenuIndex].Position);
 }
 
 void superMarioBros::LoadMenu::CreateMenuItem(const std::string& levelName, const float xPos, const float yPos)
@@ -142,6 +179,6 @@ void superMarioBros::LoadMenu::CreateMenuItem(const std::string& levelName, cons
     textComp.setString(levelName);
 
     const sf::FloatRect bounds = textComp.getGlobalBounds();
-    const sf::Vector2f pos = sf::Vector2f{ levelNameObject->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - m_EditorData.menuSelectorSpacing, yPos };
+    const sf::Vector2f pos = { levelNameObject->GetRootComponent()->GetWorldPosition().x - bounds.size.x * 0.5f - m_EditorData.menuSelectorSpacing, yPos };
     m_LevelData.emplace_back(LoadingLevelData{ .Position= pos, .Name= levelName });
 }

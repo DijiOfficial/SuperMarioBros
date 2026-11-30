@@ -11,20 +11,6 @@ namespace
         return sf::Vector2i{ cellData.at(0).get<int>(), cellData.at(1).get<int>() };
     }
 
-    diji::Directions ParseDirection(const std::string& direction)
-    {
-        if (direction == "Left")
-            return diji::Directions::Left;
-        if (direction == "Right")
-            return diji::Directions::Right;
-        if (direction == "Up")
-            return diji::Directions::Up;
-        if (direction == "Down")
-            return diji::Directions::Down;
-
-        throw std::runtime_error("Invalid warp direction in level data: " + direction);
-    }
-
     superMarioBros::WarpExitType ParseExitType(const std::string& exitType)
     {
         if (exitType == "Drop")
@@ -37,7 +23,7 @@ namespace
 
     superMarioBros::WarpEntrance ParseEntrance(const JSONLoader::json& entranceData)
     {
-        return superMarioBros::WarpEntrance{ .cell = ParseCell(entranceData.at("cell")), .direction = ParseDirection(entranceData.at("enter").get<std::string>()) };
+        return superMarioBros::WarpEntrance{ .cell = ParseCell(entranceData.at("cell")), .direction = diji::Helpers::StringToDirection(entranceData.at("enter").get<std::string>()) };
     }
 
     superMarioBros::WarpArrival ParseArrival(const JSONLoader::json& arrivalData)
@@ -49,8 +35,13 @@ namespace
     {
         superMarioBros::MapInfo mapInfo;
         mapInfo.file = mapData.at("file").get<std::string>();
-        mapInfo.isBonusArea = mapData.value("type", std::string{}) == "Bonus";
-        mapInfo.background = mapData.value("background", std::string{ mapInfo.isBonusArea ? "black" : "background.png" });
+        const std::string type = mapData.value("type", std::string{});
+        if (type == "Bonus")
+            mapInfo.type = superMarioBros::MapType::Bonus;
+        else if (type == "Exit")
+            mapInfo.type = superMarioBros::MapType::Exit;
+
+        mapInfo.background = mapData.value("background", std::string{ mapInfo.type == superMarioBros::MapType::Bonus ? "black" : "background.png" });
 
         if (mapData.contains("start"))
             mapInfo.start = ParseCell(mapData.at("start"));
@@ -69,7 +60,7 @@ namespace
                 {
                     .entrance = ParseEntrance(warpData.at("entrance")),
                     .targetMap = warpData.at("map").get<std::string>(),
-                    .returnPoint = ParseArrival(warpData.at("return"))
+                    .returnPoint = warpData.contains("return") ? std::optional{ ParseArrival(warpData.at("return")) } : std::nullopt
                 });
             }
         }
@@ -82,7 +73,7 @@ namespace
                 mapInfo.platforms.push_back(superMarioBros::PlatformInfo
                 {
                     .cell = ParseCell(platformData.at("cell")),
-                    .direction = direction == "None" ? diji::Directions::None : ParseDirection(direction),
+                    .direction = direction == "None" ? diji::Directions::None : diji::Helpers::StringToDirection(direction),
                     .range = platformData.at("range").get<int>()
                 });
             }
@@ -94,25 +85,6 @@ namespace
     JSONLoader::json WriteCell(const sf::Vector2i& cell)
     {
         return JSONLoader::json::array({ cell.x, cell.y });
-    }
-
-    std::string WriteDirection(const diji::Directions direction)
-    {
-        switch (direction)
-        {
-        case diji::Directions::Left:
-            return "Left";
-        case diji::Directions::Right:
-            return "Right";
-        case diji::Directions::Up:
-            return "Up";
-        case diji::Directions::Down:
-            return "Down";
-        case diji::Directions::None:
-            break;
-        }
-
-        throw std::runtime_error("Cannot save a warp without a direction.");
     }
 
     std::string WriteExitType(const superMarioBros::WarpExitType exitType)
@@ -130,7 +102,7 @@ namespace
 
     JSONLoader::json WriteEntrance(const superMarioBros::WarpEntrance& entrance)
     {
-        return JSONLoader::json{ { "cell", WriteCell(entrance.cell) }, { "enter", WriteDirection(entrance.direction) } };
+        return JSONLoader::json{ { "cell", WriteCell(entrance.cell) }, { "enter", diji::Helpers::DirectionToString(entrance.direction) } };
     }
 
     JSONLoader::json WriteArrival(const superMarioBros::WarpArrival& arrival)
@@ -142,10 +114,18 @@ namespace
     {
         mapData["file"] = mapInfo.file;
 
-        if (mapInfo.isBonusArea)
+        switch (mapInfo.type)
+        {
+        case superMarioBros::MapType::Bonus:
             mapData["type"] = "Bonus";
-        else
+            break;
+        case superMarioBros::MapType::Exit:
+            mapData["type"] = "Exit";
+            break;
+        case superMarioBros::MapType::Level:
             mapData.erase("type");
+            break;
+        }
 
         mapData["background"] = mapInfo.background;
 
@@ -171,7 +151,7 @@ namespace
             JSONLoader::json platformsData = JSONLoader::json::array();
             for (const superMarioBros::PlatformInfo& platform : mapInfo.platforms)
             {
-                const std::string direction = platform.direction == diji::Directions::None ? "None" : WriteDirection(platform.direction);
+                const std::string direction = platform.direction == diji::Directions::None ? "None" : diji::Helpers::DirectionToString(platform.direction);
                 platformsData.push_back(JSONLoader::json{ { "cell", WriteCell(platform.cell) }, { "direction", direction }, { "range", platform.range } });
             }
 
@@ -186,7 +166,13 @@ namespace
 
         JSONLoader::json warpsData = JSONLoader::json::array();
         for (const superMarioBros::WarpInfo& warp : mapInfo.warps)
-            warpsData.push_back(JSONLoader::json{ { "entrance", WriteEntrance(warp.entrance) }, { "map", warp.targetMap }, { "return", WriteArrival(warp.returnPoint) } });
+        {
+            JSONLoader::json warpData{ { "entrance", WriteEntrance(warp.entrance) }, { "map", warp.targetMap } };
+            if (warp.returnPoint.has_value())
+                warpData["return"] = WriteArrival(warp.returnPoint.value());
+
+            warpsData.push_back(warpData);
+        }
 
         mapData["warps"] = warpsData;
     }

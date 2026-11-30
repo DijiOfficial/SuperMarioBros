@@ -25,9 +25,13 @@ void superMarioBros::LevelEditorManager::Init()
     const LevelDataFile levelData = LevelData::Load();
 
     m_LevelNameToFileUMap.clear();
+    m_MapTypes.clear();
 
     for (const auto& [mapName, mapInfo] : levelData.maps)
+    {
         m_LevelNameToFileUMap[mapName] = mapInfo.file;
+        m_MapTypes[mapName] = mapInfo.type;
+    }
 
     GameManager::GetInstance().CreateEmptyWorld();
     WorldBuilder::Init();
@@ -62,6 +66,7 @@ void superMarioBros::LevelEditorManager::LoadNewLevel()
 void superMarioBros::LevelEditorManager::SaveNewMap(const std::string& levelName, const std::string& levelPath)
 {
     m_LevelNameToFileUMap[levelName] = levelPath;
+    m_MapTypes[levelName] = m_CurrentMapInfo.type;
     m_CurrentMapInfo.file = levelPath;
 
     LevelData::SaveMapInfo(levelName, m_CurrentMapInfo);
@@ -85,9 +90,29 @@ std::vector<std::string> superMarioBros::LevelEditorManager::GetLevelNames() con
     return levelNames;
 }
 
+std::vector<std::string> superMarioBros::LevelEditorManager::GetMapNames(const MapType type) const
+{
+    std::vector<std::string> mapNames;
+    for (const auto& [mapName, mapType] : m_MapTypes)
+    {
+        if (mapType == type)
+            mapNames.push_back(mapName);
+    }
+
+    return mapNames;
+}
+
 std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() const
 {
-    if (m_CurrentMapInfo.isBonusArea)
+    if (m_CurrentMapInfo.type == MapType::Exit)
+    {
+        if (m_CurrentMapInfo.arrival.has_value() == false)
+            return "Place the exit area arrival before saving";
+
+        return {};
+    }
+
+    if (m_CurrentMapInfo.type == MapType::Bonus)
     {
         if (m_CurrentMapInfo.arrival.has_value() == false)
             return "Place the bonus area arrival before saving";
@@ -151,6 +176,17 @@ void superMarioBros::LevelEditorManager::CompleteWarp(const WarpArrival& returnP
     OnMapInfoChangedEvent.Broadcast();
 }
 
+void superMarioBros::LevelEditorManager::CompleteOneWayWarp(const std::string& targetMap)
+{
+    if (IsWaitingForWarpTarget() == false)
+        return;
+
+    m_PendingWarp->targetMap = targetMap;  // NOLINT(bugprone-unchecked-optional-access, bugprone-unchecked-optional-access), it's checked in the method above
+    m_CurrentMapInfo.warps.push_back(m_PendingWarp.value());  // NOLINT(bugprone-unchecked-optional-access)
+    m_PendingWarp.reset();
+    OnMapInfoChangedEvent.Broadcast();
+}
+
 void superMarioBros::LevelEditorManager::CancelPendingWarp()
 {
     if (m_PendingWarp.has_value() == false)
@@ -203,8 +239,11 @@ std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() cons
     for (const WarpInfo& warp : m_CurrentMapInfo.warps)
     {
         const auto it = levelData.maps.find(warp.targetMap);
-        if (it == levelData.maps.end() || it->second.exit.has_value() == false || it->second.arrival.has_value() == false)
-            return warp.targetMap + " needs an exit and arrival";
+        if (it == levelData.maps.end() || it->second.arrival.has_value() == false)
+            return warp.targetMap + " needs an arrival";
+
+        if (it->second.type == MapType::Bonus && it->second.exit.has_value() == false)
+            return warp.targetMap + " needs an exit";
     }
 
     return {};
@@ -216,7 +255,7 @@ void superMarioBros::LevelEditorManager::StartPlayTest()
         return;
 
     m_IsPlayTesting = true;
-    GameManager::GetInstance().PrepareLevelTest(m_CurrentMapInfo.start.value());
+    GameManager::GetInstance().PrepareLevelTest(m_CurrentMapInfo.start.value());  // NOLINT(bugprone-unchecked-optional-access), again it's checked above
     OnPlayTestToggledEvent.Broadcast(true);
     ReloadWorld();
 }
@@ -338,7 +377,7 @@ bool superMarioBros::LevelEditorManager::TryRemoveMarkerAt(const sf::Vector2i& c
 
     const auto removedWarpCount = std::erase_if(m_CurrentMapInfo.warps, [&cell](const WarpInfo& warp)
     {
-        return warp.entrance.cell == cell || warp.returnPoint.cell == cell;
+        return warp.entrance.cell == cell || (warp.returnPoint.has_value() && warp.returnPoint->cell == cell);
     });
 
     if (isRemoved == false && removedWarpCount == 0)
@@ -364,16 +403,29 @@ std::string superMarioBros::LevelEditorManager::CreateBonusMap()
     if (mapName.empty())
         throw std::runtime_error("No free bonus area name left.");
 
-    const MapInfo bonusMapInfo{ .file = mapName + ".txt", .isBonusArea = true, .background = "black" };  // NOLINT(clang-diagnostic-missing-designated-field-initializers) information is purposely split
-    LevelData::SaveMapInfo(mapName, bonusMapInfo);
+    CreateMap(mapName, MapInfo{ .file = mapName + ".txt", .type = MapType::Bonus, .background = "black" });  // NOLINT(clang-diagnostic-missing-designated-field-initializers) information is purposely split
+    return mapName;
+}
 
-    std::ofstream file(MAPS_PATH + bonusMapInfo.file);
-    if (file.is_open() == false)
-        throw std::runtime_error("Could not create level file: " + bonusMapInfo.file);
-
-    m_LevelNameToFileUMap[mapName] = bonusMapInfo.file;
+std::string superMarioBros::LevelEditorManager::GetExitMap()
+{
+    const std::string& mapName = GameData::GetInstance().GetEditorData().exitAreaMap;
+    if (m_LevelNameToFileUMap.contains(mapName) == false)
+        CreateMap(mapName, MapInfo{ .file = mapName + ".txt", .type = MapType::Exit, .background = "background.png" });  // NOLINT(clang-diagnostic-missing-designated-field-initializers) information is purposely split
 
     return mapName;
+}
+
+void superMarioBros::LevelEditorManager::CreateMap(const std::string& mapName, const MapInfo& mapInfo)
+{
+    LevelData::SaveMapInfo(mapName, mapInfo);
+
+    const std::ofstream file(MAPS_PATH + mapInfo.file);
+    if (file.is_open() == false)
+        throw std::runtime_error("Could not create level file: " + mapInfo.file);
+
+    m_LevelNameToFileUMap[mapName] = mapInfo.file;
+    m_MapTypes[mapName] = mapInfo.type;
 }
 
 int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int y, const char value)
