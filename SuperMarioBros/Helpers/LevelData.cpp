@@ -41,6 +41,7 @@ namespace
         else if (type == "Exit")
             mapInfo.type = superMarioBros::MapType::Exit;
 
+        mapInfo.theme = superMarioBros::LevelData::StringToAreaTheme(mapData.value("theme", std::string{ "overworld" }));
         mapInfo.background = mapData.value("background", std::string{ mapInfo.type == superMarioBros::MapType::Bonus ? "black" : "background.png" });
 
         if (mapData.contains("start"))
@@ -128,6 +129,11 @@ namespace
             break;
         }
 
+        if (mapInfo.theme == superMarioBros::AreaTheme::Overworld)
+            mapData.erase("theme");
+        else
+            mapData["theme"] = superMarioBros::LevelData::AreaThemeToString(mapInfo.theme);
+
         mapData["background"] = mapInfo.background;
 
         if (mapInfo.start.has_value())
@@ -210,4 +216,35 @@ void superMarioBros::LevelData::SaveMapInfo(const std::string& mapName, const Ma
     WriteMapInfo(data["maps"][mapName], mapInfo);
 
     JSONLoader::Save(LEVEL_DATA_PATH, data);
+}
+
+superMarioBros::AreaTheme superMarioBros::LevelData::StringToAreaTheme(const std::string& theme)
+{
+    if (theme == "overworld")
+        return AreaTheme::Overworld;
+    if (theme == "underground")
+        return AreaTheme::Underground;
+    if (theme == "castle")
+        return AreaTheme::Castle;
+    if (theme == "water")
+        return AreaTheme::Water;
+
+    throw std::runtime_error("Unknown area theme: " + theme);
+}
+
+std::string superMarioBros::LevelData::AreaThemeToString(const AreaTheme theme)
+{
+    switch (theme)
+    {
+    case AreaTheme::Overworld:
+        return "overworld";
+    case AreaTheme::Underground:
+        return "underground";
+    case AreaTheme::Castle:
+        return "castle";
+    case AreaTheme::Water:
+        return "water";
+    }
+
+    throw std::runtime_error("Unknown area theme.");
 }

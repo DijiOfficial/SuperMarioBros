@@ -23,6 +23,14 @@ namespace superMarioBros
         Exit
     };
 
+    enum class AreaTheme : std::uint8_t
+    {
+        Overworld,
+        Underground,
+        Castle,
+        Water
+    };
+
     enum class WarpExitType : std::uint8_t
     {
         Drop = 0,
@@ -61,6 +69,7 @@ namespace superMarioBros
         std::string file;
         std::optional<sf::Vector2i> start;
         MapType type = MapType::Level;
+        AreaTheme theme = AreaTheme::Overworld;
         std::optional<WarpArrival> arrival;
         std::optional<WarpEntrance> exit;
         std::vector<WarpInfo> warps;
@@ -86,5 +95,7 @@ namespace superMarioBros
     public:
         [[nodiscard]] static LevelDataFile Load();
         static void SaveMapInfo(const std::string& mapName, const MapInfo& mapInfo);
+        [[nodiscard]] static AreaTheme StringToAreaTheme(const std::string& theme);
+        [[nodiscard]] static std::string AreaThemeToString(AreaTheme theme);
     };
 }

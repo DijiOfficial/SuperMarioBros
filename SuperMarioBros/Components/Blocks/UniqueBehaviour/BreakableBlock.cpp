@@ -33,10 +33,10 @@ void superMarioBros::BreakableBlock::OnAnimationStart()
         sf::Vector2f{+offset, +offset}
     };
 
-    auto makeDebris = [] (int debrisIndex) -> std::unique_ptr<diji::GameObject>
+    auto makeDebris = [this] (int debrisIndex) -> std::unique_ptr<diji::GameObject>
     {
         auto obj = std::make_unique<diji::GameObject>();
-        obj->AddComponent<diji::SpriteRenderComponent>("graphics/blockDebris.png", sf::Vector2i{24, 24}, 2, 0.13f);
+        obj->AddComponent<diji::SpriteRenderComponent>(m_DebrisTexturePath, sf::Vector2i{24, 24}, 2, 0.13f);
         obj->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{24, 24});
         obj->GetComponent<diji::Collider>()->SetTag("debris");
         obj->GetComponent<diji::Collider>()->SetCollisionResponse(diji::Collider::CollisionResponse::Ignore);

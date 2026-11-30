@@ -28,12 +28,6 @@ namespace
         { "editorTool", superMarioBros::TileBuilder::EditorTool }
     };
 
-    const std::unordered_map<std::string, superMarioBros::TileTheme> TILE_THEME_NAMES =
-    {
-        { "overworld", superMarioBros::TileTheme::Overworld },
-        { "underground", superMarioBros::TileTheme::Underground }
-    };
-
     const std::unordered_map<std::string, superMarioBros::TileVariant> TILE_VARIANT_NAMES =
     {
         { "normal", superMarioBros::TileVariant::Normal },
@@ -73,6 +67,11 @@ namespace
         return sf::Color{ values.at(0).get<std::uint8_t>(), values.at(1).get<std::uint8_t>(), values.at(2).get<std::uint8_t>() };
     }
 
+    sf::Color ReadColor(const JSONLoader::json& values)
+    {
+        return sf::Color{ values.at(0).get<std::uint8_t>(), values.at(1).get<std::uint8_t>(), values.at(2).get<std::uint8_t>() };
+    }
+
     sf::Vector2i ReadVector2i(const JSONLoader::json& values)
     {
         return sf::Vector2i{ values.at(0).get<int>(), values.at(1).get<int>() };
@@ -104,6 +103,47 @@ void superMarioBros::GameData::Load()
     LoadHudData();
     LoadEditorData();
     LoadTileData();
+    LoadPaletteData();
+}
+
+const superMarioBros::ColourSwaps* superMarioBros::GameData::FindColourSwaps(const std::string& texturePath, const AreaTheme theme) const
+{
+    const auto textureIt = m_TextureColourSwaps.find(texturePath);
+    if (textureIt == m_TextureColourSwaps.end())
+        return nullptr;
+
+    const auto themeIt = textureIt->second.find(theme);
+    return themeIt != textureIt->second.end() ? &themeIt->second : nullptr;
+}
+
+int superMarioBros::GameData::GetThemeFrameRow(const std::string& texturePath, const AreaTheme theme) const
+{
+    const auto textureIt = m_TextureFrameRows.find(texturePath);
+    if (textureIt == m_TextureFrameRows.end())
+        return 0;
+
+    const auto themeIt = textureIt->second.find(theme);
+    return themeIt != textureIt->second.end() ? themeIt->second : 0;
+}
+
+const superMarioBros::CellColourSwaps* superMarioBros::GameData::FindCellColourSwaps(const std::string& texturePath, const AreaTheme theme) const
+{
+    const auto textureIt = m_TextureCellColourSwaps.find(texturePath);
+    if (textureIt == m_TextureCellColourSwaps.end())
+        return nullptr;
+
+    const auto themeIt = textureIt->second.find(theme);
+    return themeIt != textureIt->second.end() ? &themeIt->second : nullptr;
+}
+
+const std::vector<superMarioBros::CellCopy>* superMarioBros::GameData::FindCellCopies(const std::string& texturePath, const AreaTheme theme) const
+{
+    const auto textureIt = m_TextureCellCopies.find(texturePath);
+    if (textureIt == m_TextureCellCopies.end())
+        return nullptr;
+
+    const auto themeIt = textureIt->second.find(theme);
+    return themeIt != textureIt->second.end() ? &themeIt->second : nullptr;
 }
 
 const superMarioBros::TileInfo& superMarioBros::GameData::GetTileInfo(const char tileId) const
@@ -121,11 +161,11 @@ const superMarioBros::TileInfo* superMarioBros::GameData::FindTileInfo(const cha
     return it != m_Tiles.end() ? &it->second : nullptr;
 }
 
-std::optional<char> superMarioBros::GameData::FindItemBlockTileId(const TileBuilder builder, const BlockItem item, const TileTheme theme) const
+std::optional<char> superMarioBros::GameData::FindItemBlockTileId(const TileBuilder builder, const BlockItem item) const
 {
     for (const TileInfo& tile : m_Tiles | std::views::values)
     {
-        if (tile.builder == builder && tile.item == item && tile.theme == theme && tile.editorOverlayCell.has_value())
+        if (tile.builder == builder && tile.item == item && tile.editorOverlayCell.has_value())
             return tile.id;
     }
 
@@ -360,7 +400,6 @@ void superMarioBros::GameData::LoadTileData()
             .id = id.front(),
             .name = tileData.at("name").get<std::string>(),
             .builder = ReadEnum(tileData, "builder", TILE_BUILDER_NAMES, std::nullopt),
-            .theme = ReadEnum(tileData, "theme", TILE_THEME_NAMES, TileTheme::Overworld),
             .variant = ReadEnum(tileData, "variant", TILE_VARIANT_NAMES, TileVariant::Normal),
             .item = ReadEnum(tileData, "item", BLOCK_ITEM_NAMES, BlockItem::None),
             .toolItem = ReadEnum(tileData, "toolItem", BLOCK_ITEM_NAMES, BlockItem::None),
@@ -385,4 +424,58 @@ void superMarioBros::GameData::LoadTileData()
 
     for (const char requiredId : { tileIds::EMPTY, tileIds::PIPE_TOP_LEFT, tileIds::PIPE_TOP_RIGHT, tileIds::PIPE_MIDDLE_LEFT, tileIds::PIPE_MIDDLE_RIGHT, tileIds::SIDE_PIPE_TOP_RIGHT, tileIds::SIDE_PIPE_TOP_LEFT, tileIds::PIRANHA_PLANT, tileIds::CHECK_POINT, tileIds::PLATFORM })
         (void)GetTileInfo(requiredId);
+}
+
+void superMarioBros::GameData::LoadPaletteData()
+{
+    const JSONLoader::json data = LoadDataFile("palettes.json");
+    const JSONLoader::json& palettes = data.at("palettes");
+
+    m_TextureColourSwaps.clear();
+    for (const auto& [texturePath, paletteName] : data.at("textures").items())
+    {
+        std::unordered_map<AreaTheme, ColourSwaps>& themeSwaps = m_TextureColourSwaps[texturePath];
+        for (const auto& [themeName, swapsData] : palettes.at(paletteName.get<std::string>()).items())
+        {
+            ColourSwaps& colourSwaps = themeSwaps[LevelData::StringToAreaTheme(themeName)];
+            for (const JSONLoader::json& swapData : swapsData)
+                colourSwaps.emplace_back(ReadColor(swapData.at(0)), ReadColor(swapData.at(1)));
+        }
+    }
+
+    m_TextureFrameRows.clear();
+    for (const auto& [texturePath, themeRows] : data.at("frameRows").items())
+    {
+        for (const auto& [themeName, row] : themeRows.items())
+            m_TextureFrameRows[texturePath][LevelData::StringToAreaTheme(themeName)] = row.get<int>();
+    }
+
+    m_TextureCellColourSwaps.clear();
+    for (const auto& [texturePath, paletteCells] : data.at("regions").items())
+    {
+        for (const auto& [paletteName, cells] : paletteCells.items())
+        {
+            for (const auto& [themeName, swapsData] : palettes.at(paletteName).items())
+            {
+                ColourSwaps colourSwaps;
+                for (const JSONLoader::json& swapData : swapsData)
+                    colourSwaps.emplace_back(ReadColor(swapData.at(0)), ReadColor(swapData.at(1)));
+
+                CellColourSwaps& cellSwaps = m_TextureCellColourSwaps[texturePath][LevelData::StringToAreaTheme(themeName)];
+                for (const JSONLoader::json& cell : cells)
+                    cellSwaps.emplace_back(ReadVector2i(cell), colourSwaps);
+            }
+        }
+    }
+
+    m_TextureCellCopies.clear();
+    for (const auto& [texturePath, themeCopies] : data.at("cellCopies").items())
+    {
+        for (const auto& [themeName, copies] : themeCopies.items())
+        {
+            std::vector<CellCopy>& cellCopies = m_TextureCellCopies[texturePath][LevelData::StringToAreaTheme(themeName)];
+            for (const JSONLoader::json& copyData : copies)
+                cellCopies.push_back(CellCopy{ .cell = ReadVector2i(copyData.at("cell")), .sourceTexture = copyData.at("from").get<std::string>(), .sourceCell = ReadVector2i(copyData.at("fromCell")) });
+        }
+    }
 }

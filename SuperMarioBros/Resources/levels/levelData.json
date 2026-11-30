@@ -19,6 +19,7 @@
     ],
     "maps": {
         "BonusAreaA": {
+            "theme": "underground",
             "arrival": {
                 "cell": [
                     12,
@@ -37,6 +38,7 @@
             "type": "Bonus"
         },
         "BonusAreaB": {
+            "theme": "underground",
             "arrival": {
                 "cell": [
                     13,
@@ -82,6 +84,7 @@
             ]
         },
         "Level 1-2": {
+            "theme": "underground",
             "background": "black",
             "file": "Level 1-2.txt",
             "platforms": [

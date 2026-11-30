@@ -48,6 +48,8 @@ namespace superMarioBros
         void CompleteLevelWarp(const std::string& targetLevel);
         void CancelPendingWarp();
         void SetBackground(const std::string& background);
+        void SetTheme(AreaTheme theme);
+        static void ApplyEditorTheme(AreaTheme theme);
         [[nodiscard]] const PlatformInfo* FindPlatformInfo(const sf::Vector2i& cell) const;
         void SetPlatformInfo(const PlatformInfo& platformInfo);
         void ReplaceRowPlatforms(int row, const std::vector<PlatformInfo>& platforms);

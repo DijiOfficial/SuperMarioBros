@@ -7,6 +7,7 @@
 #include "Engine/Core/Renderer.h"
 #include "Engine/Input/InputManager.h"
 #include "Engine/Singleton/GameStateManager.h"
+#include "Engine/Singleton/ResourceManager.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "../GameLoader.h"
 #include "../GameState.h"
@@ -18,6 +19,7 @@
 #include "../../Components/LevelEditor/MenuItems/LoadMenu.h"
 #include "../../Components/LevelEditor/MenuItems/PlayMenu.h"
 #include "../../Components/LevelEditor/MenuItems/SaveMenu.h"
+#include "../../Components/LevelEditor/MenuItems/ThemeSelector.h"
 #include "../../Components/LevelEditor/OnScreenKeyboard/OnScreenKeyboardManager.h"
 #include "../../Components/LevelEditor/Selector.h"
 #include "../../Components/LevelEditor/SelectorControls.h"
@@ -154,6 +156,25 @@ void SceneLoader::LevelEditor()
     scene->SetGameObjectAsCanvasObject(backgroundChoices);
     backgroundChoices->AttachToObject(backgroundMenu, true);
 
+    const auto themeMenu = scene->CreateGameObject("UI_Theme");
+    themeMenu->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.250f, menuYPosition });
+    themeMenu->AddComponent<TextureComp>("graphics/level_editor_theme.png");
+    themeMenu->AddComponent<Render>(renderRatio);
+    const auto& themeSelector = themeMenu->AddComponent<superMarioBros::ThemeSelector>();
+    themeSelector->SetSelectorControls(selectorControlsComp);
+    scene->SetGameObjectAsCanvasObject(themeMenu);
+
+    const float choicesSheetHeight = static_cast<float>(ResourceManager::GetInstance().LoadTexture("graphics/tiles_sheet_selection.png").GetSize().y);
+    const float themeChoicesHeight = static_cast<float>(ResourceManager::GetInstance().LoadTexture("graphics/level_editor_themes.png").GetSize().y);
+    const float themeChoicesTopAlignOffset = (choicesSheetHeight - themeChoicesHeight) * 0.5f * renderRatio;
+
+    const auto themeChoices = scene->CreateGameObject("UI_ThemeChoice");
+    themeChoices->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.250f, menuYPosition * 3 - themeChoicesTopAlignOffset });
+    themeChoices->AddComponent<TextureComp>("graphics/level_editor_themes.png");
+    themeChoices->AddComponent<Render>(renderRatio);
+    scene->SetGameObjectAsCanvasObject(themeChoices);
+    themeChoices->AttachToObject(themeMenu, true);
+
     const auto play = scene->CreateGameObject("UI_Play");
     play->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.150f, menuYPosition });
     play->AddComponent<TextureComp>("graphics/level_editor_play.png");
@@ -173,6 +194,7 @@ void SceneLoader::LevelEditor()
     menuTransforms.push_back(items->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(enemies->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(backgroundMenu->GetComponent<superMarioBros::MenuItem>());
+    menuTransforms.push_back(themeMenu->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(play->GetComponent<superMarioBros::MenuItem>());
     // menuTransforms.push_back(secondItem->GetComponent<superMarioBros::MenuItem>());
     selector->GetComponent<superMarioBros::SelectorControls>()->SetMenuTransform(menuTransforms);

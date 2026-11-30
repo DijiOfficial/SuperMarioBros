@@ -98,6 +98,7 @@ namespace superMarioBros
         [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
 
+        static void ApplyTileTheme(const std::string& tileLayerName, AreaTheme theme);
         void TriggerWarp(diji::Directions direction, const std::string& targetMap, const std::string& targetLevel);
         [[nodiscard]] bool HasPendingLevelWarp() const { return m_PendingWarpLevel.empty() == false; }
         void WarpToLevel();

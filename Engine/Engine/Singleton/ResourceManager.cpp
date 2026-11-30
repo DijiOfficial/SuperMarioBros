@@ -1,7 +1,9 @@
 ﻿#include "ResourceManager.h"
 
+#include <algorithm>
 #include <filesystem>
 #include <stdexcept>
+#include <SFML/Graphics/Image.hpp>
 #include <SFML/Graphics/Texture.hpp>
 
 void diji::ResourceManager::Init(const std::string& dataPath)
@@ -27,6 +29,81 @@ diji::TextureHandle diji::ResourceManager::LoadTexture(const std::string& file)
 	}
 
 	return TextureHandle{ m_TexturesUMap.emplace(fullPath, std::move(tempTexture)).first->second };
+}
+
+void diji::ResourceManager::CreateRecolouredTexture(const std::string& sourceFile, const std::string& key, const std::vector<std::pair<sf::Color, sf::Color>>& colourSwaps)
+{
+	const auto fullKey = m_DataPath + key;
+	if (m_TexturesUMap.contains(fullKey))
+		return;
+
+	sf::Image image = ReadImage(sourceFile);
+	SwapColours(image, sf::IntRect{ sf::Vector2i{ 0, 0 }, sf::Vector2i{ image.getSize() } }, colourSwaps);
+	StoreTexture(fullKey, image);
+}
+
+void diji::ResourceManager::CreateRecolouredTexture(const std::string& sourceFile, const std::string& key, const std::vector<ImagePatch>& patches, const std::vector<ColourSwapRegion>& regions)
+{
+	const auto fullKey = m_DataPath + key;
+	if (m_TexturesUMap.contains(fullKey))
+		return;
+
+	sf::Image image = ReadImage(sourceFile);
+	for (const auto& [patchSourceFile, sourceArea, destination] : patches)
+	{
+		const sf::Image patchImage = ReadImage(patchSourceFile);
+		if (image.copy(patchImage, destination, sourceArea) == false)
+			throw std::runtime_error(std::format("Failed to copy {} into {}", patchSourceFile, sourceFile));
+	}
+
+	for (const auto& [area, colourSwaps] : regions)
+		SwapColours(image, area, colourSwaps);
+
+	StoreTexture(fullKey, image);
+}
+
+sf::Image diji::ResourceManager::ReadImage(const std::string& file) const
+{
+	sf::Image image;
+	if (image.loadFromFile(m_DataPath + file) == false)
+		throw std::runtime_error("Failed to load image: " + m_DataPath + file);
+
+	return image;
+}
+
+// todo: could be multi-threaded for large images, but it still shouldn't be too problematic if only called once
+void diji::ResourceManager::SwapColours(sf::Image& image, const sf::IntRect& area, const std::vector<std::pair<sf::Color, sf::Color>>& colourSwaps)
+{
+	const sf::Vector2u size = image.getSize();
+	const unsigned int left = static_cast<unsigned int>(std::max(area.position.x, 0));
+	const unsigned int top = static_cast<unsigned int>(std::max(area.position.y, 0));
+	const unsigned int right = std::min(static_cast<unsigned int>(std::max(area.position.x + area.size.x, 0)), size.x);
+	const unsigned int bottom = std::min(static_cast<unsigned int>(std::max(area.position.y + area.size.y, 0)), size.y);
+
+	for (unsigned int y = top; y < bottom; ++y)
+	{
+		for (unsigned int x = left; x < right; ++x)
+		{
+			const sf::Color pixel = image.getPixel(sf::Vector2u{ x, y });
+			for (const auto& [from, to] : colourSwaps)
+			{
+				if (pixel.r == from.r && pixel.g == from.g && pixel.b == from.b)
+				{
+					image.setPixel(sf::Vector2u{ x, y }, sf::Color{ to.r, to.g, to.b, pixel.a });
+					break;
+				}
+			}
+		}
+	}
+}
+
+void diji::ResourceManager::StoreTexture(const std::string& fullKey, const sf::Image& image)
+{
+	sf::Texture texture;
+	if (texture.loadFromImage(image) == false)
+		throw std::runtime_error("Failed to create recoloured texture: " + fullKey);
+
+	m_TexturesUMap.emplace(fullKey, std::move(texture));
 }
 
 sf::Font& diji::ResourceManager::LoadFont(const std::string& file)

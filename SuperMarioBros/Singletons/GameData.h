@@ -1,10 +1,12 @@
 #pragma once
 #include "Engine/Singleton/Singleton.h"
+#include "../Helpers/LevelData.h"
 
 #include <cstdint>
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
@@ -47,12 +49,6 @@ namespace superMarioBros
         EditorTool
     };
 
-    enum class TileTheme : std::uint8_t
-    {
-        Overworld,
-        Underground
-    };
-
     enum class TileVariant : std::uint8_t
     {
         Normal,
@@ -80,7 +76,6 @@ namespace superMarioBros
         char id{};
         std::string name;
         TileBuilder builder{};
-        TileTheme theme{};
         TileVariant variant{};
         BlockItem item{};
         BlockItem toolItem{};
@@ -256,6 +251,16 @@ namespace superMarioBros
         std::string exitAreaMap{};
     };
 
+    using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;
+    using CellColourSwaps = std::vector<std::pair<sf::Vector2i, ColourSwaps>>;
+
+    struct CellCopy
+    {
+        sf::Vector2i cell;
+        std::string sourceTexture;
+        sf::Vector2i sourceCell;
+    };
+
     // todo: next step is moving the entity component setups to data files as well, ECS style
     class GameData final : public diji::Singleton<GameData>
     {
@@ -279,7 +284,11 @@ namespace superMarioBros
         [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
         [[nodiscard]] const TileInfo& GetTileInfo(char tileId) const;
         [[nodiscard]] const TileInfo* FindTileInfo(char tileId) const;
-        [[nodiscard]] std::optional<char> FindItemBlockTileId(TileBuilder builder, BlockItem item, TileTheme theme) const;
+        [[nodiscard]] std::optional<char> FindItemBlockTileId(TileBuilder builder, BlockItem item) const;
+        [[nodiscard]] const ColourSwaps* FindColourSwaps(const std::string& texturePath, AreaTheme theme) const;
+        [[nodiscard]] int GetThemeFrameRow(const std::string& texturePath, AreaTheme theme) const;
+        [[nodiscard]] const CellColourSwaps* FindCellColourSwaps(const std::string& texturePath, AreaTheme theme) const;
+        [[nodiscard]] const std::vector<CellCopy>* FindCellCopies(const std::string& texturePath, AreaTheme theme) const;
 
     private:
         WorldData m_WorldData;
@@ -297,6 +306,10 @@ namespace superMarioBros
         HudData m_HudData;
         EditorData m_EditorData;
         std::unordered_map<char, TileInfo> m_Tiles;
+        std::unordered_map<std::string, std::unordered_map<AreaTheme, ColourSwaps>> m_TextureColourSwaps;
+        std::unordered_map<std::string, std::unordered_map<AreaTheme, int>> m_TextureFrameRows;
+        std::unordered_map<std::string, std::unordered_map<AreaTheme, CellColourSwaps>> m_TextureCellColourSwaps;
+        std::unordered_map<std::string, std::unordered_map<AreaTheme, std::vector<CellCopy>>> m_TextureCellCopies;
 
         void LoadWorldData();
         void LoadPlayerData();
@@ -307,5 +320,6 @@ namespace superMarioBros
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();
+        void LoadPaletteData();
     };
 }

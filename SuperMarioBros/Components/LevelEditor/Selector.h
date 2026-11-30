@@ -56,6 +56,7 @@ namespace superMarioBros
         void MoveEditingPlatform(const sf::Vector2f& direction);
         void ConfirmPlatformEdit();
         void CancelPlatformEdit();
+        void ApplyTheme(AreaTheme theme);
 
     private:
         static constexpr sf::Vector2i START_TOOL_FRAME{ 2, 4 };
@@ -67,6 +68,8 @@ namespace superMarioBros
         inline static const std::string ENEMIES_SELECTION_SHEET = "graphics/enemies_sheet_selection.png";
         inline static const std::string PLATFORM_ARROWS_SHEET = "graphics/editor_platform_arrows.png";
 
+        std::string m_TilesSelectionSheet = TILES_SELECTION_SHEET;
+        std::string m_EnemiesSelectionSheet = ENEMIES_SELECTION_SHEET;
         sf::Vector2i m_CurrentFramePos{ -1, -1 };
         diji::Transform* m_TransformCompPtr = nullptr;
         diji::GameObject* m_TextureGO = nullptr;

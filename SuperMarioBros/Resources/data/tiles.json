@@ -1,12 +1,10 @@
 {
     "invisibleBackgroundCell": [0, 4],
     "tiles": [
-        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [2, 7], [3, 2], [3, 3], [3, 7]] },
+        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [1, 5], [1, 6], [1, 7], [2, 7], [3, 2], [3, 3], [3, 7]] },
 
         { "id": "1", "name": "Ground", "builder": "ground", "backgroundCell": [0, 0], "paletteCells": [[0, 5]] },
         { "id": "2", "name": "Stair", "builder": "ground", "backgroundCell": [0, 1], "paletteCells": [[0, 6]] },
-        { "id": "w", "name": "GroundUnderground", "builder": "ground", "theme": "underground", "backgroundCell": [1, 4], "paletteCells": [[1, 5]] },
-        { "id": "G", "name": "StairUnderground", "builder": "ground", "theme": "underground", "backgroundCell": [2, 4], "paletteCells": [[1, 6]] },
 
         { "id": "3", "name": "PipeTopLeft", "builder": "ground", "backgroundCell": [1, 0], "paletteCells": [[1, 0]] },
         { "id": "4", "name": "PipeTopRight", "builder": "ground", "backgroundCell": [2, 0], "paletteCells": [[2, 0]] },
@@ -31,11 +29,6 @@
         { "id": "i", "name": "BrickStar", "builder": "brick", "item": "star", "editorOverlayCell": [3, 8] },
         { "id": "v", "name": "BrickPowerUp", "builder": "brick", "item": "powerUp", "editorOverlayCell": [1, 8] },
         { "id": "J", "name": "BrickOneUp", "builder": "brick", "item": "oneUp", "editorOverlayCell": [2, 8] },
-        { "id": "H", "name": "BrickUnderground", "builder": "brick", "theme": "underground", "acceptsItemTools": true, "paletteCells": [[1, 7]] },
-        { "id": "z", "name": "BrickUndergroundMultiCoin", "builder": "brick", "theme": "underground", "item": "multiCoin", "editorOverlayCell": [0, 8] },
-        { "id": "u", "name": "BrickUndergroundStar", "builder": "brick", "theme": "underground", "item": "star", "editorOverlayCell": [3, 8] },
-        { "id": "I", "name": "BrickUndergroundPowerUp", "builder": "brick", "theme": "underground", "item": "powerUp", "editorOverlayCell": [1, 8] },
-        { "id": "K", "name": "BrickUndergroundOneUp", "builder": "brick", "theme": "underground", "item": "oneUp", "editorOverlayCell": [2, 8] },
 
         { "id": "t", "name": "HiddenBlock", "builder": "hiddenBlock" },
         { "id": "n", "name": "HiddenOneUpBlock", "builder": "hiddenBlock", "item": "oneUp" },

@@ -23,17 +23,19 @@ namespace superMarioBros
     {
     public:
         static void Init();
-        static diji::GameObject* CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, int colOffset = 0, const std::vector<PlatformInfo>& platforms = {});
+        static diji::GameObject* CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, int colOffset = 0, const std::vector<PlatformInfo>& platforms = {}, AreaTheme theme = AreaTheme::Overworld);
         static const diji::GameObject* CreatePlatform(const diji::GameObject* world, int row, int col, int width, const PlatformInfo* platformInfo);
-        [[nodiscard]] static std::vector<const diji::GameObject*> CreateTileObject(const diji::GameObject* world, int row, int col, char tile);
+        [[nodiscard]] static std::vector<const diji::GameObject*> CreateTileObject(const diji::GameObject* world, int row, int col, char tile, AreaTheme theme = AreaTheme::Overworld);
         static void SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, diji::Directions direction, int colOffset = 0, const std::string& targetMap = {}, const std::string& targetLevel = {});
         static void SpawnWarpZoneTexts(const diji::GameObject* world, const std::vector<WarpInfo>& warps);
         static void SpawnWarpArrival(const diji::GameObject* world, const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
         [[nodiscard]] static sf::Vector2f GetWarpArrivalPosition(const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
+        [[nodiscard]] static std::string GetThemedTexture(const std::string& texturePath, AreaTheme theme);
 
     private:
         using TileHandler = std::function<int(const diji::GameObject* world, int row, int col, const TileInfo& tile)>;
         inline static std::unordered_map<TileBuilder, TileHandler> m_Handlers;
+        inline static AreaTheme m_CurrentTheme = AreaTheme::Overworld;
 
         [[nodiscard]] static const WorldData& GetWorldData();
         static void AttachToWorldObject(const diji::GameObject* world, const diji::GameObject* object);

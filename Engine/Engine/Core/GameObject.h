@@ -68,7 +68,7 @@ namespace diji
 
 			// Store a lambda that will re-create this component on a new GameObject
 			m_ComponentStorage.push_back(
-				{[storedArgs = std::make_tuple(std::forward<Args>(args)...)](GameObject* target)
+				{[storedArgs = std::make_tuple(args...)](GameObject* target)
 					{
 						std::apply([&]<typename... T0>(T0&&... unpackedArgs)
 						{

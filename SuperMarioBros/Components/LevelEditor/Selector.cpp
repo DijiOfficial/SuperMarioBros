@@ -9,6 +9,7 @@
 #include "SelectorControls.h"
 #include "../Backgrounds/BackgroundHandler.h"
 #include "../Enemies/BaseEnemy.h"
+#include "../../Helpers/WorldBuilder.h"
 #include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
 #include "../../Singletons/LevelEditorManager.h"
@@ -357,10 +358,18 @@ void superMarioBros::Selector::SetSelectedSheet(const bool isEnemySheet)
     if (m_IsEnemySelected == isEnemySheet) return;
 
     m_IsEnemySelected = isEnemySheet;
-    m_SpriteRenderComp->SetTexture(isEnemySheet ? ENEMIES_SELECTION_SHEET : TILES_SELECTION_SHEET);
+    m_SpriteRenderComp->SetTexture(isEnemySheet ? m_EnemiesSelectionSheet : m_TilesSelectionSheet);
 
     if (isEnemySheet == false)
         m_TextureGO->GetRootComponent()->SetWorldPosition(m_TransformCompPtr->GetWorldPosition());
+}
+
+void superMarioBros::Selector::ApplyTheme(const AreaTheme theme)
+{
+    m_TilesSelectionSheet = WorldBuilder::GetThemedTexture(TILES_SELECTION_SHEET, theme);
+    m_EnemiesSelectionSheet = WorldBuilder::GetThemedTexture(ENEMIES_SELECTION_SHEET, theme);
+    if (m_SpriteRenderComp != nullptr)
+        m_SpriteRenderComp->SetTexture(m_IsEnemySelected ? m_EnemiesSelectionSheet : m_TilesSelectionSheet);
 }
 
 void superMarioBros::Selector::PrepareEnemyForEditing(const diji::GameObject* enemy)
@@ -412,7 +421,7 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
     if (currentInfo.acceptsItemTools == false)
         return isEditorTool;
 
-    const std::optional<char> target = gameData.FindItemBlockTileId(currentInfo.builder, itemInfo.toolItem, currentInfo.theme);
+    const std::optional<char> target = gameData.FindItemBlockTileId(currentInfo.builder, itemInfo.toolItem);
     if (target.has_value() == false)
         return isEditorTool;
 

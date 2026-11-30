@@ -2,6 +2,7 @@
 
 #include "Engine/Components/Camera.h"
 #include "Engine/Components/Render.h"
+#include "Engine/Components/Sprite.h"
 #include "Engine/Components/TextComp.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
@@ -48,7 +49,8 @@ void superMarioBros::GameManager::LoadLevel()
     });
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.theme);
+    ApplyTileTheme("B_Background", mapInfo.theme);
 
     OnNewLevelLoadedEvent.Broadcast();
 
@@ -337,7 +339,7 @@ void superMarioBros::GameManager::CreateEmptyWorld()
 
 std::vector<const diji::GameObject*> superMarioBros::GameManager::PlaceNewItem(const int x, const int y, const char itemID) const
 {
-    return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID);
+    return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID, LevelEditorManager::GetInstance().GetCurrentMapInfo().theme);
 }
 
 const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int x, const int y, const int width, const PlatformInfo* platformInfo) const
@@ -348,6 +350,12 @@ const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int 
 void superMarioBros::GameManager::AttachToWorldObject(const diji::GameObject* object) const
 {
     object->AttachToObject(m_WorldGameObject, true);
+}
+
+void superMarioBros::GameManager::ApplyTileTheme(const std::string& tileLayerName, const AreaTheme theme)
+{
+    if (const diji::GameObject* tileLayer = diji::SceneManager::GetInstance().GetGameObject(tileLayerName))
+        tileLayer->GetComponent<diji::Sprite>()->SetTexture(WorldBuilder::GetThemedTexture("graphics/tiles_sheet.png", theme));
 }
 
 void superMarioBros::GameManager::TriggerWarp(const diji::Directions direction, const std::string& targetMap, const std::string& targetLevel)
@@ -453,7 +461,8 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
 
     m_LevelBackground = exitMapInfo.background;
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.theme);
+    ApplyTileTheme("B_Background", exitMapInfo.theme);
     m_WorldGameObject->SetActive(false);
     OnNewLevelLoadedEvent.Broadcast();
 
@@ -517,7 +526,8 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaBackground = bonusMapInfo.background;
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
 
-    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset, bonusMapInfo.platforms);
+    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.theme);
+    ApplyTileTheme("B_BonusAreaBackground", bonusMapInfo.theme);
     WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
     m_BonusAreaWorldGameObject->SetActive(false);
 

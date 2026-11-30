@@ -8,9 +8,9 @@
 #include "Engine/Components/TextComp.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Core/GameObject.h"
-#include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/GameStateManager.h"
 #include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/ResourceManager.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "../Components/Blocks/BaseBlock.h"
 #include "../Components/Blocks/HiddenBlock/OneUpBlock.h"
@@ -70,7 +70,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::SpriteRenderComponent>("graphics/luckyBlock.png", sf::Vector2i{50,50}, 6, 0.135f);
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/luckyBlock.png", m_CurrentTheme), sf::Vector2i{50,50}, 6, 0.135f);
         go->GetComponent<diji::SpriteRenderComponent>()->SetStartingFrameX(1);
         go->GetComponent<diji::SpriteRenderComponent>()->SetUseGlobalClock(true);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
@@ -114,13 +114,12 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::SpriteRenderComponent>("graphics/breakableBlock.png", sf::Vector2i{50,50}, 1, 0.0f); // todo: replace with new skin
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/breakableBlock.png", m_CurrentTheme), sf::Vector2i{50,50}, 1, 0.0f); // todo: replace with new skin
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
 
         const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
         spr->SetStartingFrameX(1);
-        if (tile.theme == TileTheme::Underground)
-            spr->SetStartingFrameY(1);
+        spr->SetStartingFrameY(GameData::GetInstance().GetThemeFrameRow("graphics/breakableBlock.png", m_CurrentTheme));
         spr->SetLooping(false);
         spr->SkipStart();
         spr->UpdateFrame();
@@ -152,6 +151,7 @@ void superMarioBros::WorldBuilder::Init()
             {
             case BlockItem::None:
                 go->AddComponent<BreakableBlock>(BaseBlock::ItemSpawnType::None);
+                go->GetComponent<BreakableBlock>()->SetDebrisTexture(GetThemedTexture("graphics/blockDebris.png", m_CurrentTheme));
                 break;
             case BlockItem::Star:
                 go->AddComponent<StarBlock>(BaseBlock::ItemSpawnType::StarPowerUp);
@@ -184,7 +184,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::SpriteRenderComponent>("graphics/goomba.png", sf::Vector2i{50,50}, 2, 0.15f);
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/goomba.png", m_CurrentTheme), sf::Vector2i{50,50}, 2, 0.15f);
         const GoombaData& goombaData = GameData::GetInstance().GetGoombaData();
         AddEnemyCollider(go.get(), goombaData.hitbox, 50.0f);
         go->AddComponent<GoombaAI>();
@@ -292,7 +292,7 @@ void superMarioBros::WorldBuilder::Init()
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
         const bool isRedKoopa = tile.variant == TileVariant::Red;
-        go->AddComponent<diji::SpriteRenderComponent>(isRedKoopa ? "graphics/koopaTroopaRed.png" : "graphics/koopaTroopa.png", sf::Vector2i{50,75}, 2, 0.15f);
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(isRedKoopa ? "graphics/koopaTroopaRed.png" : "graphics/koopaTroopa.png", m_CurrentTheme), sf::Vector2i{50,75}, 2, 0.15f);
         const KoopaData& koopaData = GameData::GetInstance().GetKoopaData();
         AddEnemyCollider(go.get(), koopaData.hitbox, 75.0f);
         go->AddComponent<KoopaTroopa>(isRedKoopa);
@@ -336,7 +336,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::SpriteRenderComponent>("graphics/staticCoin.png", sf::Vector2i{50,50}, 6, 0.135f);
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/staticCoin.png", m_CurrentTheme), sf::Vector2i{50,50}, 6, 0.135f);
         go->GetComponent<diji::SpriteRenderComponent>()->SetUseGlobalClock(true);
         go->SetRenderLayer(1);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
@@ -380,7 +380,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto plant = std::make_unique<diji::GameObject>();
         plant->SetObjectPosition(center);
-        plant->AddComponent<diji::SpriteRenderComponent>("graphics/piranhaPlant.png", sf::Vector2i{50,75}, 2, 0.135f);
+        plant->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/piranhaPlant.png", m_CurrentTheme), sf::Vector2i{50,75}, 2, 0.135f);
         const PiranhaPlantData& piranhaPlantData = GameData::GetInstance().GetPiranhaPlantData();
         AddEnemyCollider(plant.get(), piranhaPlantData.hitbox, 75.0f, piranhaPlantData.heightScale);
         // plant->AddComponent<diji::ShapeRender>(true);
@@ -523,9 +523,10 @@ sf::Vector2f superMarioBros::WorldBuilder::GetWarpArrivalPosition(const sf::Vect
     return sf::Vector2f{ x, static_cast<float>(cell.y) * GetWorldData().tileSize };
 }
 
-diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms)
+diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const AreaTheme theme)
 {
     Init();
+    m_CurrentTheme = theme;
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
     const GameData& gameData = GameData::GetInstance();
 
@@ -607,9 +608,10 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     return world;
 }
 
-std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile)
+std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile, const AreaTheme theme)
 {
     m_LastGameObjectsCreated.clear();
+    m_CurrentTheme = theme;
 
     const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tile);
     const auto it = m_Handlers.find(tileInfo.builder);
@@ -683,6 +685,43 @@ const superMarioBros::WorldData& superMarioBros::WorldBuilder::GetWorldData()
     return GameData::GetInstance().GetWorldData();
 }
 
+std::string superMarioBros::WorldBuilder::GetThemedTexture(const std::string& texturePath, const AreaTheme theme)
+{
+    const GameData& gameData = GameData::GetInstance();
+    std::string themedTexturePath = texturePath + "@" + LevelData::AreaThemeToString(theme);
+
+    if (const ColourSwaps* colourSwaps = gameData.FindColourSwaps(texturePath, theme))
+    {
+        diji::ResourceManager::GetInstance().CreateRecolouredTexture(texturePath, themedTexturePath, *colourSwaps);
+        return themedTexturePath;
+    }
+
+    const CellColourSwaps* cellColourSwaps = gameData.FindCellColourSwaps(texturePath, theme);
+    const std::vector<CellCopy>* cellCopies = gameData.FindCellCopies(texturePath, theme);
+    if (cellColourSwaps == nullptr && cellCopies == nullptr)
+        return texturePath;
+
+    const int cellSize = static_cast<int>(GetWorldData().tileSize);
+    const sf::Vector2i cellArea{ cellSize, cellSize };
+
+    std::vector<diji::ImagePatch> patches;
+    if (cellCopies != nullptr)
+    {
+        for (const auto& [cell, sourceTexture, sourceCell] : *cellCopies)
+            patches.push_back(diji::ImagePatch{ .sourceFile = sourceTexture, .sourceArea = sf::IntRect{ sourceCell * cellSize, cellArea }, .destination = sf::Vector2u{ cell * cellSize } });
+    }
+
+    std::vector<diji::ColourSwapRegion> regions;
+    if (cellColourSwaps != nullptr)
+    {
+        for (const auto& [cell, colourSwaps] : *cellColourSwaps)
+            regions.push_back(diji::ColourSwapRegion{ .area = sf::IntRect{ cell * cellSize, cellArea }, .colourSwaps = colourSwaps });
+    }
+
+    diji::ResourceManager::GetInstance().CreateRecolouredTexture(texturePath, themedTexturePath, patches, regions);
+    return themedTexturePath;
+}
+
 void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight, const float heightScale)
 {
     const sf::Vector2f hitboxSize = originalHitboxSize * GetWorldData().nesPixelSize;
@@ -702,7 +741,7 @@ void superMarioBros::WorldBuilder::SpawnForegroundTile(const diji::GameObject* w
 
     auto go = std::make_unique<diji::GameObject>();
     go->SetObjectPosition(center);
-    go->AddComponent<diji::SpriteRenderComponent>("graphics/tiles_sheet.png", sf::Vector2i{50,50}, 1, 0.05f);
+    go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/tiles_sheet.png", m_CurrentTheme), sf::Vector2i{50,50}, 1, 0.05f);
     go->SetRenderLayer(5);
 
     const auto spr = go->GetComponent<diji::SpriteRenderComponent>();

@@ -2,6 +2,7 @@
 
 #include "Engine/Collision/PhysicsWorld.h"
 #include "Engine/Components/Camera.h"
+#include "Engine/Components/TextureComp.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Input/InputManager.h"
@@ -12,6 +13,7 @@
 #include "GameManager.h"
 #include "../Components/Backgrounds/BackgroundHandler.h"
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
+#include "../Components/LevelEditor/Selector.h"
 #include "../Components/Player/PlayerCharacter.h"
 #include "../Core/GameLoader.h"
 #include "../Helpers/WorldBuilder.h"
@@ -47,6 +49,7 @@ void superMarioBros::LevelEditorManager::LoadLevel(const std::string& levelName)
     m_CurrentMapInfo = it != levelData.maps.end() ? it->second : MapInfo{};
     m_PendingWarp.reset();
     GameManager::ApplyBackground(m_CurrentMapInfo.background);
+    ApplyEditorTheme(m_CurrentMapInfo.theme);
     OnMapInfoChangedEvent.Broadcast();
 }
 
@@ -59,6 +62,7 @@ void superMarioBros::LevelEditorManager::LoadNewLevel()
     m_CurrentMapInfo = MapInfo{};
     m_PendingWarp.reset();
     GameManager::ApplyBackground(m_CurrentMapInfo.background);
+    ApplyEditorTheme(m_CurrentMapInfo.theme);
     OnLevelLoadedEvent.Broadcast();
     OnMapInfoChangedEvent.Broadcast();
 }
@@ -220,6 +224,31 @@ void superMarioBros::LevelEditorManager::SetBackground(const std::string& backgr
 {
     m_CurrentMapInfo.background = background;
     GameManager::ApplyBackground(background);
+}
+
+void superMarioBros::LevelEditorManager::SetTheme(const AreaTheme theme)
+{
+    if (m_CurrentMapInfo.theme == theme)
+        return;
+
+    m_CurrentMapInfo.theme = theme;
+    ApplyEditorTheme(theme);
+    ReloadWorld();
+}
+
+void superMarioBros::LevelEditorManager::ApplyEditorTheme(const AreaTheme theme)
+{
+    const auto& sceneManager = diji::SceneManager::GetInstance();
+    GameManager::ApplyTileTheme("B_Background", theme);
+
+    if (const diji::GameObject* blockChoices = sceneManager.GetGameObject("Z_UI_ItemsChoice"))
+        blockChoices->GetComponent<diji::TextureComp>()->SetTexture(WorldBuilder::GetThemedTexture("graphics/tiles_sheet_selection.png", theme));
+
+    if (const diji::GameObject* enemyChoices = sceneManager.GetGameObject("UI_EnemiesChoice"))
+        enemyChoices->GetComponent<diji::TextureComp>()->SetTexture(WorldBuilder::GetThemedTexture("graphics/enemies_sheet_selection.png", theme));
+
+    if (const diji::GameObject* selector = sceneManager.GetGameObject("X_SelectorPlayer"))
+        selector->GetComponent<Selector>()->ApplyTheme(theme);
 }
 
 const superMarioBros::PlatformInfo* superMarioBros::LevelEditorManager::FindPlatformInfo(const sf::Vector2i& cell) const
