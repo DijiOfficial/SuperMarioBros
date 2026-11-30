@@ -41,6 +41,13 @@ namespace superMarioBros
         WarpArrival returnPoint;
     };
 
+    struct PlatformInfo
+    {
+        sf::Vector2i cell;
+        diji::Directions direction{};
+        int range{};
+    };
+
     struct MapInfo
     {
         std::string file;
@@ -49,6 +56,7 @@ namespace superMarioBros
         std::optional<WarpArrival> arrival;
         std::optional<WarpEntrance> exit;
         std::vector<WarpInfo> warps;
+        std::vector<PlatformInfo> platforms;
         std::string background = "background.png";
     };
 

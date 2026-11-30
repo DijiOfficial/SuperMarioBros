@@ -479,30 +479,7 @@ void superMarioBros::PlayerCharacter::PlayFireTransitionAnimation()
 
 void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Directions pipeEntranceDirection)
 {
-    sf::Vector2f direction;
-
-    // todo: introduce a converter in utils.
-    switch (pipeEntranceDirection)
-    {
-    case diji::Directions::Left:
-        direction = { -1.0f, 0.0f };
-        break;
-
-    case diji::Directions::Right:
-        direction = { 1.0f, 0.0f };
-        break;
-
-    case diji::Directions::Up:
-        direction = { 0.0f, -1.0f };
-        break;
-
-    case diji::Directions::Down:
-        direction = { 0.0f, 1.0f };
-        break;
-    case diji::Directions::None:
-        // todo: throw an error
-        break;
-    }
+    const sf::Vector2f direction = diji::Helpers::DirectionToVector<float>(pipeEntranceDirection);
 
     m_IsPaused = true;
     OnPipeTransitionEvent.Broadcast(true);

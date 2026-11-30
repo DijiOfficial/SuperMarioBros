@@ -74,6 +74,20 @@ namespace
             }
         }
 
+        if (mapData.contains("platforms"))
+        {
+            for (const auto& platformData : mapData.at("platforms"))
+            {
+                const std::string direction = platformData.at("direction").get<std::string>();
+                mapInfo.platforms.push_back(superMarioBros::PlatformInfo
+                {
+                    .cell = ParseCell(platformData.at("cell")),
+                    .direction = direction == "None" ? diji::Directions::None : ParseDirection(direction),
+                    .range = platformData.at("range").get<int>()
+                });
+            }
+        }
+
         return mapInfo;
     }
 
@@ -149,6 +163,20 @@ namespace
             mapData["exit"] = WriteEntrance(mapInfo.exit.value());
         else
             mapData.erase("exit");
+
+        if (mapInfo.platforms.empty())
+            mapData.erase("platforms");
+        else
+        {
+            JSONLoader::json platformsData = JSONLoader::json::array();
+            for (const superMarioBros::PlatformInfo& platform : mapInfo.platforms)
+            {
+                const std::string direction = platform.direction == diji::Directions::None ? "None" : WriteDirection(platform.direction);
+                platformsData.push_back(JSONLoader::json{ { "cell", WriteCell(platform.cell) }, { "direction", direction }, { "range", platform.range } });
+            }
+
+            mapData["platforms"] = platformsData;
+        }
 
         if (mapInfo.warps.empty())
         {

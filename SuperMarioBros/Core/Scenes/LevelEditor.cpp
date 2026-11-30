@@ -257,7 +257,8 @@ void SceneLoader::BindLevelEditorCommands()
     input.BindCommand<superMarioBros::SelectNextBlock>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::RightTrigger, enemies, true);
     input.BindCommand<superMarioBros::SelectNextBlock>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::LeftTrigger, enemies, false);
 
-    input.BindCommand<superMarioBros::CopyBlockHoveredPosition>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::X, items);
+    input.BindCommand<superMarioBros::DeleteHoveredItem>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::X, selector);
+    input.BindCommand<superMarioBros::CopyBlockHoveredPosition>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Y, items);
 }
 
 void SceneLoader::BindPlayTestCommands()

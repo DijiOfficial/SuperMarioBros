@@ -76,6 +76,40 @@
         "Level 1-2": {
             "background": "black",
             "file": "Level 1-2.txt",
+            "platforms": [
+                {
+                    "cell": [
+                        141,
+                        6
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        141,
+                        12
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        156,
+                        8
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        156,
+                        0
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                }
+            ],
             "start": [
                 2,
                 1

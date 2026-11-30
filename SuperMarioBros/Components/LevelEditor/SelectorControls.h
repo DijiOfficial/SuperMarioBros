@@ -40,6 +40,7 @@ namespace superMarioBros
         void OpenBlocksMenu();
         void OpenWarpTargetMenu();
         void SelectCurrentMenuItem();
+        void DeleteHoveredItem() const;
         void SetMenuTransform(std::vector<MenuItem*> data) { m_MenuItems = std::move(data); }
         void SetMenuYPosition(const float pos) { m_MenuYPosition = pos; }
         void ClearOutOfSpecialMenu();

@@ -1,0 +1,43 @@
+﻿#pragma once
+#include "Engine/Components/Component.h"
+
+#include <vector>
+#include <SFML/System/Vector2.hpp>
+
+namespace diji
+{
+    class Collider;
+    enum class Directions;
+}
+
+namespace superMarioBros
+{
+    class MovingPlatform final : public diji::Component
+    {
+    public:
+        explicit MovingPlatform(diji::GameObject* ownerPtr, diji::Directions direction, int range);
+        ~MovingPlatform() noexcept override = default;
+
+        void Init() override;
+        void OnEnable() override {}
+        void Start() override {}
+        
+        void Update() override {}
+        void FixedUpdate() override;
+        void LateUpdate() override {}
+
+        void OnDisable() override {}
+        void OnDestroy() override {}
+
+    private:
+        diji::Collider* m_ColliderCompPtr = nullptr;
+        sf::Vector2f m_MoveDirection{};
+        std::vector<const diji::Collider*> m_RiderCandidates;
+        float m_TravelledDistance = 0.0f;
+        int m_Range = 0;
+        bool m_IsReturning = false;
+
+        [[nodiscard]] sf::Vector2f ComputeMoveDelta();
+        [[nodiscard]] bool TryWrapAroundLevel(sf::Vector2f& position) const;
+    };
+}

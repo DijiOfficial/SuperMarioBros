@@ -1,0 +1,6 @@
+{
+    "spritePath": "graphics/platforms.png",
+    "height": 25.0,
+    "speed": 190.0,
+    "riderDetectionTolerance": 5.0
+}

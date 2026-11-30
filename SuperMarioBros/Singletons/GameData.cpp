@@ -24,6 +24,7 @@ namespace
         { "castle", superMarioBros::TileBuilder::Castle },
         { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
         { "checkPoint", superMarioBros::TileBuilder::CheckPoint },
+        { "platform", superMarioBros::TileBuilder::Platform },
         { "editorTool", superMarioBros::TileBuilder::EditorTool }
     };
 
@@ -99,6 +100,7 @@ void superMarioBros::GameData::Load()
     LoadEnemyData();
     LoadPowerUpData();
     LoadBlockData();
+    LoadPlatformData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -293,6 +295,19 @@ void superMarioBros::GameData::LoadBlockData()
     };
 }
 
+void superMarioBros::GameData::LoadPlatformData()
+{
+    const JSONLoader::json data = LoadDataFile("platform.json");
+
+    m_PlatformData = PlatformData
+    {
+        .spritePath = data.at("spritePath").get<std::string>(),
+        .height = data.at("height").get<float>(),
+        .speed = data.at("speed").get<float>(),
+        .riderDetectionTolerance = data.at("riderDetectionTolerance").get<float>()
+    };
+}
+
 void superMarioBros::GameData::LoadHudData()
 {
     const JSONLoader::json data = LoadDataFile("hud.json");
@@ -364,6 +379,6 @@ void superMarioBros::GameData::LoadTileData()
             throw std::runtime_error("Duplicate tile id '" + id + "' in tiles.json.");
     }
 
-    for (const char requiredId : { tileIds::EMPTY, tileIds::PIPE_TOP_LEFT, tileIds::PIPE_TOP_RIGHT, tileIds::PIPE_MIDDLE_LEFT, tileIds::PIPE_MIDDLE_RIGHT, tileIds::SIDE_PIPE_TOP_RIGHT, tileIds::SIDE_PIPE_TOP_LEFT, tileIds::PIRANHA_PLANT, tileIds::CHECK_POINT })
+    for (const char requiredId : { tileIds::EMPTY, tileIds::PIPE_TOP_LEFT, tileIds::PIPE_TOP_RIGHT, tileIds::PIPE_MIDDLE_LEFT, tileIds::PIPE_MIDDLE_RIGHT, tileIds::SIDE_PIPE_TOP_RIGHT, tileIds::SIDE_PIPE_TOP_LEFT, tileIds::PIRANHA_PLANT, tileIds::CHECK_POINT, tileIds::PLATFORM })
         (void)GetTileInfo(requiredId);
 }

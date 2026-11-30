@@ -1,10 +1,14 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 #include "../../Helpers/Vector2iHash.h"
+#include "../../Helpers/LevelData.h"
 
+#include <memory>
 #include <optional>
 #include <string>
 #include <vector>
+
+#include "Engine/Singleton/Helpers.h"
 
 namespace diji
 {
@@ -39,6 +43,7 @@ namespace superMarioBros
         void DeactivateBackgroundTexture() const;
 
         void TryPlaceItem();
+        void DeleteHoveredItem();
         void TryHoldPlaceItem();
         void SetBackgroundHandlerRef(BackgroundHandler* backgroundHandler) { m_BackgroundHandlerRef = backgroundHandler; }
         void UpdatePreviewItems();
@@ -48,14 +53,20 @@ namespace superMarioBros
         void SelectEnemy(const sf::Vector2i& frame);
         [[nodiscard]] bool IsEnemyCell(const sf::Vector2i& frame) const { return m_EnemyGridToCharMap.contains(frame); }
         void SelectItemFromChar(char itemChar);
+        [[nodiscard]] bool IsEditingPlatform() const { return m_EditingPlatform.has_value(); }
+        void MoveEditingPlatform(const sf::Vector2f& direction);
+        void ConfirmPlatformEdit();
+        void CancelPlatformEdit();
 
     private:
         static constexpr sf::Vector2i START_TOOL_FRAME{ 2, 4 };
         static constexpr sf::Vector2i WARP_TOOL_FRAME{ 3, 4 };
         static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 2, 5 };
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
+        static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
         inline static const std::string ENEMIES_SELECTION_SHEET = "graphics/enemies_sheet_selection.png";
+        inline static const std::string PLATFORM_ARROWS_SHEET = "graphics/editor_platform_arrows.png";
 
         sf::Vector2i m_CurrentFramePos{ -1, -1 };
         diji::Transform* m_TransformCompPtr = nullptr;
@@ -67,6 +78,8 @@ namespace superMarioBros
         SelectorControls* m_SelectorControlsRef = nullptr;
         std::unique_ptr<diji::GameObject> m_ItemTemplateUPtr = nullptr;
         std::unique_ptr<diji::GameObject> m_EnemyTemplateUPtr = nullptr;
+        std::unique_ptr<diji::GameObject> m_PlatformArrowTemplateUPtr = nullptr;
+        std::optional<PlatformInfo> m_EditingPlatform;
         std::vector<const diji::GameObject*> m_MarkerObjects;
         char m_SelectedEnemyChar = '\0';
         bool m_IsEnemySelected = false;
@@ -82,6 +95,8 @@ namespace superMarioBros
         void PlaceArrival(const sf::Vector2i& cell, char tile) const;
         void RefreshMarkers();
         void SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame);
+        void SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame, const diji::GameObject* markerTemplate);
+        void SpawnPlatformMarkers(const PlatformInfo& platformInfo);
         void SelectArrivalTool();
         void OnPlayTestToggled(bool isPlayTesting);
         [[nodiscard]] char GetSelectedItemChar() const;
@@ -112,6 +127,8 @@ namespace superMarioBros
         void CreateItemAtGridPos(char itemChar, const GridPos& gridPos);
         void CreateAllSpecialBlocks();
         void TryDeletePlacedItem(const GridPos& gridPos);
+        void DeleteItemAt(const GridPos& gridPos);
+        void ClearPlatformRunTiles(int row, int col) const;
         void HandleCreatingSpecialBlocks(const char itemChar, const GridPos& gridPos);
         void TryPlaceCheckPoint(const GridPos& gridPos);
         void RemoveAllCheckPoints();
@@ -122,5 +139,39 @@ namespace superMarioBros
         std::unordered_map<sf::Vector2i, char, Vector2iHash> m_EnemyGridToCharMap;
         std::unordered_map<sf::Vector2i, char, Vector2iHash> m_GridToCharMap;
         void BuildPaletteMaps();
+
+        struct PlatformRun
+        {
+            int col{};
+            int width{};
+            const diji::GameObject* object{};
+        };
+        std::unordered_map<int, std::vector<PlatformRun>> m_PlatformRunsMap;
+        void BuildAllPlatforms();
+        void RebuildPlatformRow(int row);
+        void BuildPlatformRun(int row, int col, int width);
+        [[nodiscard]] std::vector<sf::Vector2i> FindPlatformRunsInRow(int row) const;
+        [[nodiscard]] const PlatformRun* FindPlatformRunAt(int row, int col) const;
+        void BeginPlatformEdit(int row, int col);
+        [[nodiscard]] bool IsPlatformEndInsideLevel(const PlatformInfo& platformInfo) const;
+
+        sf::Vector2i GetPlatformArrowFrame(const diji::Directions direction) const
+        {
+            switch (direction)
+            {
+            case diji::Directions::Up:
+                return sf::Vector2i{ 0, 0 };
+            case diji::Directions::Right:
+                return sf::Vector2i{ 1, 0 };
+            case diji::Directions::Down:
+                return sf::Vector2i{ 2, 0 };
+            case diji::Directions::Left:
+                return sf::Vector2i{ 3, 0 };
+            case diji::Directions::None:
+                break;
+            }
+
+            throw std::runtime_error("A platform without a direction has no arrow.");
+        }
     };
 }

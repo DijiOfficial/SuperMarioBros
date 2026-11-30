@@ -2,6 +2,7 @@
 #include <SFML/System/Vector2.hpp>
 #include <cmath>
 #include <numbers>
+#include <type_traits>
 #include <SFML/Graphics/Rect.hpp>
 
 namespace diji
@@ -42,6 +43,62 @@ namespace diji
             const float length = std::sqrt(v.x * v.x + v.y * v.y);
             if (isZero(length)) return sf::Vector2f{0.f, 0.f};
             return sf::Vector2f{v.x / length, v.y / length};
+        }
+
+        template<typename T>
+        static sf::Vector2<T> DirectionToVector(const Directions direction)
+        {
+            static_assert(std::is_signed_v<T>, "Direction vectors need a signed component type.");
+
+            switch (direction)
+            {
+            case Directions::Left:
+                return sf::Vector2<T>{ static_cast<T>(-1), static_cast<T>(0) };
+            case Directions::Right:
+                return sf::Vector2<T>{ static_cast<T>(1), static_cast<T>(0) };
+            case Directions::Up:
+                return sf::Vector2<T>{ static_cast<T>(0), static_cast<T>(-1) };
+            case Directions::Down:
+                return sf::Vector2<T>{ static_cast<T>(0), static_cast<T>(1) };
+            case Directions::None:
+                break;
+            }
+
+            return sf::Vector2<T>{};
+        }
+
+        template<typename T>
+        static Directions VectorToDirection(const sf::Vector2<T>& vector)
+        {
+            if (vector.x > static_cast<T>(0))
+                return Directions::Right;
+            if (vector.x < static_cast<T>(0))
+                return Directions::Left;
+            if (vector.y < static_cast<T>(0))
+                return Directions::Up;
+            if (vector.y > static_cast<T>(0))
+                return Directions::Down;
+
+            return Directions::None;
+        }
+
+        static Directions GetOppositeDirection(const Directions direction)
+        {
+            switch (direction)
+            {
+            case Directions::Left:
+                return Directions::Right;
+            case Directions::Right:
+                return Directions::Left;
+            case Directions::Up:
+                return Directions::Down;
+            case Directions::Down:
+                return Directions::Up;
+            case Directions::None:
+                break;
+            }
+
+            return Directions::None;
         }
 
         template<typename T>

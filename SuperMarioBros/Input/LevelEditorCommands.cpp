@@ -74,6 +74,17 @@ void superMarioBros::SelectNextBlock::Execute()
     m_Selector->SelectNextOrPrevious(m_IsNext);
 }
 
+superMarioBros::DeleteHoveredItem::DeleteHoveredItem(diji::GameObject* actor)
+    : GameActorCommands { actor }
+{
+    m_Selector = actor->GetComponent<SelectorControls>();
+}
+
+void superMarioBros::DeleteHoveredItem::Execute()
+{
+    m_Selector->DeleteHoveredItem();
+}
+
 superMarioBros::CopyBlockHoveredPosition::CopyBlockHoveredPosition(diji::GameObject* actor)
     : GameActorCommands { actor }
 {

@@ -39,7 +39,7 @@ void superMarioBros::GameManager::LoadLevel()
     });
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
-    const diji::GameObject* world = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols);
+    const diji::GameObject* world = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms);
 
     OnNewLevelLoadedEvent.Broadcast();
 
@@ -323,6 +323,11 @@ std::vector<const diji::GameObject*> superMarioBros::GameManager::PlaceNewItem(c
     return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID);
 }
 
+const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int x, const int y, const int width, const PlatformInfo* platformInfo) const
+{
+    return WorldBuilder::CreatePlatform(m_WorldGameObject, y, x, width, platformInfo);
+}
+
 void superMarioBros::GameManager::AttachToWorldObject(const diji::GameObject* object) const
 {
     object->AttachToObject(m_WorldGameObject, true);
@@ -391,7 +396,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaBackground = bonusMapInfo.background;
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
 
-    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
+    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset, bonusMapInfo.platforms);
     WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
     m_BonusAreaWorldGameObject->SetActive(false);
 

@@ -16,6 +16,7 @@
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
 
+#include <algorithm>
 #include <fstream>
 #include <ranges>
 
@@ -163,6 +164,34 @@ void superMarioBros::LevelEditorManager::SetBackground(const std::string& backgr
 {
     m_CurrentMapInfo.background = background;
     GameManager::ApplyBackground(background);
+}
+
+const superMarioBros::PlatformInfo* superMarioBros::LevelEditorManager::FindPlatformInfo(const sf::Vector2i& cell) const
+{
+    const auto it = std::ranges::find(m_CurrentMapInfo.platforms, cell, &PlatformInfo::cell);
+    return it != m_CurrentMapInfo.platforms.end() ? &*it : nullptr;
+}
+
+void superMarioBros::LevelEditorManager::SetPlatformInfo(const PlatformInfo& platformInfo)
+{
+    const auto it = std::ranges::find(m_CurrentMapInfo.platforms, platformInfo.cell, &PlatformInfo::cell);
+    if (it != m_CurrentMapInfo.platforms.end())
+        *it = platformInfo;
+    else
+        m_CurrentMapInfo.platforms.push_back(platformInfo);
+
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::ReplaceRowPlatforms(const int row, const std::vector<PlatformInfo>& platforms)
+{
+    std::erase_if(m_CurrentMapInfo.platforms, [row](const PlatformInfo& platform)
+    {
+        return platform.cell.y == row;
+    });
+    m_CurrentMapInfo.platforms.insert(m_CurrentMapInfo.platforms.end(), platforms.begin(), platforms.end());
+
+    OnMapInfoChangedEvent.Broadcast();
 }
 
 std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() const

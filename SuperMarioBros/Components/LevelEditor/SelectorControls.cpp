@@ -102,6 +102,13 @@ void superMarioBros::SelectorControls::Start()
 
 void superMarioBros::SelectorControls::Move(const sf::Vector2f& direction, const bool isStart)
 {
+    if (m_SelectorRef->IsEditingPlatform())
+    {
+        if (isStart)
+            m_SelectorRef->MoveEditingPlatform(direction);
+        return;
+    }
+
     if  (m_DisableMovement)
     {
         m_MenuEntries[m_CurrentMenuIndex].menuItemPtr->Move(direction, isStart);
@@ -137,6 +144,9 @@ void superMarioBros::SelectorControls::Move(const sf::Vector2f& direction, const
 
 void superMarioBros::SelectorControls::OpenSaveMenu()
 {
+    if (m_SelectorRef->IsEditingPlatform())
+        return;
+
     if (m_DisableMovement)
     {
         ClearOutOfSpecialMenu();
@@ -151,6 +161,9 @@ void superMarioBros::SelectorControls::OpenSaveMenu()
 
 void superMarioBros::SelectorControls::OpenBlocksMenu()
 {
+    if (m_SelectorRef->IsEditingPlatform())
+        return;
+
     if (m_DisableMovement)
     {
         ClearOutOfSpecialMenu();
@@ -174,6 +187,12 @@ void superMarioBros::SelectorControls::OpenWarpTargetMenu()
 
 void superMarioBros::SelectorControls::SelectCurrentMenuItem()
 {
+    if (m_SelectorRef->IsEditingPlatform())
+    {
+        m_SelectorRef->ConfirmPlatformEdit();
+        return;
+    }
+
     if (m_IsInMenu == false)
     {
         m_SelectorRef->TryPlaceItem();
@@ -195,8 +214,22 @@ void superMarioBros::SelectorControls::SelectCurrentMenuItem()
     m_DisableMovement = m_MenuEntries[m_CurrentMenuIndex].menuItemPtr->ActivateMenu();
 }
 
+void superMarioBros::SelectorControls::DeleteHoveredItem() const
+{
+    if (m_IsInMenu || m_SelectorRef->IsEditingPlatform())
+        return;
+
+    m_SelectorRef->DeleteHoveredItem();
+}
+
 void superMarioBros::SelectorControls::ClearOutOfSpecialMenu()
 {
+    if (m_SelectorRef->IsEditingPlatform())
+    {
+        m_SelectorRef->CancelPlatformEdit();
+        return;
+    }
+
     if (m_IsInMenu == false)
     {
         m_SelectorRef->TryHoldPlaceItem();

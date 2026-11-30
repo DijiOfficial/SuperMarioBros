@@ -96,6 +96,18 @@ namespace superMarioBros
         void Execute() override;
     };
 
+    class DeleteHoveredItem final : public diji::GameActorCommands
+    {
+    public:
+        explicit DeleteHoveredItem(diji::GameObject* actor);
+        ~DeleteHoveredItem() noexcept override = default;
+
+        void Execute() override;
+
+    private:
+        SelectorControls* m_Selector = nullptr;
+    };
+
     class  CopyBlockHoveredPosition final : public diji::GameActorCommands
     {
     public:

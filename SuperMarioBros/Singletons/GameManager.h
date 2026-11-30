@@ -95,6 +95,7 @@ namespace superMarioBros
         void RemoveEnemyCollider(diji::Collider* collider) { m_EnemyColliders.erase(collider); }
         void CreateEmptyWorld();
         [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, char itemID) const;
+        [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
 
         void PrepareLoadBonusArea(diji::Directions direction);

@@ -1,7 +1,4 @@
 ﻿#include "Selector.h"
-
-#include <ranges>
-
 #include "SelectorControls.h"
 #include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
@@ -14,6 +11,8 @@
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
+
+#include <algorithm>
 
 void superMarioBros::Selector::Init()
 {
@@ -33,6 +32,9 @@ void superMarioBros::Selector::Init()
 
     m_EnemyTemplateUPtr = std::make_unique<diji::GameObject>();
     m_EnemyTemplateSpriteRenderComp = m_EnemyTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(ENEMIES_SELECTION_SHEET, sf::Vector2i{ 50, 50 }, 1, 1.0f);
+
+    m_PlatformArrowTemplateUPtr = std::make_unique<diji::GameObject>();
+    m_PlatformArrowTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(PLATFORM_ARROWS_SHEET, sf::Vector2i{ 50, 50 }, 1, 1.0f);
 
     LevelEditorManager::GetInstance().OnLevelLoadedEvent.AddListener(this, &Selector::CreateAllSpecialBlocks);
     LevelEditorManager::GetInstance().OnMapInfoChangedEvent.AddListener(this, &Selector::RefreshMarkers);
@@ -101,18 +103,37 @@ void superMarioBros::Selector::TryPlaceItem()
         return;
     }
 
+    if (itemChar == tileIds::PLATFORM)
+    {
+        if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != tileIds::PLATFORM)
+        {
+            TryDeletePlacedItem(gridPos);
+            CreateItemAtGridPos(itemChar, gridPos);
+        }
+
+        BeginPlatformEdit(row, col);
+        return;
+    }
+
     if (itemChar == tileIds::EMPTY)
     {
-        if (LevelEditorManager::GetInstance().TryRemoveMarkerAt(sf::Vector2i{ col, row }))
-            return;
-
-        TryDeletePlacedItem(gridPos);
+        DeleteItemAt(gridPos);
+        return;
     }
     
     if (HandleSpecialItems(itemChar, gridPos))
         return;
 
     CreateItemAtGridPos(itemChar, gridPos);
+}
+
+void superMarioBros::Selector::DeleteHoveredItem()
+{
+    const sf::Vector2f& pos = m_TransformCompPtr->GetWorldPosition();
+    const int row = static_cast<int>(pos.y - 25.0f) / 50;
+    const int col = static_cast<int>(pos.x - 25.0f) / 50;
+
+    DeleteItemAt(GridPos{ .row= row, .col= col });
 }
 
 void superMarioBros::Selector::TryHoldPlaceItem()
@@ -141,6 +162,7 @@ void superMarioBros::Selector::TryHoldPlaceItem()
     const bool isEditorTool = itemInfo != nullptr && itemInfo->builder == TileBuilder::EditorTool;
     int cols = 0;
     std::vector<GridPos> piranhaPlantCells;
+    std::unordered_set<int> platformRows;
 
     for (auto& [gridPos, preview] : m_PreviewItemsMap)
     {
@@ -160,6 +182,13 @@ void superMarioBros::Selector::TryHoldPlaceItem()
 
         TryDeletePlacedItem(gridPos);
 
+        const char previousChar = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
+        if (itemChar == tileIds::PLATFORM || previousChar == tileIds::PLATFORM)
+            platformRows.insert(gridPos.row);
+
+        if (itemChar == tileIds::EMPTY && previousChar == tileIds::PLATFORM)
+            ClearPlatformRunTiles(gridPos.row, gridPos.col);
+
         cols = LevelEditorManager::GetInstance().SetCharAtPosition(gridPos.col, gridPos.row, itemChar);
         for (const diji::GameObject* placedObject : GameManager::GetInstance().PlaceNewItem(gridPos.col, gridPos.row, itemChar))
         {
@@ -173,6 +202,15 @@ void superMarioBros::Selector::TryHoldPlaceItem()
 
     if (isEditorTool)
         return;
+
+    for (const int row : platformRows)
+        RebuildPlatformRow(row);
+
+    if (itemChar == tileIds::PLATFORM)
+    {
+        const sf::Vector2f& pos = m_TransformCompPtr->GetWorldPosition();
+        BeginPlatformEdit(static_cast<int>(pos.y - 25.0f) / 50, static_cast<int>(pos.x - 25.0f) / 50);
+    }
 
     if (itemChar == tileIds::PIRANHA_PLANT)
     {
@@ -385,9 +423,16 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
 
 void superMarioBros::Selector::CreateItemAtGridPos(const char itemChar, const GridPos& gridPos)
 {
+    const char previousChar = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
+    if (itemChar == tileIds::EMPTY && previousChar == tileIds::PLATFORM)
+        ClearPlatformRunTiles(gridPos.row, gridPos.col);
+
     const int cols = LevelEditorManager::GetInstance().SetCharAtPosition(gridPos.col, gridPos.row, itemChar);
     for (const diji::GameObject* placedObject : GameManager::GetInstance().PlaceNewItem(gridPos.col, gridPos.row, itemChar))
         m_PlacedItemsMap[gridPos].insert(placedObject);
+
+    if (previousChar == tileIds::PLATFORM || itemChar == tileIds::PLATFORM)
+        RebuildPlatformRow(gridPos.row);
 
     m_BackgroundHandlerRef->TempReload(cols, LevelEditorManager::GetInstance().GetLevelInfo()); //todo: fix this  function
 }
@@ -396,6 +441,8 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
 {
     const auto& levelInfo = LevelEditorManager::GetInstance().GetLevelInfo();
     m_PlacedItemsMap = std::unordered_map<GridPos, std::unordered_set<const diji::GameObject*>, GridPosHasher>();
+    m_PlatformRunsMap.clear();
+    m_EditingPlatform.reset();
 
     if (levelInfo.empty())
         return;
@@ -406,7 +453,7 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
     {
         const char item = levelInfo[index];
 
-        if (item == tileIds::EMPTY)
+        if (item == tileIds::EMPTY || item == tileIds::PLATFORM)
             continue;
 
         const int row = index / cols;
@@ -417,6 +464,8 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
         if (isPlayTesting == false)
             HandleCreatingSpecialBlocks(item, gridPos);
     }
+
+    BuildAllPlatforms();
 
     if (isPlayTesting)
         return;
@@ -439,6 +488,25 @@ void superMarioBros::Selector::TryDeletePlacedItem(const GridPos& gridPos)
         }
         m_PlacedItemsMap.erase(gridPos);
     }
+}
+
+void superMarioBros::Selector::DeleteItemAt(const GridPos& gridPos)
+{
+    if (LevelEditorManager::GetInstance().TryRemoveMarkerAt(sf::Vector2i{ gridPos.col, gridPos.row }))
+        return;
+
+    TryDeletePlacedItem(gridPos);
+    CreateItemAtGridPos(tileIds::EMPTY, gridPos);
+}
+
+void superMarioBros::Selector::ClearPlatformRunTiles(const int row, const int col) const
+{
+    const PlatformRun* run = FindPlatformRunAt(row, col);
+    if (run == nullptr)
+        return;
+
+    for (int runCol = run->col; runCol < run->col + run->width; ++runCol)
+        (void)LevelEditorManager::GetInstance().SetCharAtPosition(runCol, row, tileIds::EMPTY);
 }
 
 void superMarioBros::Selector::HandleCreatingSpecialBlocks(const char itemChar, const GridPos& gridPos)
@@ -649,14 +717,30 @@ void superMarioBros::Selector::RefreshMarkers()
 
     if (levelEditorManager.GetPendingWarp().has_value())
         SpawnMarker(levelEditorManager.GetPendingWarp()->entrance.cell, WARP_TOOL_FRAME);
+
+    for (const PlatformInfo& platform : mapInfo.platforms)
+    {
+        if (m_EditingPlatform.has_value() && m_EditingPlatform->cell == platform.cell)
+            continue;
+
+        SpawnPlatformMarkers(platform);
+    }
+
+    if (m_EditingPlatform.has_value())
+        SpawnPlatformMarkers(m_EditingPlatform.value());
 }
 
 void superMarioBros::Selector::SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame)
 {
+    SpawnMarker(cell, frame, m_ItemTemplateUPtr.get());
+}
+
+void superMarioBros::Selector::SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame, const diji::GameObject* markerTemplate)
+{
     const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
     const sf::Vector2f position{ static_cast<float>(cell.x) * tileSize + tileSize * 0.5f, static_cast<float>(cell.y) * tileSize + tileSize * 0.5f };
 
-    const auto& marker = diji::SceneManager::GetInstance().SpawnGameObject("X_MarkerTexture", m_ItemTemplateUPtr.get(), position);
+    const auto& marker = diji::SceneManager::GetInstance().SpawnGameObject("X_MarkerTexture", markerTemplate, position);
     marker->SetRenderLayer(GameData::GetInstance().GetEditorData().markerRenderLayer);
 
     const auto& sprite = marker->GetComponent<diji::SpriteRenderComponent>();
@@ -690,4 +774,176 @@ void superMarioBros::Selector::BuildPaletteMaps()
 void superMarioBros::Selector::SelectArrivalTool()
 {
     SetFramePosition(ARRIVAL_TOOL_FRAME.x, ARRIVAL_TOOL_FRAME.y);
+}
+
+void superMarioBros::Selector::SpawnPlatformMarkers(const PlatformInfo& platformInfo)
+{
+    if (platformInfo.direction == diji::Directions::None)
+        return;
+
+    SpawnMarker(platformInfo.cell, GetPlatformArrowFrame(platformInfo.direction), m_PlatformArrowTemplateUPtr.get());
+
+    if (platformInfo.range > 0)
+        SpawnMarker(platformInfo.cell + diji::Helpers::DirectionToVector<int>(platformInfo.direction) * platformInfo.range, PLATFORM_END_MARKER_FRAME, m_PlatformArrowTemplateUPtr.get());
+}
+
+void superMarioBros::Selector::BuildAllPlatforms()
+{
+    for (int row = 0; row < GameData::GetInstance().GetWorldData().maxLevelHeight; ++row)
+    {
+        for (const sf::Vector2i& run : FindPlatformRunsInRow(row))
+            BuildPlatformRun(row, run.x, run.y);
+    }
+}
+
+void superMarioBros::Selector::RebuildPlatformRow(const int row)
+{
+    LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+
+    const std::vector<PlatformRun> oldRuns = m_PlatformRunsMap[row];
+    for (const PlatformRun& oldRun : oldRuns)
+        oldRun.object->Destroy();
+    m_PlatformRunsMap.erase(row);
+
+    const std::vector<sf::Vector2i> newRuns = FindPlatformRunsInRow(row);
+    std::vector<PlatformInfo> newPlatforms;
+    for (const sf::Vector2i& run : newRuns)
+    {
+        for (const PlatformRun& oldRun : oldRuns)
+        {
+            const bool isOverlapping = oldRun.col < run.x + run.y && run.x < oldRun.col + oldRun.width;
+            if (isOverlapping == false)
+                continue;
+
+            const PlatformInfo* oldInfo = levelEditorManager.FindPlatformInfo(sf::Vector2i{ oldRun.col, row });
+            if (oldInfo == nullptr)
+                continue;
+
+            newPlatforms.push_back(PlatformInfo{ .cell = sf::Vector2i{ run.x, row }, .direction = oldInfo->direction, .range = oldInfo->range });
+            break;
+        }
+    }
+
+    levelEditorManager.ReplaceRowPlatforms(row, newPlatforms);
+
+    for (const sf::Vector2i& run : newRuns)
+        BuildPlatformRun(row, run.x, run.y);
+}
+
+void superMarioBros::Selector::BuildPlatformRun(const int row, const int col, const int width)
+{
+    const PlatformInfo* platformInfo = LevelEditorManager::GetInstance().FindPlatformInfo(sf::Vector2i{ col, row });
+    const diji::GameObject* platform = GameManager::GetInstance().PlaceNewPlatform(col, row, width, platformInfo);
+    m_PlatformRunsMap[row].push_back(PlatformRun{ .col = col, .width = width, .object = platform });
+}
+
+std::vector<sf::Vector2i> superMarioBros::Selector::FindPlatformRunsInRow(const int row) const
+{
+    const LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+    const int cols = static_cast<int>(levelEditorManager.GetLevelInfo().size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
+
+    std::vector<sf::Vector2i> runs;
+    int col = 0;
+    while (col < cols)
+    {
+        if (levelEditorManager.GetLevelInfoAtPos(col, row) != tileIds::PLATFORM)
+        {
+            ++col;
+            continue;
+        }
+
+        const int startCol = col;
+        while (col < cols && levelEditorManager.GetLevelInfoAtPos(col, row) == tileIds::PLATFORM)
+            ++col;
+
+        runs.emplace_back(startCol, col - startCol);
+    }
+
+    return runs;
+}
+
+const superMarioBros::Selector::PlatformRun* superMarioBros::Selector::FindPlatformRunAt(const int row, const int col) const
+{
+    const auto it = m_PlatformRunsMap.find(row);
+    if (it == m_PlatformRunsMap.end())
+        return nullptr;
+
+    const auto runIt = std::ranges::find_if(it->second, [col](const PlatformRun& run)
+    {
+        return col >= run.col && col < run.col + run.width;
+    });
+
+    return runIt != it->second.end() ? &*runIt : nullptr;
+}
+
+void superMarioBros::Selector::BeginPlatformEdit(const int row, const int col)
+{
+    const PlatformRun* run = FindPlatformRunAt(row, col);
+    if (run == nullptr)
+        return;
+
+    const sf::Vector2i cell{ run->col, row };
+    const PlatformInfo* platformInfo = LevelEditorManager::GetInstance().FindPlatformInfo(cell);
+    m_EditingPlatform = platformInfo != nullptr ? *platformInfo : PlatformInfo{ .cell = cell, .direction = diji::Directions::None, .range = 0 };
+    RefreshMarkers();
+}
+
+void superMarioBros::Selector::MoveEditingPlatform(const sf::Vector2f& direction)
+{
+    const diji::Directions pressedDirection = diji::Helpers::VectorToDirection(direction);
+    PlatformInfo editedPlatform = m_EditingPlatform.value();
+
+    if (editedPlatform.direction == diji::Directions::None)
+    {  // NOLINT(bugprone-branch-clone)
+        editedPlatform.direction = pressedDirection;
+        editedPlatform.range = 0;
+    }
+    else if (pressedDirection == editedPlatform.direction)
+    {
+        ++editedPlatform.range;
+    }
+    else if (pressedDirection == diji::Helpers::GetOppositeDirection(editedPlatform.direction))
+    {
+        if (editedPlatform.range > 0)
+            --editedPlatform.range;
+        else
+            editedPlatform.direction = diji::Directions::None;
+    }
+    else
+    {
+        editedPlatform.direction = pressedDirection;
+        editedPlatform.range = 0;
+    }
+
+    if (IsPlatformEndInsideLevel(editedPlatform) == false)
+        return;
+
+    m_EditingPlatform = editedPlatform;
+    RefreshMarkers();
+}
+
+void superMarioBros::Selector::ConfirmPlatformEdit()
+{
+    const PlatformInfo editedPlatform = m_EditingPlatform.value();
+    m_EditingPlatform.reset();
+    LevelEditorManager::GetInstance().SetPlatformInfo(editedPlatform);
+}
+
+void superMarioBros::Selector::CancelPlatformEdit()
+{
+    m_EditingPlatform.reset();
+    RefreshMarkers();
+}
+
+bool superMarioBros::Selector::IsPlatformEndInsideLevel(const PlatformInfo& platformInfo) const
+{
+    const PlatformRun* run = FindPlatformRunAt(platformInfo.cell.y, platformInfo.cell.x);
+    if (run == nullptr)
+        return false;
+
+    const sf::Vector2i endCell = platformInfo.cell + diji::Helpers::DirectionToVector<int>(platformInfo.direction) * platformInfo.range;
+    const int rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
+    const int cols = static_cast<int>(LevelEditorManager::GetInstance().GetLevelInfo().size()) / rows;
+
+    return endCell.y >= 0 && endCell.y < rows && endCell.x >= 0 && endCell.x + run->width <= cols;
 }

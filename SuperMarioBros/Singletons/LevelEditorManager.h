@@ -44,6 +44,9 @@ namespace superMarioBros
         void CompleteWarp(const WarpArrival& returnPoint);
         void CancelPendingWarp();
         void SetBackground(const std::string& background);
+        [[nodiscard]] const PlatformInfo* FindPlatformInfo(const sf::Vector2i& cell) const;
+        void SetPlatformInfo(const PlatformInfo& platformInfo);
+        void ReplaceRowPlatforms(int row, const std::vector<PlatformInfo>& platforms);
 
         [[nodiscard]] bool IsPlayTesting() const { return m_IsPlayTesting; }
         [[nodiscard]] const sf::Vector2f& GetPlayTestExitPosition() const { return m_PlayTestExitPosition; }

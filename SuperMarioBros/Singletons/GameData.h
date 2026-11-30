@@ -25,6 +25,7 @@ namespace superMarioBros
         inline constexpr char SIDE_PIPE_TOP_LEFT = 'a';
         inline constexpr char PIRANHA_PLANT = 's';
         inline constexpr char CHECK_POINT = 'r';
+        inline constexpr char PLATFORM = 'N';
     }
 
     enum class TileBuilder : std::uint8_t
@@ -42,6 +43,7 @@ namespace superMarioBros
         Castle,
         StaticCoin,
         CheckPoint,
+        Platform,
         EditorTool
     };
 
@@ -221,6 +223,14 @@ namespace superMarioBros
         float bumpAreaHeight{};
     };
 
+    struct PlatformData
+    {
+        std::string spritePath;
+        float height{};
+        float speed{};
+        float riderDetectionTolerance{};
+    };
+
     struct HudData
     {
         float pointsRiseSpeed{};
@@ -259,6 +269,7 @@ namespace superMarioBros
         [[nodiscard]] const StarData& GetStarData() const { return m_StarData; }
         [[nodiscard]] const FireBallData& GetFireBallData() const { return m_FireBallData; }
         [[nodiscard]] const BlockData& GetBlockData() const { return m_BlockData; }
+        [[nodiscard]] const PlatformData& GetPlatformData() const { return m_PlatformData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
         [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
@@ -278,6 +289,7 @@ namespace superMarioBros
         StarData m_StarData;
         FireBallData m_FireBallData;
         BlockData m_BlockData;
+        PlatformData m_PlatformData;
         HudData m_HudData;
         EditorData m_EditorData;
         std::unordered_map<char, TileInfo> m_Tiles;
@@ -287,6 +299,7 @@ namespace superMarioBros
         void LoadEnemyData();
         void LoadPowerUpData();
         void LoadBlockData();
+        void LoadPlatformData();
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();

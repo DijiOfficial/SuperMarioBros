@@ -1,4 +1,6 @@
 ﻿#pragma once
+#include "LevelData.h"
+
 #include <cstdint>
 #include <functional>
 #include <unordered_map>
@@ -13,7 +15,6 @@ namespace diji
 
 namespace superMarioBros
 {
-    enum class WarpExitType : std::uint8_t;
     enum class TileBuilder : std::uint8_t;
     struct WorldData;
     struct TileInfo;
@@ -22,7 +23,8 @@ namespace superMarioBros
     {
     public:
         static void Init();
-        static diji::GameObject* CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, int colOffset = 0);
+        static diji::GameObject* CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, int colOffset = 0, const std::vector<PlatformInfo>& platforms = {});
+        static const diji::GameObject* CreatePlatform(const diji::GameObject* world, int row, int col, int width, const PlatformInfo* platformInfo);
         [[nodiscard]] static std::vector<const diji::GameObject*> CreateTileObject(const diji::GameObject* world, int row, int col, char tile);
         static void SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, diji::Directions direction, int colOffset = 0);
         static void SpawnWarpArrival(const diji::GameObject* world, const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
