@@ -159,14 +159,13 @@ bool superMarioBros::PlayerCharacter::IsValidStomp(const diji::Collider* other) 
     return isAbove && isValid;
 }
 
-void superMarioBros::PlayerCharacter::OnHitEvent(const diji::Collider* other, const diji::CollisionInfo&)
+void superMarioBros::PlayerCharacter::OnHitEvent(const diji::Collider* other, const diji::CollisionInfo& hitInfo)
 {
     const std::string& otherTag = other->GetTag();
 
-    if (GROUND_TAGS.contains(otherTag) == false)
+    if (GROUND_TAGS.contains(otherTag) == false || hitInfo.normal.y > -0.5f)
         return;
     
-    m_KoopaStompToggle = false;
     m_BounceScoreMultiplier = 0;
 }
 
@@ -442,13 +441,12 @@ void superMarioBros::PlayerCharacter::StompKoopa(const diji::Collider* other)
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
     m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -m_PlayerData.deathBumpStrength));
 
-    m_KoopaStompToggle = !m_KoopaStompToggle;
-    m_HasStompedThisStep = true;
-
-    if (m_KoopaStompToggle)
+    if (m_HasStompedThisStep)
         ++m_BounceScoreMultiplier;
 
-    const std::string& pointsString = m_KoopaStompToggle ? MarioHelpers::GetStompPointsAsString(m_BounceScoreMultiplier) : "";
+    ++m_BounceScoreMultiplier;
+    m_HasStompedThisStep = true;
+    const std::string& pointsString = MarioHelpers::GetStompPointsAsString(m_BounceScoreMultiplier);
     OnEnemyStompedEvent.Broadcast(other, pointsString);
 }
 

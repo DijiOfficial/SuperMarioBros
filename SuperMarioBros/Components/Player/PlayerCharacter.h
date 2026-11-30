@@ -108,7 +108,6 @@ namespace superMarioBros
         bool m_IsInvincible = true;
         bool m_IsStartPoweredUp = false;
         bool m_IsFlagTriggered = false;
-        bool m_KoopaStompToggle = false;
         bool m_HasStompedThisStep = false;
         bool m_HasCrouchHitbox = false;
 
