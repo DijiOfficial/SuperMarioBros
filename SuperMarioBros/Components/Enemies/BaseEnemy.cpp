@@ -60,6 +60,15 @@ void superMarioBros::BaseEnemy::SpawnPointsText(const std::string& score) const
 
 void superMarioBros::BaseEnemy::Pause()
 {
-    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.f, 0.f });
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
     m_Paused = true;
+}
+
+void superMarioBros::BaseEnemy::SetPauseState(const bool isPause)
+{
+    m_Paused = isPause;
+    if (isPause == false || m_IsDead)
+        return;
+
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
 }

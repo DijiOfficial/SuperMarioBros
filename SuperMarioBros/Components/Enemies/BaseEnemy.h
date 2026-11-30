@@ -48,7 +48,7 @@ namespace superMarioBros
         bool m_Paused = false;
         bool m_IsDead = false;
 
-        void SetPauseState(const bool isPause) { m_Paused = isPause; }
+        void SetPauseState(bool isPause);
         void CheckActivation(int milestone) const;
         void SpawnPointsText(const std::string& score) const;
     };
