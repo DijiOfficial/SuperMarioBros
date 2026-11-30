@@ -38,12 +38,8 @@
 
 void superMarioBros::WorldBuilder::Init()
 {
-    // 1) Create Ground
-    m_Handlers['1'] = m_Handlers['2'] = m_Handlers['3'] = m_Handlers['4'] =
-    m_Handlers['5'] = m_Handlers['6'] = m_Handlers['7'] = m_Handlers['8'] =
-    m_Handlers['9'] = m_Handlers['a'] = m_Handlers['b'] = m_Handlers['c'] = 
-    m_Handlers['w'] = m_Handlers['G'] = 
-    [](const diji::GameObject* world, const int row, const int col, char) -> int
+    // 1) Create Ground (single tile, CreateWorld merges ground runs instead)
+    m_Handlers[TileBuilder::Ground] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -63,9 +59,8 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
     
-    // 2) Lucky block: e,x,y
-    m_Handlers['e'] = m_Handlers['x'] = m_Handlers['y'] =
-    [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
+    // 2) Lucky block
+    m_Handlers[TileBuilder::LuckyBlock] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -84,20 +79,29 @@ void superMarioBros::WorldBuilder::Init()
         collider->SetIsMoveable(false);
         collider->QueueSleep();
 
-        if (tile == 'e') go->AddComponent<BaseBlock>(BaseBlock::ItemSpawnType::Coin);
-        else if (tile == 'y') go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::StarPowerUp);
-        else if (tile == 'x') go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::PowerUp);
+        switch (tile.item)
+        {
+        case BlockItem::Coin:
+            go->AddComponent<BaseBlock>(BaseBlock::ItemSpawnType::Coin);
+            break;
+        case BlockItem::Star:
+            go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::StarPowerUp);
+            break;
+        case BlockItem::PowerUp:
+            go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::PowerUp);
+            break;
+        default:
+            throw std::runtime_error("Lucky block tile '" + tile.name + "' has an unsupported item.");
+        }
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_luckyBlock", std::move(go), center);
         AttachToWorldObject(world, object);
         return 1;
     };
     
-    // 3) Breakable / special blocks: d,f,i,n,t,u,v
-    m_Handlers['d'] = m_Handlers['f'] = m_Handlers['i'] = m_Handlers['n'] =
-    m_Handlers['t'] = m_Handlers['u'] = m_Handlers['v'] = m_Handlers['H'] =
-    m_Handlers['z'] = m_Handlers['I'] = m_Handlers['J'] = m_Handlers['K'] =
-    [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
+    // 3) Bricks and hidden blocks
+    m_Handlers[TileBuilder::Brick] = m_Handlers[TileBuilder::HiddenBlock] =
+    [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -110,7 +114,7 @@ void superMarioBros::WorldBuilder::Init()
 
         const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
         spr->SetStartingFrameX(1);
-        if (tile == 'H' || tile == 'z' || tile == 'u' || tile == 'I' || tile == 'K')
+        if (tile.theme == TileTheme::Underground)
             spr->SetStartingFrameY(1);
         spr->SetLooping(false);
         spr->SkipStart();
@@ -122,37 +126,52 @@ void superMarioBros::WorldBuilder::Init()
         collider->SetIsMoveable(false);
         collider->QueueSleep();
 
-        if (tile == 'd' || tile == 'H')
-            go->AddComponent<BreakableBlock>(BaseBlock::ItemSpawnType::None);
-        else if (tile == 'i' || tile == 'u')
-            go->AddComponent<StarBlock>(BaseBlock::ItemSpawnType::StarPowerUp);
-        else if (tile == 'f' || tile == 'z')
-            go->AddComponent<MultiCoinBlock>(BaseBlock::ItemSpawnType::Coin);
-        else if (tile == 'n')
+        if (tile.builder == TileBuilder::HiddenBlock)
         {
-            collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
-            collider->SetTag("HiddenBlock");
-            go->AddComponent<OneUpBlock>(BaseBlock::ItemSpawnType::OneUpMushroom);
+            if (tile.item == BlockItem::OneUp)
+            {
+                collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
+                collider->SetTag("HiddenBlock");
+                go->AddComponent<OneUpBlock>(BaseBlock::ItemSpawnType::OneUpMushroom);
+            }
+            else
+            {
+                go->AddComponent<HiddenBlock>(BaseBlock::ItemSpawnType::None);
+                collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
+                collider->SetTag("HiddenBlock");
+            }
         }
-        else if (tile == 't')
+        else
         {
-            go->AddComponent<HiddenBlock>(BaseBlock::ItemSpawnType::None);
-            collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
-            collider->SetTag("HiddenBlock");
+            switch (tile.item)
+            {
+            case BlockItem::None:
+                go->AddComponent<BreakableBlock>(BaseBlock::ItemSpawnType::None);
+                break;
+            case BlockItem::Star:
+                go->AddComponent<StarBlock>(BaseBlock::ItemSpawnType::StarPowerUp);
+                break;
+            case BlockItem::MultiCoin:
+                go->AddComponent<MultiCoinBlock>(BaseBlock::ItemSpawnType::Coin);
+                break;
+            case BlockItem::PowerUp:
+                go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::PowerUp);
+                break;
+            case BlockItem::OneUp:
+                go->AddComponent<OneUpBrick>(BaseBlock::ItemSpawnType::OneUpMushroom);
+                break;
+            default:
+                throw std::runtime_error("Brick tile '" + tile.name + "' has an unsupported item.");
+            }
         }
-        else if (tile == 'v' || tile == 'I')
-            go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::PowerUp);
-        else if (tile == 'J' || tile == 'K')
-            go->AddComponent<OneUpBrick>(BaseBlock::ItemSpawnType::OneUpMushroom);
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_breakableBlock", std::move(go), center);
         AttachToWorldObject(world, object);
         return 1;
     };
 
-    // 4) Goomba: g/h
-    m_Handlers['g'] = m_Handlers['h'] =
-    [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
+    // 4) Goomba
+    m_Handlers[TileBuilder::Goomba] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -178,7 +197,7 @@ void superMarioBros::WorldBuilder::Init()
 
         GameManager::GetInstance().AddEnemyCollider(collider);
 
-        if (tile == 'h')
+        if (tile.hasHalfTileOffset)
         {
             center.x += 25.0f;
             go->GetComponent<GoombaAI>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance - 1);
@@ -190,7 +209,7 @@ void superMarioBros::WorldBuilder::Init()
     };
 
     // 5) Flag pole
-    m_Handlers['k'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
+    m_Handlers[TileBuilder::FlagPole] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -232,8 +251,8 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
 
-    // 6) Castle l/m
-    m_Handlers['l'] = m_Handlers['m'] = [](const diji::GameObject* world, const int row, const int col, char ) -> int
+    // 6) Castle
+    m_Handlers[TileBuilder::Castle] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -258,8 +277,8 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
 
-    // 7) Koopa o/p, Red Koopa L/M
-    m_Handlers['o'] = m_Handlers['p'] = m_Handlers['L'] = m_Handlers['M'] = [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
+    // 7) Koopa (green and red)
+    m_Handlers[TileBuilder::Koopa] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -267,7 +286,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        const bool isRedKoopa = tile == 'L' || tile == 'M';
+        const bool isRedKoopa = tile.variant == TileVariant::Red;
         go->AddComponent<diji::SpriteRenderComponent>(isRedKoopa ? "graphics/koopaTroopaRed.png" : "graphics/koopaTroopa.png", sf::Vector2i{50,75}, 2, 0.15f);
         const KoopaData& koopaData = GameData::GetInstance().GetKoopaData();
         AddEnemyCollider(go.get(), koopaData.hitbox, 75.0f);
@@ -284,7 +303,7 @@ void superMarioBros::WorldBuilder::Init()
         colComp->SetGenerateHitEvents(true);
         colComp->SetTag("koopa");
 
-        if (tile == 'p' || tile == 'M')
+        if (tile.hasHalfTileOffset)
         {
             center.x += 25.0f;
             go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance - 1);
@@ -297,28 +316,14 @@ void superMarioBros::WorldBuilder::Init()
     };
 
     // 8) Foreground tiles
-    m_Handlers['A'] = m_Handlers['B'] = m_Handlers['C'] =
-    m_Handlers['D'] = m_Handlers['E'] = m_Handlers['F'] =
-    [](const diji::GameObject* world, const int row, const int col, const char tile) -> int
+    m_Handlers[TileBuilder::Foreground] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
     {
-        int x = 0, y = 0;
-        switch (tile)
-        {
-            case 'D': x = 0; y = 2; break;
-            case 'E': x = 1; y = 2; break;
-            case 'F': x = 2; y = 2; break;
-            case 'A': x = 0; y = 3; break;
-            case 'B': x = 1; y = 3; break;
-            case 'C': x = 2; y = 3; break;
-            default: break;
-        }
-
-        SpawnForegroundTile(world, row, col, sf::Vector2i{ x, y });
+        SpawnForegroundTile(world, row, col, tile.backgroundCell);
         return 1;
     };
 
-    // 9) Static coin q
-    m_Handlers['q'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
+    // 9) Static coin
+    m_Handlers[TileBuilder::StaticCoin] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -344,8 +349,8 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
 
-    // 10) Checkpoint r
-    m_Handlers['r'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
+    // 10) Checkpoint
+    m_Handlers[TileBuilder::CheckPoint] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -361,8 +366,8 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
 
-    // 11) Piranha plant s
-    m_Handlers['s'] = [](const diji::GameObject* world, const int row, const int col, char) -> int
+    // 11) Piranha plant
+    m_Handlers[TileBuilder::PiranhaPlant] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -464,22 +469,21 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
 {
     Init();
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
-    const std::string specialTiles = std::string{ "0edxyfghijklmnopqrstuvzABCDEFHIJKLM" } + GetWorldData().groundMergeStopTiles; //todo: consider inverting this system
+    const GameData& gameData = GameData::GetInstance();
 
     auto attachToWorldObject = [&](const diji::GameObject* object) -> void
     {
         object->AttachToObject(world, true);
     };
-    
-    // 1) Create Ground
-    m_Handlers['#'] = [&](const diji::GameObject*, const int row, const int col, char) -> int
+
+    // 1) Create Ground, merging each horizontal run of ground tiles into one collider
+    const auto mergeGround = [&](const int row, const int col) -> int
     {
         const int startC = col;
         int c = col;
-        while (c < cols && levelInfo[row * cols + c] != '0' && GetWorldData().groundMergeStopTiles.find(levelInfo[row * cols + c]) == std::string::npos)
+        while (c < cols && gameData.GetTileInfo(levelInfo[row * cols + c]).builder == TileBuilder::Ground)
             ++c;
         const int len = c - startC;
-        if (len <= 0) return 1;
 
         const float left = static_cast<float>(startC + colOffset) * GetWorldData().tileSize;
         const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
@@ -506,15 +510,15 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
         while (col < cols)
         {
             const int idx = row * cols + col;
-            const char tile = levelInfo[idx];
+            const TileInfo& tile = gameData.GetTileInfo(levelInfo[idx]);
 
-            if (specialTiles.find(tile) == std::string::npos)
+            if (tile.builder == TileBuilder::Ground)
             {
-                col += m_Handlers['#'](world, row, col, tile);
+                col += mergeGround(row, col);
                 continue;
             }
 
-            auto it = m_Handlers.find(tile);
+            auto it = m_Handlers.find(tile.builder);
             if (it != m_Handlers.end())
                 col += it->second(world, row, col + colOffset, tile);
             else
@@ -530,11 +534,12 @@ std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObj
 {
     m_LastGameObjectsCreated.clear();
 
-    const auto it = m_Handlers.find(tile);
+    const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tile);
+    const auto it = m_Handlers.find(tileInfo.builder);
     if (it == m_Handlers.end())
         return {};  // throw error?
 
-    (void)it->second(world, row, col, tile);
+    (void)it->second(world, row, col, tileInfo);
     return m_LastGameObjectsCreated;
 }
 

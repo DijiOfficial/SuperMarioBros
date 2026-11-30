@@ -1,0 +1,66 @@
+{
+    "invisibleBackgroundCell": [0, 4],
+    "tiles": [
+        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [2, 6], [2, 7], [3, 2], [3, 3], [3, 6], [3, 7]] },
+
+        { "id": "1", "name": "Ground", "builder": "ground", "backgroundCell": [0, 0], "paletteCells": [[0, 5]] },
+        { "id": "2", "name": "Stair", "builder": "ground", "backgroundCell": [0, 1], "paletteCells": [[0, 6]] },
+        { "id": "w", "name": "GroundUnderground", "builder": "ground", "theme": "underground", "backgroundCell": [1, 4], "paletteCells": [[1, 5]] },
+        { "id": "G", "name": "StairUnderground", "builder": "ground", "theme": "underground", "backgroundCell": [2, 4], "paletteCells": [[1, 6]] },
+
+        { "id": "3", "name": "PipeTopLeft", "builder": "ground", "backgroundCell": [1, 0], "paletteCells": [[1, 0]] },
+        { "id": "4", "name": "PipeTopRight", "builder": "ground", "backgroundCell": [2, 0], "paletteCells": [[2, 0]] },
+        { "id": "5", "name": "PipeMiddleLeft", "builder": "ground", "backgroundCell": [1, 1], "paletteCells": [[1, 1]] },
+        { "id": "6", "name": "PipeMiddleRight", "builder": "ground", "backgroundCell": [2, 1], "paletteCells": [[2, 1]] },
+        { "id": "7", "name": "SidePipeTopRight", "builder": "ground", "backgroundCell": [0, 2], "paletteCells": [[0, 2]] },
+        { "id": "8", "name": "SidePipeMiddleRight", "builder": "ground", "backgroundCell": [1, 2], "paletteCells": [[1, 2]] },
+        { "id": "9", "name": "SidePipeBottomRight", "builder": "ground", "backgroundCell": [2, 2], "paletteCells": [[2, 2]] },
+        { "id": "a", "name": "SidePipeTopLeft", "builder": "ground", "backgroundCell": [0, 3], "paletteCells": [[0, 3]] },
+        { "id": "b", "name": "SidePipeMiddleLeft", "builder": "ground", "backgroundCell": [1, 3], "paletteCells": [[1, 3]] },
+        { "id": "c", "name": "SidePipeBottomLeft", "builder": "ground", "backgroundCell": [2, 3], "paletteCells": [[2, 3]] },
+
+        { "id": "D", "name": "ForegroundSidePipeTopRight", "builder": "foreground", "backgroundCell": [0, 2] },
+        { "id": "E", "name": "ForegroundSidePipeMiddleRight", "builder": "foreground", "backgroundCell": [1, 2] },
+        { "id": "F", "name": "ForegroundSidePipeBottomRight", "builder": "foreground", "backgroundCell": [2, 2] },
+        { "id": "A", "name": "ForegroundSidePipeTopLeft", "builder": "foreground", "backgroundCell": [0, 3] },
+        { "id": "B", "name": "ForegroundSidePipeMiddleLeft", "builder": "foreground", "backgroundCell": [1, 3] },
+        { "id": "C", "name": "ForegroundSidePipeBottomLeft", "builder": "foreground", "backgroundCell": [2, 3] },
+
+        { "id": "d", "name": "Brick", "builder": "brick", "acceptsItemTools": true, "paletteCells": [[0, 7]] },
+        { "id": "f", "name": "BrickMultiCoin", "builder": "brick", "item": "multiCoin", "editorOverlayCell": [0, 8] },
+        { "id": "i", "name": "BrickStar", "builder": "brick", "item": "star", "editorOverlayCell": [3, 8] },
+        { "id": "v", "name": "BrickPowerUp", "builder": "brick", "item": "powerUp", "editorOverlayCell": [1, 8] },
+        { "id": "J", "name": "BrickOneUp", "builder": "brick", "item": "oneUp", "editorOverlayCell": [2, 8] },
+        { "id": "H", "name": "BrickUnderground", "builder": "brick", "theme": "underground", "acceptsItemTools": true, "paletteCells": [[1, 7]] },
+        { "id": "z", "name": "BrickUndergroundMultiCoin", "builder": "brick", "theme": "underground", "item": "multiCoin", "editorOverlayCell": [0, 8] },
+        { "id": "u", "name": "BrickUndergroundStar", "builder": "brick", "theme": "underground", "item": "star", "editorOverlayCell": [3, 8] },
+        { "id": "I", "name": "BrickUndergroundPowerUp", "builder": "brick", "theme": "underground", "item": "powerUp", "editorOverlayCell": [1, 8] },
+        { "id": "K", "name": "BrickUndergroundOneUp", "builder": "brick", "theme": "underground", "item": "oneUp", "editorOverlayCell": [2, 8] },
+
+        { "id": "t", "name": "HiddenBlock", "builder": "hiddenBlock" },
+        { "id": "n", "name": "HiddenOneUpBlock", "builder": "hiddenBlock", "item": "oneUp" },
+
+        { "id": "e", "name": "LuckyBlockCoin", "builder": "luckyBlock", "item": "coin", "acceptsItemTools": true, "paletteCells": [[0, 4]] },
+        { "id": "x", "name": "LuckyBlockPowerUp", "builder": "luckyBlock", "item": "powerUp", "paletteCells": [[1, 4]], "editorOverlayCell": [1, 4] },
+        { "id": "y", "name": "LuckyBlockStar", "builder": "luckyBlock", "item": "star" },
+
+        { "id": "g", "name": "Goomba", "builder": "goomba", "paletteSheet": "enemies", "paletteCells": [[0, 0]] },
+        { "id": "h", "name": "GoombaOffset", "builder": "goomba", "hasHalfTileOffset": true, "paletteSheet": "enemies", "paletteCells": [[1, 0]] },
+        { "id": "o", "name": "Koopa", "builder": "koopa", "paletteSheet": "enemies", "paletteCells": [[2, 0]] },
+        { "id": "p", "name": "KoopaOffset", "builder": "koopa", "hasHalfTileOffset": true, "paletteSheet": "enemies", "paletteCells": [[3, 0]] },
+        { "id": "L", "name": "RedKoopa", "builder": "koopa", "variant": "red", "paletteSheet": "enemies", "paletteCells": [[2, 1]] },
+        { "id": "M", "name": "RedKoopaOffset", "builder": "koopa", "variant": "red", "hasHalfTileOffset": true, "paletteSheet": "enemies", "paletteCells": [[3, 1]] },
+        { "id": "s", "name": "PiranhaPlant", "builder": "piranhaPlant", "backgroundCell": [1, 0], "paletteSheet": "enemies", "paletteCells": [[0, 1]] },
+
+        { "id": "k", "name": "FlagPole", "builder": "flagPole", "paletteCells": [[3, 0]] },
+        { "id": "j", "name": "PoleBody", "builder": "none", "backgroundCell": [3, 1], "paletteCells": [[3, 1]] },
+        { "id": "l", "name": "SmallCastle", "builder": "castle" },
+        { "id": "m", "name": "BigCastle", "builder": "castle" },
+        { "id": "q", "name": "StaticCoin", "builder": "staticCoin", "toolItem": "multiCoin", "paletteCells": [[0, 8]] },
+        { "id": "r", "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[3, 5]], "editorOverlayCell": [3, 5] },
+
+        { "id": "!", "name": "PowerUpTool", "builder": "editorTool", "toolItem": "powerUp", "paletteCells": [[1, 8]] },
+        { "id": "\"", "name": "OneUpTool", "builder": "editorTool", "toolItem": "oneUp", "paletteCells": [[2, 8]] },
+        { "id": "$", "name": "StarTool", "builder": "editorTool", "toolItem": "star", "paletteCells": [[3, 8]] }
+    ]
+}

@@ -359,7 +359,7 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
     {
         const int newWidth = x + 1;
 
-        std::vector newLevel(static_cast<size_t>(newWidth) * GameData::GetInstance().GetWorldData().maxLevelHeight, '0');
+        std::vector newLevel(static_cast<size_t>(newWidth) * GameData::GetInstance().GetWorldData().maxLevelHeight, tileIds::EMPTY);
         for (int row = 0; row < GameData::GetInstance().GetWorldData().maxLevelHeight; ++row)
         {
             for (int col = 0; col < m_LevelWidth; ++col)
@@ -380,12 +380,12 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
 char superMarioBros::LevelEditorManager::GetLevelInfoAtPos(const int x, const int y) const
 {
     if (x < 0 || y < 0 || y >= GameData::GetInstance().GetWorldData().maxLevelHeight)
-        return '0';
+        return tileIds::EMPTY;
 
     const int cols = static_cast<int>(m_LevelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
 
     if (x >= cols)
-        return '0';
+        return tileIds::EMPTY;
 
     return m_LevelInfo[y * cols + x];
 }
@@ -432,7 +432,7 @@ void superMarioBros::LevelEditorManager::RecalculateLevelWidth()
     for (int y = 0; y < GameData::GetInstance().GetWorldData().maxLevelHeight; ++y)
     {
         const int rowStart = y * rowWidth;
-        if (m_LevelInfo[rowStart + rowWidth] != '0')
+        if (m_LevelInfo[rowStart + rowWidth] != tileIds::EMPTY)
         {
             m_LevelWidth = rowWidth;
             return;
@@ -442,7 +442,7 @@ void superMarioBros::LevelEditorManager::RecalculateLevelWidth()
 
         for (int x = 0; x < rowWidth; ++x)
         {
-            if (m_LevelInfo[rowStart + x] != '0')
+            if (m_LevelInfo[rowStart + x] != tileIds::EMPTY)
                 lastNonZero = x;
         }
 

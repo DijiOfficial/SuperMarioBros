@@ -14,7 +14,9 @@ namespace diji
 namespace superMarioBros
 {
     enum class WarpExitType : std::uint8_t;
+    enum class TileBuilder : std::uint8_t;
     struct WorldData;
+    struct TileInfo;
 
     class WorldBuilder final
     {
@@ -27,8 +29,8 @@ namespace superMarioBros
         [[nodiscard]] static sf::Vector2f GetWarpArrivalPosition(const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
 
     private:
-        using TileHandler = std::function<int(const diji::GameObject* world, int row, int col, char tile)>;
-        inline static std::unordered_map<char, TileHandler> m_Handlers;
+        using TileHandler = std::function<int(const diji::GameObject* world, int row, int col, const TileInfo& tile)>;
+        inline static std::unordered_map<TileBuilder, TileHandler> m_Handlers;
 
         [[nodiscard]] static const WorldData& GetWorldData();
         static void AttachToWorldObject(const diji::GameObject* world, const diji::GameObject* object);

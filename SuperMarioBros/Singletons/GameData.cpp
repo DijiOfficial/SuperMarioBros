@@ -3,9 +3,58 @@
 #include "Engine/Singleton/JSONLoader.h"
 
 #include <cstdint>
+#include <ranges>
+#include <stdexcept>
+#include <type_traits>
 
 namespace
 {
+    const std::unordered_map<std::string, superMarioBros::TileBuilder> TILE_BUILDER_NAMES =
+    {
+        { "none", superMarioBros::TileBuilder::None },
+        { "ground", superMarioBros::TileBuilder::Ground },
+        { "foreground", superMarioBros::TileBuilder::Foreground },
+        { "brick", superMarioBros::TileBuilder::Brick },
+        { "hiddenBlock", superMarioBros::TileBuilder::HiddenBlock },
+        { "luckyBlock", superMarioBros::TileBuilder::LuckyBlock },
+        { "goomba", superMarioBros::TileBuilder::Goomba },
+        { "koopa", superMarioBros::TileBuilder::Koopa },
+        { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },
+        { "flagPole", superMarioBros::TileBuilder::FlagPole },
+        { "castle", superMarioBros::TileBuilder::Castle },
+        { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
+        { "checkPoint", superMarioBros::TileBuilder::CheckPoint },
+        { "editorTool", superMarioBros::TileBuilder::EditorTool }
+    };
+
+    const std::unordered_map<std::string, superMarioBros::TileTheme> TILE_THEME_NAMES =
+    {
+        { "overworld", superMarioBros::TileTheme::Overworld },
+        { "underground", superMarioBros::TileTheme::Underground }
+    };
+
+    const std::unordered_map<std::string, superMarioBros::TileVariant> TILE_VARIANT_NAMES =
+    {
+        { "normal", superMarioBros::TileVariant::Normal },
+        { "red", superMarioBros::TileVariant::Red }
+    };
+
+    const std::unordered_map<std::string, superMarioBros::BlockItem> BLOCK_ITEM_NAMES =
+    {
+        { "none", superMarioBros::BlockItem::None },
+        { "coin", superMarioBros::BlockItem::Coin },
+        { "multiCoin", superMarioBros::BlockItem::MultiCoin },
+        { "powerUp", superMarioBros::BlockItem::PowerUp },
+        { "star", superMarioBros::BlockItem::Star },
+        { "oneUp", superMarioBros::BlockItem::OneUp }
+    };
+
+    const std::unordered_map<std::string, superMarioBros::PaletteSheet> PALETTE_SHEET_NAMES =
+    {
+        { "tiles", superMarioBros::PaletteSheet::Tiles },
+        { "enemies", superMarioBros::PaletteSheet::Enemies }
+    };
+
     JSONLoader::json LoadDataFile(const std::string& fileName)
     {
         return JSONLoader::Load(superMarioBros::DATA_PATH + fileName);
@@ -22,6 +71,25 @@ namespace
         const JSONLoader::json& values = data.at(key);
         return sf::Color{ values.at(0).get<std::uint8_t>(), values.at(1).get<std::uint8_t>(), values.at(2).get<std::uint8_t>() };
     }
+
+    sf::Vector2i ReadVector2i(const JSONLoader::json& values)
+    {
+        return sf::Vector2i{ values.at(0).get<int>(), values.at(1).get<int>() };
+    }
+
+    template <typename EnumType>
+    EnumType ReadEnum(const JSONLoader::json& data, const std::string& key, const std::unordered_map<std::string, EnumType>& names, const std::type_identity_t<std::optional<EnumType>> defaultValue)
+    {
+        if (defaultValue.has_value() && data.contains(key) == false)
+            return defaultValue.value();
+
+        const std::string name = data.at(key).get<std::string>();
+        const auto it = names.find(name);
+        if (it == names.end())
+            throw std::runtime_error("Unknown " + key + " '" + name + "' in tiles.json.");
+
+        return it->second;
+    }
 }
 
 void superMarioBros::GameData::Load()
@@ -33,6 +101,33 @@ void superMarioBros::GameData::Load()
     LoadBlockData();
     LoadHudData();
     LoadEditorData();
+    LoadTileData();
+}
+
+const superMarioBros::TileInfo& superMarioBros::GameData::GetTileInfo(const char tileId) const
+{
+    const auto it = m_Tiles.find(tileId);
+    if (it == m_Tiles.end())
+        throw std::runtime_error(std::string{ "Unknown tile id '" } + tileId + "', add it to tiles.json.");
+
+    return it->second;
+}
+
+const superMarioBros::TileInfo* superMarioBros::GameData::FindTileInfo(const char tileId) const
+{
+    const auto it = m_Tiles.find(tileId);
+    return it != m_Tiles.end() ? &it->second : nullptr;
+}
+
+std::optional<char> superMarioBros::GameData::FindItemBlockTileId(const TileBuilder builder, const BlockItem item, const TileTheme theme) const
+{
+    for (const TileInfo& tile : m_Tiles | std::views::values)
+    {
+        if (tile.builder == builder && tile.item == item && tile.theme == theme && tile.editorOverlayCell.has_value())
+            return tile.id;
+    }
+
+    return std::nullopt;
 }
 
 void superMarioBros::GameData::LoadWorldData()
@@ -46,7 +141,6 @@ void superMarioBros::GameData::LoadWorldData()
         .nesPixelsPerTile = data.at("nesPixelsPerTile").get<float>(),
         .arenaSize = ReadVector2f(data, "arenaSize"),
         .arenaTopOffset = data.at("arenaTopOffset").get<float>(),
-        .groundMergeStopTiles = data.at("groundMergeStopTiles").get<std::string>(),
         .gravity = ReadVector2f(data, "gravity"),
         .skyColor = ReadColor(data, "skyColor"),
         .bonusAreaColumnOffset = data.at("bonusAreaColumnOffset").get<int>(),
@@ -228,4 +322,48 @@ void superMarioBros::GameData::LoadEditorData()
         .selectorInitialMoveDelay = data.at("selectorInitialMoveDelay").get<float>(),
         .selectorRepeatMoveDelay = data.at("selectorRepeatMoveDelay").get<float>()
     };
+}
+
+void superMarioBros::GameData::LoadTileData()
+{
+    const JSONLoader::json data = LoadDataFile("tiles.json");
+    const sf::Vector2i invisibleBackgroundCell = ReadVector2i(data.at("invisibleBackgroundCell"));
+
+    m_Tiles.clear();
+    for (const JSONLoader::json& tileData : data.at("tiles"))
+    {
+        const std::string id = tileData.at("id").get<std::string>();
+        if (id.size() != 1)
+            throw std::runtime_error("Tile id '" + id + "' in tiles.json must be a single character.");
+
+        TileInfo tile
+        {
+            .id = id.front(),
+            .name = tileData.at("name").get<std::string>(),
+            .builder = ReadEnum(tileData, "builder", TILE_BUILDER_NAMES, std::nullopt),
+            .theme = ReadEnum(tileData, "theme", TILE_THEME_NAMES, TileTheme::Overworld),
+            .variant = ReadEnum(tileData, "variant", TILE_VARIANT_NAMES, TileVariant::Normal),
+            .item = ReadEnum(tileData, "item", BLOCK_ITEM_NAMES, BlockItem::None),
+            .toolItem = ReadEnum(tileData, "toolItem", BLOCK_ITEM_NAMES, BlockItem::None),
+            .acceptsItemTools = tileData.value("acceptsItemTools", false),
+            .hasHalfTileOffset = tileData.value("hasHalfTileOffset", false),
+            .backgroundCell = tileData.contains("backgroundCell") ? ReadVector2i(tileData.at("backgroundCell")) : invisibleBackgroundCell,
+            .paletteSheet = ReadEnum(tileData, "paletteSheet", PALETTE_SHEET_NAMES, PaletteSheet::Tiles)
+        };
+
+        if (tileData.contains("paletteCells"))
+        {
+            for (const JSONLoader::json& cell : tileData.at("paletteCells"))
+                tile.paletteCells.push_back(ReadVector2i(cell));
+        }
+
+        if (tileData.contains("editorOverlayCell"))
+            tile.editorOverlayCell = ReadVector2i(tileData.at("editorOverlayCell"));
+
+        if (m_Tiles.emplace(tile.id, std::move(tile)).second == false)
+            throw std::runtime_error("Duplicate tile id '" + id + "' in tiles.json.");
+    }
+
+    for (const char requiredId : { tileIds::EMPTY, tileIds::PIPE_TOP_LEFT, tileIds::PIPE_TOP_RIGHT, tileIds::PIPE_MIDDLE_LEFT, tileIds::PIPE_MIDDLE_RIGHT, tileIds::SIDE_PIPE_TOP_RIGHT, tileIds::SIDE_PIPE_TOP_LEFT, tileIds::PIRANHA_PLANT, tileIds::CHECK_POINT })
+        (void)GetTileInfo(requiredId);
 }

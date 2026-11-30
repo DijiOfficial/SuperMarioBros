@@ -35,7 +35,6 @@ namespace superMarioBros
 
     private:
         diji::Sprite* m_BackgroundSprite = nullptr;
-        std::unordered_map<char, sf::Vector2i> m_TileIDToAtlasPos;
 
         bool m_ShouldLoadFirstLevel = true;
         bool m_IsBonusAreaBackground = false;

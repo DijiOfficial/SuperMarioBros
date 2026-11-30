@@ -1,7 +1,10 @@
 #pragma once
 #include "Engine/Singleton/Singleton.h"
 
+#include <cstdint>
+#include <optional>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include <SFML/Graphics/Color.hpp>
 #include <SFML/Graphics/Rect.hpp>
@@ -11,6 +14,82 @@ namespace superMarioBros
 {
     static const std::string DATA_PATH = "../SuperMarioBros/Resources/data/";
 
+    namespace tileIds
+    {
+        inline constexpr char EMPTY = '0';
+        inline constexpr char PIPE_TOP_LEFT = '3';
+        inline constexpr char PIPE_TOP_RIGHT = '4';
+        inline constexpr char PIPE_MIDDLE_LEFT = '5';
+        inline constexpr char PIPE_MIDDLE_RIGHT = '6';
+        inline constexpr char SIDE_PIPE_TOP_RIGHT = '7';
+        inline constexpr char SIDE_PIPE_TOP_LEFT = 'a';
+        inline constexpr char PIRANHA_PLANT = 's';
+        inline constexpr char CHECK_POINT = 'r';
+    }
+
+    enum class TileBuilder : std::uint8_t
+    {
+        None,
+        Ground,
+        Foreground,
+        Brick,
+        HiddenBlock,
+        LuckyBlock,
+        Goomba,
+        Koopa,
+        PiranhaPlant,
+        FlagPole,
+        Castle,
+        StaticCoin,
+        CheckPoint,
+        EditorTool
+    };
+
+    enum class TileTheme : std::uint8_t
+    {
+        Overworld,
+        Underground
+    };
+
+    enum class TileVariant : std::uint8_t
+    {
+        Normal,
+        Red
+    };
+
+    enum class BlockItem : std::uint8_t
+    {
+        None,
+        Coin,
+        MultiCoin,
+        PowerUp,
+        Star,
+        OneUp
+    };
+
+    enum class PaletteSheet : std::uint8_t
+    {
+        Tiles,
+        Enemies
+    };
+
+    struct TileInfo
+    {
+        char id{};
+        std::string name;
+        TileBuilder builder{};
+        TileTheme theme{};
+        TileVariant variant{};
+        BlockItem item{};
+        BlockItem toolItem{};
+        bool acceptsItemTools{};
+        bool hasHalfTileOffset{};
+        sf::Vector2i backgroundCell{};
+        PaletteSheet paletteSheet{};
+        std::vector<sf::Vector2i> paletteCells;
+        std::optional<sf::Vector2i> editorOverlayCell;
+    };
+
     struct WorldData
     {
         float tileSize{};
@@ -18,7 +97,6 @@ namespace superMarioBros
         float nesPixelsPerTile{};
         sf::Vector2f arenaSize{};
         float arenaTopOffset{};
-        std::string groundMergeStopTiles;
         sf::Vector2f gravity{};
         sf::Color skyColor{};
         int bonusAreaColumnOffset{};
@@ -183,6 +261,10 @@ namespace superMarioBros
         [[nodiscard]] const BlockData& GetBlockData() const { return m_BlockData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
+        [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
+        [[nodiscard]] const TileInfo& GetTileInfo(char tileId) const;
+        [[nodiscard]] const TileInfo* FindTileInfo(char tileId) const;
+        [[nodiscard]] std::optional<char> FindItemBlockTileId(TileBuilder builder, BlockItem item, TileTheme theme) const;
 
     private:
         WorldData m_WorldData;
@@ -198,6 +280,7 @@ namespace superMarioBros
         BlockData m_BlockData;
         HudData m_HudData;
         EditorData m_EditorData;
+        std::unordered_map<char, TileInfo> m_Tiles;
 
         void LoadWorldData();
         void LoadPlayerData();
@@ -206,5 +289,6 @@ namespace superMarioBros
         void LoadBlockData();
         void LoadHudData();
         void LoadEditorData();
+        void LoadTileData();
     };
 }
