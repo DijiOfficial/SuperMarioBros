@@ -1,9 +1,10 @@
 ﻿#include "SpriteRenderComp.h"
+
 #include "Transform.h"
-#include "../Core/Renderer.h"
 #include "../Core/GameObject.h"
-#include "../Singleton/ResourceManager.h"
+#include "../Core/Renderer.h"
 #include "../Singleton/Helpers.h"
+#include "../Singleton/ResourceManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -83,7 +84,9 @@ void diji::SpriteRenderComponent::LateUpdate()
         if (m_CurrentFrame >= m_TotalAnimationFrames)
         {
             if (m_IsLooping)
+            {
                 m_CurrentFrame = 0;
+            }
             else
             {
                 m_CurrentFrame = m_TotalAnimationFrames - 1;

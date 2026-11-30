@@ -1,11 +1,11 @@
 ﻿#include "Render.h"
 
+#include "Sprite.h"
+#include "TextComp.h"
+#include "TextureComp.h"
+#include "Transform.h"
 #include "../Core/GameObject.h"
 #include "../Core/Renderer.h"
-#include "Transform.h"
-#include "TextureComp.h"
-#include "TextComp.h"
-#include "Sprite.h"
 #include "../Singleton/ResourceManager.h"
 
 diji::Render::Render(GameObject* ownerPtr, const float scale) 
@@ -57,9 +57,13 @@ void diji::Render::RenderFrame() const
             Renderer::GetInstance().RenderTexture(m_TextureHandle.Get(), m_TextureCompPtr->GetOrigin(), GetOwner()->GetObjectRotation(), pos.x, pos.y, m_TextureCompPtr->GetScaleX(), m_TextureCompPtr->GetScaleY());
     }
     else if (m_TextCompPtr)
+    {
         Renderer::GetInstance().RenderText(m_TextCompPtr->GetText(), pos.x, pos.y, 1.0f, m_TextCompPtr->GetIsCentered());
+    }
     else if (m_SpriteCompPtr)
+    {
         m_SpriteCompPtr->Render();
+    }
 }
 
 void diji::Render::UpdateTexture(const TextureHandle& textureHandle)

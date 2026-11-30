@@ -1,6 +1,6 @@
 ﻿#pragma once
-#include "GameObject.h"
 #include "Engine.h"
+#include "GameObject.h"
 #include "../RAII_Wrappers/SplitScreenView.h"
 
 #include <map>

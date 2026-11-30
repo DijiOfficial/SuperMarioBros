@@ -1,8 +1,8 @@
 ﻿#include "Debris.h"
 
 #include "Engine/Collision/Collider.h"
-#include "Engine/Core/GameObject.h"
 #include "Engine/Components/Transform.h"
+#include "Engine/Core/GameObject.h"
 
 void superMarioBros::Debris::Init()
 {

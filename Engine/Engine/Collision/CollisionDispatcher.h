@@ -1,6 +1,6 @@
 ﻿#pragma once
+#include "Collider.h"
 #include "PhysicsWorld.h"
-#include "Collider.h" // not ideal, when template in cpp?
 
 #include <array>
 #include <functional>

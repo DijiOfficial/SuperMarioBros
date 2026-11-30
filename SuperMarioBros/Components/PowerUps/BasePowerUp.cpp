@@ -1,14 +1,14 @@
 ﻿#include "BasePowerUp.h"
 
-#include "../../Interfaces/IPowerUp.h"
-#include "Engine/Core/GameObject.h"
-#include "Engine/Components/Transform.h"
-#include "Engine/Singleton/SceneManager.h"
-#include "../Player/PlayerCharacter.h"
-#include "../../Singletons/GameManager.h"
 #include "Engine/Collision/Collider.h"
+#include "Engine/Components/Transform.h"
+#include "Engine/Core/GameObject.h"
 #include "Engine/Interfaces/IInterface.h"
 #include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/SceneManager.h"
+#include "../Player/PlayerCharacter.h"
+#include "../../Interfaces/IPowerUp.h"
+#include "../../Singletons/GameManager.h"
 
 superMarioBros::BasePowerUp::BasePowerUp(diji::GameObject* ownerPtr, const IPowerUp::PowerUpType powerUpType, const bool canMove, std::string pointString)
     : Component(ownerPtr)

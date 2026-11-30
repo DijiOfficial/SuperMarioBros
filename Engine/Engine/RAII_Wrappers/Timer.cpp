@@ -1,5 +1,7 @@
 ﻿#include "Timer.h"
+
 #include "../Components/Component.h"
+
 diji::Timer::Timer(const size_t id, const Component* owner, Callback callback, const float timeRemaining, const float interval, const bool looping)
     : m_ID{ id }
     , m_Owner{ owner }

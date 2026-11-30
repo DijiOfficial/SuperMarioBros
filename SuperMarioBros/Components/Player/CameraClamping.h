@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
+
 #include <SFML/Graphics/Rect.hpp>
 
 namespace diji

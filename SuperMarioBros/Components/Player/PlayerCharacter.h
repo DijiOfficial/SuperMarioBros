@@ -1,14 +1,14 @@
 ﻿#pragma once
+#include "Engine/Collision/Collider.h"
+#include "Engine/Components/Component.h"
+#include "Engine/Singleton/TimeSingleton.h"
+#include "PlayerStates.h"
+#include "../../Interfaces/IPowerUp.h"
+#include "../../Singletons/GameData.h"
+
 #include <functional>
 #include <string>
 #include <SFML/System/Vector2.hpp>
-
-#include "Engine/Components/Component.h"
-#include "Engine/Collision/Collider.h"
-#include "Engine/Singleton/TimeSingleton.h"
-#include "../../Singletons/GameData.h"
-#include "PlayerStates.h"
-#include "../../Interfaces/IPowerUp.h"
 
 namespace diji
 {

@@ -1,9 +1,9 @@
 ﻿#include "PointsBehaviour.h"
 
 #include "Engine/Components/TextComp.h"
-#include "Engine/Singleton/TimerManager.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
+#include "Engine/Singleton/TimerManager.h"
 #include "Engine/Singleton/TimeSingleton.h"
 
 void superMarioBros::PointsBehaviour::Init()

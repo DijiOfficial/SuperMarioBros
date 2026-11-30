@@ -1,4 +1,5 @@
 ﻿#include "CollisionsHelper.h"
+
 #include "../Singleton/Helpers.h"
 
 #include <SFML/Graphics/CircleShape.hpp>

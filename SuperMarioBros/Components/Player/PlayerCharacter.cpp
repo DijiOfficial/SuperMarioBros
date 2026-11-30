@@ -1,30 +1,33 @@
 ﻿#include "PlayerCharacter.h"
-#include "PlayerInformation.h"
-#include "../../Core/GameState.h"
-#include "../../Helpers/MarioHelpers.h"
-#include "../../Interfaces/IKillable.h"
-#include "../../Interfaces/IShoveable.h"
-#include "../PowerUps/FireBall.h"
-#include "Engine/Singleton/SceneManager.h"
+
 #include "Engine/Collision/Collider.h"
-#include "../../Singletons/GameManager.h"
-#include "../../Singletons/LevelEditorManager.h"
-#include "../Enemies/KoopaTroopa.h"
-#include "../Other/LevelObjects/Flag.h"
-#include "../Other/HUD/PointsBehaviour.h"
 #include "Engine/Components/Camera.h"
-#include "Engine/Core/Engine.h"
+#include "Engine/Components/Render.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Components/TextComp.h"
-#include "Engine/Components/Render.h"
 #include "Engine/Components/Transform.h"
+#include "Engine/Core/Engine.h"
 #include "Engine/Interfaces/IInterface.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/GameStateManager.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/RandNumber.h"
 #include "Engine/Singleton/ResourceManager.h"
+#include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
+#include "PlayerInformation.h"
+#include "../Enemies/KoopaTroopa.h"
+#include "../Other/HUD/PointsBehaviour.h"
+#include "../Other/LevelObjects/Flag.h"
+#include "../PowerUps/FireBall.h"
+#include "../../Core/GameState.h"
+#include "../../Helpers/MarioHelpers.h"
+#include "../../Interfaces/IKillable.h"
+#include "../../Interfaces/IShoveable.h"
+#include "../../Singletons/GameManager.h"
+#include "../../Singletons/LevelEditorManager.h"
+
+#include <SFML/Window/Keyboard.hpp>
 
 void superMarioBros::PlayerCharacter::Init()
 {
@@ -55,7 +58,6 @@ void superMarioBros::PlayerCharacter::Start()
     GameManager::GetInstance().OnBonusAreaTriggeredEvent.AddListener(this, &PlayerCharacter::PlayPipeTransitionAnimation);
 }
 
-#include <SFML/Window/Keyboard.hpp>
 void superMarioBros::PlayerCharacter::Update()
 {
     // temp
@@ -756,5 +758,7 @@ void superMarioBros::PlayerCharacter::HitByEnemy()
         PlayShrinkAnimation();
     }
     else
+    {
         HandleDeathSequence();
+    }
 }

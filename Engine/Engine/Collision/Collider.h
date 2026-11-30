@@ -1,7 +1,7 @@
 ﻿#pragma once
-#include "../Components/Component.h"
 #include "CollisionShape.h"
 #include "DynamicAABBTree.h"
+#include "../Components/Component.h"
 #include "../Singleton/TimeSingleton.h"
 
 #include <memory>

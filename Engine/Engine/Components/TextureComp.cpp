@@ -1,8 +1,8 @@
 ﻿#include "TextureComp.h"
 
 #include "Render.h"
-#include "../Singleton/ResourceManager.h"
 #include "../Core/GameObject.h"
+#include "../Singleton/ResourceManager.h"
 
 diji::TextureComp::TextureComp(GameObject* ownerPtr)
 	: Component(ownerPtr)

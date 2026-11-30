@@ -1,7 +1,7 @@
 ﻿#pragma once
+#include "../Collision/CollisionStructs.h"
 #include "../Components/Component.h"
 #include "../Components/Transform.h"
-#include "../Collision/CollisionStructs.h"
 
 #include <algorithm>
 #include <memory>

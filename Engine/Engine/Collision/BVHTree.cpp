@@ -1,5 +1,7 @@
 ﻿#include "BVHTree.h"
+
 #include "PhysicsWorld.h"
+
 #include <algorithm>
 
 void diji::BVHTree::Build(const std::vector<StaticColliderInfo>& staticColliders)

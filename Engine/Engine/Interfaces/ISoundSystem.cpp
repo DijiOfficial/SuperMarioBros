@@ -1,7 +1,8 @@
 ﻿#include "ISoundSystem.h"
-#include "../Singleton/ResourceManager.h"
-#include <SFML/Audio/Sound.hpp>
 
+#include "../Singleton/ResourceManager.h"
+
+#include <SFML/Audio/Sound.hpp>
 #include <iostream>
 
 namespace diji 

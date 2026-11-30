@@ -1,15 +1,15 @@
 ﻿#include "CastleFlag.h"
 
-#include "../HUD/HudManager.h"
-#include "../../../Singletons/GameManager.h"
-#include "../../../Singletons/GameData.h"
 #include "Engine/Components/AutoDestroy.h"
 #include "Engine/Components/SpriteRenderComp.h"
-#include "Engine/Singleton/SceneManager.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/RandNumber.h"
+#include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
+#include "../HUD/HudManager.h"
+#include "../../../Singletons/GameData.h"
+#include "../../../Singletons/GameManager.h"
 
 void superMarioBros::CastleFlag::Init()
 {

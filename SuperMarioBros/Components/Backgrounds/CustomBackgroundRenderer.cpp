@@ -1,9 +1,10 @@
 ﻿#include "CustomBackgroundRenderer.h"
-#include "../../Singletons/GameData.h"
+
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Components/Transform.h"
-#include "Engine/Core/Renderer.h"
 #include "Engine/Core/GameObject.h"
+#include "Engine/Core/Renderer.h"
+#include "../../Singletons/GameData.h"
 
 void superMarioBros::CustomBackgroundRenderer::Init()
 {

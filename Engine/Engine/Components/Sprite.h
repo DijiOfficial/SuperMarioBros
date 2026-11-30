@@ -1,8 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
+#include "../RAII_Wrappers/TextureHandle.h"
 
 #include <string>
-#include "../RAII_Wrappers/TextureHandle.h"
 #include <SFML/Graphics/VertexArray.hpp>
 
 // todo: not engine relevant

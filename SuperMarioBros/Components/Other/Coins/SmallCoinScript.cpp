@@ -1,10 +1,10 @@
 ﻿#include "SmallCoinScript.h"
 
-#include "../../../Singletons/GameManager.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Interfaces/Timeline.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "../../../Singletons/GameManager.h"
 
 void superMarioBros::SmallCoinScript::Init()
 {

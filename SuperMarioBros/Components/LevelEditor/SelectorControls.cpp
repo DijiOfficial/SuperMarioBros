@@ -1,17 +1,17 @@
 ﻿#include "SelectorControls.h"
 
-#include "Selector.h"
-#include "MenuItems/BlockSelector.h"
-#include "MenuItems/LoadMenu.h"
-#include "MenuItems/SaveMenu.h"
-#include "../../Singletons/GameData.h"
-#include "../../Singletons/LevelEditorManager.h"
 #include "Engine/Components/Render.h"
+#include "Engine/Components/TextureComp.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
-#include "Engine/Components/TextureComp.h"
+#include "MenuItems/BlockSelector.h"
+#include "MenuItems/LoadMenu.h"
+#include "MenuItems/SaveMenu.h"
+#include "Selector.h"
+#include "../../Singletons/GameData.h"
+#include "../../Singletons/LevelEditorManager.h"
 
 #include <cmath>
 

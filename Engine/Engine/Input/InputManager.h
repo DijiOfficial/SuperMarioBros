@@ -1,7 +1,7 @@
 ﻿#pragma once
-#include "../Singleton/Singleton.h"
 #include "Controller.h"
 #include "GameActorCommand.h"
+#include "../Singleton/Singleton.h"
 
 #include <ranges>
 #include <map>

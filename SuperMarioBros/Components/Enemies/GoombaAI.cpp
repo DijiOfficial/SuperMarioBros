@@ -1,13 +1,13 @@
 ﻿#include "GoombaAI.h"
 
-#include "../Player/PlayerCharacter.h"
-#include "../../Singletons/GameManager.h"
-#include "Engine/Core/GameObject.h"
-#include "Engine/Components/Transform.h"
 #include "Engine/Collision/Collider.h"
 #include "Engine/Components/SpriteRenderComp.h"
+#include "Engine/Components/Transform.h"
+#include "Engine/Core/GameObject.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/Helpers.h"
+#include "../Player/PlayerCharacter.h"
+#include "../../Singletons/GameManager.h"
 
 void superMarioBros::GoombaAI::HandleStomp(const diji::Collider* other, const std::string& score)
 {

@@ -1,15 +1,15 @@
 ﻿#include "BonusArea.h"
 
-#include "../../../Input/CustomCommands.h"
-#include "../../../Singletons/GameManager.h"
-#include "../../../Singletons/GameData.h"
-#include "../../Player/PlayerInputManager.h"
+#include "Engine/Collision/Collider.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
+#include "Engine/Input/InputManager.h"
+#include "../../Player/PlayerInputManager.h"
+#include "../../../Input/CustomCommands.h"
+#include "../../../Singletons/GameData.h"
+#include "../../../Singletons/GameManager.h"
 
 #include <cmath>
-#include "Engine/Collision/Collider.h"
-#include "Engine/Input/InputManager.h"
 
 void superMarioBros::BonusArea::Start()
 {

@@ -1,15 +1,15 @@
 ﻿#include "KoopaTroopa.h"
 
-#include "../../Helpers/MarioHelpers.h"
-#include "../Player/PlayerInformation.h"
-#include "Engine/Singleton/SceneManager.h"
-#include "Engine/Components/Transform.h"
 #include "Engine/Collision/Collider.h"
-#include "Engine/Core/GameObject.h"
 #include "Engine/Components/SpriteRenderComp.h"
-#include "../../Singletons/GameManager.h"
+#include "Engine/Components/Transform.h"
+#include "Engine/Core/GameObject.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/SceneManager.h"
+#include "../Player/PlayerInformation.h"
+#include "../../Helpers/MarioHelpers.h"
+#include "../../Singletons/GameManager.h"
 
 void superMarioBros::KoopaTroopa::Start()
 {

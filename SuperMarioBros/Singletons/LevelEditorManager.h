@@ -1,13 +1,13 @@
 ﻿#pragma once
+#include "Engine/Interfaces/EventSystem.h"
+#include "Engine/Singleton/Singleton.h"
+#include "../Helpers/LevelData.h"
+
 #include <optional>
 #include <string>
 #include <unordered_map>
 #include <vector>
 #include <SFML/System/Vector2.hpp>
-
-#include "../Helpers/LevelData.h"
-#include "Engine/Interfaces/EventSystem.h"
-#include "Engine/Singleton/Singleton.h"
 
 namespace superMarioBros
 {

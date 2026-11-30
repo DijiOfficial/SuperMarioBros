@@ -1,11 +1,12 @@
 ﻿#include "CheckPlayerTopPixel.h"
-#include "PlayerCharacter.h"
-#include "PlayerInputManager.h"
-#include "../../Interfaces/IPlayerBumpable.h"
+
 #include "Engine/Collision/Collider.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "PlayerCharacter.h"
+#include "PlayerInputManager.h"
+#include "../../Interfaces/IPlayerBumpable.h"
 
 void superMarioBros::CheckPlayerTopPixel::Init()
 {

@@ -1,30 +1,30 @@
 ﻿#include "GameManager.h"
-#include "Engine/Singleton/SceneManager.h"
-#include "Engine/Components/TextComp.h"
-#include "Engine/Components/Render.h"
+
 #include "Engine/Components/Camera.h"
+#include "Engine/Components/Render.h"
+#include "Engine/Components/TextComp.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Core/Renderer.h"
 #include "Engine/Interfaces/ISoundSystem.h"
-#include "../Core/GameState.h"
+#include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/SceneManager.h"
+#include "Engine/Singleton/TimerManager.h"
+#include "GameData.h"
+#include "LevelEditorManager.h"
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
+#include "../Components/Enemies/BaseEnemy.h"
 #include "../Components/Other/HUD/PointsBehaviour.h"
-#include "../Components/Player/PlayerCharacter.h"
 #include "../Components/Player/BroadcastPlayerPosition.h"
 #include "../Components/Player/CameraClamping.h"
-#include "../Components/Enemies/BaseEnemy.h"
+#include "../Components/Player/PlayerCharacter.h"
+#include "../Core/GameState.h"
+#include "../Helpers/WorldBuilder.h"
 
 #include <algorithm>
 #include <format>
 #include <utility>
 #include <fstream>
-
-#include "LevelEditorManager.h"
-#include "GameData.h"
-#include "../Helpers/WorldBuilder.h"
-#include "Engine/Singleton/Helpers.h"
-#include "Engine/Singleton/TimerManager.h"
 
 void superMarioBros::GameManager::LoadLevel()
 {

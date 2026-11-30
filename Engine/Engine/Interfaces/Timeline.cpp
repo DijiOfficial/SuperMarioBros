@@ -1,4 +1,5 @@
 ﻿#include "Timeline.h"
+
 #include "../Singleton/Helpers.h"
 
 #include <stdexcept>

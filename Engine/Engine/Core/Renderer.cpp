@@ -1,4 +1,5 @@
 ﻿#include "Renderer.h"
+
 #include "../Singleton/SceneManager.h"
 
 #include <SFML/Graphics/RenderWindow.hpp>
@@ -7,7 +8,6 @@
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Shape.hpp>
-
 #include <cmath>
 
 void diji::Renderer::Init(sf::RenderWindow* window)

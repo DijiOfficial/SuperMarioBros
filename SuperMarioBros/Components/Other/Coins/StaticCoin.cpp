@@ -1,11 +1,11 @@
 ﻿#include "StaticCoin.h"
 
+#include "Engine/Collision/Collider.h"
+#include "Engine/Components/Transform.h"
+#include "Engine/Core/GameObject.h"
+#include "Engine/Interfaces/ISoundSystem.h"
 #include "../../../Helpers/MarioHelpers.h"
 #include "../../../Singletons/GameManager.h"
-#include "Engine/Collision/Collider.h"
-#include "Engine/Interfaces/ISoundSystem.h"
-#include "Engine/Core/GameObject.h"
-#include "Engine/Components/Transform.h"
 
 void superMarioBros::StaticCoin::OnTriggerEnter(const diji::Collider* collider, const diji::CollisionInfo&)
 {

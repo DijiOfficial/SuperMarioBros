@@ -1,7 +1,9 @@
 ﻿#include "FPSCounter.h"
+
 #include "../Components/TextComp.h"
-#include "../Singleton/TimeSingleton.h"
 #include "../Core/GameObject.h"
+#include "../Singleton/TimeSingleton.h"
+
 #include <format>
 
 diji::FPSCounter::FPSCounter(GameObject* ownerPtr) 

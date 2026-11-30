@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Component.h"
+
 #include <string>
 #include <SFML/Graphics/Font.hpp>
 #include <SFML/Graphics/Text.hpp>

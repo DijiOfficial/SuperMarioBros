@@ -1,10 +1,10 @@
 ﻿#include "ShapeRender.h"
 
 #include "TextureComp.h"
-#include "../Core/Renderer.h"
 #include "Transform.h"
-#include "../Core/GameObject.h"
 #include "../Collision/Collider.h"
+#include "../Core/GameObject.h"
+#include "../Core/Renderer.h"
 
 diji::ShapeRender::ShapeRender(GameObject* ownerPtr, const bool isDebug)
     : Render(ownerPtr)

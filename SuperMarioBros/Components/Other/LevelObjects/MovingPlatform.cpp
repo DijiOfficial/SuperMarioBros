@@ -1,12 +1,12 @@
 ﻿#include "MovingPlatform.h"
 
-#include "../../../Singletons/GameData.h"
 #include "Engine/Collision/Collider.h"
 #include "Engine/Collision/PhysicsWorld.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimeSingleton.h"
+#include "../../../Singletons/GameData.h"
 
 #include <algorithm>
 

@@ -1,7 +1,8 @@
 ﻿#include "Camera.h"
+
+#include "Transform.h"
 #include "../Core/Engine.h"
 #include "../Core/GameObject.h"
-#include "Transform.h"
 #include "../Singleton/SceneManager.h"
 
 diji::Camera::Camera(GameObject* ownerPtr, const float width, const float height)

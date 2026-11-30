@@ -1,5 +1,6 @@
 ﻿#include "EnemySelector.h"
-#include "Engine/Core/GameObject.h" // need this for reasons?
+
+#include "Engine/Core/GameObject.h"
 #include "../Selector.h"
 
 bool superMarioBros::EnemySelector::Select()

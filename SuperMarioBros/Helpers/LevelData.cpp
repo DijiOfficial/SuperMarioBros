@@ -145,7 +145,9 @@ namespace
             mapData.erase("exit");
 
         if (mapInfo.platforms.empty())
+        {
             mapData.erase("platforms");
+        }
         else
         {
             JSONLoader::json platformsData = JSONLoader::json::array();

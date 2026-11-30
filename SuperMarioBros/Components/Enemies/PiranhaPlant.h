@@ -1,6 +1,6 @@
 ﻿#pragma once
-#include "BaseEnemy.h"
 #include "Engine/Singleton/TimerManager.h"
+#include "BaseEnemy.h"
 
 namespace diji
 {

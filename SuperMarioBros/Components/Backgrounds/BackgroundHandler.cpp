@@ -1,10 +1,10 @@
 ﻿#include "BackgroundHandler.h"
 
+#include "Engine/Components/Render.h"
+#include "Engine/Components/Sprite.h"
+#include "Engine/Core/GameObject.h"
 #include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
-#include "Engine/Core/GameObject.h"
-#include "Engine/Components/Sprite.h"
-#include "Engine/Components/Render.h"
 
 void superMarioBros::BackgroundHandler::Init()
 {

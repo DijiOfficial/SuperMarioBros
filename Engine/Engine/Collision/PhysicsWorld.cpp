@@ -1,9 +1,10 @@
 ﻿#include "PhysicsWorld.h"
+
 #include "Collider.h"
 #include "CollisionDispatcher.h"
-#include "../Singleton/Helpers.h"
-#include "../Core/GameObject.h"
 #include "CollisionsHelper.h"
+#include "../Core/GameObject.h"
+#include "../Singleton/Helpers.h"
 
 #include <stdexcept>
 #include <cmath>
@@ -760,7 +761,9 @@ void diji::PhysicsWorld::ApplyFrictionOnceWithStaticKinetic(Prediction& predicti
     const float tLen = Helpers::LengthFast(weightedTangent);
     sf::Vector2f repTangent;
     if (tLen > eps)
+    {
         repTangent = weightedTangent / tLen; // normalized
+    }
     else
     {
         // As fallback use current velocity's direction orthogonal to normal sum.

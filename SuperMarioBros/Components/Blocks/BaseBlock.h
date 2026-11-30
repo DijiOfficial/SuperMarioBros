@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
-#include "../../Interfaces/IPlayerBumpable.h"
 #include "../../Helpers/MarioHelpers.h"
+#include "../../Interfaces/IPlayerBumpable.h"
 
 namespace diji
 {

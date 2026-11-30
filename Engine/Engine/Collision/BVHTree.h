@@ -1,7 +1,7 @@
 ﻿#pragma once
-#include <vector>
-
 #include "CollisionStructs.h"
+
+#include <vector>
 
 namespace diji
 {

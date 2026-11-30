@@ -1,8 +1,8 @@
 ﻿#pragma once
+#include "../Components/Component.h"
+
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/Graphics/View.hpp>
-
-#include "../Components/Component.h"
 
 namespace diji
 {

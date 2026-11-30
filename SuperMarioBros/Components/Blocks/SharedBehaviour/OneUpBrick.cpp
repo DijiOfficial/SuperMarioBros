@@ -1,6 +1,7 @@
 ﻿#include "OneUpBrick.h"
-#include "../HiddenBlock/OneUpBlock.h"
+
 #include "Engine/Core/GameObject.h"
+#include "../HiddenBlock/OneUpBlock.h"
 
 void superMarioBros::OneUpBrick::Init()
 {

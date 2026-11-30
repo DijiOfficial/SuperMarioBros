@@ -1,8 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
+#include "../RAII_Wrappers/TextureHandle.h"
 
 #include <SFML/Graphics/Shader.hpp>
-#include "../RAII_Wrappers/TextureHandle.h"
 
 namespace diji
 {

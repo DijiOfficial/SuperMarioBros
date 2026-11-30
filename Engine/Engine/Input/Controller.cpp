@@ -1,9 +1,10 @@
-﻿#define WIN32_LEAN_AND_MEAN
-#include "windows.h"
-#include <XInput.h>
-#include "Controller.h"
+﻿#include "Controller.h"
 
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <XInput.h>
 #include <iostream>
+
 class diji::Controller::XInput final
 {
 public:

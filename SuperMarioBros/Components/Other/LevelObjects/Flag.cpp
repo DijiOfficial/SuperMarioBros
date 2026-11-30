@@ -1,8 +1,8 @@
 ﻿#include "Flag.h"
 
-#include "../../Player/PlayerCharacter.h"
-#include "Engine/Singleton/SceneManager.h"
 #include "Engine/Components/Transform.h"
+#include "Engine/Singleton/SceneManager.h"
+#include "../../Player/PlayerCharacter.h"
 
 void superMarioBros::Flag::Init()
 {

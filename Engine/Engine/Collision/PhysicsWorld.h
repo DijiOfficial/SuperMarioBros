@@ -1,7 +1,7 @@
 ﻿#pragma once
-#include "../Singleton/TimeSingleton.h"
 #include "CollisionStructs.h"
 #include "DynamicAABBTree.h"
+#include "../Singleton/TimeSingleton.h"
 
 #include <algorithm>
 #include <optional>

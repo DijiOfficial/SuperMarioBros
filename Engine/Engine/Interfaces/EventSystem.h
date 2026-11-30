@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "EventRegistry.h"
+
 #include <functional>
 #include <vector>
 #include <algorithm>

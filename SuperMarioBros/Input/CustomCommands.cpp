@@ -1,14 +1,15 @@
 ﻿#include "CustomCommands.h"
-#include "Engine/Singleton/SceneManager.h"
-#include "../Components/Player/PlayerInputManager.h"
-#include "../Core/GameState.h"
-#include "../Singletons/GameData.h"
+
 #include "Engine/Collision/Collider.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/GameStateManager.h"
 #include "Engine/Singleton/PauseSingleton.h"
 #include "Engine/Singleton/RandNumber.h"
+#include "Engine/Singleton/SceneManager.h"
 #include "../Components/Other/LevelObjects/BonusArea.h"
+#include "../Components/Player/PlayerInputManager.h"
+#include "../Core/GameState.h"
+#include "../Singletons/GameData.h"
 
 superMarioBros::MoveCharacter::MoveCharacter(diji::GameObject* actor, const sf::Vector2f& direction, const bool isMoving)
     : GameActorCommands { actor }

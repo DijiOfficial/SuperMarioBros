@@ -1,10 +1,10 @@
 ﻿#include "ScoreCounter.h"
 
+#include "TextComp.h"
+#include "../Core/GameObject.h"
+
 #include <iomanip>
 #include <sstream>
-
-#include "../Core/GameObject.h"
-#include "TextComp.h"
 
 diji::ScoreCounter::ScoreCounter(GameObject* ownerPtr, const int score, const bool shouldCallEvent)
     : Component(ownerPtr)
@@ -91,7 +91,9 @@ void diji::ScoreCounter::ScoreChangeCheck(const bool isInitialCheck)
         scoreString = oss.str();
     }
     else
+    {
         scoreString = m_StringScore + std::to_string(m_Score);
+    }
     
     m_TextCompPtr->GetText().setString(scoreString);
     

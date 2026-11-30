@@ -1,9 +1,9 @@
 ﻿#pragma once
 #include "Singleton.h"
-#include "../Core/Scene.h"
 #include "../Collision/PhysicsWorld.h"
-#include "../Interfaces/TimelineManager.h"
 #include "../Components/Transform.h"
+#include "../Core/Scene.h"
+#include "../Interfaces/TimelineManager.h"
 
 namespace diji
 {

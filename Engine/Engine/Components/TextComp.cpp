@@ -1,4 +1,5 @@
 ﻿#include "TextComp.h"
+
 #include "../Core/GameObject.h"
 #include "../Singleton/ResourceManager.h"
 

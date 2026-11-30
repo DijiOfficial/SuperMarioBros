@@ -1,36 +1,37 @@
 ﻿#include "WorldBuilder.h"
-#include "Engine/Collision/CollisionShape.h"
+
 #include "Engine/Collision/Collider.h"
-#include "Engine/Components/SpriteRenderComp.h"
-#include "Engine/Core/GameObject.h"
-#include "Engine/Singleton/SceneManager.h"
-#include "Engine/Components/TextComp.h"
-#include "Engine/Components/TextureComp.h"
+#include "Engine/Collision/CollisionShape.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/ShapeRender.h"
+#include "Engine/Components/SpriteRenderComp.h"
+#include "Engine/Components/TextComp.h"
+#include "Engine/Components/TextureComp.h"
+#include "Engine/Core/GameObject.h"
 #include "Engine/Interfaces/ISoundSystem.h"
+#include "Engine/Singleton/GameStateManager.h"
+#include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/SceneManager.h"
+#include "../Components/Blocks/BaseBlock.h"
+#include "../Components/Blocks/HiddenBlock/OneUpBlock.h"
+#include "../Components/Blocks/SharedBehaviour/OneUpBrick.h"
 #include "../Components/Blocks/SharedBehaviour/PowerUpBlock.h"
+#include "../Components/Blocks/SharedBehaviour/StarBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/BreakableBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/MultiCoinBlock.h"
 #include "../Components/Enemies/GoombaAI.h"
-#include "../Components/Blocks/SharedBehaviour/StarBlock.h"
-#include "../Components/Blocks/SharedBehaviour/OneUpBrick.h"
-#include "../Components/Other/LevelObjects/Flag.h"
-#include "../Components/Blocks/HiddenBlock/OneUpBlock.h"
 #include "../Components/Enemies/KoopaTroopa.h"
 #include "../Components/Enemies/PiranhaPlant.h"
+#include "../Components/Other/Coins/StaticCoin.h"
+#include "../Components/Other/LevelObjects/BonusArea.h"
 #include "../Components/Other/LevelObjects/CastleFlag.h"
 #include "../Components/Other/LevelObjects/CheckPoint.h"
-#include "../Components/Other/Coins/StaticCoin.h"
-#include "../Components/Blocks/BaseBlock.h"
-#include "../Components/Other/LevelObjects/BonusArea.h"
+#include "../Components/Other/LevelObjects/Flag.h"
 #include "../Components/Other/LevelObjects/MovingPlatform.h"
+#include "../Core/GameState.h"
 #include "../Singletons/GameData.h"
 #include "../Singletons/GameManager.h"
 #include "../Singletons/LevelEditorManager.h"
-#include "../Core/GameState.h"
-#include "Engine/Singleton/GameStateManager.h"
-#include "Engine/Singleton/Helpers.h"
 
 #include <algorithm>
 #include <functional>
@@ -583,7 +584,9 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
     collider->SetTag("platform");
 
     if (direction == diji::Directions::None)
+    {
         collider->SetStatic(true);
+    }
     else
     {
         collider->SetAffectedByGravity(false);

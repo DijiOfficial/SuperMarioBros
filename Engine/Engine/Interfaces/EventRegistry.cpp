@@ -1,4 +1,5 @@
 ﻿#include "EventRegistry.h"
+
 #include "EventSystem.h"
 
 void diji::EventRegistry::RemoveAllListenersForObject(void* object) const

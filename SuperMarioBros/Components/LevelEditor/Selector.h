@@ -1,14 +1,13 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
-#include "../../Helpers/Vector2iHash.h"
+#include "Engine/Singleton/Helpers.h"
 #include "../../Helpers/LevelData.h"
+#include "../../Helpers/Vector2iHash.h"
 
 #include <memory>
 #include <optional>
 #include <string>
 #include <vector>
-
-#include "Engine/Singleton/Helpers.h"
 
 namespace diji
 {

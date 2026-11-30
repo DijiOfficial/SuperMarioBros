@@ -1,6 +1,7 @@
 ﻿#include "HiddenBlock.h"
-#include "Engine/Components/SpriteRenderComp.h"
+
 #include "Engine/Collision/Collider.h"
+#include "Engine/Components/SpriteRenderComp.h"
 
 void superMarioBros::HiddenBlock::Start()
 {

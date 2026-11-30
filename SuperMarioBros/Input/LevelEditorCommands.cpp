@@ -1,9 +1,9 @@
 ﻿#include "LevelEditorCommands.h"
 
-#include "../Components/LevelEditor/SelectorControls.h"
-#include "../Components/LevelEditor/MenuItems/BlockSelector.h"
-#include "../Singletons/LevelEditorManager.h"
 #include "Engine/Core/GameObject.h"
+#include "../Components/LevelEditor/MenuItems/BlockSelector.h"
+#include "../Components/LevelEditor/SelectorControls.h"
+#include "../Singletons/LevelEditorManager.h"
 
 superMarioBros::MoveSelector::MoveSelector(diji::GameObject* actor, const sf::Vector2f& direction, const bool isStart)
     : GameActorCommands { actor }

@@ -1,8 +1,8 @@
 ﻿#pragma once
-#include <memory>
-
 #include "Engine/Components/Component.h"
 #include "../../../Singletons/GameData.h"
+
+#include <memory>
 
 namespace onScreenKeyboard
 {

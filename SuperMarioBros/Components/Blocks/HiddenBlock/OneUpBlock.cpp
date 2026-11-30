@@ -1,7 +1,8 @@
 ﻿#include "OneUpBlock.h"
+
 #include "Engine/Collision/Collider.h"
-#include "Engine/Components/TextureComp.h"
 #include "Engine/Components/Render.h"
+#include "Engine/Components/TextureComp.h"
 #include "Engine/Core/GameObject.h"
 #include "../../PowerUps/MushroomScript.h"
 

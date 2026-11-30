@@ -1,8 +1,8 @@
 ﻿#pragma once
-#include "../Interfaces/EventSystem.h" // Included for all inherited classes
 #include "../Collision/CollisionStructs.h"
-#include "../Singleton/TimerManager.h"
 #include "../Input/InputManager.h"
+#include "../Interfaces/EventSystem.h"
+#include "../Singleton/TimerManager.h"
 
 namespace diji 
 {

@@ -1,12 +1,13 @@
 ﻿#include "BreakableBlock.h"
+
+#include "Engine/Collision/Collider.h"
+#include "Engine/Components/SpriteRenderComp.h"
+#include "Engine/Components/Transform.h"
+#include "Engine/Core/GameObject.h"
+#include "Engine/Singleton/SceneManager.h"
 #include "../Others/Debris.h"
 #include "../../../Singletons/GameData.h"
 #include "../../../Singletons/GameManager.h"
-#include "Engine/Components/SpriteRenderComp.h"
-#include "Engine/Core/GameObject.h"
-#include "Engine/Components/Transform.h"
-#include "Engine/Singleton/SceneManager.h"
-#include "Engine/Collision/Collider.h"
 
 #include <array>
 

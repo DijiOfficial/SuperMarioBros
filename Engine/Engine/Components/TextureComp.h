@@ -1,7 +1,8 @@
 ﻿#pragma once
 #include "Component.h"
-#include <string>
 #include "../RAII_Wrappers/TextureHandle.h"
+
+#include <string>
 
 namespace sf
 {

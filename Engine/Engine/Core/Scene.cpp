@@ -1,7 +1,8 @@
 ﻿#include "Scene.h"
+
 #include "Engine.h"
-#include "../Collision/Collider.h"
 #include "Renderer.h"
+#include "../Collision/Collider.h"
 #include "../Components/Camera.h"
 
 #include <format>
@@ -467,7 +468,9 @@ void diji::Scene::SetGameObjectAsStaticBackground(const std::string& name)
         m_ObjectsUPtrMap.erase(it);
     }
     else
+    {
         throw std::runtime_error("GameObject with the given name does not exist in the scene.");
+    }
 }
 
 void diji::Scene::SetGameObjectAsStaticBackground(const GameObject* object)

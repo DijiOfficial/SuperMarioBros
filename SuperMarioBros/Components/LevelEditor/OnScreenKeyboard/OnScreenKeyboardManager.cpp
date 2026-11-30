@@ -1,12 +1,12 @@
 ﻿#include "OnScreenKeyboardManager.h"
 
-#include "OnScreenKey.h"
+#include "Engine/Components/Render.h"
 #include "Engine/Components/TextComp.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Core/GameObject.h"
-#include "Engine/Components/Render.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "OnScreenKey.h"
 
 void onScreenKeyboard::OnScreenKeyboardManager::Init()
 {

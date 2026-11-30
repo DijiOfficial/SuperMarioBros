@@ -1,11 +1,11 @@
 ﻿#include "PlayMenu.h"
 
-#include "../../../Singletons/LevelEditorManager.h"
-#include "Engine/Components/TextComp.h"
 #include "Engine/Components/Render.h"
+#include "Engine/Components/TextComp.h"
 #include "Engine/Core/Engine.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "../../../Singletons/LevelEditorManager.h"
 
 void superMarioBros::PlayMenu::Init()
 {

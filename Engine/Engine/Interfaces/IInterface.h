@@ -1,6 +1,6 @@
 ﻿#pragma once
-#include "../Singleton/Singleton.h"
 #include "../Core/GameObject.h"
+#include "../Singleton/Singleton.h"
 
 #include <typeindex>
 #include <unordered_map>

@@ -1,9 +1,10 @@
 ﻿#include "StarBlock.h"
+
 #include "Engine/Collision/Collider.h"
-#include "../../PowerUps/StarPower.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
+#include "../../PowerUps/StarPower.h"
 
 void superMarioBros::StarBlock::Init()
 {

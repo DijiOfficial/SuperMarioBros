@@ -5,13 +5,14 @@
 #endif
 
 #include "Engine.h"
+
 #include "Renderer.h"
 #include "../Input/InputManager.h"
-#include "../Singleton/SceneManager.h"
+#include "../Singleton/PauseSingleton.h"
 #include "../Singleton/ResourceManager.h"
+#include "../Singleton/SceneManager.h"
 #include "../Singleton/Singleton.h"
 #include "../Singleton/TimeSingleton.h"
-#include "../Singleton/PauseSingleton.h"
 
 #include <chrono>
 #include <SFML/Graphics.hpp>

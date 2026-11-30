@@ -1,7 +1,7 @@
 ﻿#include "GameObject.h"
 
-#include "../Components/Render.h"
 #include "../Collision/Collider.h"
+#include "../Components/Render.h"
 #include "../Singleton/SceneManager.h"
 
 diji::GameObject::GameObject()
@@ -134,7 +134,9 @@ void diji::GameObject::SetActive(const bool isActive)
             Start();
     }
     else
+    {
         OnDisable();
+    }
 
     if (m_ColliderCompPtr)
         m_ColliderCompPtr->SetColliderActive(isActive);

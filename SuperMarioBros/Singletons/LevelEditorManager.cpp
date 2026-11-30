@@ -1,12 +1,5 @@
 ﻿#include "LevelEditorManager.h"
 
-#include "GameManager.h"
-#include "../Components/Backgrounds/BackgroundHandler.h"
-#include "../Components/Backgrounds/CustomBackgroundRenderer.h"
-#include "../Components/Player/PlayerCharacter.h"
-#include "../Core/GameLoader.h"
-#include "GameData.h"
-#include "../Helpers/WorldBuilder.h"
 #include "Engine/Collision/PhysicsWorld.h"
 #include "Engine/Components/Camera.h"
 #include "Engine/Components/Transform.h"
@@ -15,6 +8,13 @@
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
+#include "GameData.h"
+#include "GameManager.h"
+#include "../Components/Backgrounds/BackgroundHandler.h"
+#include "../Components/Backgrounds/CustomBackgroundRenderer.h"
+#include "../Components/Player/PlayerCharacter.h"
+#include "../Core/GameLoader.h"
+#include "../Helpers/WorldBuilder.h"
 
 #include <algorithm>
 #include <fstream>

@@ -1,11 +1,11 @@
 ﻿#include "GridMenuItem.h"
 
-#include "../SelectorControls.h"
-#include "../../../Singletons/GameData.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
+#include "../SelectorControls.h"
+#include "../../../Singletons/GameData.h"
 
 void superMarioBros::GridMenuItem::Start()
 {

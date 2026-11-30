@@ -1,4 +1,5 @@
 ﻿#include "Sprite.h"
+
 #include "../Core/Renderer.h"
 #include "../Singleton/RandNumber.h"
 #include "../Singleton/ResourceManager.h"

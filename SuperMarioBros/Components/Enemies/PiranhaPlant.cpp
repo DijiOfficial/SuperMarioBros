@@ -1,12 +1,12 @@
 ﻿#include "PiranhaPlant.h"
 
-#include "../../Singletons/GameManager.h"
-#include "../Player/PlayerCharacter.h"
 #include "Engine/Collision/Collider.h"
-#include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Components/Transform.h"
-#include "Engine/Singleton/SceneManager.h"
+#include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Interfaces/Timeline.h"
+#include "Engine/Singleton/SceneManager.h"
+#include "../Player/PlayerCharacter.h"
+#include "../../Singletons/GameManager.h"
 
 void superMarioBros::PiranhaPlant::Start()
 {

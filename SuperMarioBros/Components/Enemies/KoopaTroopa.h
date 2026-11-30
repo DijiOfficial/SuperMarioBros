@@ -1,7 +1,7 @@
 ﻿#pragma once
+#include "Engine/Singleton/TimerManager.h"
 #include "BaseEnemy.h"
 #include "../../Interfaces/IShoveable.h"
-#include "Engine/Singleton/TimerManager.h"
 
 namespace superMarioBros
 {
