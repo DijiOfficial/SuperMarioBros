@@ -7,7 +7,6 @@
 #include <SFML/Graphics/Text.hpp>
 #include <SFML/Graphics/RectangleShape.hpp>
 #include <SFML/Graphics/Shape.hpp>
-#include <SFML/Graphics/View.hpp>
 
 #include <cmath>
 
@@ -171,10 +170,10 @@ void diji::Renderer::RenderSprite(const sf::Sprite& sprite) const
 	const sf::Transform& transform = sprite.getTransform();
 	const sf::Color color = sprite.getColor();
 
-	const sf::Vertex topLeft{ transform.transformPoint(sf::Vector2f{ 0.0f, 0.0f }), color, textureRect.position };
-	const sf::Vertex bottomLeft{ transform.transformPoint(sf::Vector2f{ 0.0f, absoluteSize.y }), color, textureRect.position + sf::Vector2f{ 0.0f, textureRect.size.y } };
-	const sf::Vertex topRight{ transform.transformPoint(sf::Vector2f{ absoluteSize.x, 0.0f }), color, textureRect.position + sf::Vector2f{ textureRect.size.x, 0.0f } };
-	const sf::Vertex bottomRight{ transform.transformPoint(absoluteSize), color, textureRect.position + textureRect.size };
+	const sf::Vertex topLeft{ .position= transform.transformPoint(sf::Vector2f{ 0.0f, 0.0f }), .color= color, .texCoords=textureRect.position };
+	const sf::Vertex bottomLeft{ .position= transform.transformPoint(sf::Vector2f{ 0.0f, absoluteSize.y }), .color= color,.texCoords= textureRect.position + sf::Vector2f{ 0.0f, textureRect.size.y } };
+	const sf::Vertex topRight{ .position= transform.transformPoint(sf::Vector2f{ absoluteSize.x, 0.0f }), .color= color,.texCoords= textureRect.position + sf::Vector2f{ textureRect.size.x, 0.0f } };
+	const sf::Vertex bottomRight{ .position= transform.transformPoint(absoluteSize), .color= color, .texCoords=textureRect.position + textureRect.size };
 
 	m_SpriteBatch.append(topLeft);
 	m_SpriteBatch.append(bottomLeft);
