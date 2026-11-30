@@ -132,6 +132,8 @@ namespace superMarioBros
         float pipeTravelDistanceMultiplier{};
         float starFlashSpeed{};
         float flagSlideTimePerUnit{};
+        float castleWalkSpeed{};
+        float castleWalkDefaultDistance{};
         std::vector<int> flagPoints;
         float debugRandomImpulse{};
     };

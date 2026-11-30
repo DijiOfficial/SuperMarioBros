@@ -27,6 +27,7 @@
 #include "../../Singletons/GameManager.h"
 #include "../../Singletons/LevelEditorManager.h"
 
+#include <algorithm>
 #include <SFML/Window/Keyboard.hpp>
 
 void superMarioBros::PlayerCharacter::Init()
@@ -706,9 +707,11 @@ void superMarioBros::PlayerCharacter::StopFlagAnimAndMoveToCastle()
         // create timeline for moving down the pole
         m_FlagPoleTimelinePtr = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
         sf::Vector2f originalPos = m_TransformCompPtr->GetWorldPosition();
+        const float castleWalkDistance = GetCastleWalkDistance(originalPos.x);
+        const float castleWalkDuration = castleWalkDistance / m_PlayerData.castleWalkSpeed;
 
         auto &track = m_FlagPoleTimelinePtr->AddFloatTrack("MoveVertically");
-        track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= 1.25f, .value= 700 } };
+        track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= castleWalkDuration, .value= castleWalkDistance } };
             
         track.onValue = [&, originalPos](const float x)
         {
@@ -718,7 +721,7 @@ void superMarioBros::PlayerCharacter::StopFlagAnimAndMoveToCastle()
         auto& [eventName, eventKeysVec] = m_FlagPoleTimelinePtr->GetEventTrack("OnAnimationEnd");
         eventKeysVec =
         {
-            { .time= 1.25f, .callback= [&]()
+            { .time= castleWalkDuration, .callback= [&]()
                 {
                     OnCastleReachedEvent.Broadcast();
                     SetActive(false);
@@ -726,6 +729,15 @@ void superMarioBros::PlayerCharacter::StopFlagAnimAndMoveToCastle()
             }
         };
     }, 0.4f, false);
+}
+
+float superMarioBros::PlayerCharacter::GetCastleWalkDistance(const float startX) const
+{
+    const diji::GameObject* castle = diji::SceneManager::GetInstance().GetGameObject("D_castle");
+    if (castle == nullptr)
+        return m_PlayerData.castleWalkDefaultDistance;
+
+    return std::max(castle->GetRootComponent()->GetWorldPosition().x - startX, m_PlayerData.width);
 }
 
 void superMarioBros::PlayerCharacter::CheckForSavedState()

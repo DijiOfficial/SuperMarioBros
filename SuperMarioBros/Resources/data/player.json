@@ -24,6 +24,8 @@
     "pipeTravelDistanceMultiplier": 2.0,
     "starFlashSpeed": 16.0,
     "flagSlideTimePerUnit": 0.0026666667,
+    "castleWalkSpeed": 560.0,
+    "castleWalkDefaultDistance": 700.0,
     "flagPoints": [100, 400, 800, 2000, 5000],
     "debugRandomImpulse": 2000.0
 }
