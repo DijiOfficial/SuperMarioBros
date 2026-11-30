@@ -19,7 +19,6 @@
     ],
     "maps": {
         "BonusAreaA": {
-            "theme": "underground",
             "arrival": {
                 "cell": [
                     12,
@@ -35,10 +34,10 @@
                 "enter": "Right"
             },
             "file": "BonusAreaA.txt",
+            "theme": "underground",
             "type": "Bonus"
         },
         "BonusAreaB": {
-            "theme": "underground",
             "arrival": {
                 "cell": [
                     13,
@@ -55,6 +54,7 @@
                 "enter": "Right"
             },
             "file": "BonusAreaB.txt",
+            "theme": "underground",
             "type": "Bonus"
         },
         "Level 1-1": {
@@ -84,7 +84,6 @@
             ]
         },
         "Level 1-2": {
-            "theme": "underground",
             "background": "black",
             "file": "Level 1-2.txt",
             "platforms": [
@@ -125,6 +124,7 @@
                 2,
                 1
             ],
+            "theme": "underground",
             "warps": [
                 {
                     "entrance": {

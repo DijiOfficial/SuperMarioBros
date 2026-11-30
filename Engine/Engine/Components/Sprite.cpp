@@ -40,7 +40,7 @@ diji::Sprite::Sprite(GameObject* ownerPtr, std::string filename, const int tileS
 
 void diji::Sprite::Init()
 {
-    if (m_FilePath.empty() == false)
+    if (m_FilePath.empty() == false && m_TextureHandle.IsValid() == false)
         SetTexture(m_FilePath);
 
     m_VertexArray.setPrimitiveType(sf::PrimitiveType::Triangles);
