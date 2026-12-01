@@ -17,6 +17,7 @@ namespace
         { "brick", superMarioBros::TileBuilder::Brick },
         { "hiddenBlock", superMarioBros::TileBuilder::HiddenBlock },
         { "luckyBlock", superMarioBros::TileBuilder::LuckyBlock },
+        { "usedBlock", superMarioBros::TileBuilder::UsedBlock },
         { "goomba", superMarioBros::TileBuilder::Goomba },
         { "koopa", superMarioBros::TileBuilder::Koopa },
         { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },

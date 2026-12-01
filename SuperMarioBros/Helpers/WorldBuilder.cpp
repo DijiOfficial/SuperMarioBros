@@ -170,6 +170,9 @@ void superMarioBros::WorldBuilder::Init()
             }
         }
 
+        if (auto* block = go->GetComponent<BaseBlock>())
+            block->SetEmptyBlockTexture(GetThemedTexture("graphics/luckyBlock.png", m_CurrentTheme));
+
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_breakableBlock", std::move(go), center);
         AttachToWorldObject(world, object);
         return 1;
@@ -418,6 +421,33 @@ void superMarioBros::WorldBuilder::Init()
         const auto object2 = diji::SceneManager::GetInstance().SpawnGameObject("WorldCollider", std::move(ground), center - sf::Vector2f{ 25.0f, 20.0f });
         AttachToWorldObject(world, object2);
 
+        return 1;
+    };
+
+    // 12) Used block
+    m_Handlers[TileBuilder::UsedBlock] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/luckyBlock.png", m_CurrentTheme), sf::Vector2i{50,50}, 1, 0.0f);
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ GetWorldData().tileSize, GetWorldData().tileSize });
+
+        const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
+        spr->SetStartingFrameX(0);
+        spr->SetLooping(false);
+        spr->SkipStart();
+        spr->UpdateFrame();
+
+        const auto collider = go->GetComponent<diji::Collider>();
+        collider->SetStatic(true);
+        collider->SetTag("ground");
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_usedBlock", std::move(go), center);
+        AttachToWorldObject(world, object);
         return 1;
     };
 }

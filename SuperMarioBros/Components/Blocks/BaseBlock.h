@@ -33,6 +33,7 @@ namespace superMarioBros
 
         void SetAudioName(const std::string& audioName) { m_AudioName = audioName; }
         void SetShouldSwitchOnHit(const bool shouldSwitch) { m_ShouldSwitchOnHit = shouldSwitch; }
+        void SetEmptyBlockTexture(const std::string& texturePath) { m_EmptyBlockTexturePath = texturePath; }
 
         // todo: I think I can eliminate this enum entirely. Also possible to decouple/split what a block spawns from its behaviour?
         enum class ItemSpawnType : uint8_t
@@ -50,6 +51,7 @@ namespace superMarioBros
         diji::Collider* m_ColliderCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         std::string m_AudioName;
+        std::string m_EmptyBlockTexturePath;
         ItemSpawnType m_ItemSpawnType = ItemSpawnType::None;
         bool m_IsHit = false;
         bool m_ShouldSwitchOnHit = true;

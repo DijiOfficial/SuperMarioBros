@@ -106,4 +106,7 @@ void superMarioBros::BaseBlock::SwitchToEmptyBlockState()
     spriteRenderComp->SetLooping(false);
     spriteRenderComp->Pause();
     spriteRenderComp->SetCurrentAnimationFrame(0);
+
+    if (m_EmptyBlockTexturePath.empty() == false)
+        spriteRenderComp->SetTexture(m_EmptyBlockTexturePath);
 }

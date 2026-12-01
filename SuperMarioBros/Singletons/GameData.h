@@ -38,6 +38,7 @@ namespace superMarioBros
         Brick,
         HiddenBlock,
         LuckyBlock,
+        UsedBlock,
         Goomba,
         Koopa,
         PiranhaPlant,
