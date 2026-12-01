@@ -107,16 +107,20 @@ sf::Vector2i superMarioBros::BackgroundHandler::GetAtlasCell(const std::vector<c
 
     const bool hasSameLeft = x > 0 && levelData[y * cols + x - 1] == tileID;
     const bool hasSameRight = x < cols - 1 && levelData[y * cols + x + 1] == tileID;
-
-    if (hasSameLeft == false)
-        return tile.rowEdgeCells->left;
-    if (hasSameRight == false)
-        return tile.rowEdgeCells->right;
-
-    return tile.rowEdgeCells->middle;
+    return PickRowEdgeCell(tile.rowEdgeCells.value(), hasSameLeft, hasSameRight);
 }
 
-void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, const int cols, const char tileID)
+sf::Vector2i superMarioBros::BackgroundHandler::PickRowEdgeCell(const RowEdgeCells& cells, const bool hasSameLeft, const bool hasSameRight)
+{
+    if (hasSameLeft == false)
+        return cells.left;
+    if (hasSameRight == false)
+        return cells.right;
+
+    return cells.middle;
+}
+
+void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, const int cols, const char tileID) const
 {
     const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
     auto& vertices = m_BackgroundSprite->GetVertexArray();
@@ -163,7 +167,7 @@ void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, cons
     quad[5].texCoords = { texRight, texBottom };
 }
 
-void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::vector<char>& levelData)
+void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::vector<char>& levelData) const
 {
     const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
 

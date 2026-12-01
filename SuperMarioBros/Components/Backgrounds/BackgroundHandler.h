@@ -10,6 +10,8 @@ namespace diji
 
 namespace superMarioBros
 {
+    struct RowEdgeCells;
+
     class BackgroundHandler final : public diji::Component
     {
     public:
@@ -29,9 +31,10 @@ namespace superMarioBros
         void OnDestroy() override {}
 
         void DisableLevelLoadingOnStart() { m_ShouldLoadFirstLevel = false; }
-        void ApplyTile(int x, int y, int cols, char tileID);
-        void TempReload(const int cols, const std::vector<char>& levelData);
+        void ApplyTile(int x, int y, int cols, char tileID) const;
+        void TempReload(const int cols, const std::vector<char>& levelData) const;
         void LoadBonusAreaTiles() const;
+        [[nodiscard]] static sf::Vector2i PickRowEdgeCell(const RowEdgeCells& cells, bool hasSameLeft, bool hasSameRight);
 
     private:
         diji::Sprite* m_BackgroundSprite = nullptr;

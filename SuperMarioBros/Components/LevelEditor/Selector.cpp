@@ -54,9 +54,16 @@ void superMarioBros::Selector::Start()
         camera->GetComponent<diji::Camera>()->SetFollow(GetOwner());
 }
 
+void superMarioBros::Selector::Update()
+{
+    UpdateEdgePiecePreview();
+}
+
 void superMarioBros::Selector::SetFramePosition(const int frameX, const int frameY)
 {
     SetSelectedSheet(false);
+    m_SpriteRenderComp->SetTexture(m_TilesSelectionSheet);
+    m_EdgePreviewCell.reset();
     m_SpriteRenderComp->SetStartingFrame(frameX, frameY);
     m_SpriteRenderComp->UpdateFrame();
     m_CurrentFramePos.x = frameX;
@@ -359,6 +366,7 @@ void superMarioBros::Selector::SetSelectedSheet(const bool isEnemySheet)
 
     m_IsEnemySelected = isEnemySheet;
     m_SpriteRenderComp->SetTexture(isEnemySheet ? m_EnemiesSelectionSheet : m_TilesSelectionSheet);
+    m_EdgePreviewCell.reset();
 
     if (isEnemySheet == false)
         m_TextureGO->GetRootComponent()->SetWorldPosition(m_TransformCompPtr->GetWorldPosition());
@@ -368,8 +376,50 @@ void superMarioBros::Selector::ApplyTheme(const AreaTheme theme)
 {
     m_TilesSelectionSheet = WorldBuilder::GetThemedTexture(TILES_SELECTION_SHEET, theme);
     m_EnemiesSelectionSheet = WorldBuilder::GetThemedTexture(ENEMIES_SELECTION_SHEET, theme);
+    m_TilesSheet = WorldBuilder::GetThemedTexture(TILES_SHEET, theme);
+    m_EdgePreviewCell.reset();
     if (m_SpriteRenderComp != nullptr)
         m_SpriteRenderComp->SetTexture(m_IsEnemySelected ? m_EnemiesSelectionSheet : m_TilesSelectionSheet);
+}
+
+void superMarioBros::Selector::UpdateEdgePiecePreview()
+{
+    if (m_SpriteRenderComp == nullptr || m_TransformCompPtr == nullptr)
+        return;
+
+    std::optional<sf::Vector2i> edgeCell;
+    if (m_IsEnemySelected == false)
+    {
+        const TileInfo* tile = GameData::GetInstance().FindTileInfo(GetSelectedItemChar());
+        if (tile != nullptr && tile->rowEdgeCells.has_value())
+        {
+            const sf::Vector2f cursorPos = m_TransformCompPtr->GetWorldPosition();
+            const int row = static_cast<int>(cursorPos.y - 25.0f) / 50;
+            const int col = static_cast<int>(cursorPos.x - 25.0f) / 50;
+
+            const LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+            const bool hasSameLeft = levelEditorManager.GetLevelInfoAtPos(col - 1, row) == tile->id;
+            const bool hasSameRight = levelEditorManager.GetLevelInfoAtPos(col + 1, row) == tile->id;
+            edgeCell = BackgroundHandler::PickRowEdgeCell(tile->rowEdgeCells.value(), hasSameLeft, hasSameRight);
+        }
+    }
+
+    if (edgeCell == m_EdgePreviewCell)
+        return;
+
+    m_EdgePreviewCell = edgeCell;
+    if (edgeCell.has_value())
+    {
+        m_SpriteRenderComp->SetTexture(m_TilesSheet);
+        m_SpriteRenderComp->SetStartingFrame(edgeCell->x, edgeCell->y);
+    }
+    else
+    {
+        m_SpriteRenderComp->SetTexture(m_IsEnemySelected ? m_EnemiesSelectionSheet : m_TilesSelectionSheet);
+        m_SpriteRenderComp->SetStartingFrame(m_CurrentFramePos.x, m_CurrentFramePos.y);
+    }
+
+    m_SpriteRenderComp->UpdateFrame();
 }
 
 void superMarioBros::Selector::PrepareEnemyForEditing(const diji::GameObject* enemy)

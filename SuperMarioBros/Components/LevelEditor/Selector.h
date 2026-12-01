@@ -30,7 +30,7 @@ namespace superMarioBros
         void OnEnable() override {}
         void Start() override;
             
-        void Update() override {}
+        void Update() override;
         void FixedUpdate() override {}
         void LateUpdate() override {}
 
@@ -66,9 +66,12 @@ namespace superMarioBros
         static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
         inline static const std::string ENEMIES_SELECTION_SHEET = "graphics/enemies_sheet_selection.png";
+        inline static const std::string TILES_SHEET = "graphics/tiles_sheet.png";
         inline static const std::string PLATFORM_ARROWS_SHEET = "graphics/editor_platform_arrows.png";
 
         std::string m_TilesSelectionSheet = TILES_SELECTION_SHEET;
+        std::string m_TilesSheet = TILES_SHEET;
+        std::optional<sf::Vector2i> m_EdgePreviewCell;
         std::string m_EnemiesSelectionSheet = ENEMIES_SELECTION_SHEET;
         sf::Vector2i m_CurrentFramePos{ -1, -1 };
         diji::Transform* m_TransformCompPtr = nullptr;
@@ -105,6 +108,7 @@ namespace superMarioBros
         [[nodiscard]] const diji::GameObject* GetPreviewTemplate() const;
         [[nodiscard]] sf::Vector2f GetPreviewOffset() const;
         void SetSelectedSheet(bool isEnemySheet);
+        void UpdateEdgePiecePreview();
         static void PrepareEnemyForEditing(const diji::GameObject* enemy);
 
         struct GridPos
