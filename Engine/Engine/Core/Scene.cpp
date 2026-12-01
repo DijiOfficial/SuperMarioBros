@@ -296,17 +296,6 @@ void diji::Scene::Remove(const GameObject* object)
 #endif
 }
 
-void diji::Scene::Remove(const std::string& name)
-{
-    // todo: add unified remove from map
-    const auto it = m_ObjectsUPtrMap.find(name);
-    if (it != m_ObjectsUPtrMap.end())
-    {
-        RemoveFromChunk(it);
-        m_ObjectsUPtrMap.erase(it);
-    }
-}
-
 void diji::Scene::RemoveAll()
 {
     m_ObjectsUPtrMap = std::unordered_map<std::string, std::unique_ptr<GameObject>>();
