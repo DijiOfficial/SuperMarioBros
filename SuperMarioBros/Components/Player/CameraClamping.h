@@ -32,6 +32,7 @@ namespace superMarioBros
         void OnDestroy() override {}
 
         void ResetProgress();
+        void SetArena(const sf::FloatRect& arena) { m_Arena = arena; }
 
     private:
         PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;

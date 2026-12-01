@@ -185,6 +185,7 @@ void superMarioBros::WorldBuilder::Init()
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/goomba.png", m_CurrentTheme), sf::Vector2i{50,50}, 2, 0.15f);
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
         const GoombaData& goombaData = GameData::GetInstance().GetGoombaData();
         AddEnemyCollider(go.get(), goombaData.hitbox, 50.0f);
         go->AddComponent<GoombaAI>();
@@ -295,9 +296,10 @@ void superMarioBros::WorldBuilder::Init()
         go->SetObjectPosition(center);
         const bool isRedKoopa = tile.variant == TileVariant::Red;
         go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(isRedKoopa ? "graphics/koopaTroopaRed.png" : "graphics/koopaTroopa.png", m_CurrentTheme), sf::Vector2i{50,75}, 2, 0.15f);
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
         const KoopaData& koopaData = GameData::GetInstance().GetKoopaData();
         AddEnemyCollider(go.get(), koopaData.hitbox, 75.0f);
-        go->AddComponent<KoopaTroopa>(isRedKoopa);
+        go->AddComponent<KoopaTroopa>(isRedKoopa, tile.isFlying);
         go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         go->SetActive(false);
 
@@ -340,7 +342,7 @@ void superMarioBros::WorldBuilder::Init()
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/staticCoin.png", m_CurrentTheme), sf::Vector2i{50,50}, 6, 0.135f);
         go->GetComponent<diji::SpriteRenderComponent>()->SetUseGlobalClock(true);
-        go->SetRenderLayer(1);
+        go->SetRenderLayer(GetWorldData().coinRenderLayer);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
         go->AddComponent<StaticCoin>();
 
@@ -383,6 +385,7 @@ void superMarioBros::WorldBuilder::Init()
         auto plant = std::make_unique<diji::GameObject>();
         plant->SetObjectPosition(center);
         plant->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/piranhaPlant.png", m_CurrentTheme), sf::Vector2i{50,75}, 2, 0.135f);
+        plant->SetRenderLayer(GetWorldData().enemyRenderLayer);
         const PiranhaPlantData& piranhaPlantData = GameData::GetInstance().GetPiranhaPlantData();
         AddEnemyCollider(plant.get(), piranhaPlantData.hitbox, 75.0f, piranhaPlantData.heightScale);
         // plant->AddComponent<diji::ShapeRender>(true);

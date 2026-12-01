@@ -86,6 +86,6 @@ void superMarioBros::MarioHelpers::SpawnCoinAboveBlock(const sf::Vector2f& colli
     coinTest->SetObjectPosition(sf::Vector2f{ 600,0 });
     coinTest->AddComponent<diji::SpriteRenderComponent>("graphics/smallCoins.png", sf::Vector2i{ 25,50 }, 4, 0.03f);
     coinTest->AddComponent<SmallCoinScript>();
-    coinTest->SetRenderLayer(1);
+    coinTest->SetRenderLayer(GameData::GetInstance().GetWorldData().coinRenderLayer);
     diji::SceneManager::GetInstance().SpawnGameObject("G_SmallCoin", std::move(coinTest), { colliderCenterPos.x, colliderCenterPos.y - 50.0f });
 }

@@ -7,9 +7,13 @@
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "Engine/Singleton/TimeSingleton.h"
 #include "../Player/PlayerInformation.h"
 #include "../../Helpers/MarioHelpers.h"
 #include "../../Singletons/GameManager.h"
+
+#include <cmath>
+#include <numbers>
 
 void superMarioBros::KoopaTroopa::Start()
 {
@@ -17,10 +21,20 @@ void superMarioBros::KoopaTroopa::Start()
     
     const auto player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar");
     m_EnemyColliderCompPtr = player->GetComponent<diji::Collider>();
+    m_PlayerTransformCompPtr = player->GetRootComponent();
+
+    if (m_IsFlying)
+        StartFlying();
 }
 
 void superMarioBros::KoopaTroopa::FixedUpdate()
 {
+    if (m_KoopaTroopaState == KoopaTroopaState::Flying)
+    {
+        UpdateFlight();
+        return;
+    }
+
     if (IsAtLedge())
     {
         m_Speed = -m_Speed;
@@ -35,6 +49,9 @@ void superMarioBros::KoopaTroopa::HandleStomp(const diji::Collider* other, const
     if (other != m_ColliderCompPtr) return;
     switch (m_KoopaTroopaState)
     {
+    case KoopaTroopaState::Flying:
+        LoseWings();
+        break;
     case KoopaTroopaState::Alive:
         HandleStomp();
         break;
@@ -121,6 +138,7 @@ void superMarioBros::KoopaTroopa::Kill(const bool isBumpingLeft, const bool)
     m_SpriteRenderCompPtr->UpdateFrame();
 
     m_ColliderCompPtr->SetIsMoveable(true);
+    m_ColliderCompPtr->SetAffectedByGravity(true);
     m_ColliderCompPtr->ClearAllOverlappedCollider();
     const sf::Vector2f impulse = isBumpingLeft ? sf::Vector2f{ -m_KoopaData.killImpulse.x, m_KoopaData.killImpulse.y } : m_KoopaData.killImpulse;
     m_ColliderCompPtr->ApplyImpulse(impulse);
@@ -137,6 +155,65 @@ void superMarioBros::KoopaTroopa::Shove(const bool isShovingLeft)
 {
     m_Speed = isShovingLeft ? -m_KoopaData.shellSpeed : m_KoopaData.shellSpeed;
     m_Paused = false;
+}
+
+void superMarioBros::KoopaTroopa::StartFlying()
+{
+    m_KoopaTroopaState = KoopaTroopaState::Flying;
+    m_FlightTop = m_TransformCompPtr->GetWorldPosition();
+    m_FlightTime = 0.0f;
+
+    m_ColliderCompPtr->SetAffectedByGravity(false);
+    m_ColliderCompPtr->SetIsMoveable(false);
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
+
+    m_SpriteRenderCompPtr->SetStartingFrame(2, 0);
+    m_SpriteRenderCompPtr->SetTotalAnimationFrames(2);
+    m_SpriteRenderCompPtr->SetCurrentAnimationFrame(0);
+    m_SpriteRenderCompPtr->UpdateFrame();
+
+    FacePlayer();
+}
+
+void superMarioBros::KoopaTroopa::UpdateFlight()
+{
+    FacePlayer();
+    if (m_Paused)
+        return;
+
+    m_FlightTime += diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+    const float phase = m_FlightTime / m_KoopaData.flightPeriod * 2.0f * std::numbers::pi_v<float>;
+    const float drop = m_KoopaData.flightRange * (1.0f - std::cos(phase)) * 0.5f;
+
+    m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ m_FlightTop.x, m_FlightTop.y + drop });
+    m_ColliderCompPtr->SyncTransform();
+}
+
+void superMarioBros::KoopaTroopa::LoseWings()
+{
+    m_KoopaTroopaState = KoopaTroopaState::Alive;
+
+    m_ColliderCompPtr->SetIsMoveable(true);
+    m_ColliderCompPtr->SetAffectedByGravity(true);
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
+
+    m_SpriteRenderCompPtr->SetStartingFrame(0, 0);
+    m_SpriteRenderCompPtr->SetTotalAnimationFrames(2);
+    m_SpriteRenderCompPtr->SetCurrentAnimationFrame(0);
+    m_SpriteRenderCompPtr->UpdateFrame();
+}
+
+void superMarioBros::KoopaTroopa::FacePlayer()
+{
+    if (m_PlayerTransformCompPtr == nullptr)
+        return;
+
+    const bool isPlayerOnLeft = m_PlayerTransformCompPtr->GetWorldPosition().x < m_TransformCompPtr->GetWorldPosition().x;
+    if (isPlayerOnLeft == std::signbit(m_Speed))
+        return;
+
+    m_Speed = isPlayerOnLeft ? -std::abs(m_Speed) : std::abs(m_Speed);
+    UpdateFacingDirection();
 }
 
 void superMarioBros::KoopaTroopa::HandleBumped()

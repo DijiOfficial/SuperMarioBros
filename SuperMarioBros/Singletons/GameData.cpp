@@ -199,6 +199,9 @@ void superMarioBros::GameData::LoadWorldData()
         .skyColor = ReadColor(data, "skyColor"),
         .bonusAreaColumnOffset = data.at("bonusAreaColumnOffset").get<int>(),
         .enemyActivationDistance = data.at("enemyActivationDistance").get<int>(),
+        .coinRenderLayer = data.at("coinRenderLayer").get<int>(),
+        .enemyRenderLayer = data.at("enemyRenderLayer").get<int>(),
+        .playerRenderLayer = data.at("playerRenderLayer").get<int>(),
         .firstPlayerMilestone = data.at("firstPlayerMilestone").get<int>(),
         .backgroundScale = data.at("backgroundScale").get<float>(),
         .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea")
@@ -283,7 +286,9 @@ void superMarioBros::GameData::LoadEnemyData()
         .shellWakeUpDelay = koopaData.at("shellWakeUpDelay").get<float>(),
         .shellWakeUpDuration = koopaData.at("shellWakeUpDuration").get<float>(),
         .ledgeLookAhead = koopaData.at("ledgeLookAhead").get<float>(),
-        .ledgeRayLength = koopaData.at("ledgeRayLength").get<float>()
+        .ledgeRayLength = koopaData.at("ledgeRayLength").get<float>(),
+        .flightRange = koopaData.at("flightRange").get<float>(),
+        .flightPeriod = koopaData.at("flightPeriod").get<float>()
     };
 
     const JSONLoader::json piranhaPlantData = LoadDataFile("piranhaPlant.json");
@@ -434,6 +439,7 @@ void superMarioBros::GameData::LoadTileData()
             .toolItem = ReadEnum(tileData, "toolItem", BLOCK_ITEM_NAMES, BlockItem::None),
             .acceptsItemTools = tileData.value("acceptsItemTools", false),
             .hasHalfTileOffset = tileData.value("hasHalfTileOffset", false),
+            .isFlying = tileData.value("isFlying", false),
             .backgroundCell = tileData.contains("backgroundCell") ? ReadVector2i(tileData.at("backgroundCell")) : invisibleBackgroundCell,
             .paletteSheet = ReadEnum(tileData, "paletteSheet", PALETTE_SHEET_NAMES, PaletteSheet::Tiles)
         };

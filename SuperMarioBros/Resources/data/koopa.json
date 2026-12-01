@@ -10,5 +10,7 @@
     "shellWakeUpDelay": 4.0,
     "shellWakeUpDuration": 1.5,
     "ledgeLookAhead": 2.0,
-    "ledgeRayLength": 10.0
+    "ledgeRayLength": 10.0,
+    "flightRange": 300.0,
+    "flightPeriod": 3.0
 }

@@ -8,6 +8,9 @@
     "skyColor": [92, 148, 252],
     "bonusAreaColumnOffset": -80,
     "enemyActivationDistance": 20,
+    "coinRenderLayer": 1,
+    "enemyRenderLayer": 2,
+    "playerRenderLayer": 3,
     "firstPlayerMilestone": 20,
     "backgroundScale": 3.1,
     "fireworksSpawnArea": [400.0, 400.0]

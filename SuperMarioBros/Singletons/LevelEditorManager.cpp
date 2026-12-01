@@ -383,6 +383,7 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
     }
 
     GameManager::GetInstance().LoadPlayTestWarps(m_CurrentMapInfo);
+    GameManager::ApplyLevelCameraBounds(m_LevelWidth);
     sceneManager.GetGameObject("B_BonusAreaBackground")->GetComponent<BackgroundHandler>()->LoadBonusAreaTiles();
 
     auto* playerCharacterComp = player->GetComponent<PlayerCharacter>();
@@ -552,36 +553,5 @@ void superMarioBros::LevelEditorManager::SaveLevelInfo(const std::string& filepa
 
 void superMarioBros::LevelEditorManager::RecalculateLevelWidth()
 {
-    if (m_LevelInfo.empty())
-    {
-        m_LevelWidth = 0;
-        return;
-    }
-
-    const int rowWidth = static_cast<int>(m_LevelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
-
-    int maxWidth = 0;
-
-    for (int y = 0; y < GameData::GetInstance().GetWorldData().maxLevelHeight; ++y)
-    {
-        const int rowStart = y * rowWidth;
-        if (m_LevelInfo[rowStart + rowWidth - 1] != tileIds::EMPTY)
-        {
-            m_LevelWidth = rowWidth;
-            return;
-        }
-
-        int lastNonZero = -1;
-
-        for (int x = 0; x < rowWidth; ++x)
-        {
-            if (m_LevelInfo[rowStart + x] != tileIds::EMPTY)
-                lastNonZero = x;
-        }
-
-        if (lastNonZero != -1)
-            maxWidth = std::max(maxWidth, lastNonZero + 1);
-    }
-
-    m_LevelWidth = maxWidth;
+    m_LevelWidth = static_cast<int>(m_LevelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
 }

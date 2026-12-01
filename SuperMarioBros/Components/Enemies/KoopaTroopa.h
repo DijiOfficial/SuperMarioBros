@@ -8,7 +8,7 @@ namespace superMarioBros
     class KoopaTroopa final : public BaseEnemy, public IShoveable
     {
     public:
-        explicit KoopaTroopa(diji::GameObject* ownerPtr, const bool isTurningAtLedges) : BaseEnemy{ ownerPtr }, m_IsTurningAtLedges{ isTurningAtLedges } {}
+        explicit KoopaTroopa(diji::GameObject* ownerPtr, const bool isTurningAtLedges, const bool isFlying = false) : BaseEnemy{ ownerPtr }, m_IsTurningAtLedges{ isTurningAtLedges }, m_IsFlying{ isFlying } {}
         ~KoopaTroopa() noexcept override = default;
 
         void Start() override;
@@ -27,19 +27,28 @@ namespace superMarioBros
     private:
         diji::TimerManager::TimerHandle m_TimerHandle{ std::numeric_limits<std::size_t>::max() };
         diji::Collider* m_EnemyColliderCompPtr = nullptr;
+        diji::Transform* m_PlayerTransformCompPtr = nullptr;
         const KoopaData& m_KoopaData = GameData::GetInstance().GetKoopaData();
         int m_CurrentComboIndex = m_KoopaData.baseComboIndex;
         bool m_IsTurningAtLedges = false;
+        bool m_IsFlying = false;
+        sf::Vector2f m_FlightTop{};
+        float m_FlightTime = 0.0f;
 
         enum class KoopaTroopaState : uint8_t
         {
             Alive,
             Stomped,
-            Bumped
+            Bumped,
+            Flying
         };
         KoopaTroopaState m_KoopaTroopaState = KoopaTroopaState::Alive;
         
         void HandleStomp();
+        void StartFlying();
+        void UpdateFlight();
+        void LoseWings();
+        void FacePlayer();
         void HandleBumped();
         void HandleStopBumpMovement();
 

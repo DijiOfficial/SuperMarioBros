@@ -44,7 +44,7 @@ void superMarioBros::PlayerCharacter::Init()
         camera->GetComponent<diji::Camera>()->SetFollow(GetOwner());
     // todo introduce error logging system  like  unity debug.logerror
 
-    SetRenderLayer(1);
+    SetRenderLayer(GameData::GetInstance().GetWorldData().playerRenderLayer);
 }
 
 void superMarioBros::PlayerCharacter::Start()

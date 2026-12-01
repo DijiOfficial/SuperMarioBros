@@ -89,6 +89,7 @@ namespace superMarioBros
         BlockItem toolItem{};
         bool acceptsItemTools{};
         bool hasHalfTileOffset{};
+        bool isFlying{};
         sf::Vector2i backgroundCell{};
         PaletteSheet paletteSheet{};
         std::vector<sf::Vector2i> paletteCells;
@@ -107,6 +108,9 @@ namespace superMarioBros
         sf::Color skyColor{};
         int bonusAreaColumnOffset{};
         int enemyActivationDistance{};
+        int coinRenderLayer{};
+        int enemyRenderLayer{};
+        int playerRenderLayer{};
         int firstPlayerMilestone{};
         float backgroundScale{};
         sf::Vector2f fireworksSpawnArea{};
@@ -178,6 +182,8 @@ namespace superMarioBros
         float shellWakeUpDuration{};
         float ledgeLookAhead{};
         float ledgeRayLength{};
+        float flightRange{};
+        float flightPeriod{};
     };
 
     struct PiranhaPlantData
