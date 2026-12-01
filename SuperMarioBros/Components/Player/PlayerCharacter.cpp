@@ -18,8 +18,8 @@
 #include "PlayerInformation.h"
 #include "../Enemies/KoopaTroopa.h"
 #include "../Other/HUD/PointsBehaviour.h"
+#include "../Other/LevelObjects/CastleFlag.h"
 #include "../Other/LevelObjects/Flag.h"
-#include "../PowerUps/FireBall.h"
 #include "../../Core/GameState.h"
 #include "../../Helpers/MarioHelpers.h"
 #include "../../Interfaces/IKillable.h"
@@ -28,6 +28,7 @@
 #include "../../Singletons/LevelEditorManager.h"
 
 #include <algorithm>
+#include <cmath>
 #include <SFML/Window/Keyboard.hpp>
 
 void superMarioBros::PlayerCharacter::Init()
@@ -707,7 +708,7 @@ void superMarioBros::PlayerCharacter::StopFlagAnimAndMoveToCastle()
         // create timeline for moving down the pole
         m_FlagPoleTimelinePtr = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
         sf::Vector2f originalPos = m_TransformCompPtr->GetWorldPosition();
-        const float castleWalkDistance = GetCastleWalkDistance(originalPos.x);
+        const float castleWalkDistance = SelectLevelEndCastle(originalPos.x);
         const float castleWalkDuration = castleWalkDistance / m_PlayerData.castleWalkSpeed;
 
         auto &track = m_FlagPoleTimelinePtr->AddFloatTrack("MoveVertically");
@@ -731,13 +732,44 @@ void superMarioBros::PlayerCharacter::StopFlagAnimAndMoveToCastle()
     }, 0.4f, false);
 }
 
-float superMarioBros::PlayerCharacter::GetCastleWalkDistance(const float startX) const
+float superMarioBros::PlayerCharacter::SelectLevelEndCastle(const float startX) const
 {
-    const diji::GameObject* castle = diji::SceneManager::GetInstance().GetGameObject("D_castle");
-    if (castle == nullptr)
+    const diji::GameObject* world = GameManager::GetInstance().GetWorldGameObject();
+    if (world == nullptr)
         return m_PlayerData.castleWalkDefaultDistance;
 
-    return std::max(castle->GetRootComponent()->GetWorldPosition().x - startX, m_PlayerData.width);
+    CastleFlag* closestAhead = nullptr;
+    CastleFlag* closestAny = nullptr;
+    float closestAheadDistance = 0.0f;
+    float closestAnyDistance = 0.0f;
+
+    for (const diji::Transform* childTransform : world->GetRootComponent()->GetChildren())
+    {
+        const diji::GameObject* child = childTransform->GetGameObject();
+        CastleFlag* castleFlag = child->GetComponent<CastleFlag>();
+        if (castleFlag == nullptr)
+            continue;
+
+        const float offset = child->GetRootComponent()->GetWorldPosition().x - startX;
+        if (closestAny == nullptr || std::abs(offset) < closestAnyDistance)
+        {
+            closestAny = castleFlag;
+            closestAnyDistance = std::abs(offset);
+        }
+
+        if (offset >= 0.0f && (closestAhead == nullptr || offset < closestAheadDistance))
+        {
+            closestAhead = castleFlag;
+            closestAheadDistance = offset;
+        }
+    }
+
+    CastleFlag* levelEndCastle = closestAhead != nullptr ? closestAhead : closestAny;
+    if (levelEndCastle == nullptr)
+        return m_PlayerData.castleWalkDefaultDistance;
+
+    levelEndCastle->SetIsLevelEndCastle(true);
+    return std::max(closestAhead != nullptr ? closestAheadDistance : 0.0f, m_PlayerData.width);
 }
 
 void superMarioBros::PlayerCharacter::CheckForSavedState()

@@ -31,7 +31,8 @@ namespace
     const std::unordered_map<std::string, superMarioBros::TileVariant> TILE_VARIANT_NAMES =
     {
         { "normal", superMarioBros::TileVariant::Normal },
-        { "red", superMarioBros::TileVariant::Red }
+        { "red", superMarioBros::TileVariant::Red },
+        { "big", superMarioBros::TileVariant::Big }
     };
 
     const std::unordered_map<std::string, superMarioBros::BlockItem> BLOCK_ITEM_NAMES =
@@ -100,6 +101,7 @@ void superMarioBros::GameData::Load()
     LoadPowerUpData();
     LoadBlockData();
     LoadPlatformData();
+    LoadCastleData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -345,6 +347,19 @@ void superMarioBros::GameData::LoadBlockData()
         .bumpAreaHalfWidth = data.at("bumpAreaHalfWidth").get<float>(),
         .bumpAreaHeight = data.at("bumpAreaHeight").get<float>()
     };
+}
+
+void superMarioBros::GameData::LoadCastleData()
+{
+    const JSONLoader::json data = LoadDataFile("castle.json");
+
+    const auto readCastle = [](const JSONLoader::json& castleData)
+    {
+        return CastleData{ .texture = castleData.at("texture").get<std::string>(), .flagOffset = ReadVector2f(castleData, "flagOffset") };
+    };
+
+    m_SmallCastleData = readCastle(data.at("small"));
+    m_BigCastleData = readCastle(data.at("big"));
 }
 
 void superMarioBros::GameData::LoadPlatformData()

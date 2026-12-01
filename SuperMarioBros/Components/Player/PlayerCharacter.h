@@ -126,7 +126,7 @@ namespace superMarioBros
         void UpdateStarPowerShader();
         void HandleLevelCompletion(const sf::Vector2f& center);
         void StopFlagAnimAndMoveToCastle();
-        [[nodiscard]] float GetCastleWalkDistance(float startX) const;
+        [[nodiscard]] float SelectLevelEndCastle(float startX) const;
         void CheckForSavedState();
         void HitByEnemy();
         bool IsValidStomp(const diji::Collider* other) const;

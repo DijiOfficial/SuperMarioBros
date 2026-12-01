@@ -106,6 +106,7 @@ namespace superMarioBros
         void PlayAreaMusic() const;
         [[nodiscard]] AreaArrival ShowNextArea();
         [[nodiscard]] bool IsInBonusArea() const { return m_IsInBonusArea; }
+        [[nodiscard]] diji::GameObject* GetWorldGameObject() const { return m_WorldGameObject; }
         [[nodiscard]] const std::vector<char>& GetBonusAreaInfo() const { return m_BonusAreaInfo; }
         [[nodiscard]] int GetBonusAreaRows() const { return m_BonusAreaRows; }
         [[nodiscard]] int GetBonusAreaCols() const { return m_BonusAreaCols; }

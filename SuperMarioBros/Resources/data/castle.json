@@ -1,0 +1,4 @@
+{
+    "small": { "texture": "graphics/smallCastle.png", "flagOffset": [0.0, -75.0] },
+    "big": { "texture": "graphics/bigCastle.png", "flagOffset": [0.0, -225.0] }
+}

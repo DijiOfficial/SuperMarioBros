@@ -26,6 +26,8 @@ void superMarioBros::CastleFlag::Update()
 
 void superMarioBros::CastleFlag::StartAnimation(const int fireworksToSpawn)
 {
+    if (m_IsLevelEndCastle == false) return;
+
     m_FireworksToSpawn = fireworksToSpawn;
     const auto timeline = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
 

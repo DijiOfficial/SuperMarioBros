@@ -52,7 +52,8 @@ namespace superMarioBros
     enum class TileVariant : std::uint8_t
     {
         Normal,
-        Red
+        Red,
+        Big
     };
 
     enum class BlockItem : std::uint8_t
@@ -228,6 +229,12 @@ namespace superMarioBros
         float bumpAreaHeight{};
     };
 
+    struct CastleData
+    {
+        std::string texture;
+        sf::Vector2f flagOffset{};
+    };
+
     struct PlatformData
     {
         std::string spritePath;
@@ -291,6 +298,7 @@ namespace superMarioBros
         [[nodiscard]] const FireBallData& GetFireBallData() const { return m_FireBallData; }
         [[nodiscard]] const BlockData& GetBlockData() const { return m_BlockData; }
         [[nodiscard]] const PlatformData& GetPlatformData() const { return m_PlatformData; }
+        [[nodiscard]] const CastleData& GetCastleData(const TileVariant variant) const { return variant == TileVariant::Big ? m_BigCastleData : m_SmallCastleData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
         [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
@@ -316,6 +324,8 @@ namespace superMarioBros
         FireBallData m_FireBallData;
         BlockData m_BlockData;
         PlatformData m_PlatformData;
+        CastleData m_SmallCastleData;
+        CastleData m_BigCastleData;
         HudData m_HudData;
         EditorData m_EditorData;
         std::unordered_map<char, TileInfo> m_Tiles;
@@ -331,6 +341,7 @@ namespace superMarioBros
         void LoadPowerUpData();
         void LoadBlockData();
         void LoadPlatformData();
+        void LoadCastleData();
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();

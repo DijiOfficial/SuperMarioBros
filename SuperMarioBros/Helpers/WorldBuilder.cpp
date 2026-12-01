@@ -257,26 +257,28 @@ void superMarioBros::WorldBuilder::Init()
     };
 
     // 6) Castle
-    m_Handlers[TileBuilder::Castle] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    m_Handlers[TileBuilder::Castle] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
     {
-        const float left = static_cast<float>(col) * GetWorldData().tileSize;
-        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
-        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f - 100.0f };
+        const CastleData& castleData = GameData::GetInstance().GetCastleData(tile.variant);
+        const float tileSize = GetWorldData().tileSize;
+        const float castleHeight = static_cast<float>(diji::ResourceManager::GetInstance().LoadTexture(castleData.texture).GetSize().y);
+        const sf::Vector2f center = { static_cast<float>(col) * tileSize + tileSize * 0.5f, static_cast<float>(row + 1) * tileSize - castleHeight * 0.5f };
 
         auto castle = std::make_unique<diji::GameObject>();
         castle->SetObjectPosition(center);
-        castle->AddComponent<diji::TextureComp>("graphics/smallCastle.png");
+        castle->AddComponent<diji::TextureComp>(castleData.texture);
         castle->AddComponent<diji::Render>();
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("D_castle", std::move(castle), center);
         AttachToWorldObject(world, object);
 
+        const sf::Vector2f flagPosition = center + castleData.flagOffset;
         auto castleFlag = std::make_unique<diji::GameObject>();
-        castleFlag->SetObjectPosition(center + sf::Vector2f{0.0f, -75.0f});
+        castleFlag->SetObjectPosition(flagPosition);
         castleFlag->AddComponent<diji::TextureComp>("graphics/castleFlag.png");
         castleFlag->AddComponent<diji::Render>();
         castleFlag->AddComponent<CastleFlag>();
         castleFlag->SetRenderLayer(-1);
-        const auto object2 = diji::SceneManager::GetInstance().SpawnGameObject("C_castleFlag", std::move(castleFlag), center + sf::Vector2f{0.0f, -75.0f});
+        const auto object2 = diji::SceneManager::GetInstance().SpawnGameObject("C_castleFlag", std::move(castleFlag), flagPosition);
         AttachToWorldObject(world, object2);
 
         return 1;
