@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 
+#include <string>
+
 namespace diji
 {
     class TextComp;
@@ -37,7 +39,7 @@ namespace onScreenKeyboard
         const OnScreenKey* GetNeighbour(const Direction direction) const { return m_Neighbours[static_cast<size_t>(direction)]; }
         void SetNeighbour(Direction dir, const OnScreenKey* key) { m_Neighbours[static_cast<size_t>(dir)] = key; }
 
-        void SetKey(const char key);
+        void SetKey(char key, const std::string& label, unsigned int textSize);
         [[nodiscard]] char PressKey() const { return m_Key; }
         
     private:

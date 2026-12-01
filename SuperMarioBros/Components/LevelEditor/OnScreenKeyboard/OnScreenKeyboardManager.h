@@ -3,6 +3,8 @@
 #include "../../../Singletons/GameData.h"
 
 #include <memory>
+#include <string>
+#include <vector>
 
 namespace onScreenKeyboard
 {
@@ -26,10 +28,13 @@ namespace onScreenKeyboard
         void OnDestroy() override {}
 
         void Move(const sf::Vector2f& direction);
-        [[nodiscard]] char ConfirmSelection() const;
+        [[nodiscard]] char ConfirmSelection();
 
         // void Backspace();
         void Toggle() const;
+
+        static constexpr char KEY_BACKSPACE = '\b';
+        static constexpr char KEY_ENTER = '\r';
 
     private:
         std::unique_ptr<diji::GameObject> m_KeyTemplateUPtr = nullptr;
@@ -45,35 +50,36 @@ namespace onScreenKeyboard
 
         const superMarioBros::EditorData& m_EditorData = superMarioBros::GameData::GetInstance().GetEditorData();
         
-        enum : char
+        static constexpr char KEY_NONE = '\0';
+        static constexpr char KEY_SHIFT = '\1';
+        static constexpr char KEY_SYMBOLS = '\2';
+        static constexpr char KEY_SPACE = ' ';
+
+        bool m_IsUpperCase = true;
+        bool m_IsSymbolPage = false;
+
+        const KeyboardLayout m_LetterLayout =
         {
-            KeyShift      = '\1',
-            KeyBackspace  = '\2',
-            KeySpace      = '\3',
-            KeyEnter      = '\4',
-            KeySymbols    = '\5'
+            { '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' },
+            { 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P' },
+            { 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L' },
+            { KEY_SHIFT, 'Z', 'X', 'C', 'V', 'B', 'N', 'M', KEY_BACKSPACE },
+            { KEY_SYMBOLS, KEY_SPACE, KEY_ENTER },
         };
-        
-        KeyboardLayout KEYBOARD_DATA =
+
+        const KeyboardLayout m_SymbolLayout =
         {
-            {
-                'Q', 'W', 'E', 'R', 'T',
-                'Y', 'U', 'I', 'O', 'P'
-            },
-
-            {
-                'A', 'S', 'D', 'F', 'G',
-                'H', 'J', 'K', 'L'
-            },
-
-            {
-                'Z', 'X', 'C', 'V',
-                'B', 'N', 'M',
-            },
+            { '1', '2', '3', '4', '5', '6', '7', '8', '9', '0' },
+            { '-', '_', '.', ',', '!', '\'', '(', ')', '&', '+' },
+            { '=', '#', '@', '$', '%', '^', '~', ';', '`' },
+            { KEY_SHIFT, '[', ']', '{', '}', KEY_NONE, KEY_NONE, KEY_NONE, KEY_BACKSPACE },
+            { KEY_SYMBOLS, KEY_SPACE, KEY_ENTER },
         };
 
         void CreateItemTemplate();
         KeyGrid BuildKeyboard();
+        void ApplyLayout() const;
+        [[nodiscard]] std::string GetKeyLabel(char key) const;
 
         void LinkNeighbours() const;
         void LinkHorizontal() const;

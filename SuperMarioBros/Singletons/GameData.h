@@ -255,6 +255,8 @@ namespace superMarioBros
         sf::Vector2f keyboardKeySize{};
         sf::Vector2f keyboardKeySpacing{};
         sf::Vector2f keyboardStartPosition{};
+        unsigned int keyboardKeyTextSize{};
+        unsigned int keyboardSpecialKeyTextSize{};
         int markerRenderLayer{};
         float selectorInitialMoveDelay{};
         float selectorRepeatMoveDelay{};

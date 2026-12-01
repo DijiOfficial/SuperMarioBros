@@ -7,6 +7,8 @@
     "keyboardKeySize": [64.0, 64.0],
     "keyboardKeySpacing": [8.0, 8.0],
     "keyboardStartPosition": [0.0, 100.0],
+    "keyboardKeyTextSize": 30,
+    "keyboardSpecialKeyTextSize": 16,
     "markerRenderLayer": 4,
     "selectorInitialMoveDelay": 0.25,
     "selectorRepeatMoveDelay": 0.03,

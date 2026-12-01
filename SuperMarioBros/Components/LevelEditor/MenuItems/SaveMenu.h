@@ -56,7 +56,17 @@ namespace superMarioBros
         sf::Vector2f GetSelectorPosition(diji::TextComp* text) const;
 
         void UpdateCursorPosition() const;
+        void StartTyping();
+        void HandleTypedCharacter(char32_t character);
         void SaveLevel();
         void ShowSaveError(const std::string& message);
+
+        bool IsAllowedLevelNameCharacter(const char32_t character) const
+        {
+            if (character < U' ' || character > U'~')
+                return false;
+
+            return std::string_view{ "\\/:*?\"<>|" }.find(static_cast<char>(character)) == std::string_view::npos;
+        }
     };
 }

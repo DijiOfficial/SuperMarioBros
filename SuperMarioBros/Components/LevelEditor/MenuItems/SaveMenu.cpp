@@ -3,6 +3,7 @@
 #include "Engine/Components/Blinking.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/TextComp.h"
+#include "Engine/Input/InputManager.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "../OnScreenKeyboard/OnScreenKeyboardManager.h"
@@ -94,6 +95,7 @@ void superMarioBros::SaveMenu::CloseMenu()
     
     if (m_IsTyping)
     {
+        diji::InputManager::GetInstance().StopTextInput();
         m_KeyboardManagerRef->Toggle();
         m_IsTyping = false;
         m_ConfirmMenu->SetActive(true);
@@ -184,13 +186,7 @@ bool superMarioBros::SaveMenu::Select()
     
     if (m_IsTyping)
     {
-        const char key = m_KeyboardManagerRef->ConfirmSelection();
-
-        // todo: handle special keys like backspace, enter, etc.
-        if (m_LevelNameText->GetText().getString().getSize() < 20)
-            m_LevelNameText->GetText().setString(m_LevelNameText->GetText().getString() + key);
-        
-        UpdateCursorPosition();
+        HandleTypedCharacter(static_cast<unsigned char>(m_KeyboardManagerRef->ConfirmSelection()));
         return true;
     }
 
@@ -209,6 +205,7 @@ bool superMarioBros::SaveMenu::Select()
         m_MenuArrow->SetActive(false);
         m_KeyboardManagerRef->Toggle();
         m_IsTyping = true;
+        StartTyping();
         return true;
     }
 
@@ -262,6 +259,37 @@ sf::Vector2f superMarioBros::SaveMenu::GetSelectorPosition(diji::TextComp* text)
 void superMarioBros::SaveMenu::UpdateCursorPosition() const
 {
     m_FakeCursor->SetObjectPosition(m_LevelText->GetObjectPosition() + sf::Vector2f{ m_LevelNameText->GetText().getGlobalBounds().size.x * 0.5f + m_FakeCursor->GetComponent<diji::TextComp>()->GetText().getGlobalBounds().size.y * 0.5f, 0 });
+}
+
+void superMarioBros::SaveMenu::StartTyping()
+{
+    diji::InputManager::GetInstance().StartTextInput([this](const char32_t character)
+    {
+        HandleTypedCharacter(character);
+    }, { sf::Keyboard::Scancode::Up, sf::Keyboard::Scancode::Down, sf::Keyboard::Scancode::Left, sf::Keyboard::Scancode::Right, sf::Keyboard::Scancode::Escape });
+}
+
+void superMarioBros::SaveMenu::HandleTypedCharacter(const char32_t character)
+{
+    if (character == static_cast<unsigned char>(onScreenKeyboard::OnScreenKeyboardManager::KEY_ENTER))
+    {
+        CloseMenu();
+        return;
+    }
+
+    sf::String levelName = m_LevelNameText->GetText().getString();
+    if (character == static_cast<unsigned char>(onScreenKeyboard::OnScreenKeyboardManager::KEY_BACKSPACE))
+    {
+        if (levelName.isEmpty() == false)
+            levelName.erase(levelName.getSize() - 1);
+    }
+    else if (IsAllowedLevelNameCharacter(character) && levelName.getSize() < 20)
+    {
+        levelName += character;
+    }
+
+    m_LevelNameText->GetText().setString(levelName);
+    UpdateCursorPosition();
 }
 
 void superMarioBros::SaveMenu::SaveLevel()

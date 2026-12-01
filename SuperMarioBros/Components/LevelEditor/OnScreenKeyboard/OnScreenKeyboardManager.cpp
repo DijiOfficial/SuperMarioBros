@@ -8,10 +8,13 @@
 #include "Engine/Singleton/SceneManager.h"
 #include "OnScreenKey.h"
 
+#include <cctype>
+
 void onScreenKeyboard::OnScreenKeyboardManager::Init()
 {
     CreateItemTemplate();
     m_KeyboardGrid = BuildKeyboard();
+    ApplyLayout();
     LinkNeighbours();
 
     m_CurrentKeyPtr = m_KeyboardGrid[0][0];
@@ -50,9 +53,62 @@ void onScreenKeyboard::OnScreenKeyboardManager::Move(const sf::Vector2f& directi
     m_Selector->SetObjectPosition(m_CurrentKeyPtr->GetOwner()->GetObjectPosition());
 }
 
-char onScreenKeyboard::OnScreenKeyboardManager::ConfirmSelection() const
+char onScreenKeyboard::OnScreenKeyboardManager::ConfirmSelection()
 {
-    return m_CurrentKeyPtr->PressKey();
+    const char key = m_CurrentKeyPtr->PressKey();
+    if (key == KEY_SHIFT)
+    {
+        m_IsUpperCase = m_IsUpperCase == false;
+        ApplyLayout();
+        return KEY_NONE;
+    }
+
+    if (key == KEY_SYMBOLS)
+    {
+        m_IsSymbolPage = m_IsSymbolPage == false;
+        ApplyLayout();
+        return KEY_NONE;
+    }
+
+    return key;
+}
+
+void onScreenKeyboard::OnScreenKeyboardManager::ApplyLayout() const
+{
+    const KeyboardLayout& layout = m_IsSymbolPage ? m_SymbolLayout : m_LetterLayout;
+    for (size_t y = 0; y < m_KeyboardGrid.size(); ++y)
+    {
+        for (size_t x = 0; x < m_KeyboardGrid[y].size(); ++x)
+        {
+            char key = layout[y][x];
+            if (m_IsUpperCase == false)
+                key = static_cast<char>(std::tolower(static_cast<unsigned char>(key)));
+
+            const bool isSpecialKey = key == KEY_SHIFT || key == KEY_SYMBOLS || key == KEY_SPACE || key == KEY_BACKSPACE || key == KEY_ENTER;
+            m_KeyboardGrid[y][x]->SetKey(key, GetKeyLabel(key), isSpecialKey ? m_EditorData.keyboardSpecialKeyTextSize : m_EditorData.keyboardKeyTextSize);
+        }
+    }
+}
+
+std::string onScreenKeyboard::OnScreenKeyboardManager::GetKeyLabel(const char key) const
+{
+    switch (key)
+    {
+    case KEY_NONE:
+        return {};
+    case KEY_SHIFT:
+        return m_IsUpperCase ? "abc" : "ABC";
+    case KEY_SYMBOLS:
+        return m_IsSymbolPage ? "ABC" : "#+=";
+    case KEY_SPACE:
+        return "SPC";
+    case KEY_BACKSPACE:
+        return "DEL";
+    case KEY_ENTER:
+        return "OK";
+    default:
+        return { 1, key };
+    }
 }
 
 void onScreenKeyboard::OnScreenKeyboardManager::Toggle() const
@@ -74,14 +130,14 @@ onScreenKeyboard::OnScreenKeyboardManager::KeyGrid onScreenKeyboard::OnScreenKey
     m_KeyboardRef = sceneManager.AddGameObjectToCanvas("Z_OnScreenKeyboardObject", std::make_unique<diji::GameObject>(), sf::Vector2f{960, 540}); // todo: should be camera space
 
     KeyGrid grid;
-    grid.resize(KEYBOARD_DATA.size());
+    grid.resize(m_LetterLayout.size());
 
-    const size_t maxColumns = std::ranges::max(KEYBOARD_DATA, {}, &std::ranges::range_value_t<decltype(KEYBOARD_DATA)>::size).size();
+    const size_t maxColumns = std::ranges::max(m_LetterLayout, {}, &std::ranges::range_value_t<decltype(m_LetterLayout)>::size).size();
     const float maxRowWidth = (maxColumns * m_EditorData.keyboardKeySize.x) + ((maxColumns - 1) * m_EditorData.keyboardKeySpacing.x);
 
-    for(size_t y = 0; y < KEYBOARD_DATA.size(); y++)
+    for(size_t y = 0; y < m_LetterLayout.size(); y++)
     {
-        const auto& layoutRow = KEYBOARD_DATA[y];
+        const auto& layoutRow = m_LetterLayout[y];
         const float currentRowWidth = (layoutRow.size() * m_EditorData.keyboardKeySize.x) + ((layoutRow.size() - 1) * m_EditorData.keyboardKeySpacing.x);
         const float rowOffsetX = (maxRowWidth - currentRowWidth) * 0.5f;
 
@@ -97,7 +153,6 @@ onScreenKeyboard::OnScreenKeyboardManager::KeyGrid onScreenKeyboard::OnScreenKey
             const auto& key = sceneManager.AddGameObjectToCanvas("A_OnScreenKeyboardKey", m_KeyTemplateUPtr.get(), position);
 
             grid[y][x] = key->GetComponent<OnScreenKey>();
-            grid[y][x]->SetKey(layoutRow[x]);
             key->AttachToObject(m_KeyboardRef, false);
         }
     }

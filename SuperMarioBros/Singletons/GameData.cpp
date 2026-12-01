@@ -388,6 +388,8 @@ void superMarioBros::GameData::LoadEditorData()
         .keyboardKeySize = ReadVector2f(data, "keyboardKeySize"),
         .keyboardKeySpacing = ReadVector2f(data, "keyboardKeySpacing"),
         .keyboardStartPosition = ReadVector2f(data, "keyboardStartPosition"),
+        .keyboardKeyTextSize = data.at("keyboardKeyTextSize").get<unsigned int>(),
+        .keyboardSpecialKeyTextSize = data.at("keyboardSpecialKeyTextSize").get<unsigned int>(),
         .markerRenderLayer = data.at("markerRenderLayer").get<int>(),
         .selectorInitialMoveDelay = data.at("selectorInitialMoveDelay").get<float>(),
         .selectorRepeatMoveDelay = data.at("selectorRepeatMoveDelay").get<float>(),
