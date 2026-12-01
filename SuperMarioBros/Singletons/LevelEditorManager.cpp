@@ -565,7 +565,7 @@ void superMarioBros::LevelEditorManager::RecalculateLevelWidth()
     for (int y = 0; y < GameData::GetInstance().GetWorldData().maxLevelHeight; ++y)
     {
         const int rowStart = y * rowWidth;
-        if (m_LevelInfo[rowStart + rowWidth] != tileIds::EMPTY)
+        if (m_LevelInfo[rowStart + rowWidth - 1] != tileIds::EMPTY)
         {
             m_LevelWidth = rowWidth;
             return;
