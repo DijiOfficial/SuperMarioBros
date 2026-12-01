@@ -1,10 +1,11 @@
 {
     "invisibleBackgroundCell": [0, 4],
     "tiles": [
-        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [2, 7], [3, 2], [3, 3], [3, 7]] },
+        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [3, 2], [3, 3], [3, 7]] },
 
         { "id": "1", "name": "Ground", "builder": "ground", "backgroundCell": [0, 0], "paletteCells": [[0, 5]] },
         { "id": "2", "name": "Stair", "builder": "ground", "backgroundCell": [0, 1], "paletteCells": [[0, 6]] },
+        { "id": "R", "name": "CastleBlock", "builder": "ground", "backgroundCell": [4, 5], "paletteCells": [[2, 7]] },
 
         { "id": "3", "name": "PipeTopLeft", "builder": "ground", "backgroundCell": [1, 0], "paletteCells": [[1, 0]] },
         { "id": "4", "name": "PipeTopRight", "builder": "ground", "backgroundCell": [2, 0], "paletteCells": [[2, 0]] },
