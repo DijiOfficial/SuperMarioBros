@@ -430,6 +430,12 @@ void superMarioBros::GameData::LoadTileData()
         if (tileData.contains("editorOverlayCell"))
             tile.editorOverlayCell = ReadVector2i(tileData.at("editorOverlayCell"));
 
+        if (tileData.contains("rowEdgeCells"))
+        {
+            const JSONLoader::json& edgeCells = tileData.at("rowEdgeCells");
+            tile.rowEdgeCells = RowEdgeCells{ .left = ReadVector2i(edgeCells.at("left")), .middle = ReadVector2i(edgeCells.at("middle")), .right = ReadVector2i(edgeCells.at("right")) };
+        }
+
         if (m_Tiles.emplace(tile.id, std::move(tile)).second == false)
             throw std::runtime_error("Duplicate tile id '" + id + "' in tiles.json.");
     }

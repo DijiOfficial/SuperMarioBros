@@ -71,6 +71,13 @@ namespace superMarioBros
         Enemies
     };
 
+    struct RowEdgeCells
+    {
+        sf::Vector2i left;
+        sf::Vector2i middle;
+        sf::Vector2i right;
+    };
+
     struct TileInfo
     {
         char id{};
@@ -85,6 +92,7 @@ namespace superMarioBros
         PaletteSheet paletteSheet{};
         std::vector<sf::Vector2i> paletteCells;
         std::optional<sf::Vector2i> editorOverlayCell;
+        std::optional<RowEdgeCells> rowEdgeCells;
     };
 
     struct WorldData

@@ -40,5 +40,6 @@ namespace superMarioBros
         bool m_IsBonusAreaBackground = false;
         void OnNewLevelLoaded() const;
         void FillVertexArray(const std::vector<char>& levelData, int rows, int cols, int colOffset) const;
+        [[nodiscard]] static sf::Vector2i GetAtlasCell(const std::vector<char>& levelData, int cols, int x, int y);
     };
 }

@@ -59,7 +59,6 @@ void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>&
     {
         for (int x = 0; x < cols; ++x)
         {
-            const char tileID = levelData[y * cols + x];
             const int vertexIndex = (y * cols + x) * 6;
             sf::Vertex* quad = &tempVertexArray[vertexIndex];
 
@@ -79,7 +78,7 @@ void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>&
             quad[5].position = { right, bottom };
 
             // Lookup tile position in texture atlas
-            const sf::Vector2i& atlasPos = GameData::GetInstance().GetTileInfo(tileID).backgroundCell;
+            const sf::Vector2i atlasPos = GetAtlasCell(levelData, cols, x, y);
 
             const float texLeft   = static_cast<float>(atlasPos.x * tileSize);
             const float texTop    = static_cast<float>(atlasPos.y * tileSize);
@@ -97,6 +96,24 @@ void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>&
             quad[5].texCoords = { texRight, texBottom };
         }
     }
+}
+
+sf::Vector2i superMarioBros::BackgroundHandler::GetAtlasCell(const std::vector<char>& levelData, const int cols, const int x, const int y)
+{
+    const char tileID = levelData[y * cols + x];
+    const TileInfo& tile = GameData::GetInstance().GetTileInfo(tileID);
+    if (tile.rowEdgeCells.has_value() == false)
+        return tile.backgroundCell;
+
+    const bool hasSameLeft = x > 0 && levelData[y * cols + x - 1] == tileID;
+    const bool hasSameRight = x < cols - 1 && levelData[y * cols + x + 1] == tileID;
+
+    if (hasSameLeft == false)
+        return tile.rowEdgeCells->left;
+    if (hasSameRight == false)
+        return tile.rowEdgeCells->right;
+
+    return tile.rowEdgeCells->middle;
 }
 
 void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, const int cols, const char tileID)
@@ -160,7 +177,6 @@ void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::ve
     {
         for (int x = 0; x < cols; ++x)
         {
-            const char tileID = levelData[y * cols + x];
             const int vertexIndex = (y * cols + x) * 6;
             sf::Vertex* quad = &tempVertexArray[vertexIndex];
 
@@ -180,7 +196,7 @@ void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::ve
             quad[5].position = { right, bottom };
 
             // Lookup tile position in texture atlas
-            const sf::Vector2i& atlasPos = GameData::GetInstance().GetTileInfo(tileID).backgroundCell;
+            const sf::Vector2i atlasPos = GetAtlasCell(levelData, cols, x, y);
 
             const float texLeft   = static_cast<float>(atlasPos.x * tileSize);
             const float texTop    = static_cast<float>(atlasPos.y * tileSize);
