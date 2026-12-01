@@ -45,6 +45,21 @@ bool diji::InputManager::PollEvents()
         if (event.is<sf::Event::Closed>())
             return false;
 
+        if (m_IsTextInputActive)
+        {
+            if (const auto* textEntered = event.getIf<sf::Event::TextEntered>())
+            {
+                const std::function<void(char32_t)> callback = m_TextInputCallback;
+                if (callback)
+                    callback(textEntered->unicode);
+
+                continue;
+            }
+
+            if (IsBlockedByTextInput(event))
+                continue;
+        }
+
         if (const auto* mouseMoved = event.getIf<sf::Event::MouseMoved>())
         {
             m_MousePosition = mouseMoved->position;
@@ -68,6 +83,35 @@ bool diji::InputManager::PollEvents()
     }
 
     return true;
+}
+
+void diji::InputManager::StartTextInput(std::function<void(char32_t)> onTextEntered, std::unordered_set<sf::Keyboard::Scancode> passThroughKeys)
+{
+    m_TextInputCallback = std::move(onTextEntered);
+    m_TextInputPassThroughKeys = std::move(passThroughKeys);
+    m_IsTextInputActive = true;
+    m_KeyPressedState.clear();
+    m_KeyHeldState.clear();
+}
+
+void diji::InputManager::StopTextInput()
+{
+    m_TextInputCallback = nullptr;
+    m_TextInputPassThroughKeys.clear();
+    m_IsTextInputActive = false;
+    m_KeyPressedState.clear();
+    m_KeyHeldState.clear();
+}
+
+bool diji::InputManager::IsBlockedByTextInput(const sf::Event& event) const
+{
+    if (const auto* keyPressed = event.getIf<sf::Event::KeyPressed>())
+        return m_TextInputPassThroughKeys.contains(keyPressed->scancode) == false;
+
+    if (const auto* keyReleased = event.getIf<sf::Event::KeyReleased>())
+        return m_TextInputPassThroughKeys.contains(keyReleased->scancode) == false;
+
+    return false;
 }
 
 void diji::InputManager::ProcessAllInputMaps()

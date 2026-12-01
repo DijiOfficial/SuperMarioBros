@@ -96,6 +96,7 @@ void diji::SceneManager::EndFrameUpdate()
 
         // Clear Commands assigned for that scene
         InputManager::GetInstance().ResetCommands();
+        InputManager::GetInstance().StopTextInput();
 
         // Clear all timers
         TimerManager::GetInstance().ClearAllTimers();

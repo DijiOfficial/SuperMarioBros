@@ -3,6 +3,7 @@
 #include "GameActorCommand.h"
 #include "../Singleton/Singleton.h"
 
+#include <functional>
 #include <ranges>
 #include <map>
 #include <optional>
@@ -11,6 +12,7 @@
 #include <SFML/Window/Event.hpp>
 #include <SFML/Window/Keyboard.hpp>
 #include <unordered_map>
+#include <unordered_set>
 
 namespace sf
 {
@@ -86,6 +88,9 @@ namespace diji
         }
 
         void ResetCommands() { m_CommandUMap = std::unordered_map<CommandKey, std::vector<PlayerCommand>, CommandKeyHash>(); }
+        void StartTextInput(std::function<void(char32_t)> onTextEntered, std::unordered_set<sf::Keyboard::Scancode> passThroughKeys);
+        void StopTextInput();
+        [[nodiscard]] bool IsTextInputActive() const { return m_IsTextInputActive; }
         void Quit() { m_Continue = false; }
         [[nodiscard]] sf::Vector2i GetMousePosition() const { return m_MousePosition; }
         
@@ -110,6 +115,13 @@ namespace diji
         std::unordered_map<sf::Mouse::Button, bool> m_MousePressedState;
         std::unordered_map<sf::Mouse::Button, bool> m_MouseHeldState;
         sf::Vector2i m_MousePosition = { 0, 0 };
+
+        // Text input
+        std::function<void(char32_t)> m_TextInputCallback;
+        std::unordered_set<sf::Keyboard::Scancode> m_TextInputPassThroughKeys;
+        bool m_IsTextInputActive = false;
+
+        [[nodiscard]] bool IsBlockedByTextInput(const sf::Event& event) const;
         
         // O(1) lookup for commands
         struct CommandKey
