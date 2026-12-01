@@ -205,6 +205,8 @@ void superMarioBros::Selector::TryHoldPlaceItem()
             if (m_IsEnemySelected)
                 PrepareEnemyForEditing(placedObject);
         }
+
+        HandleCreatingSpecialBlocks(itemChar, gridPos);
     }
 
     m_PreviewItemsMap.clear();

@@ -19,4 +19,5 @@ void superMarioBros::HiddenBlock::Start()
 void superMarioBros::HiddenBlock::OnAnimationStart()
 {
     m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Block);
+    BaseBlock::OnAnimationStart();
 }

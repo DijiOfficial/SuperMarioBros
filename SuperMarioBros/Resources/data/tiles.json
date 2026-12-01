@@ -1,7 +1,7 @@
 {
     "invisibleBackgroundCell": [0, 4],
     "tiles": [
-        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [3, 2], [3, 3]] },
+        { "id": "0", "name": "Empty", "builder": "none", "paletteCells": [[0, 0], [0, 1], [3, 2]] },
 
         { "id": "1", "name": "Ground", "builder": "ground", "backgroundCell": [0, 0], "paletteCells": [[0, 5]] },
         { "id": "2", "name": "Stair", "builder": "ground", "backgroundCell": [0, 1], "paletteCells": [[0, 6]] },
@@ -34,6 +34,7 @@
 
         { "id": "t", "name": "HiddenBlock", "builder": "hiddenBlock" },
         { "id": "n", "name": "HiddenOneUpBlock", "builder": "hiddenBlock", "item": "oneUp" },
+        { "id": "V", "name": "HiddenCoinBlock", "builder": "hiddenBlock", "item": "coin", "paletteCells": [[3, 3]], "editorOverlayCell": [3, 3] },
 
         { "id": "e", "name": "LuckyBlockCoin", "builder": "luckyBlock", "item": "coin", "acceptsItemTools": true, "paletteCells": [[0, 4]] },
         { "id": "x", "name": "LuckyBlockPowerUp", "builder": "luckyBlock", "item": "powerUp", "paletteCells": [[1, 4]], "editorOverlayCell": [1, 4] },

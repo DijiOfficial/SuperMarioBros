@@ -140,7 +140,7 @@ void superMarioBros::WorldBuilder::Init()
             }
             else
             {
-                go->AddComponent<HiddenBlock>(BaseBlock::ItemSpawnType::None);
+                go->AddComponent<HiddenBlock>(tile.item == BlockItem::Coin ? BaseBlock::ItemSpawnType::Coin : BaseBlock::ItemSpawnType::None);
                 collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
                 collider->SetTag("HiddenBlock");
             }
