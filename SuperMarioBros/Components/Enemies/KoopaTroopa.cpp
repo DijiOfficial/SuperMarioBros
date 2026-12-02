@@ -165,6 +165,7 @@ void superMarioBros::KoopaTroopa::StartFlying()
 
     m_ColliderCompPtr->SetAffectedByGravity(false);
     m_ColliderCompPtr->SetIsMoveable(false);
+    m_ColliderCompPtr->SetCanSleep(false);
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
 
     m_SpriteRenderCompPtr->SetStartingFrame(2, 0);
@@ -195,6 +196,7 @@ void superMarioBros::KoopaTroopa::LoseWings()
 
     m_ColliderCompPtr->SetIsMoveable(true);
     m_ColliderCompPtr->SetAffectedByGravity(true);
+    m_ColliderCompPtr->SetCanSleep(true);
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
 
     m_SpriteRenderCompPtr->SetStartingFrame(0, 0);
