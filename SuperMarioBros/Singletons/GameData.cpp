@@ -19,6 +19,10 @@ namespace
         { "luckyBlock", superMarioBros::TileBuilder::LuckyBlock },
         { "usedBlock", superMarioBros::TileBuilder::UsedBlock },
         { "fireBar", superMarioBros::TileBuilder::FireBar },
+        { "bridge", superMarioBros::TileBuilder::Bridge },
+        { "bridgeChain", superMarioBros::TileBuilder::BridgeChain },
+        { "axe", superMarioBros::TileBuilder::Axe },
+        { "toad", superMarioBros::TileBuilder::Toad },
         { "goomba", superMarioBros::TileBuilder::Goomba },
         { "koopa", superMarioBros::TileBuilder::Koopa },
         { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },
@@ -106,6 +110,7 @@ void superMarioBros::GameData::Load()
     LoadCastleData();
     LoadFireBarData();
     LoadBackgroundData();
+    LoadCastleEndingData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -379,6 +384,34 @@ void superMarioBros::GameData::LoadCastleData()
 
     m_SmallCastleData = readCastle(data.at("small"));
     m_BigCastleData = readCastle(data.at("big"));
+}
+
+void superMarioBros::GameData::LoadCastleEndingData()
+{
+    const JSONLoader::json data = LoadDataFile("castleEnding.json");
+
+    m_CastleEndingData = CastleEndingData
+    {
+        .bridgeTexture = data.at("bridgeTexture").get<std::string>(),
+        .chainTexture = data.at("chainTexture").get<std::string>(),
+        .axeTexture = data.at("axeTexture").get<std::string>(),
+        .axeFrameCount = data.at("axeFrameCount").get<int>(),
+        .axeFrameDuration = data.at("axeFrameDuration").get<float>(),
+        .toadTexture = data.at("toadTexture").get<std::string>(),
+        .collapseInterval = data.at("collapseInterval").get<float>(),
+        .collapseSound = data.at("collapseSound").get<std::string>(),
+        .collapseEndDelay = data.at("collapseEndDelay").get<float>(),
+        .bowserFallSound = data.at("bowserFallSound").get<std::string>(),
+        .worldClearSound = data.at("worldClearSound").get<std::string>(),
+        .toadStopDistance = data.at("toadStopDistance").get<float>(),
+        .firstLine = data.at("firstLine").get<std::string>(),
+        .secondLine = data.at("secondLine").get<std::string>(),
+        .firstLineOffset = ReadVector2f(data, "firstLineOffset"),
+        .secondLineOffset = ReadVector2f(data, "secondLineOffset"),
+        .textSize = data.at("textSize").get<int>(),
+        .secondLineDelay = data.at("secondLineDelay").get<float>(),
+        .finishDelay = data.at("finishDelay").get<float>()
+    };
 }
 
 void superMarioBros::GameData::LoadBackgroundData()

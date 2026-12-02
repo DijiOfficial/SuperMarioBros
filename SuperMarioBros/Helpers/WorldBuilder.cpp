@@ -24,6 +24,8 @@
 #include "../Components/Enemies/PiranhaPlant.h"
 #include "../Components/Other/Coins/StaticCoin.h"
 #include "../Components/Other/LevelObjects/BonusArea.h"
+#include "../Components/Other/LevelObjects/BridgePiece.h"
+#include "../Components/Other/LevelObjects/CastleEnding.h"
 #include "../Components/Other/LevelObjects/CastleFlag.h"
 #include "../Components/Other/LevelObjects/CheckPoint.h"
 #include "../Components/Other/LevelObjects/FireBar.h"
@@ -483,6 +485,93 @@ void superMarioBros::WorldBuilder::Init()
             fireBarComp->AddSegment(segmentObject->GetRootComponent());
         }
 
+        return 1;
+    };
+
+    // 14) Bridge
+    m_Handlers[TileBuilder::Bridge] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::TextureComp>(GameData::GetInstance().GetCastleEndingData().bridgeTexture);
+        go->AddComponent<diji::Render>();
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ GetWorldData().tileSize, GetWorldData().tileSize });
+        go->AddComponent<BridgePiece>();
+
+        const auto collider = go->GetComponent<diji::Collider>();
+        collider->SetTag("bridge");
+        collider->SetAffectedByGravity(false);
+        collider->SetIsMoveable(false);
+        collider->QueueSleep();
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_bridge", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    // 15) Bridge chain
+    m_Handlers[TileBuilder::BridgeChain] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::TextureComp>(GameData::GetInstance().GetCastleEndingData().chainTexture);
+        go->AddComponent<diji::Render>();
+        go->AddComponent<BridgePiece>();
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("D_bridgeChain", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    // 16) Axe
+    m_Handlers[TileBuilder::Axe] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const CastleEndingData& castleEndingData = GameData::GetInstance().GetCastleEndingData();
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(castleEndingData.axeTexture, sf::Vector2i{ 50, 50 }, castleEndingData.axeFrameCount, castleEndingData.axeFrameDuration);
+        go->GetComponent<diji::SpriteRenderComponent>()->SetUseGlobalClock(true);
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ GetWorldData().tileSize, GetWorldData().tileSize });
+        go->AddComponent<CastleEnding>();
+
+        const auto collider = go->GetComponent<diji::Collider>();
+        collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
+        collider->SetTag("axe");
+        collider->SetAffectedByGravity(false);
+        collider->SetStatic(true);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_axe", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    // 17) Toad
+    m_Handlers[TileBuilder::Toad] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const std::string& toadTexture = GameData::GetInstance().GetCastleEndingData().toadTexture;
+        const float tileSize = GetWorldData().tileSize;
+        const float toadHeight = static_cast<float>(diji::ResourceManager::GetInstance().LoadTexture(toadTexture).GetSize().y);
+        const sf::Vector2f center = { static_cast<float>(col) * tileSize + tileSize * 0.5f, static_cast<float>(row + 1) * tileSize - toadHeight * 0.5f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::TextureComp>(toadTexture);
+        go->AddComponent<diji::Render>();
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("D_toad", std::move(go), center);
+        AttachToWorldObject(world, object);
         return 1;
     };
 }

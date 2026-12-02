@@ -8,6 +8,10 @@
         { "id": "R", "name": "CastleBlock", "builder": "ground", "backgroundCell": [4, 5], "paletteCells": [[2, 7]] },
         { "id": "S", "name": "UsedBlock", "builder": "usedBlock", "paletteCells": [[3, 7]] },
         { "id": "W", "name": "FireBar", "builder": "fireBar", "paletteCells": [[3, 2]] },
+        { "id": "G", "name": "Bridge", "builder": "bridge", "paletteCells": [[4, 0]] },
+        { "id": "H", "name": "BridgeChain", "builder": "bridgeChain", "paletteCells": [[4, 1]] },
+        { "id": "K", "name": "Axe", "builder": "axe", "paletteCells": [[4, 2]] },
+        { "id": "Q", "name": "Toad", "builder": "toad", "paletteCells": [[4, 3]] },
 
         { "id": "3", "name": "PipeTopLeft", "builder": "ground", "backgroundCell": [1, 0], "paletteCells": [[1, 0]] },
         { "id": "4", "name": "PipeTopRight", "builder": "ground", "backgroundCell": [2, 0], "paletteCells": [[2, 0]] },

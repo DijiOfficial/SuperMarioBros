@@ -1,0 +1,21 @@
+{
+    "bridgeTexture": "graphics/bridge.png",
+    "chainTexture": "graphics/chain.png",
+    "axeTexture": "graphics/axe.png",
+    "axeFrameCount": 3,
+    "axeFrameDuration": 0.15,
+    "toadTexture": "graphics/toad.png",
+    "collapseInterval": 0.06,
+    "collapseSound": "sound/smb_breakblock.wav",
+    "collapseEndDelay": 0.5,
+    "bowserFallSound": "sound/smb_bowserfalls.wav",
+    "worldClearSound": "sound/smb_world_clear.wav",
+    "toadStopDistance": 50.0,
+    "firstLine": "THANK YOU MARIO!",
+    "secondLine": "BUT OUR PRINCESS IS IN\n\nANOTHER CASTLE!",
+    "firstLineOffset": [-150.0, -300.0],
+    "secondLineOffset": [-150.0, -200.0],
+    "textSize": 18,
+    "secondLineDelay": 1.0,
+    "finishDelay": 5.0
+}

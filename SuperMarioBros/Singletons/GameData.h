@@ -41,6 +41,10 @@ namespace superMarioBros
         LuckyBlock,
         UsedBlock,
         FireBar,
+        Bridge,
+        BridgeChain,
+        Axe,
+        Toad,
         Goomba,
         Koopa,
         PiranhaPlant,
@@ -239,6 +243,29 @@ namespace superMarioBros
         float bumpAreaHeight{};
     };
 
+    struct CastleEndingData
+    {
+        std::string bridgeTexture;
+        std::string chainTexture;
+        std::string axeTexture;
+        int axeFrameCount{};
+        float axeFrameDuration{};
+        std::string toadTexture;
+        float collapseInterval{};
+        std::string collapseSound;
+        float collapseEndDelay{};
+        std::string bowserFallSound;
+        std::string worldClearSound;
+        float toadStopDistance{};
+        std::string firstLine;
+        std::string secondLine;
+        sf::Vector2f firstLineOffset{};
+        sf::Vector2f secondLineOffset{};
+        int textSize{};
+        float secondLineDelay{};
+        float finishDelay{};
+    };
+
     struct BackgroundData
     {
         sf::Color clearColor{};
@@ -331,6 +358,7 @@ namespace superMarioBros
         [[nodiscard]] const PlatformData& GetPlatformData() const { return m_PlatformData; }
         [[nodiscard]] const CastleData& GetCastleData(const TileVariant variant) const { return variant == TileVariant::Big ? m_BigCastleData : m_SmallCastleData; }
         [[nodiscard]] const FireBarData& GetFireBarData() const { return m_FireBarData; }
+        [[nodiscard]] const CastleEndingData& GetCastleEndingData() const { return m_CastleEndingData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
         [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
@@ -360,6 +388,7 @@ namespace superMarioBros
         CastleData m_SmallCastleData;
         CastleData m_BigCastleData;
         FireBarData m_FireBarData;
+        CastleEndingData m_CastleEndingData;
         HudData m_HudData;
         EditorData m_EditorData;
         std::unordered_map<char, TileInfo> m_Tiles;
@@ -379,6 +408,7 @@ namespace superMarioBros
         void LoadCastleData();
         void LoadFireBarData();
         void LoadBackgroundData();
+        void LoadCastleEndingData();
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();

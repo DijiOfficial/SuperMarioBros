@@ -18,6 +18,7 @@
 #include "PlayerInformation.h"
 #include "../Enemies/KoopaTroopa.h"
 #include "../Other/HUD/PointsBehaviour.h"
+#include "../Other/LevelObjects/CastleEnding.h"
 #include "../Other/LevelObjects/CastleFlag.h"
 #include "../Other/LevelObjects/Flag.h"
 #include "../../Core/GameState.h"
@@ -108,6 +109,13 @@ void superMarioBros::PlayerCharacter::OnTriggerEnter(const diji::Collider* other
 
     if (otherTag == "flagPole")
         HandleLevelCompletion(other->GetPosition());
+
+    if (otherTag == "axe")
+    {
+        if (auto* castleEnding = other->GetParent()->GetComponent<CastleEnding>())
+            castleEnding->Trigger(this);
+        return;
+    }
 
     if (otherTag != "enemy" && otherTag != "koopa" && otherTag != "plant") return;
     if (m_IsStartPoweredUp)
@@ -620,11 +628,7 @@ void superMarioBros::PlayerCharacter::UpdateStarPowerShader()
 void superMarioBros::PlayerCharacter::HandleLevelCompletion(const sf::Vector2f& center)
 {
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_flagpole.wav", false);
-    diji::ServiceLocator::GetSoundSystem().StopMusic();
-
-    m_IsPaused = true;
-    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0, 0});
-    m_ColliderCompPtr->SetAffectedByGravity(false);
+    FreezeForLevelEnd();
 
     m_FlagCenter = center;
     m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ center.x - 20.0f, m_TransformCompPtr->GetWorldPosition().y });
@@ -676,8 +680,6 @@ void superMarioBros::PlayerCharacter::HandleLevelCompletion(const sf::Vector2f& 
         if (const diji::Transform* worldTransform = flag->GetRootComponent()->GetParent())
             pointsTextObject->AttachToObject(worldTransform->GetGameObject(), true);
     }
-
-    OnLevelFinishedEvent.Broadcast();
 }
 
 void superMarioBros::PlayerCharacter::StopFlagAnimAndMoveToCastle()
@@ -691,44 +693,14 @@ void superMarioBros::PlayerCharacter::StopFlagAnimAndMoveToCastle()
     TeleportPlayer(sf::Vector2f{ m_FlagCenter.x + 20.0f, m_TransformCompPtr->GetWorldPosition().y });
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_stage_clear.wav", false);
 
-    (void)diji::TimerManager::GetInstance().SetTimer(this, [&]
+    (void)diji::TimerManager::GetInstance().SetTimer(this, [this]
     {
-        m_SpriteRenderCompPtr->SetSpriteLookingRight();
-        m_ColliderCompPtr->SetAffectedByGravity(true);
-        std::unique_ptr<PlayerStates> newState;
-        if (m_PowerUpState == PowerUpState::Small)
-            newState = std::make_unique<WalkingState>();
-        else if (m_PowerUpState == PowerUpState::Fire)
-            newState = std::make_unique<FireWalkingState>();
-        else
-            newState = std::make_unique<BigWalkingState>();
-        m_CurrentStateUPtr = std::move(newState);
-        m_CurrentStateUPtr->OnEnter(GetOwner());
-
-        // create timeline for moving down the pole
-        m_FlagPoleTimelinePtr = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
-        sf::Vector2f originalPos = m_TransformCompPtr->GetWorldPosition();
-        const float castleWalkDistance = SelectLevelEndCastle(originalPos.x);
-        const float castleWalkDuration = castleWalkDistance / m_PlayerData.castleWalkSpeed;
-
-        auto &track = m_FlagPoleTimelinePtr->AddFloatTrack("MoveVertically");
-        track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= castleWalkDuration, .value= castleWalkDistance } };
-            
-        track.onValue = [&, originalPos](const float x)
+        const float startX = m_TransformCompPtr->GetWorldPosition().x;
+        WalkTo(startX + SelectLevelEndCastle(startX), [this]
         {
-            m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ originalPos.x + x, m_TransformCompPtr->GetWorldPosition().y });
-        };
-
-        auto& [eventName, eventKeysVec] = m_FlagPoleTimelinePtr->GetEventTrack("OnAnimationEnd");
-        eventKeysVec =
-        {
-            { .time= castleWalkDuration, .callback= [&]()
-                {
-                    OnCastleReachedEvent.Broadcast();
-                    SetActive(false);
-                }
-            }
-        };
+            OnCastleReachedEvent.Broadcast();
+            SetActive(false);
+        });
     }, 0.4f, false);
 }
 
@@ -790,6 +762,86 @@ void superMarioBros::PlayerCharacter::CheckForSavedState()
         m_CurrentStateUPtr = std::move(newState);
         m_CurrentStateUPtr->OnEnter(GetOwner());
     }
+}
+
+void superMarioBros::PlayerCharacter::FreezeForCastleEnding()
+{
+    FreezeForLevelEnd();
+    m_SpriteRenderCompPtr->Pause();
+}
+
+void superMarioBros::PlayerCharacter::FreezeForLevelEnd()
+{
+    diji::ServiceLocator::GetSoundSystem().StopMusic();
+
+    m_IsPaused = true;
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
+    m_ColliderCompPtr->SetAffectedByGravity(false);
+
+    OnLevelFinishedEvent.Broadcast();
+}
+
+void superMarioBros::PlayerCharacter::WalkTo(const float targetX, const std::function<void()>& onArrived)
+{
+    m_SpriteRenderCompPtr->SetSpriteLookingRight();
+    m_ColliderCompPtr->SetAffectedByGravity(true);
+
+    const sf::Vector2f originalPos = m_TransformCompPtr->GetWorldPosition();
+    const float walkDistance = std::max(targetX - originalPos.x, 0.0f);
+    if (walkDistance <= 0.0f)
+    {
+        EnterIdleState();
+        onArrived();
+        return;
+    }
+
+    EnterWalkingState();
+    const float walkDuration = walkDistance / m_PlayerData.castleWalkSpeed;
+
+    diji::Timeline* walkTimeline = diji::SceneManager::GetInstance().CreateTimeline(GetOwner());
+    auto& track = walkTimeline->AddFloatTrack("MoveHorizontally");
+    track.keys = { { .time= 0.0f, .value= 0.0f }, { .time= walkDuration, .value= walkDistance } };
+    track.onValue = [this, originalPos](const float x)
+    {
+        m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ originalPos.x + x, m_TransformCompPtr->GetWorldPosition().y });
+    };
+
+    auto& [eventName, eventKeysVec] = walkTimeline->AddEventTrack("OnWalkEnd");
+    eventKeysVec =
+    {
+        { .time= walkDuration, .callback= [this, onArrived]()
+            {
+                EnterIdleState();
+                onArrived();
+            }
+        }
+    };
+}
+
+void superMarioBros::PlayerCharacter::EnterWalkingState()
+{
+    std::unique_ptr<PlayerStates> newState;
+    if (m_PowerUpState == PowerUpState::Small)
+        newState = std::make_unique<WalkingState>();
+    else if (m_PowerUpState == PowerUpState::Fire)
+        newState = std::make_unique<FireWalkingState>();
+    else
+        newState = std::make_unique<BigWalkingState>();
+    m_CurrentStateUPtr = std::move(newState);
+    m_CurrentStateUPtr->OnEnter(GetOwner());
+}
+
+void superMarioBros::PlayerCharacter::EnterIdleState()
+{
+    std::unique_ptr<PlayerStates> newState;
+    if (m_PowerUpState == PowerUpState::Small)
+        newState = std::make_unique<IdleState>();
+    else if (m_PowerUpState == PowerUpState::Fire)
+        newState = std::make_unique<FireIdleState>();
+    else
+        newState = std::make_unique<BigIdleState>();
+    m_CurrentStateUPtr = std::move(newState);
+    m_CurrentStateUPtr->OnEnter(GetOwner());
 }
 
 void superMarioBros::PlayerCharacter::HitByHazard()

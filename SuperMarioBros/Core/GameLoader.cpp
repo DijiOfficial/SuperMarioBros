@@ -54,9 +54,9 @@ void SceneLoader::GameStartUp()
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel), TransitionToNextLevel);
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor), LevelEditor);
 
-    StartMenu();
+    // StartMenu();
     // Level();
-    // LevelEditor();
+    LevelEditor();
 }
 
 #pragma region Menus
@@ -66,7 +66,7 @@ void SceneLoader::StartMenu()
     const auto& scene = SceneManager::GetInstance().CreateScene(static_cast<int>(superMarioBros::superMarioBrosState::StartMenu));
     GameStateManager::GetInstance().SetNewGameState(static_cast<GameState>(superMarioBros::superMarioBrosState::StartMenu));
     Renderer::GetInstance().SetBackgroundColor(sf::Color(148, 148, 255));
-
+ 
     const auto staticBackground = scene->CreateGameObject("A_StaticBackground");
     staticBackground->SetObjectPosition({ 1920 * 0.5f, 1080 * 0.5f });
     // staticBackground->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * 0.5f });

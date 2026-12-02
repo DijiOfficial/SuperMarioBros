@@ -51,6 +51,8 @@ namespace superMarioBros
         void LinkLevelObjects();
         void SetCrouchHitbox(bool isCrouched);
         void HitByHazard();
+        void FreezeForCastleEnding();
+        void WalkTo(float targetX, const std::function<void()>& onArrived);
 
         template <typename T, typename... Args>
         void ChangeState(Args&&... args)
@@ -127,6 +129,9 @@ namespace superMarioBros
         void UpdateStarPowerShader();
         void HandleLevelCompletion(const sf::Vector2f& center);
         void StopFlagAnimAndMoveToCastle();
+        void FreezeForLevelEnd();
+        void EnterWalkingState();
+        void EnterIdleState();
         [[nodiscard]] float SelectLevelEndCastle(float startX) const;
         void CheckForSavedState();
         void HitByEnemy();
