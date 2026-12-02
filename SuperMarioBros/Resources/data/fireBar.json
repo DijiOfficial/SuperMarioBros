@@ -1,0 +1,13 @@
+{
+    "spritePath": "graphics/fireBall.png",
+    "frameSize": [24, 24],
+    "frameCount": 4,
+    "frameDuration": 0.065,
+    "segmentCount": 6,
+    "longSegmentCount": 12,
+    "segmentSpacing": 25.0,
+    "hitboxSize": 12.0,
+    "normalRevolutionTime": 3.4,
+    "fastRevolutionTime": 2.4,
+    "startAngle": 0.0
+}

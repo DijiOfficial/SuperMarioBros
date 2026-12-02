@@ -26,6 +26,7 @@
 #include "../Components/Other/LevelObjects/BonusArea.h"
 #include "../Components/Other/LevelObjects/CastleFlag.h"
 #include "../Components/Other/LevelObjects/CheckPoint.h"
+#include "../Components/Other/LevelObjects/FireBar.h"
 #include "../Components/Other/LevelObjects/Flag.h"
 #include "../Components/Other/LevelObjects/MovingPlatform.h"
 #include "../Components/Other/LevelObjects/WarpZoneText.h"
@@ -450,6 +451,40 @@ void superMarioBros::WorldBuilder::Init()
         AttachToWorldObject(world, object);
         return 1;
     };
+
+    // 13) Fire bar
+    m_Handlers[TileBuilder::FireBar] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
+    {
+        (void)m_Handlers[TileBuilder::UsedBlock](world, row, col, tile);
+
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        const auto it = std::ranges::find(m_CurrentFireBars, sf::Vector2i{ col, row }, &FireBarInfo::cell);
+        const FireBarInfo fireBarInfo = it != m_CurrentFireBars.end() ? *it : FireBarInfo{ .cell = sf::Vector2i{ col, row } };
+        const FireBarData& fireBarData = GameData::GetInstance().GetFireBarData();
+
+        auto fireBar = std::make_unique<diji::GameObject>();
+        fireBar->SetObjectPosition(center);
+        auto* fireBarComp = fireBar->AddComponent<FireBar>(fireBarInfo.isClockwise, fireBarInfo.isFast);
+        const auto fireBarObject = diji::SceneManager::GetInstance().SpawnGameObject("FireBar", std::move(fireBar), center);
+        AttachToWorldObject(world, fireBarObject);
+
+        const int segmentCount = fireBarInfo.isLong ? fireBarData.longSegmentCount : fireBarData.segmentCount;
+        for (int index = 0; index < segmentCount; ++index)
+        {
+            auto segment = std::make_unique<diji::GameObject>();
+            segment->SetObjectPosition(center);
+            segment->AddComponent<diji::SpriteRenderComponent>(fireBarData.spritePath, fireBarData.frameSize, fireBarData.frameCount, fireBarData.frameDuration);
+            segment->SetRenderLayer(GetWorldData().fireBarRenderLayer);
+            const auto segmentObject = diji::SceneManager::GetInstance().SpawnGameObject("FireBarSegment", std::move(segment), center);
+            segmentObject->AttachToObject(fireBarObject, true);
+            fireBarComp->AddSegment(segmentObject->GetRootComponent());
+        }
+
+        return 1;
+    };
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
@@ -558,10 +593,13 @@ sf::Vector2f superMarioBros::WorldBuilder::GetWarpArrivalPosition(const sf::Vect
     return sf::Vector2f{ x, static_cast<float>(cell.y) * GetWorldData().tileSize };
 }
 
-diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const AreaTheme theme)
+diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme)
 {
     Init();
     m_CurrentTheme = theme;
+    m_CurrentFireBars = fireBars;
+    for (FireBarInfo& fireBar : m_CurrentFireBars)
+        fireBar.cell.x += colOffset;
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
     const GameData& gameData = GameData::GetInstance();
 
@@ -643,10 +681,11 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     return world;
 }
 
-std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile, const AreaTheme theme)
+std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars)
 {
     m_LastGameObjectsCreated.clear();
     m_CurrentTheme = theme;
+    m_CurrentFireBars = fireBars;
 
     const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tile);
     const auto it = m_Handlers.find(tileInfo.builder);

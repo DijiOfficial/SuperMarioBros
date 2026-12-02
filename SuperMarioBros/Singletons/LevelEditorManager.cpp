@@ -279,6 +279,31 @@ void superMarioBros::LevelEditorManager::ReplaceRowPlatforms(const int row, cons
     OnMapInfoChangedEvent.Broadcast();
 }
 
+const superMarioBros::FireBarInfo* superMarioBros::LevelEditorManager::FindFireBarInfo(const sf::Vector2i& cell) const
+{
+    const auto it = std::ranges::find(m_CurrentMapInfo.fireBars, cell, &FireBarInfo::cell);
+    return it != m_CurrentMapInfo.fireBars.end() ? &*it : nullptr;
+}
+
+void superMarioBros::LevelEditorManager::SetFireBarInfo(const FireBarInfo& fireBarInfo)
+{
+    const auto it = std::ranges::find(m_CurrentMapInfo.fireBars, fireBarInfo.cell, &FireBarInfo::cell);
+    if (it != m_CurrentMapInfo.fireBars.end())
+        *it = fireBarInfo;
+    else
+        m_CurrentMapInfo.fireBars.push_back(fireBarInfo);
+
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::RemoveFireBarInfo(const sf::Vector2i& cell)
+{
+    if (std::erase_if(m_CurrentMapInfo.fireBars, [&cell](const FireBarInfo& fireBar) { return fireBar.cell == cell; }) == 0)
+        return;
+
+    OnMapInfoChangedEvent.Broadcast();
+}
+
 std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() const
 {
     if (m_CurrentMapInfo.start.has_value() == false)
@@ -506,7 +531,11 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
         m_LevelWidth = newWidth;
     }
 
+    const char previousValue = m_LevelInfo[y * m_LevelWidth + x];
     m_LevelInfo[y * m_LevelWidth + x] = value;
+
+    if (previousValue == tileIds::FIRE_BAR && value != tileIds::FIRE_BAR)
+        RemoveFireBarInfo(sf::Vector2i{ x, y });
 
     return m_LevelWidth;
 }

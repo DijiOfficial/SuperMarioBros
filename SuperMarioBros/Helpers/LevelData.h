@@ -64,6 +64,16 @@ namespace superMarioBros
         int range{};
     };
 
+    struct FireBarInfo
+    {
+        sf::Vector2i cell;
+        bool isClockwise = true;
+        bool isFast = false;
+        bool isLong = false;
+
+        bool operator==(const FireBarInfo&) const = default;
+    };
+
     struct MapInfo
     {
         std::string file;
@@ -74,6 +84,7 @@ namespace superMarioBros
         std::optional<WarpEntrance> exit;
         std::vector<WarpInfo> warps;
         std::vector<PlatformInfo> platforms;
+        std::vector<FireBarInfo> fireBars;
         std::string background = "background.png";
     };
 

@@ -792,6 +792,13 @@ void superMarioBros::PlayerCharacter::CheckForSavedState()
     }
 }
 
+void superMarioBros::PlayerCharacter::HitByHazard()
+{
+    if (m_IsDead || m_IsPaused || m_IsStartPoweredUp || m_IsInvincible) return;
+
+    HitByEnemy();
+}
+
 void superMarioBros::PlayerCharacter::HitByEnemy()
 {
     OnHitByEnemyEvent.Broadcast();

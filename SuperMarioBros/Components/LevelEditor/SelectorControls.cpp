@@ -102,10 +102,10 @@ void superMarioBros::SelectorControls::Start()
 
 void superMarioBros::SelectorControls::Move(const sf::Vector2f& direction, const bool isStart)
 {
-    if (m_SelectorRef->IsEditingPlatform())
+    if (m_SelectorRef->IsEditingLevelObject())
     {
         if (isStart)
-            m_SelectorRef->MoveEditingPlatform(direction);
+            m_SelectorRef->MoveEditedLevelObject(direction);
         return;
     }
 
@@ -144,7 +144,7 @@ void superMarioBros::SelectorControls::Move(const sf::Vector2f& direction, const
 
 void superMarioBros::SelectorControls::OpenSaveMenu()
 {
-    if (m_SelectorRef->IsEditingPlatform())
+    if (m_SelectorRef->IsEditingLevelObject())
         return;
 
     if (m_DisableMovement)
@@ -161,7 +161,7 @@ void superMarioBros::SelectorControls::OpenSaveMenu()
 
 void superMarioBros::SelectorControls::OpenBlocksMenu()
 {
-    if (m_SelectorRef->IsEditingPlatform())
+    if (m_SelectorRef->IsEditingLevelObject())
         return;
 
     if (m_DisableMovement)
@@ -187,9 +187,9 @@ void superMarioBros::SelectorControls::OpenWarpTargetMenu()
 
 void superMarioBros::SelectorControls::SelectCurrentMenuItem()
 {
-    if (m_SelectorRef->IsEditingPlatform())
+    if (m_SelectorRef->IsEditingLevelObject())
     {
-        m_SelectorRef->ConfirmPlatformEdit();
+        m_SelectorRef->ConfirmLevelObjectEdit();
         return;
     }
 
@@ -216,7 +216,7 @@ void superMarioBros::SelectorControls::SelectCurrentMenuItem()
 
 void superMarioBros::SelectorControls::DeleteHoveredItem() const
 {
-    if (m_IsInMenu || m_SelectorRef->IsEditingPlatform())
+    if (m_IsInMenu || m_SelectorRef->IsEditingLevelObject())
         return;
 
     m_SelectorRef->DeleteHoveredItem();
@@ -224,9 +224,9 @@ void superMarioBros::SelectorControls::DeleteHoveredItem() const
 
 void superMarioBros::SelectorControls::ClearOutOfSpecialMenu()
 {
-    if (m_SelectorRef->IsEditingPlatform())
+    if (m_SelectorRef->IsEditingLevelObject())
     {
-        m_SelectorRef->CancelPlatformEdit();
+        m_SelectorRef->CancelLevelObjectEdit();
         return;
     }
 

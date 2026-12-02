@@ -51,7 +51,7 @@ void superMarioBros::GameManager::LoadLevel()
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
     ApplyLevelCameraBounds(m_Cols);
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.theme);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.fireBars, mapInfo.theme);
     ApplyTileTheme("B_Background", mapInfo.theme);
 
     OnNewLevelLoadedEvent.Broadcast();
@@ -344,7 +344,8 @@ void superMarioBros::GameManager::CreateEmptyWorld()
 
 std::vector<const diji::GameObject*> superMarioBros::GameManager::PlaceNewItem(const int x, const int y, const char itemID) const
 {
-    return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID, LevelEditorManager::GetInstance().GetCurrentMapInfo().theme);
+    const MapInfo& mapInfo = LevelEditorManager::GetInstance().GetCurrentMapInfo();
+    return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID, mapInfo.theme, mapInfo.fireBars);
 }
 
 const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int x, const int y, const int width, const PlatformInfo* platformInfo) const
@@ -490,7 +491,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_LevelMusic = GameData::GetInstance().GetThemeMusic(exitMapInfo.theme);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
     ApplyLevelCameraBounds(m_Cols);
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.theme);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.fireBars, exitMapInfo.theme);
     ApplyTileTheme("B_Background", exitMapInfo.theme);
     m_WorldGameObject->SetActive(false);
     OnNewLevelLoadedEvent.Broadcast();
@@ -559,7 +560,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaMusic = GameData::GetInstance().GetThemeMusic(bonusMapInfo.theme);
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
 
-    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.theme);
+    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.fireBars, bonusMapInfo.theme);
     ApplyTileTheme("B_BonusAreaBackground", bonusMapInfo.theme);
     WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
     m_BonusAreaWorldGameObject->SetActive(false);

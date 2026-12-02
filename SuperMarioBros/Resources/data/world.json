@@ -11,6 +11,7 @@
     "coinRenderLayer": 1,
     "enemyRenderLayer": 2,
     "playerRenderLayer": 3,
+    "fireBarRenderLayer": 4,
     "firstPlayerMilestone": 20,
     "backgroundScale": 3.1,
     "fireworksSpawnArea": [400.0, 400.0]

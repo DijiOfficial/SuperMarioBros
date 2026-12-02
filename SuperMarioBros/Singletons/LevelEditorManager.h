@@ -53,6 +53,9 @@ namespace superMarioBros
         [[nodiscard]] const PlatformInfo* FindPlatformInfo(const sf::Vector2i& cell) const;
         void SetPlatformInfo(const PlatformInfo& platformInfo);
         void ReplaceRowPlatforms(int row, const std::vector<PlatformInfo>& platforms);
+        [[nodiscard]] const FireBarInfo* FindFireBarInfo(const sf::Vector2i& cell) const;
+        void SetFireBarInfo(const FireBarInfo& fireBarInfo);
+        void RemoveFireBarInfo(const sf::Vector2i& cell);
 
         [[nodiscard]] bool IsPlayTesting() const { return m_IsPlayTesting; }
         [[nodiscard]] const sf::Vector2f& GetPlayTestExitPosition() const { return m_PlayTestExitPosition; }

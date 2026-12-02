@@ -56,6 +56,11 @@ namespace superMarioBros
         void MoveEditingPlatform(const sf::Vector2f& direction);
         void ConfirmPlatformEdit();
         void CancelPlatformEdit();
+        [[nodiscard]] bool IsEditingFireBar() const { return m_EditingFireBar.has_value(); }
+        [[nodiscard]] bool IsEditingLevelObject() const { return IsEditingPlatform() || IsEditingFireBar(); }
+        void MoveEditedLevelObject(const sf::Vector2f& direction);
+        void ConfirmLevelObjectEdit();
+        void CancelLevelObjectEdit();
         void ApplyTheme(AreaTheme theme);
 
     private:
@@ -85,6 +90,8 @@ namespace superMarioBros
         std::unique_ptr<diji::GameObject> m_EnemyTemplateUPtr = nullptr;
         std::unique_ptr<diji::GameObject> m_PlatformArrowTemplateUPtr = nullptr;
         std::optional<PlatformInfo> m_EditingPlatform;
+        std::optional<FireBarInfo> m_EditingFireBar;
+        std::optional<FireBarInfo> m_FireBarBeforeEdit;
         std::vector<const diji::GameObject*> m_MarkerObjects;
         char m_SelectedEnemyChar = '\0';
         bool m_IsEnemySelected = false;
@@ -141,6 +148,9 @@ namespace superMarioBros
         void PlaceEnemy(char enemyChar, const GridPos& gridPos);
         void TryPlacePiranhaPlant(const GridPos& gridPos);
         [[nodiscard]] std::optional<GridPos> GetPipeTopLeft(const GridPos& gridPos) const;
+        void BeginFireBarEdit(const GridPos& gridPos);
+        void MoveEditingFireBar(const sf::Vector2f& direction);
+        void ApplyFireBarInfo(const FireBarInfo& fireBarInfo);
 
         std::unordered_map<sf::Vector2i, char, Vector2iHash> m_EnemyGridToCharMap;
         std::unordered_map<sf::Vector2i, char, Vector2iHash> m_GridToCharMap;

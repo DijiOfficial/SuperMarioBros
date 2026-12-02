@@ -18,6 +18,7 @@ namespace
         { "hiddenBlock", superMarioBros::TileBuilder::HiddenBlock },
         { "luckyBlock", superMarioBros::TileBuilder::LuckyBlock },
         { "usedBlock", superMarioBros::TileBuilder::UsedBlock },
+        { "fireBar", superMarioBros::TileBuilder::FireBar },
         { "goomba", superMarioBros::TileBuilder::Goomba },
         { "koopa", superMarioBros::TileBuilder::Koopa },
         { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },
@@ -103,6 +104,7 @@ void superMarioBros::GameData::Load()
     LoadBlockData();
     LoadPlatformData();
     LoadCastleData();
+    LoadFireBarData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -203,6 +205,7 @@ void superMarioBros::GameData::LoadWorldData()
         .coinRenderLayer = data.at("coinRenderLayer").get<int>(),
         .enemyRenderLayer = data.at("enemyRenderLayer").get<int>(),
         .playerRenderLayer = data.at("playerRenderLayer").get<int>(),
+        .fireBarRenderLayer = data.at("fireBarRenderLayer").get<int>(),
         .firstPlayerMilestone = data.at("firstPlayerMilestone").get<int>(),
         .backgroundScale = data.at("backgroundScale").get<float>(),
         .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea")
@@ -366,6 +369,26 @@ void superMarioBros::GameData::LoadCastleData()
 
     m_SmallCastleData = readCastle(data.at("small"));
     m_BigCastleData = readCastle(data.at("big"));
+}
+
+void superMarioBros::GameData::LoadFireBarData()
+{
+    const JSONLoader::json data = LoadDataFile("fireBar.json");
+
+    m_FireBarData = FireBarData
+    {
+        .spritePath = data.at("spritePath").get<std::string>(),
+        .frameSize = ReadVector2i(data.at("frameSize")),
+        .frameCount = data.at("frameCount").get<int>(),
+        .frameDuration = data.at("frameDuration").get<float>(),
+        .segmentCount = data.at("segmentCount").get<int>(),
+        .longSegmentCount = data.at("longSegmentCount").get<int>(),
+        .segmentSpacing = data.at("segmentSpacing").get<float>(),
+        .hitboxSize = data.at("hitboxSize").get<float>(),
+        .normalRevolutionTime = data.at("normalRevolutionTime").get<float>(),
+        .fastRevolutionTime = data.at("fastRevolutionTime").get<float>(),
+        .startAngle = data.at("startAngle").get<float>()
+    };
 }
 
 void superMarioBros::GameData::LoadPlatformData()

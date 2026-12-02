@@ -87,6 +87,9 @@
     <ClCompile Include="Components\Other\LevelObjects\CheckPoint.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Other\LevelObjects\FireBar.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Other\LevelObjects\MovingPlatform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -213,6 +216,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\CheckPoint.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Other\LevelObjects\FireBar.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\MovingPlatform.h">

@@ -211,6 +211,7 @@
     <ClCompile Include="Components\Other\LevelObjects\BonusArea.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\CastleFlag.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\CheckPoint.cpp" />
+    <ClCompile Include="Components\Other\LevelObjects\FireBar.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\MovingPlatform.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\WarpZoneText.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Flag.cpp" />
@@ -276,6 +277,7 @@
     <ClInclude Include="Components\Other\LevelObjects\BonusArea.h" />
     <ClInclude Include="Components\Other\LevelObjects\CastleFlag.h" />
     <ClInclude Include="Components\Other\LevelObjects\CheckPoint.h" />
+    <ClInclude Include="Components\Other\LevelObjects\FireBar.h" />
     <ClInclude Include="Components\Other\LevelObjects\MovingPlatform.h" />
     <ClInclude Include="Components\Other\LevelObjects\WarpZoneText.h" />
     <ClInclude Include="Components\Other\LevelObjects\Flag.h" />

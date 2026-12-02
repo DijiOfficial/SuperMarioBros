@@ -124,6 +124,18 @@ void superMarioBros::Selector::TryPlaceItem()
         return;
     }
 
+    if (itemChar == tileIds::FIRE_BAR)
+    {
+        if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != tileIds::FIRE_BAR)
+        {
+            TryDeletePlacedItem(gridPos);
+            CreateItemAtGridPos(itemChar, gridPos);
+        }
+
+        BeginFireBarEdit(gridPos);
+        return;
+    }
+
     if (itemChar == tileIds::EMPTY)
     {
         DeleteItemAt(gridPos);
@@ -505,6 +517,8 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
     m_PlacedItemsMap = std::unordered_map<GridPos, std::unordered_set<const diji::GameObject*>, GridPosHasher>();
     m_PlatformRunsMap.clear();
     m_EditingPlatform.reset();
+    m_EditingFireBar.reset();
+    m_FireBarBeforeEdit.reset();
 
     if (levelInfo.empty())
         return;
@@ -996,6 +1010,84 @@ void superMarioBros::Selector::CancelPlatformEdit()
 {
     m_EditingPlatform.reset();
     RefreshMarkers();
+}
+
+void superMarioBros::Selector::MoveEditedLevelObject(const sf::Vector2f& direction)
+{
+    if (IsEditingPlatform())
+        MoveEditingPlatform(direction);
+    else if (IsEditingFireBar())
+        MoveEditingFireBar(direction);
+}
+
+void superMarioBros::Selector::ConfirmLevelObjectEdit()
+{
+    if (IsEditingPlatform())
+    {
+        ConfirmPlatformEdit();
+        return;
+    }
+
+    m_EditingFireBar.reset();
+    m_FireBarBeforeEdit.reset();
+}
+
+void superMarioBros::Selector::CancelLevelObjectEdit()
+{
+    if (IsEditingPlatform())
+    {
+        CancelPlatformEdit();
+        return;
+    }
+
+    if (IsEditingFireBar() == false)
+        return;
+
+    const FireBarInfo fireBarBeforeEdit = m_FireBarBeforeEdit.value();
+    m_EditingFireBar.reset();
+    m_FireBarBeforeEdit.reset();
+    ApplyFireBarInfo(fireBarBeforeEdit);
+}
+
+void superMarioBros::Selector::BeginFireBarEdit(const GridPos& gridPos)
+{
+    const sf::Vector2i cell{ gridPos.col, gridPos.row };
+    const FireBarInfo* fireBarInfo = LevelEditorManager::GetInstance().FindFireBarInfo(cell);
+    m_FireBarBeforeEdit = fireBarInfo != nullptr ? *fireBarInfo : FireBarInfo{ .cell = cell };
+    m_EditingFireBar = m_FireBarBeforeEdit;
+}
+
+void superMarioBros::Selector::MoveEditingFireBar(const sf::Vector2f& direction)
+{
+    FireBarInfo editedFireBar = m_EditingFireBar.value();
+
+    if (direction.x != 0.0f)
+    {
+        const int currentSpin = editedFireBar.isClockwise ? (editedFireBar.isFast ? 3 : 2) : (editedFireBar.isFast ? 0 : 1);
+        const int newSpin = std::clamp(currentSpin + (direction.x > 0.0f ? 1 : -1), 0, 3);
+        editedFireBar.isClockwise = newSpin >= 2;
+        editedFireBar.isFast = newSpin == 0 || newSpin == 3;
+    }
+
+    if (direction.y < 0.0f)
+        editedFireBar.isLong = true;
+    else if (direction.y > 0.0f)
+        editedFireBar.isLong = false;
+
+    if (editedFireBar == m_EditingFireBar.value())
+        return;
+
+    m_EditingFireBar = editedFireBar;
+    ApplyFireBarInfo(editedFireBar);
+}
+
+void superMarioBros::Selector::ApplyFireBarInfo(const FireBarInfo& fireBarInfo)
+{
+    LevelEditorManager::GetInstance().SetFireBarInfo(fireBarInfo);
+
+    const GridPos gridPos{ .row = fireBarInfo.cell.y, .col = fireBarInfo.cell.x };
+    TryDeletePlacedItem(gridPos);
+    CreateItemAtGridPos(tileIds::FIRE_BAR, gridPos);
 }
 
 bool superMarioBros::Selector::IsPlatformEndInsideLevel(const PlatformInfo& platformInfo) const

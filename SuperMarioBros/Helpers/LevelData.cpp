@@ -81,6 +81,20 @@ namespace
             }
         }
 
+        if (mapData.contains("fireBars"))
+        {
+            for (const auto& fireBarData : mapData.at("fireBars"))
+            {
+                mapInfo.fireBars.push_back(superMarioBros::FireBarInfo
+                {
+                    .cell = ParseCell(fireBarData.at("cell")),
+                    .isClockwise = fireBarData.at("isClockwise").get<bool>(),
+                    .isFast = fireBarData.at("isFast").get<bool>(),
+                    .isLong = fireBarData.at("isLong").get<bool>()
+                });
+            }
+        }
+
         return mapInfo;
     }
 
@@ -165,6 +179,19 @@ namespace
             }
 
             mapData["platforms"] = platformsData;
+        }
+
+        if (mapInfo.fireBars.empty())
+        {
+            mapData.erase("fireBars");
+        }
+        else
+        {
+            JSONLoader::json fireBarsData = JSONLoader::json::array();
+            for (const superMarioBros::FireBarInfo& fireBar : mapInfo.fireBars)
+                fireBarsData.push_back(JSONLoader::json{ { "cell", WriteCell(fireBar.cell) }, { "isClockwise", fireBar.isClockwise }, { "isFast", fireBar.isFast }, { "isLong", fireBar.isLong } });
+
+            mapData["fireBars"] = fireBarsData;
         }
 
         if (mapInfo.warps.empty())

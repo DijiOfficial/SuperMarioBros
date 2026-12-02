@@ -50,6 +50,7 @@ namespace superMarioBros
         void OnPowerUpCollected(PowerUpType power) override;
         void LinkLevelObjects();
         void SetCrouchHitbox(bool isCrouched);
+        void HitByHazard();
 
         template <typename T, typename... Args>
         void ChangeState(Args&&... args)
