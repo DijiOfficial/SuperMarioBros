@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "../Collision/CollisionStructs.h"
 #include "../Input/InputManager.h"
-#include "../Interfaces/EventSystem.h"
+#include "../Interfaces/EventSystem.h" // useful for other components
 #include "../Singleton/TimerManager.h"
 
 namespace diji 
