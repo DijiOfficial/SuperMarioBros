@@ -3,6 +3,8 @@
 #include "TimeSingleton.h"
 #include "../Components/Component.h"
 
+#include <ranges>
+
 void diji::TimerManager::Init()
 {
     m_TimeSingleton = &TimeSingleton::GetInstance();
@@ -10,15 +12,24 @@ void diji::TimerManager::Init()
 
 void diji::TimerManager::Update()
 {
-    for (auto it = m_Timers.begin(); it != m_Timers.end();)
+    m_IsUpdating = true;
+    for (const auto& [handle, timer] : m_Timers)
     {
-        Timer* timer = it->second.get();
+        if (m_ClearedTimers.contains(handle))
+            continue;
 
         if (timer->TryUpdate(m_TimeSingleton->GetDeltaTime()))
-            it = m_Timers.erase(it);
-        else
-            ++it;
+            m_ClearedTimers.insert(handle);
     }
+    m_IsUpdating = false;
+
+    for (const TimerHandle handle : m_ClearedTimers)
+        m_Timers.erase(handle);
+    m_ClearedTimers.clear();
+
+    for (auto& [handle, timer] : m_PendingTimers)
+        m_Timers.emplace(handle, std::move(timer));
+    m_PendingTimers.clear();
 }
 
 // todo: In theory this can cause an issue if the NextTickCallback is made during the frame the object is destroyed
@@ -40,19 +51,38 @@ diji::TimerManager::TimerHandle diji::TimerManager::SetTimer(const Component* ow
 {
     const size_t id = ++m_NextId;
     const float timeRemaining = initialDelay + interval >= 0.f ? initialDelay + interval : 0.f;
-    m_Timers.emplace(id,std::make_unique<Timer>(id, owner, std::move(callback), timeRemaining, interval, isLooping));
+    auto& timers = m_IsUpdating ? m_PendingTimers : m_Timers;
+    timers.emplace(id, std::make_unique<Timer>(id, owner, std::move(callback), timeRemaining, interval, isLooping));
 
     return id;
 }
 
 void diji::TimerManager::ClearTimer(const TimerHandle& handle)
 {
+    m_PendingTimers.erase(handle);
+
+    if (m_IsUpdating)
+    {
+        if (m_Timers.contains(handle))
+            m_ClearedTimers.insert(handle);
+        return;
+    }
+
     m_Timers.erase(handle);
 }
 
 void diji::TimerManager::ClearAllTimers()
 {
-    m_Timers = std::unordered_map<TimerHandle, std::unique_ptr<Timer>>();
+    m_PendingTimers = std::unordered_map<TimerHandle, std::unique_ptr<Timer>>();
+    if (m_IsUpdating)
+    {
+        for (const auto& handle : m_Timers | std::views::keys)
+            m_ClearedTimers.insert(handle);
+    }
+    else
+    {
+        m_Timers = std::unordered_map<TimerHandle, std::unique_ptr<Timer>>();
+    }
     m_NextTickCallbacksVec = std::vector<std::function<void()>>();
     m_PendingNextTickCallbacksVec = std::vector<std::function<void()>>();
 }

@@ -4,6 +4,8 @@
 
 #include <functional>
 #include <memory>
+#include <unordered_map>
+#include <unordered_set>
 
 namespace diji
 {
@@ -29,7 +31,10 @@ namespace diji
     private:
         TimeSingleton* m_TimeSingleton = nullptr;
         std::unordered_map<TimerHandle, std::unique_ptr<Timer>> m_Timers;
+        std::unordered_map<TimerHandle, std::unique_ptr<Timer>> m_PendingTimers;
+        std::unordered_set<TimerHandle> m_ClearedTimers;
         size_t m_NextId = 1;
+        bool m_IsUpdating = false;
 
         std::vector<std::function<void()>> m_NextTickCallbacksVec;
         std::vector<std::function<void()>> m_PendingNextTickCallbacksVec;
