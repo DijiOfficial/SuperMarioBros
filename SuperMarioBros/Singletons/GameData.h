@@ -337,6 +337,7 @@ namespace superMarioBros
         std::string spritePath;
         float height{};
         float speed{};
+        float rangePeakSpeed{};
         float riderDetectionTolerance{};
     };
 

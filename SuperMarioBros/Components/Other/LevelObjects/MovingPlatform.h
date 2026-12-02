@@ -33,9 +33,8 @@ namespace superMarioBros
         diji::Collider* m_ColliderCompPtr = nullptr;
         sf::Vector2f m_MoveDirection{};
         std::vector<const diji::Collider*> m_RiderCandidates;
-        float m_TravelledDistance = 0.0f;
+        float m_Phase = 0.0f;
         int m_Range = 0;
-        bool m_IsReturning = false;
 
         [[nodiscard]] sf::Vector2f ComputeMoveDelta();
         [[nodiscard]] bool TryWrapAroundLevel(sf::Vector2f& position) const;

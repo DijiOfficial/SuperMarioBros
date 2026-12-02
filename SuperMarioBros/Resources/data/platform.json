@@ -1,6 +1,7 @@
 {
     "spritePath": "graphics/platforms.png",
     "height": 25.0,
-    "speed": 190.0,
+    "speed": 176.0,
+    "rangePeakSpeed": 276.0,
     "riderDetectionTolerance": 5.0
 }

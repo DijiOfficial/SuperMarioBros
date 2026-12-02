@@ -9,6 +9,8 @@
 #include "../../../Singletons/GameData.h"
 
 #include <algorithm>
+#include <cmath>
+#include <numbers>
 
 superMarioBros::MovingPlatform::MovingPlatform(diji::GameObject* ownerPtr, const diji::Directions direction, const int range)
     : Component{ ownerPtr }
@@ -63,23 +65,20 @@ void superMarioBros::MovingPlatform::FixedUpdate()
 
 sf::Vector2f superMarioBros::MovingPlatform::ComputeMoveDelta()
 {
-    const sf::Vector2f direction = m_IsReturning ? -m_MoveDirection : m_MoveDirection;
-    const float step = GameData::GetInstance().GetPlatformData().speed * diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+    const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
+    const float deltaTime = diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
 
     if (m_Range == 0)
-        return direction * step;
+        return m_MoveDirection * (platformData.speed * deltaTime);
 
     const float maxDistance = static_cast<float>(m_Range) * GameData::GetInstance().GetWorldData().tileSize;
-    const float distance = std::min(step, maxDistance - m_TravelledDistance);
-    m_TravelledDistance += distance;
+    const float angularSpeed = 2.0f * platformData.rangePeakSpeed / maxDistance;
+    const float previousOffset = maxDistance * (1.0f - std::cos(m_Phase)) * 0.5f;
 
-    if (m_TravelledDistance >= maxDistance)
-    {
-        m_TravelledDistance = 0.0f;
-        m_IsReturning = m_IsReturning == false;
-    }
+    m_Phase = std::fmod(m_Phase + angularSpeed * deltaTime, 2.0f * std::numbers::pi_v<float>);
+    const float offset = maxDistance * (1.0f - std::cos(m_Phase)) * 0.5f;
 
-    return direction * distance;
+    return m_MoveDirection * (offset - previousOffset);
 }
 
 bool superMarioBros::MovingPlatform::TryWrapAroundLevel(sf::Vector2f& position) const

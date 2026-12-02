@@ -502,6 +502,7 @@ void superMarioBros::GameData::LoadPlatformData()
         .spritePath = data.at("spritePath").get<std::string>(),
         .height = data.at("height").get<float>(),
         .speed = data.at("speed").get<float>(),
+        .rangePeakSpeed = data.at("rangePeakSpeed").get<float>(),
         .riderDetectionTolerance = data.at("riderDetectionTolerance").get<float>()
     };
 }
