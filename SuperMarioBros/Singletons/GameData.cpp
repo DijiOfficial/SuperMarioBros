@@ -105,6 +105,7 @@ void superMarioBros::GameData::Load()
     LoadPlatformData();
     LoadCastleData();
     LoadFireBarData();
+    LoadBackgroundData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -120,6 +121,15 @@ const superMarioBros::ColourSwaps* superMarioBros::GameData::FindColourSwaps(con
 
     const auto themeIt = textureIt->second.find(theme);
     return themeIt != textureIt->second.end() ? &themeIt->second : nullptr;
+}
+
+const superMarioBros::BackgroundData& superMarioBros::GameData::GetBackgroundData(const std::string& background) const
+{
+    const auto it = m_Backgrounds.find(background);
+    if (it == m_Backgrounds.end())
+        throw std::runtime_error("No settings for background " + background + " in backgrounds.json.");
+
+    return it->second;
 }
 
 const std::string& superMarioBros::GameData::GetThemeMusic(const AreaTheme theme) const
@@ -369,6 +379,21 @@ void superMarioBros::GameData::LoadCastleData()
 
     m_SmallCastleData = readCastle(data.at("small"));
     m_BigCastleData = readCastle(data.at("big"));
+}
+
+void superMarioBros::GameData::LoadBackgroundData()
+{
+    const JSONLoader::json data = LoadDataFile("backgrounds.json");
+
+    m_Backgrounds.clear();
+    for (const auto& [background, backgroundData] : data.items())
+    {
+        m_Backgrounds[background] = BackgroundData
+        {
+            .clearColor = ReadColor(backgroundData, "clearColor"),
+            .offsetY = backgroundData.at("offsetY").get<float>()
+        };
+    }
 }
 
 void superMarioBros::GameData::LoadFireBarData()

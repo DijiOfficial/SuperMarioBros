@@ -38,7 +38,7 @@ void superMarioBros::CustomBackgroundRenderer::RenderFrame() const
         return;
 
     // not very efficient but works for now
-    const float posY = m_TransformCompPtr->GetWorldPosition().y;
+    const float posY = m_TransformCompPtr->GetWorldPosition().y + m_VerticalOffset;
     const int chunk = static_cast<int>(m_PlayerTransformPtr->GetWorldPosition().x - m_WidthCenter) / static_cast<int>(m_Width);
 
     const float posX = m_Width * chunk + m_WidthCenter;

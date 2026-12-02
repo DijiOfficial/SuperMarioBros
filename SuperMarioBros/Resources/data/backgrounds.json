@@ -1,0 +1,5 @@
+{
+    "background.png": { "clearColor": [92, 148, 252], "offsetY": 0.0 },
+    "backgroundClouds.png": { "clearColor": [92, 148, 252], "offsetY": 0.0 },
+    "backgroundCastle.png": { "clearColor": [0, 0, 0], "offsetY": 100.0 }
+}

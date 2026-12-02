@@ -286,8 +286,10 @@ void superMarioBros::GameManager::ApplyBackground(const std::string& background)
         return;
     }
 
-    diji::Renderer::GetInstance().SetBackgroundColor(GameData::GetInstance().GetWorldData().skyColor);
+    const BackgroundData& backgroundData = GameData::GetInstance().GetBackgroundData(background);
+    diji::Renderer::GetInstance().SetBackgroundColor(backgroundData.clearColor);
     backgroundRendererComp->SetBackgroundTexture("graphics/" + background);
+    backgroundRendererComp->SetVerticalOffset(backgroundData.offsetY);
     backgroundRendererComp->EnableRender();
 }
 

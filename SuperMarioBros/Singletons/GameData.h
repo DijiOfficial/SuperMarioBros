@@ -239,6 +239,12 @@ namespace superMarioBros
         float bumpAreaHeight{};
     };
 
+    struct BackgroundData
+    {
+        sf::Color clearColor{};
+        float offsetY{};
+    };
+
     struct FireBarData
     {
         std::string spritePath;
@@ -334,6 +340,7 @@ namespace superMarioBros
         [[nodiscard]] const ColourSwaps* FindColourSwaps(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] int GetThemeFrameRow(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] const std::string& GetThemeMusic(AreaTheme theme) const;
+        [[nodiscard]] const BackgroundData& GetBackgroundData(const std::string& background) const;
         [[nodiscard]] const CellColourSwaps* FindCellColourSwaps(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] const std::vector<CellCopy>* FindCellCopies(const std::string& texturePath, AreaTheme theme) const;
 
@@ -361,6 +368,7 @@ namespace superMarioBros
         std::unordered_map<std::string, std::unordered_map<AreaTheme, CellColourSwaps>> m_TextureCellColourSwaps;
         std::unordered_map<std::string, std::unordered_map<AreaTheme, std::vector<CellCopy>>> m_TextureCellCopies;
         std::unordered_map<AreaTheme, std::string> m_ThemeMusic;
+        std::unordered_map<std::string, BackgroundData> m_Backgrounds;
 
         void LoadWorldData();
         void LoadPlayerData();
@@ -370,6 +378,7 @@ namespace superMarioBros
         void LoadPlatformData();
         void LoadCastleData();
         void LoadFireBarData();
+        void LoadBackgroundData();
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();

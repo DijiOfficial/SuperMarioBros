@@ -313,7 +313,7 @@
             "type": "Exit"
         },
         "level 1-4": {
-            "background": "black",
+            "background": "backgroundCastle.png",
             "file": "level 1-4.txt",
             "fireBars": [
                 {

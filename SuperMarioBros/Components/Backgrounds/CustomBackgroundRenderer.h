@@ -28,6 +28,7 @@ namespace superMarioBros
         void RenderFrame() const override;
         void SetBackgroundTexture(const std::string& filename);
         void SetFollowTransform(diji::Transform* followTransform) { m_PlayerTransformPtr = followTransform; }
+        void SetVerticalOffset(const float verticalOffset) { m_VerticalOffset = verticalOffset; }
 
     private:
         const diji::GameObject* m_OwnerPtr = nullptr;
@@ -38,5 +39,6 @@ namespace superMarioBros
 
         float m_Width = 0.0f;
         float m_WidthCenter = 0.0f;
+        float m_VerticalOffset = 0.0f;
     };
 }
