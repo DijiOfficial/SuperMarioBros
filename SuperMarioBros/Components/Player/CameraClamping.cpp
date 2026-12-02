@@ -6,6 +6,7 @@
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "Engine/Singleton/TimeSingleton.h"
 #include "PlayerInputManager.h"
 
 void superMarioBros::CameraClamping::Init()
@@ -47,10 +48,19 @@ void superMarioBros::CameraClamping::LateUpdate()
     const float maxLeft = m_Arena.position.x + m_Arena.size.x - viewWidth;
     desiredLeft = std::clamp(desiredLeft, minLeft, maxLeft);
 
+    if (m_PanSpeed > 0.0f)
+    {
+        const float maxPanLeft = m_LastArenaPosX + m_PanSpeed * diji::TimeSingleton::GetInstance().GetDeltaTime();
+        if (desiredLeft <= maxPanLeft)
+            m_PanSpeed = 0.0f;
+        else
+            desiredLeft = maxPanLeft;
+    }
+
     m_LastArenaPosX = std::max(m_LastArenaPosX, desiredLeft);
 
     // New camera bounding rect (left, top, remaining width, height)
-    const float remainingWidth = (m_Arena.position.x + m_Arena.size.x) - m_LastArenaPosX;
+    const float remainingWidth = m_PanSpeed > 0.0f ? viewWidth : (m_Arena.position.x + m_Arena.size.x) - m_LastArenaPosX;
     const sf::FloatRect newBounds{ sf::Vector2f{ m_LastArenaPosX, m_Arena.position.y }, sf::Vector2f{ remainingWidth, m_Arena.size.y } };
     m_CameraPtr->SetLevelBoundaries(newBounds);
 

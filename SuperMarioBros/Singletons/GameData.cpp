@@ -23,6 +23,7 @@ namespace
         { "bridgeChain", superMarioBros::TileBuilder::BridgeChain },
         { "axe", superMarioBros::TileBuilder::Axe },
         { "toad", superMarioBros::TileBuilder::Toad },
+        { "bowser", superMarioBros::TileBuilder::Bowser },
         { "goomba", superMarioBros::TileBuilder::Goomba },
         { "koopa", superMarioBros::TileBuilder::Koopa },
         { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },
@@ -111,6 +112,7 @@ void superMarioBros::GameData::Load()
     LoadFireBarData();
     LoadBackgroundData();
     LoadCastleEndingData();
+    LoadBowserData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -386,6 +388,46 @@ void superMarioBros::GameData::LoadCastleData()
     m_BigCastleData = readCastle(data.at("big"));
 }
 
+void superMarioBros::GameData::LoadBowserData()
+{
+    const JSONLoader::json data = LoadDataFile("bowser.json");
+
+    m_BowserData = BowserData
+    {
+        .texture = data.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(data.at("frameSize")),
+        .frameDuration = data.at("frameDuration").get<float>(),
+        .hitbox = ReadVector2f(data, "hitbox"),
+        .mass = data.at("mass").get<float>(),
+        .activationDistance = data.at("activationDistance").get<int>(),
+        .walkSpeed = data.at("walkSpeed").get<float>(),
+        .patrolRanges = data.at("patrolRanges").get<std::vector<float>>(),
+        .jumpIntervals = data.at("jumpIntervals").get<std::vector<float>>(),
+        .jumpHeight = data.at("jumpHeight").get<float>(),
+        .gravityScale = data.at("gravityScale").get<float>(),
+        .firstBreathDelay = data.at("firstBreathDelay").get<float>(),
+        .breathDelays = data.at("breathDelays").get<std::vector<float>>(),
+        .mouthOpenTime = data.at("mouthOpenTime").get<float>(),
+        .fireTexture = data.at("fireTexture").get<std::string>(),
+        .fireFrameSize = ReadVector2i(data.at("fireFrameSize")),
+        .fireFrameCount = data.at("fireFrameCount").get<int>(),
+        .fireFrameDuration = data.at("fireFrameDuration").get<float>(),
+        .fireHitbox = ReadVector2f(data, "fireHitbox"),
+        .fireSpeed = data.at("fireSpeed").get<float>(),
+        .fireVerticalSpeed = data.at("fireVerticalSpeed").get<float>(),
+        .fireSpawnOffset = ReadVector2f(data, "fireSpawnOffset"),
+        .fireHeights = data.at("fireHeights").get<std::vector<float>>(),
+        .offscreenFireMargin = data.at("offscreenFireMargin").get<float>(),
+        .fireSound = data.at("fireSound").get<std::string>(),
+        .hitSound = data.at("hitSound").get<std::string>(),
+        .hitsToKill = data.at("hitsToKill").get<int>(),
+        .killPoints = data.at("killPoints").get<int>(),
+        .deathTexture = data.at("deathTexture").get<std::string>(),
+        .deathFrameSize = ReadVector2i(data.at("deathFrameSize")),
+        .deathImpulse = ReadVector2f(data, "deathImpulse")
+    };
+}
+
 void superMarioBros::GameData::LoadCastleEndingData()
 {
     const JSONLoader::json data = LoadDataFile("castleEnding.json");
@@ -404,6 +446,8 @@ void superMarioBros::GameData::LoadCastleEndingData()
         .bowserFallSound = data.at("bowserFallSound").get<std::string>(),
         .worldClearSound = data.at("worldClearSound").get<std::string>(),
         .toadStopDistance = data.at("toadStopDistance").get<float>(),
+        .cameraLockTilesPastAxe = data.at("cameraLockTilesPastAxe").get<int>(),
+        .cameraPanSpeed = data.at("cameraPanSpeed").get<float>(),
         .firstLine = data.at("firstLine").get<std::string>(),
         .secondLine = data.at("secondLine").get<std::string>(),
         .firstLineOffset = ReadVector2f(data, "firstLineOffset"),

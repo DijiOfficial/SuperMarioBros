@@ -33,6 +33,7 @@ namespace superMarioBros
 
         void ResetProgress();
         void SetArena(const sf::FloatRect& arena) { m_Arena = arena; }
+        void PanToPlayer(const float panSpeed) { m_PanSpeed = panSpeed; }
 
     private:
         PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;
@@ -43,5 +44,6 @@ namespace superMarioBros
         sf::Vector2f m_LastPosition;
         float m_LastArenaPosX = 0.f;
         float m_PlayerHalfWidth = 0.f;
+        float m_PanSpeed = 0.0f;
     };
 }

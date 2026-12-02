@@ -117,6 +117,12 @@ void superMarioBros::PlayerCharacter::OnTriggerEnter(const diji::Collider* other
         return;
     }
 
+    if (otherTag == "bowser")
+    {
+        HitByHazard();
+        return;
+    }
+
     if (otherTag != "enemy" && otherTag != "koopa" && otherTag != "plant") return;
     if (m_IsStartPoweredUp)
     {

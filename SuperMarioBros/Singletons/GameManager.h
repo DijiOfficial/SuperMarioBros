@@ -100,6 +100,7 @@ namespace superMarioBros
 
         static void ApplyTileTheme(const std::string& tileLayerName, AreaTheme theme);
         static void ApplyLevelCameraBounds(int cols);
+        [[nodiscard]] static int GetCameraLockColumns(const std::vector<char>& levelInfo, int cols);
         void TriggerWarp(diji::Directions direction, const std::string& targetMap, const std::string& targetLevel);
         [[nodiscard]] bool HasPendingLevelWarp() const { return m_PendingWarpLevel.empty() == false; }
         void WarpToLevel();

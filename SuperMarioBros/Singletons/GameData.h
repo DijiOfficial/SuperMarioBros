@@ -29,6 +29,7 @@ namespace superMarioBros
         inline constexpr char CHECK_POINT = 'r';
         inline constexpr char PLATFORM = 'N';
         inline constexpr char FIRE_BAR = 'W';
+        inline constexpr char AXE = 'K';
     }
 
     enum class TileBuilder : std::uint8_t
@@ -45,6 +46,7 @@ namespace superMarioBros
         BridgeChain,
         Axe,
         Toad,
+        Bowser,
         Goomba,
         Koopa,
         PiranhaPlant,
@@ -243,6 +245,41 @@ namespace superMarioBros
         float bumpAreaHeight{};
     };
 
+    struct BowserData
+    {
+        std::string texture;
+        sf::Vector2i frameSize{};
+        float frameDuration{};
+        sf::Vector2f hitbox{};
+        float mass{};
+        int activationDistance{};
+        float walkSpeed{};
+        std::vector<float> patrolRanges;
+        std::vector<float> jumpIntervals;
+        float jumpHeight{};
+        float gravityScale{};
+        float firstBreathDelay{};
+        std::vector<float> breathDelays;
+        float mouthOpenTime{};
+        std::string fireTexture;
+        sf::Vector2i fireFrameSize{};
+        int fireFrameCount{};
+        float fireFrameDuration{};
+        sf::Vector2f fireHitbox{};
+        float fireSpeed{};
+        float fireVerticalSpeed{};
+        sf::Vector2f fireSpawnOffset{};
+        std::vector<float> fireHeights;
+        float offscreenFireMargin{};
+        std::string fireSound;
+        std::string hitSound;
+        int hitsToKill{};
+        int killPoints{};
+        std::string deathTexture;
+        sf::Vector2i deathFrameSize{};
+        sf::Vector2f deathImpulse{};
+    };
+
     struct CastleEndingData
     {
         std::string bridgeTexture;
@@ -257,6 +294,8 @@ namespace superMarioBros
         std::string bowserFallSound;
         std::string worldClearSound;
         float toadStopDistance{};
+        int cameraLockTilesPastAxe{};
+        float cameraPanSpeed{};
         std::string firstLine;
         std::string secondLine;
         sf::Vector2f firstLineOffset{};
@@ -359,6 +398,7 @@ namespace superMarioBros
         [[nodiscard]] const CastleData& GetCastleData(const TileVariant variant) const { return variant == TileVariant::Big ? m_BigCastleData : m_SmallCastleData; }
         [[nodiscard]] const FireBarData& GetFireBarData() const { return m_FireBarData; }
         [[nodiscard]] const CastleEndingData& GetCastleEndingData() const { return m_CastleEndingData; }
+        [[nodiscard]] const BowserData& GetBowserData() const { return m_BowserData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
         [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
@@ -389,6 +429,7 @@ namespace superMarioBros
         CastleData m_BigCastleData;
         FireBarData m_FireBarData;
         CastleEndingData m_CastleEndingData;
+        BowserData m_BowserData;
         HudData m_HudData;
         EditorData m_EditorData;
         std::unordered_map<char, TileInfo> m_Tiles;
@@ -409,6 +450,7 @@ namespace superMarioBros
         void LoadFireBarData();
         void LoadBackgroundData();
         void LoadCastleEndingData();
+        void LoadBowserData();
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();

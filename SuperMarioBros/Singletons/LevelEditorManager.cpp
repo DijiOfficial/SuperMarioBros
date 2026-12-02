@@ -408,7 +408,7 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
     }
 
     GameManager::GetInstance().LoadPlayTestWarps(m_CurrentMapInfo);
-    GameManager::ApplyLevelCameraBounds(m_LevelWidth);
+    GameManager::ApplyLevelCameraBounds(GameManager::GetCameraLockColumns(m_LevelInfo, m_LevelWidth));
     sceneManager.GetGameObject("B_BonusAreaBackground")->GetComponent<BackgroundHandler>()->LoadBonusAreaTiles();
 
     auto* playerCharacterComp = player->GetComponent<PlayerCharacter>();

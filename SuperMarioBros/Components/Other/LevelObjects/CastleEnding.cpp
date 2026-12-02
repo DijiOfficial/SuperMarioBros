@@ -9,6 +9,8 @@
 #include "Engine/Singleton/GameStateManager.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "BridgePiece.h"
+#include "../../Enemies/Bowser.h"
+#include "../../Player/CameraClamping.h"
 #include "../../Player/PlayerCharacter.h"
 #include "../../../Core/GameState.h"
 #include "../../../Singletons/GameManager.h"
@@ -28,6 +30,12 @@ void superMarioBros::CastleEnding::Trigger(PlayerCharacter* playerCharacter)
 
     if (auto* spriteRender = GetOwner()->GetComponent<diji::SpriteRenderComponent>())
         spriteRender->DisableRender();
+
+    if (const diji::GameObject* bowser = diji::SceneManager::GetInstance().GetGameObject("bowser"))
+    {
+        if (auto* bowserComp = bowser->GetComponent<Bowser>())
+            bowserComp->FreezeForAxe();
+    }
 
     if (m_IsBowserDefeated)
     {
@@ -82,6 +90,10 @@ void superMarioBros::CastleEnding::CollapseNextBridgePiece()
 
 void superMarioBros::CastleEnding::WalkToToad()
 {
+    GameManager::ApplyLevelCameraBounds(GameManager::GetInstance().GetCols());
+    if (auto* cameraClamping = m_PlayerCharacterCompPtr->GetOwner()->GetComponent<CameraClamping>())
+        cameraClamping->PanToPlayer(m_CastleEndingData.cameraPanSpeed);
+
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_CastleEndingData.worldClearSound, false);
 
     const diji::GameObject* toad = diji::SceneManager::GetInstance().GetGameObject("D_toad");

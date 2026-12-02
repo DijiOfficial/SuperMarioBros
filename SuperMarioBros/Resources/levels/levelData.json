@@ -321,13 +321,68 @@
                         30,
                         8
                     ],
-                    "isClockwise": true,
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        49,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        60,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        67,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        76,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        84,
+                        7
+                    ],
+                    "isClockwise": false,
                     "isFast": false,
                     "isLong": false
                 }
             ],
+            "platforms": [
+                {
+                    "cell": [
+                        136,
+                        4
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                }
+            ],
             "start": [
-                1,
+                2,
                 4
             ],
             "theme": "castle"

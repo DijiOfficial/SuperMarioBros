@@ -19,6 +19,7 @@
 #include "../Components/Blocks/SharedBehaviour/StarBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/BreakableBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/MultiCoinBlock.h"
+#include "../Components/Enemies/Bowser.h"
 #include "../Components/Enemies/GoombaAI.h"
 #include "../Components/Enemies/KoopaTroopa.h"
 #include "../Components/Enemies/PiranhaPlant.h"
@@ -571,6 +572,38 @@ void superMarioBros::WorldBuilder::Init()
         go->AddComponent<diji::Render>();
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("D_toad", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    // 18) Bowser
+    m_Handlers[TileBuilder::Bowser] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const BowserData& bowserData = GameData::GetInstance().GetBowserData();
+        const float tileSize = GetWorldData().tileSize;
+        const sf::Vector2f frameSize = static_cast<sf::Vector2f>(bowserData.frameSize);
+        const sf::Vector2f center = { static_cast<float>(col) * tileSize + frameSize.x * 0.5f, static_cast<float>(row + 1) * tileSize - frameSize.y * 0.5f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(bowserData.texture, bowserData.frameSize, 2, bowserData.frameDuration);
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, bowserData.hitbox);
+        go->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, (frameSize.y - bowserData.hitbox.y) * 0.5f });
+        go->AddComponent<Bowser>(GetThemedTexture(bowserData.deathTexture, m_CurrentTheme));
+        go->GetComponent<Bowser>()->SetActivationMilestone(col - bowserData.activationDistance);
+        go->SetActive(false);
+
+        const auto collider = go->GetComponent<diji::Collider>();
+        collider->SetRestitution(0.0f);
+        collider->SetMass(bowserData.mass);
+        collider->SetAffectedByGravity(false);
+        collider->SetGenerateHitEvents(true);
+        collider->SetTag("bowser");
+
+        GameManager::GetInstance().AddEnemyCollider(collider);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("bowser", std::move(go), center);
         AttachToWorldObject(world, object);
         return 1;
     };

@@ -11,6 +11,8 @@
     "bowserFallSound": "sound/smb_bowserfalls.wav",
     "worldClearSound": "sound/smb_world_clear.wav",
     "toadStopDistance": 50.0,
+    "cameraLockTilesPastAxe": 2,
+    "cameraPanSpeed": 800.0,
     "firstLine": "THANK YOU MARIO!",
     "secondLine": "BUT OUR PRINCESS IS IN\n\nANOTHER CASTLE!",
     "firstLineOffset": [-150.0, -300.0],

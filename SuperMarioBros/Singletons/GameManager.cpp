@@ -50,7 +50,7 @@ void superMarioBros::GameManager::LoadLevel()
     });
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
-    ApplyLevelCameraBounds(m_Cols);
+    ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
     m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.fireBars, mapInfo.theme);
     ApplyTileTheme("B_Background", mapInfo.theme);
 
@@ -377,6 +377,19 @@ void superMarioBros::GameManager::ApplyLevelCameraBounds(const int cols)
     }
 }
 
+int superMarioBros::GameManager::GetCameraLockColumns(const std::vector<char>& levelInfo, const int cols)
+{
+    if (cols <= 0)
+        return cols;
+
+    const auto it = std::ranges::find(levelInfo, tileIds::AXE);
+    if (it == levelInfo.end())
+        return cols;
+
+    const int axeCol = static_cast<int>(it - levelInfo.begin()) % cols;
+    return std::min(cols, axeCol + 1 + GameData::GetInstance().GetCastleEndingData().cameraLockTilesPastAxe);
+}
+
 void superMarioBros::GameManager::ApplyTileTheme(const std::string& tileLayerName, const AreaTheme theme)
 {
     if (const diji::GameObject* tileLayer = diji::SceneManager::GetInstance().GetGameObject(tileLayerName))
@@ -492,7 +505,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_LevelBackground = exitMapInfo.background;
     m_LevelMusic = GameData::GetInstance().GetThemeMusic(exitMapInfo.theme);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
-    ApplyLevelCameraBounds(m_Cols);
+    ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
     m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.fireBars, exitMapInfo.theme);
     ApplyTileTheme("B_Background", exitMapInfo.theme);
     m_WorldGameObject->SetActive(false);

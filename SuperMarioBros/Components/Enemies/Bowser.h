@@ -1,0 +1,55 @@
+﻿#pragma once
+#include "BaseEnemy.h"
+
+#include <string>
+#include <vector>
+#include <SFML/System/Vector2.hpp>
+
+namespace superMarioBros
+{
+    class Bowser final : public BaseEnemy
+    {
+    public:
+        explicit Bowser(diji::GameObject* ownerPtr, std::string deathTexture) : BaseEnemy{ ownerPtr }, m_DeathTexture{ std::move(deathTexture) } {}
+        ~Bowser() noexcept override = default;
+
+        void Init() override;
+        void OnEnable() override;
+        void Start() override;
+        void FixedUpdate() override;
+
+        void OnHitEvent(const diji::Collider* other, const diji::CollisionInfo& hitInfo) override;
+        void HandleStomp(const diji::Collider*, const std::string&) override {}
+        void HandleBumpedBehavior(bool, const bool = true) override {}
+        void Kill(bool, const bool = true) override {}
+
+        void FreezeForAxe();
+
+    private:
+        const BowserData& m_BowserData = GameData::GetInstance().GetBowserData();
+        std::string m_DeathTexture;
+        diji::Transform* m_PlayerTransformCompPtr = nullptr;
+        sf::Vector2f m_HomePosition{};
+        float m_PatrolRange = 0.0f;
+        float m_JumpTimer = 0.0f;
+        float m_BreathTimer = 0.0f;
+        size_t m_BreathIndex = 0;
+        int m_HitsTaken = 0;
+        bool m_IsMovingLeft = true;
+        bool m_IsMouthOpen = false;
+        bool m_IsFrozen = false;
+
+        void ApplyGravity(float deltaTime) const;
+        void IgnoreMovingPlatforms() const;
+        void UpdatePatrol();
+        void UpdateJump(float deltaTime);
+        void UpdateFireBreath(float deltaTime);
+        void FacePlayer() const;
+        void SetMouthOpen(bool isMouthOpen);
+        void BreatheFire() const;
+        void TakeFireballHit();
+        void Die();
+        [[nodiscard]] static float PickRandom(const std::vector<float>& values);
+        [[nodiscard]] bool IsOnScreen() const;
+    };
+}
