@@ -847,4 +847,17 @@ void SceneLoader::BindPlayerCommands(GameObject* player)
     input.BindCommand<superMarioBros::Crouch>(PlayerIdx::KEYBOARD, KeyState::RELEASED, sf::Keyboard::Scancode::Down, player, false);
     input.BindCommand<superMarioBros::Crouch>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::DPadDown, player, true);
     input.BindCommand<superMarioBros::Crouch>(PlayerIdx::PLAYER1, KeyState::RELEASED, Controller::Button::DPadDown, player, false);
+
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::W, player, -1.0f, true);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::RELEASED, sf::Keyboard::Scancode::W, player, -1.0f, false);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Up, player, -1.0f, true);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::RELEASED, sf::Keyboard::Scancode::Up, player, -1.0f, false);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::DPadUp, player, -1.0f, true);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::PLAYER1, KeyState::RELEASED, Controller::Button::DPadUp, player, -1.0f, false);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::S, player, 1.0f, true);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::RELEASED, sf::Keyboard::Scancode::S, player, 1.0f, false);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Down, player, 1.0f, true);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::KEYBOARD, KeyState::RELEASED, sf::Keyboard::Scancode::Down, player, 1.0f, false);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::DPadDown, player, 1.0f, true);
+    input.BindCommand<superMarioBros::ClimbVine>(PlayerIdx::PLAYER1, KeyState::RELEASED, Controller::Button::DPadDown, player, 1.0f, false);
 }

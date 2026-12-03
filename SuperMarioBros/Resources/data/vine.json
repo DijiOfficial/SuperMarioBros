@@ -1,0 +1,11 @@
+{
+    "texture": "graphics/vine.png",
+    "frameSize": [50, 50],
+    "renderLayer": -1,
+    "growSpeed": 160.0,
+    "growSound": "sound/smb_vine.wav",
+    "colliderWidth": 24.0,
+    "climbSpeed": 150.0,
+    "climbOffsetX": 20.0,
+    "regrabDelay": 0.3
+}

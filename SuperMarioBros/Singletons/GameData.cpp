@@ -50,7 +50,8 @@ namespace
         { "multiCoin", superMarioBros::BlockItem::MultiCoin },
         { "powerUp", superMarioBros::BlockItem::PowerUp },
         { "star", superMarioBros::BlockItem::Star },
-        { "oneUp", superMarioBros::BlockItem::OneUp }
+        { "oneUp", superMarioBros::BlockItem::OneUp },
+        { "vine", superMarioBros::BlockItem::Vine }
     };
 
     const std::unordered_map<std::string, superMarioBros::PaletteSheet> PALETTE_SHEET_NAMES =
@@ -115,6 +116,7 @@ void superMarioBros::GameData::Load()
     LoadCastleEndingData();
     LoadBowserData();
     LoadSpringboardData();
+    LoadVineData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -394,6 +396,24 @@ void superMarioBros::GameData::LoadCastleData()
 
     m_SmallCastleData = readCastle(data.at("small"));
     m_BigCastleData = readCastle(data.at("big"));
+}
+
+void superMarioBros::GameData::LoadVineData()
+{
+    const JSONLoader::json data = LoadDataFile("vine.json");
+
+    m_VineData = VineData
+    {
+        .texture = data.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(data.at("frameSize")),
+        .renderLayer = data.at("renderLayer").get<int>(),
+        .growSpeed = data.at("growSpeed").get<float>(),
+        .growSound = data.at("growSound").get<std::string>(),
+        .colliderWidth = data.at("colliderWidth").get<float>(),
+        .climbSpeed = data.at("climbSpeed").get<float>(),
+        .climbOffsetX = data.at("climbOffsetX").get<float>(),
+        .regrabDelay = data.at("regrabDelay").get<float>()
+    };
 }
 
 void superMarioBros::GameData::LoadSpringboardData()

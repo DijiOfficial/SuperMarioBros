@@ -10,6 +10,7 @@
 #include "PlayerCharacter.h"
 #include "PlayerInformation.h"
 #include "PlayerStates.h"
+#include "../Other/LevelObjects/Vine.h"
 #include "../PowerUps/FireBall.h"
 #include "../../Singletons/GameManager.h"
 
@@ -41,6 +42,21 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_PlayerCharacterCompPtr->IsOnSpring()) return;
 
+    if (m_VineRegrabTimer > 0.0f)
+        m_VineRegrabTimer -= diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+
+    if (IsClimbing())
+    {
+        UpdateClimbing();
+        return;
+    }
+
+    if (m_OverlappingVinePtr != nullptr && m_VineRegrabTimer <= 0.0f && (m_IsOnGround == false || m_ClimbInput < 0.0f))
+    {
+        StartClimbing(m_OverlappingVinePtr);
+        return;
+    }
+
     if (m_MovementDirection != MovementDirection::None)
     {
         const float multiplier = m_IsOnGround ? 1.0f : 0.75f;
@@ -65,6 +81,7 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
 void superMarioBros::PlayerInputManager::LateUpdate()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+    if (IsClimbing()) return;
     
     const PlayerStates::PlayerState currentState = m_PlayerCharacterCompPtr->GetCurrentState();
     // animator controller code
@@ -213,6 +230,9 @@ void superMarioBros::PlayerInputManager::Move(const sf::Vector2f& direction)
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
 
+    if (IsClimbing() && direction.x != 0.0f)
+        StopClimbing();
+
     if ((m_IsCrouched && m_IsOnGround) || m_IsPushedOutOfCeiling)
     {
         StopMove();
@@ -236,6 +256,7 @@ void superMarioBros::PlayerInputManager::StopMove()
 void superMarioBros::PlayerInputManager::Jump()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+    if (IsClimbing()) return;
     if (m_PlayerCharacterCompPtr->IsOnSpring())
     {
         m_PlayerCharacterCompPtr->QueueSpringSuperJump();
@@ -254,6 +275,88 @@ void superMarioBros::PlayerInputManager::Jump()
     
     const std::string sound = m_PlayerCharacterCompPtr->IsSmallMario() ? "sound/smb_jump-small.wav" : "sound/smb_jump-super.wav";
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(sound, false);
+}
+
+void superMarioBros::PlayerInputManager::SetClimbInput(const float direction, const bool isStart)
+{
+    if (isStart)
+        m_ClimbInput = direction;
+    else if (diji::Helpers::AreFloatEqual(m_ClimbInput, direction))
+        m_ClimbInput = 0.0f;
+}
+
+void superMarioBros::PlayerInputManager::OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&)
+{
+    if (other->GetTag() != "vine") return;
+
+    m_OverlappingVinePtr = other->GetParent()->GetComponent<Vine>();
+}
+
+void superMarioBros::PlayerInputManager::OnTriggerExit(const diji::Collider* other, const diji::CollisionInfo&)
+{
+    if (other->GetTag() != "vine") return;
+
+    if (m_OverlappingVinePtr == other->GetParent()->GetComponent<Vine>())
+        m_OverlappingVinePtr = nullptr;
+}
+
+void superMarioBros::PlayerInputManager::StartClimbing(const Vine* vine)
+{
+    m_ClimbingVinePtr = vine;
+    m_IsJumping = false;
+
+    m_ClimbSide = m_TransformCompPtr->GetWorldPosition().x < vine->GetX() ? -1.0f : 1.0f;
+    const MovementDirection facing = m_ClimbSide < 0.0f ? MovementDirection::Right : MovementDirection::Left;
+    if (m_LookDirection != facing)
+    {
+        m_LookDirection = facing;
+        m_SpriteRenderCompPtr->InvertSprite();
+    }
+
+    m_ColliderCompPtr->SetAffectedByGravity(false);
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
+
+    if (m_PlayerCharacterCompPtr->IsSmallMario())
+        m_PlayerCharacterCompPtr->ChangeState<FlagPoleSlideState>();
+    else if (m_PlayerCharacterCompPtr->IsFireMario())
+        m_PlayerCharacterCompPtr->ChangeState<FireFlagPoleSlideState>();
+    else
+        m_PlayerCharacterCompPtr->ChangeState<BigFlagPoleSlideState>();
+}
+
+void superMarioBros::PlayerInputManager::UpdateClimbing()
+{
+    if (m_IsOnGround && m_ClimbInput > 0.0f)
+    {
+        StopClimbing();
+        return;
+    }
+
+    const VineData& vineData = GameData::GetInstance().GetVineData();
+    const sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
+    float climbSpeed = m_ClimbInput * vineData.climbSpeed;
+
+    const float playerTop = m_ColliderCompPtr->GetAABB().position.y;
+    if (climbSpeed < 0.0f && playerTop <= m_ClimbingVinePtr->GetTopY())
+        climbSpeed = 0.0f;
+
+    m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ m_ClimbingVinePtr->GetX() + m_ClimbSide * vineData.climbOffsetX, position.y });
+    m_ColliderCompPtr->SyncTransform();
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, climbSpeed });
+
+    if (climbSpeed == 0.0f)
+        m_SpriteRenderCompPtr->Pause();
+    else
+        m_SpriteRenderCompPtr->Play();
+}
+
+void superMarioBros::PlayerInputManager::StopClimbing()
+{
+    m_ClimbingVinePtr = nullptr;
+    m_VineRegrabTimer = GameData::GetInstance().GetVineData().regrabDelay;
+
+    m_ColliderCompPtr->SetAffectedByGravity(true);
+    m_SpriteRenderCompPtr->Play();
 }
 
 void superMarioBros::PlayerInputManager::ClearJump()

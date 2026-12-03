@@ -73,7 +73,8 @@ namespace superMarioBros
         MultiCoin,
         PowerUp,
         Star,
-        OneUp
+        OneUp,
+        Vine
     };
 
     enum class PaletteSheet : std::uint8_t
@@ -249,6 +250,19 @@ namespace superMarioBros
         float bumpAreaHeight{};
     };
 
+    struct VineData
+    {
+        std::string texture;
+        sf::Vector2i frameSize{};
+        int renderLayer{};
+        float growSpeed{};
+        std::string growSound;
+        float colliderWidth{};
+        float climbSpeed{};
+        float climbOffsetX{};
+        float regrabDelay{};
+    };
+
     struct SpringboardData
     {
         std::string texture;
@@ -420,6 +434,7 @@ namespace superMarioBros
         [[nodiscard]] const CastleEndingData& GetCastleEndingData() const { return m_CastleEndingData; }
         [[nodiscard]] const BowserData& GetBowserData() const { return m_BowserData; }
         [[nodiscard]] const SpringboardData& GetSpringboardData() const { return m_SpringboardData; }
+        [[nodiscard]] const VineData& GetVineData() const { return m_VineData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
         [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
@@ -452,6 +467,7 @@ namespace superMarioBros
         CastleEndingData m_CastleEndingData;
         BowserData m_BowserData;
         SpringboardData m_SpringboardData;
+        VineData m_VineData;
         HudData m_HudData;
         EditorData m_EditorData;
         std::unordered_map<char, TileInfo> m_Tiles;
@@ -474,6 +490,7 @@ namespace superMarioBros
         void LoadCastleEndingData();
         void LoadBowserData();
         void LoadSpringboardData();
+        void LoadVineData();
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();

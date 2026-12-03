@@ -13,6 +13,7 @@ namespace superMarioBros
 {
     class PlayerCharacter;
     class PlayerStates;
+    class Vine;
     
     class PlayerInputManager final : public diji::Component
     {
@@ -41,7 +42,12 @@ namespace superMarioBros
         void Attack();
         void Crouch(bool isStart);
         void Bump();
+        void SetClimbInput(float direction, bool isStart);
         [[nodiscard]] bool IsOnGround() const { return m_IsOnGround; }
+        [[nodiscard]] bool IsClimbing() const { return m_ClimbingVinePtr != nullptr; }
+
+        void OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&) override;
+        void OnTriggerExit(const diji::Collider* other, const diji::CollisionInfo&) override;
 
     private:
         const diji::TimeSingleton& m_TimeSingletonInstance = diji::TimeSingleton::GetInstance();
@@ -77,7 +83,16 @@ namespace superMarioBros
         float m_SprintDecelerationTimer = 0.0f;
         float m_CeilingPushDirection = 0.0f;
 
+        const Vine* m_OverlappingVinePtr = nullptr;
+        const Vine* m_ClimbingVinePtr = nullptr;
+        float m_ClimbInput = 0.0f;
+        float m_VineRegrabTimer = 0.0f;
+        float m_ClimbSide = -1.0f;
+
         void DecelerateAfterSprint();
+        void StartClimbing(const Vine* vine);
+        void UpdateClimbing();
+        void StopClimbing();
         void CheckIfPlayerIsGrounded();
         void UpdateCrouchHitbox();
         [[nodiscard]] float FindCeilingPushDirection() const;

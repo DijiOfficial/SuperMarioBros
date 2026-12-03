@@ -25,6 +25,20 @@ namespace superMarioBros
         bool m_IsMoving = false;
     };
 
+    class ClimbVine final : public diji::GameActorCommands
+    {
+    public:
+        explicit ClimbVine(diji::GameObject* actor, float direction, bool isStart);
+        ~ClimbVine() noexcept override = default;
+
+        void Execute() override;
+
+    private:
+        PlayerInputManager* m_CharacterInput = nullptr;
+        float m_Direction = 0.0f;
+        bool m_IsStart = false;
+    };
+
     class CharacterJump final : public diji::GameActorCommands
     {
     public:

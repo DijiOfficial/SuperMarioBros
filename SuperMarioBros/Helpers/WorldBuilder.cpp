@@ -17,6 +17,7 @@
 #include "../Components/Blocks/SharedBehaviour/OneUpBrick.h"
 #include "../Components/Blocks/SharedBehaviour/PowerUpBlock.h"
 #include "../Components/Blocks/SharedBehaviour/StarBlock.h"
+#include "../Components/Blocks/SharedBehaviour/VineBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/BreakableBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/MultiCoinBlock.h"
 #include "../Components/Enemies/Bowser.h"
@@ -97,6 +98,9 @@ void superMarioBros::WorldBuilder::Init()
         case BlockItem::PowerUp:
             go->AddComponent<PowerUpBlock>(BaseBlock::ItemSpawnType::PowerUp);
             break;
+        case BlockItem::Vine:
+            go->AddComponent<VineBlock>(BaseBlock::ItemSpawnType::None);
+            break;
         case BlockItem::None:
         case BlockItem::MultiCoin:
             break;
@@ -154,6 +158,7 @@ void superMarioBros::WorldBuilder::Init()
                 itemSpawnType = BaseBlock::ItemSpawnType::OneUpMushroom;
                 break;
             case BlockItem::None:
+            case BlockItem::Vine:
                 break;
             }
 
@@ -180,6 +185,9 @@ void superMarioBros::WorldBuilder::Init()
                 break;
             case BlockItem::OneUp:
                 go->AddComponent<OneUpBrick>(BaseBlock::ItemSpawnType::OneUpMushroom);
+                break;
+            case BlockItem::Vine:
+                go->AddComponent<VineBlock>(BaseBlock::ItemSpawnType::None);
                 break;
             default:
                 throw std::runtime_error("Brick tile '" + tile.name + "' has an unsupported item.");

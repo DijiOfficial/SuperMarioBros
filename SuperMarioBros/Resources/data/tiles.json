@@ -36,6 +36,7 @@
         { "id": "f", "name": "BrickMultiCoin", "builder": "brick", "item": "multiCoin", "editorOverlayCells": [[0, 8]] },
         { "id": "i", "name": "BrickStar", "builder": "brick", "item": "star", "editorOverlayCells": [[3, 8]] },
         { "id": "v", "name": "BrickPowerUp", "builder": "brick", "item": "powerUp", "editorOverlayCells": [[1, 8]] },
+        { "id": "O", "name": "BrickVine", "builder": "brick", "item": "vine", "editorOverlayCells": [[4, 6]] },
         { "id": "J", "name": "BrickOneUp", "builder": "brick", "item": "oneUp", "editorOverlayCells": [[2, 8]] },
 
         { "id": "t", "name": "HiddenBlock", "builder": "hiddenBlock", "acceptsItemTools": true, "paletteCells": [[3, 3]], "editorOverlayCells": [[3, 3]] },
@@ -46,6 +47,7 @@
 
         { "id": "e", "name": "LuckyBlockCoin", "builder": "luckyBlock", "item": "coin", "acceptsItemTools": true, "paletteCells": [[0, 4]] },
         { "id": "x", "name": "LuckyBlockPowerUp", "builder": "luckyBlock", "item": "powerUp", "editorOverlayCells": [[1, 8]] },
+        { "id": "u", "name": "LuckyBlockVine", "builder": "luckyBlock", "item": "vine", "editorOverlayCells": [[4, 6]] },
         { "id": "y", "name": "LuckyBlockStar", "builder": "luckyBlock", "item": "star", "editorOverlayCells": [[3, 8]] },
 
         { "id": "g", "name": "Goomba", "builder": "goomba", "paletteSheet": "enemies", "paletteCells": [[0, 0]] },
@@ -73,6 +75,7 @@
 
         { "id": "!", "name": "PowerUpTool", "builder": "editorTool", "toolItem": "powerUp", "paletteCells": [[1, 8]] },
         { "id": "\"", "name": "OneUpTool", "builder": "editorTool", "toolItem": "oneUp", "paletteCells": [[2, 8]] },
+        { "id": "%", "name": "VineTool", "builder": "editorTool", "toolItem": "vine", "paletteCells": [[4, 6]] },
         { "id": "$", "name": "StarTool", "builder": "editorTool", "toolItem": "star", "paletteCells": [[3, 8]] }
     ]
 }

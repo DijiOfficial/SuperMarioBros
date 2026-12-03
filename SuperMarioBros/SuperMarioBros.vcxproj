@@ -184,6 +184,7 @@
     <ClCompile Include="Components\Blocks\SharedBehaviour\PowerUpBlock.cpp" />
     <ClCompile Include="Components\Blocks\SharedBehaviour\OneUpBrick.cpp" />
     <ClCompile Include="Components\Blocks\SharedBehaviour\StarBlock.cpp" />
+    <ClCompile Include="Components\Blocks\SharedBehaviour\VineBlock.cpp" />
     <ClCompile Include="Components\Blocks\UniqueBehaviour\BreakableBlock.cpp" />
     <ClCompile Include="Components\Blocks\UniqueBehaviour\MultiCoinBlock.cpp" />
     <ClCompile Include="Components\Enemies\BaseEnemy.cpp" />
@@ -216,6 +217,7 @@
     <ClCompile Include="Components\Other\LevelObjects\FireBar.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\MovingPlatform.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Springboard.cpp" />
+    <ClCompile Include="Components\Other\LevelObjects\Vine.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\WarpZoneText.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Flag.cpp" />
     <ClCompile Include="Components\Other\SceneLoader.cpp" />
@@ -251,6 +253,7 @@
     <ClInclude Include="Components\Blocks\SharedBehaviour\PowerUpBlock.h" />
     <ClInclude Include="Components\Blocks\SharedBehaviour\OneUpBrick.h" />
     <ClInclude Include="Components\Blocks\SharedBehaviour\StarBlock.h" />
+    <ClInclude Include="Components\Blocks\SharedBehaviour\VineBlock.h" />
     <ClInclude Include="Components\Blocks\UniqueBehaviour\BreakableBlock.h" />
     <ClInclude Include="Components\Blocks\UniqueBehaviour\MultiCoinBlock.h" />
     <ClInclude Include="Components\Enemies\BaseEnemy.h" />
@@ -286,6 +289,7 @@
     <ClInclude Include="Components\Other\LevelObjects\FireBar.h" />
     <ClInclude Include="Components\Other\LevelObjects\MovingPlatform.h" />
     <ClInclude Include="Components\Other\LevelObjects\Springboard.h" />
+    <ClInclude Include="Components\Other\LevelObjects\Vine.h" />
     <ClInclude Include="Components\Other\LevelObjects\WarpZoneText.h" />
     <ClInclude Include="Components\Other\LevelObjects\Flag.h" />
     <ClInclude Include="Components\Other\SceneLoader.h" />

@@ -27,6 +27,19 @@ void superMarioBros::MoveCharacter::Execute()
         m_CharacterInput->StopMove();
 }
 
+superMarioBros::ClimbVine::ClimbVine(diji::GameObject* actor, const float direction, const bool isStart)
+    : GameActorCommands { actor }
+    , m_Direction { direction }
+    , m_IsStart { isStart }
+{
+    m_CharacterInput = actor->GetComponent<PlayerInputManager>();
+}
+
+void superMarioBros::ClimbVine::Execute()
+{
+    m_CharacterInput->SetClimbInput(m_Direction, m_IsStart);
+}
+
 superMarioBros::CharacterJump::CharacterJump(diji::GameObject* actor, const bool isJumping)
     : GameActorCommands { actor }
     , m_IsJumping { isJumping }
