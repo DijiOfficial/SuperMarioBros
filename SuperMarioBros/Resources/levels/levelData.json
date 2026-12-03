@@ -65,6 +65,25 @@
             "theme": "underground",
             "type": "Bonus"
         },
+        "BonusAreaC": {
+            "arrival": {
+                "cell": [
+                    4,
+                    8
+                ],
+                "exit": "Drop"
+            },
+            "background": "blue",
+            "exit": {
+                "cell": [
+                    14,
+                    9
+                ],
+                "enter": "Down"
+            },
+            "file": "BonusAreaC.txt",
+            "type": "Bonus"
+        },
         "Level 1-1": {
             "file": "level 1-1.txt",
             "start": [
@@ -248,6 +267,23 @@
                             9
                         ],
                         "exit": "RiseFromPipe"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            83,
+                            3
+                        ],
+                        "enter": "Up"
+                    },
+                    "map": "BonusAreaC",
+                    "return": {
+                        "cell": [
+                            162,
+                            0
+                        ],
+                        "exit": "Drop"
                     }
                 }
             ]

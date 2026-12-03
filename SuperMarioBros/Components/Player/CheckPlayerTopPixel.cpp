@@ -18,7 +18,7 @@ void superMarioBros::CheckPlayerTopPixel::Init()
 
 void superMarioBros::CheckPlayerTopPixel::Update()
 {
-    if (m_PlayerCharacterCompPtr->IsDeadOrPaused())
+    if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_PlayerInputManagerCompPtr->IsCollisionOffForAutoClimb())
     {
         m_WasRising = false;
         return;

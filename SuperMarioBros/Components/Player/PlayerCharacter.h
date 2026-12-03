@@ -157,6 +157,7 @@ namespace superMarioBros
         void EndPipeTransition();
         void UpdatePipeVisibility(float depthInPipe, float playerSize) const;
         void TeleportPlayer(const sf::Vector2f& position) const;
+        void StartVineArrival(const sf::Vector2f& arrivalPosition);
         [[nodiscard]] float GetPlayerHeight() const;
     };
 }

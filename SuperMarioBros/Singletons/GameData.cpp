@@ -230,6 +230,8 @@ void superMarioBros::GameData::LoadWorldData()
         .enemyRenderLayer = data.at("enemyRenderLayer").get<int>(),
         .playerRenderLayer = data.at("playerRenderLayer").get<int>(),
         .fireBarRenderLayer = data.at("fireBarRenderLayer").get<int>(),
+        .killPlaneY = data.at("killPlaneY").get<float>(),
+        .vineAreaKillPlaneY = data.at("vineAreaKillPlaneY").get<float>(),
         .firstPlayerMilestone = data.at("firstPlayerMilestone").get<int>(),
         .backgroundScale = data.at("backgroundScale").get<float>(),
         .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea")
@@ -519,7 +521,8 @@ void superMarioBros::GameData::LoadBackgroundData()
         {
             .clearColor = ReadColor(backgroundData, "clearColor"),
             .offsetY = backgroundData.at("offsetY").get<float>(),
-            .hasTexture = backgroundData.at("hasTexture").get<bool>()
+            .hasTexture = backgroundData.at("hasTexture").get<bool>(),
+            .music = backgroundData.at("music").get<std::string>()
         };
     }
 }

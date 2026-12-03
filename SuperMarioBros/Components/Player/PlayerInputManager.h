@@ -1,4 +1,5 @@
 ﻿#pragma once
+#include "Engine/Collision/Collider.h"
 #include "Engine/Components/Component.h"
 #include "Engine/Singleton/TimeSingleton.h"
 #include "../../Singletons/GameData.h"
@@ -43,8 +44,10 @@ namespace superMarioBros
         void Crouch(bool isStart);
         void Bump();
         void SetClimbInput(float direction, bool isStart);
+        void StartVineArrival(const Vine* vine, float targetY);
         [[nodiscard]] bool IsOnGround() const { return m_IsOnGround; }
         [[nodiscard]] bool IsClimbing() const { return m_ClimbingVinePtr != nullptr; }
+        [[nodiscard]] bool IsCollisionOffForAutoClimb() const { return m_IsCollisionOffForAutoClimb; }
 
         void OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&) override;
         void OnTriggerExit(const diji::Collider* other, const diji::CollisionInfo&) override;
@@ -88,11 +91,20 @@ namespace superMarioBros
         float m_ClimbInput = 0.0f;
         float m_VineRegrabTimer = 0.0f;
         float m_ClimbSide = -1.0f;
+        float m_AutoClimbTargetY = 0.0f;
+        bool m_IsAutoClimbing = false;
+        bool m_IsAutoClimbWaitingForVine = false;
+        bool m_IsCollisionOffForAutoClimb = false;
+        diji::Collider::CollisionResponse m_CollisionResponseBeforeAutoClimb = diji::Collider::CollisionResponse::Block;
 
         void DecelerateAfterSprint();
         void StartClimbing(const Vine* vine);
         void UpdateClimbing();
         void StopClimbing();
+        void SnapToClimbSide();
+        void StartAutoClimb(float targetY, bool waitsForFullyGrownVine);
+        void TriggerVineWarp();
+        void RestoreAutoClimbCollision();
         void CheckIfPlayerIsGrounded();
         void UpdateCrouchHitbox();
         [[nodiscard]] float FindCeilingPushDirection() const;

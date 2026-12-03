@@ -11,5 +11,5 @@ void superMarioBros::VineBlock::OnAnimationEnd()
     const sf::Vector2f blockCenter = m_TransformCompPtr->GetWorldPosition();
 
     const diji::Transform* worldTransform = m_TransformCompPtr->GetParent();
-    Vine::SpawnVine(worldTransform != nullptr ? worldTransform->GetGameObject() : nullptr, sf::Vector2f{ blockCenter.x, blockCenter.y - halfTile });
+    (void)Vine::SpawnVine(worldTransform != nullptr ? worldTransform->GetGameObject() : nullptr, sf::Vector2f{ blockCenter.x, blockCenter.y - halfTile }, m_WarpTargetMap);
 }

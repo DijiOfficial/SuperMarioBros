@@ -16,12 +16,14 @@
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
 #include "PlayerInformation.h"
+#include "PlayerInputManager.h"
 #include "../Enemies/KoopaTroopa.h"
 #include "../Other/HUD/PointsBehaviour.h"
 #include "../Other/LevelObjects/CastleEnding.h"
 #include "../Other/LevelObjects/CastleFlag.h"
 #include "../Other/LevelObjects/Flag.h"
 #include "../Other/LevelObjects/Springboard.h"
+#include "../Other/LevelObjects/Vine.h"
 #include "../../Core/GameState.h"
 #include "../../Helpers/MarioHelpers.h"
 #include "../../Interfaces/IKillable.h"
@@ -88,7 +90,9 @@ void superMarioBros::PlayerCharacter::Update()
         CheckEnemyStomp();
     }
     
-    if (m_TransformCompPtr->GetWorldPosition().y > 600.0f)
+    const WorldData& worldData = GameData::GetInstance().GetWorldData();
+    const float killPlaneY = GameManager::GetInstance().IsInVineArea() ? worldData.vineAreaKillPlaneY : worldData.killPlaneY;
+    if (m_TransformCompPtr->GetWorldPosition().y > killPlaneY)
     {
         OnFallingInHoleEvent.Broadcast();
         HandleDeathSequence();
@@ -533,19 +537,25 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
         (void)diji::TimerManager::GetInstance().SetTimer(this, [this]()
         {
             auto& gameManager = GameManager::GetInstance();
-            const AreaArrival nextArea = gameManager.ShowNextArea();
+            const auto [position, exitType, isClimbingVine] = gameManager.ShowNextArea();
             OnPipeExitStartedEvent.Broadcast();
 
-            if (nextArea.exitType == WarpExitType::Drop)
+            if (isClimbingVine)
             {
-                TeleportPlayer(nextArea.position);
+                StartVineArrival(position);
+                return;
+            }
+
+            if (exitType == WarpExitType::Drop)
+            {
+                TeleportPlayer(position);
                 EndPipeTransition();
                 return;
             }
 
             const float height = GetPlayerHeight();
             const float distance = height * m_PlayerData.pipeTravelDistanceMultiplier;
-            TeleportPlayer(sf::Vector2f{ nextArea.position.x, nextArea.position.y - height * 0.5f + distance });
+            TeleportPlayer(sf::Vector2f{ position.x, position.y - height * 0.5f + distance });
             diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_pipe.wav", false);
 
             MoveThroughPipe(diji::Transform::UP, distance, height, true, [this]()
@@ -614,6 +624,23 @@ void superMarioBros::PlayerCharacter::TeleportPlayer(const sf::Vector2f& positio
     // syncing twice sets both the last and new collider positions, otherwise the collider interpolates from the old position for a frame
     m_ColliderCompPtr->SyncTransform();
     m_ColliderCompPtr->SyncTransform();
+}
+
+void superMarioBros::PlayerCharacter::StartVineArrival(const sf::Vector2f& arrivalPosition)
+{
+    const VineData& vineData = GameData::GetInstance().GetVineData();
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
+
+    const sf::View& view = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
+    const float screenBottom = std::ceil((view.getCenter().y + view.getSize().y * 0.5f) / tileSize) * tileSize;
+    const float vineX = arrivalPosition.x - tileSize * 0.5f;
+    const float vineTop = std::floor((arrivalPosition.y - tileSize) / tileSize) * tileSize;
+
+    const Vine* vine = Vine::SpawnVine(GameManager::GetInstance().GetBonusAreaWorldGameObject(), sf::Vector2f{ vineX, screenBottom }, std::string{}, screenBottom - vineTop);
+    TeleportPlayer(sf::Vector2f{ vineX - vineData.climbOffsetX, screenBottom + GetPlayerHeight() * 0.5f });
+    EndPipeTransition();
+
+    GetOwner()->GetComponent<PlayerInputManager>()->StartVineArrival(vine, arrivalPosition.y);
 }
 
 float superMarioBros::PlayerCharacter::GetPlayerHeight() const

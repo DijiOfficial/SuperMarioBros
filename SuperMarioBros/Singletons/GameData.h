@@ -30,6 +30,8 @@ namespace superMarioBros
         inline constexpr char PLATFORM = 'N';
         inline constexpr char FIRE_BAR = 'W';
         inline constexpr char AXE = 'K';
+        inline constexpr char BRICK_VINE = 'O';
+        inline constexpr char LUCKY_BLOCK_VINE = 'u';
     }
 
     enum class TileBuilder : std::uint8_t
@@ -123,6 +125,8 @@ namespace superMarioBros
         int enemyRenderLayer{};
         int playerRenderLayer{};
         int fireBarRenderLayer{};
+        float killPlaneY{};
+        float vineAreaKillPlaneY{};
         int firstPlayerMilestone{};
         float backgroundScale{};
         sf::Vector2f fireworksSpawnArea{};
@@ -342,6 +346,7 @@ namespace superMarioBros
         sf::Color clearColor{};
         float offsetY{};
         bool hasTexture{};
+        std::string music;
     };
 
     struct FireBarData

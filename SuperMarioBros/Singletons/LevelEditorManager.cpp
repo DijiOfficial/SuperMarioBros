@@ -138,6 +138,9 @@ std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() cons
     if (m_CurrentMapInfo.start.has_value() == false)
         return "Place the start position before saving";
 
+    if (m_PendingWarp.has_value())
+        return "Finish the warp (place its return point) before saving";
+
     return {};
 }
 
@@ -534,6 +537,17 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
 
     if (previousValue == tileIds::FIRE_BAR && value != tileIds::FIRE_BAR)
         RemoveFireBarInfo(sf::Vector2i{ x, y });
+
+    const bool wasVineBlock = previousValue == tileIds::BRICK_VINE || previousValue == tileIds::LUCKY_BLOCK_VINE;
+    if (wasVineBlock && value != previousValue)
+    {
+        const sf::Vector2i cell{ x, y };
+        if (m_PendingWarp.has_value() && m_PendingWarp->entrance.cell == cell)
+            m_PendingWarp.reset();
+
+        if (std::erase_if(m_CurrentMapInfo.warps, [&cell](const WarpInfo& warp) { return warp.entrance.cell == cell; }) > 0)
+            OnMapInfoChangedEvent.Broadcast();
+    }
 
     return m_LevelWidth;
 }

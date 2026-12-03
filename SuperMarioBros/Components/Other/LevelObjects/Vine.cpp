@@ -24,31 +24,30 @@ void superMarioBros::Vine::FixedUpdate()
     if (m_Height >= m_MaxHeight) return;
 
     m_Height = std::min(m_Height + m_VineData.growSpeed * diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime(), m_MaxHeight);
-
-    const float height = std::max(m_Height, 1.0f);
-    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_VineData.colliderWidth, height });
-    m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, -height * 0.5f });
-    m_ColliderCompPtr->SyncTransform();
-
-    UpdateVisuals();
+    ApplyHeight();
 }
 
-void superMarioBros::Vine::SpawnVine(const diji::GameObject* world, const sf::Vector2f& bottomCenter)
+superMarioBros::Vine* superMarioBros::Vine::SpawnVine(const diji::GameObject* world, const sf::Vector2f& bottomCenter, const std::string& warpTargetMap, const float fixedHeight)
 {
     const VineData& vineData = GameData::GetInstance().GetVineData();
     const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
     const auto& sceneManager = diji::SceneManager::GetInstance();
 
-    const sf::View& view = sceneManager.GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
-    const float screenTop = view.getCenter().y - view.getSize().y * 0.5f;
-    const float maxHeight = std::max(bottomCenter.y - screenTop, tileSize);
+    const bool hasFixedHeight = fixedHeight > 0.0f;
+    float maxHeight = fixedHeight;
+    if (hasFixedHeight == false)
+    {
+        const sf::View& view = sceneManager.GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
+        const float screenTop = view.getCenter().y - view.getSize().y * 0.5f;
+        maxHeight = (std::ceil((bottomCenter.y - screenTop) / tileSize) + 1.0f) * tileSize;
+    }
 
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(vineData.growSound, false);
 
     auto vine = std::make_unique<diji::GameObject>();
     vine->SetObjectPosition(bottomCenter);
     vine->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ vineData.colliderWidth, 1.0f });
-    auto* vineComp = vine->AddComponent<Vine>(maxHeight);
+    vine->AddComponent<Vine>(maxHeight, warpTargetMap);
 
     const auto collider = vine->GetComponent<diji::Collider>();
     collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
@@ -61,7 +60,7 @@ void superMarioBros::Vine::SpawnVine(const diji::GameObject* world, const sf::Ve
     if (world != nullptr)
         vineObject->AttachToObject(world, true);
 
-    const int stemCount = static_cast<int>(std::ceil(maxHeight / tileSize));
+    const int stemCount = static_cast<int>(std::round(maxHeight / tileSize));
     for (int index = 0; index < stemCount; ++index)
     {
         const sf::Vector2f stemPosition{ bottomCenter.x, bottomCenter.y - (static_cast<float>(index) + 0.5f) * tileSize };
@@ -71,11 +70,11 @@ void superMarioBros::Vine::SpawnVine(const diji::GameObject* world, const sf::Ve
         stemSprite->SetStartingFrameX(1);
         stemSprite->UpdateFrame();
         stemSprite->DisableRender();
-        stem->SetRenderLayer(vineData.renderLayer);
+        stem->SetRenderLayer(vineData.renderLayer - 1);
 
         const diji::GameObject* stemObject = sceneManager.SpawnGameObject("vineStem", std::move(stem), stemPosition);
         stemObject->AttachToObject(vineObject, true);
-        vineComp->AddStem(stemObject->GetComponent<diji::SpriteRenderComponent>());
+        vineObject->GetComponent<Vine>()->AddStem(stemObject->GetComponent<diji::SpriteRenderComponent>());
     }
 
     auto topPiece = std::make_unique<diji::GameObject>();
@@ -85,9 +84,22 @@ void superMarioBros::Vine::SpawnVine(const diji::GameObject* world, const sf::Ve
     topSprite->UpdateFrame();
     topPiece->SetRenderLayer(vineData.renderLayer);
 
-    diji::GameObject* topPieceObject = sceneManager.SpawnGameObject("vineTop", std::move(topPiece), bottomCenter);
+    const diji::GameObject* topPieceObject = sceneManager.SpawnGameObject("vineTop", std::move(topPiece), bottomCenter);
     topPieceObject->AttachToObject(vineObject, true);
-    vineComp->SetTopPiece(topPieceObject);
+
+    Vine* spawnedVine = vineObject->GetComponent<Vine>();
+    spawnedVine->SetTopPiece(topPieceObject);
+    return spawnedVine;
+}
+
+void superMarioBros::Vine::ApplyHeight() const
+{
+    const float height = std::max(m_Height, 1.0f);
+    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_VineData.colliderWidth, height });
+    m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, -height * 0.5f });
+    m_ColliderCompPtr->SyncTransform();
+
+    UpdateVisuals();
 }
 
 void superMarioBros::Vine::AddStem(diji::SpriteRenderComponent* stemSpriteRenderCompPtr)
@@ -115,15 +127,22 @@ float superMarioBros::Vine::GetX() const
 void superMarioBros::Vine::UpdateVisuals() const
 {
     const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
-    const sf::Vector2f bottom = m_TransformCompPtr->GetWorldPosition();
+    const sf::Vector2f anchor = m_TransformCompPtr->GetWorldPosition();
+    const float top = anchor.y - m_Height;
 
     for (size_t index = 0; index < m_StemSpriteRenderCompPtrs.size(); ++index)
     {
-        if (static_cast<float>(index + 1) * tileSize <= m_Height)
-            m_StemSpriteRenderCompPtrs[index]->EnableRender();
+        diji::SpriteRenderComponent* stemSprite = m_StemSpriteRenderCompPtrs[index];
+        const float stemTop = top + static_cast<float>(index + 1) * tileSize;
+        stemSprite->GetOwner()->GetRootComponent()->SetWorldPosition(sf::Vector2f{ anchor.x, stemTop + tileSize * 0.5f });
+
+        if (stemTop <= anchor.y + 0.5f)
+            stemSprite->EnableRender();
+        else
+            stemSprite->DisableRender();
     }
 
     if (m_TopPieceTransformCompPtr == nullptr) return;
 
-    m_TopPieceTransformCompPtr->SetWorldPosition(sf::Vector2f{ bottom.x, bottom.y - std::max(m_Height, tileSize * 0.5f) + tileSize * 0.5f });
+    m_TopPieceTransformCompPtr->SetWorldPosition(sf::Vector2f{ anchor.x, top + tileSize * 0.5f });
 }

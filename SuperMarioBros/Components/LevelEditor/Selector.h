@@ -136,7 +136,7 @@ namespace superMarioBros
         };
         std::unordered_map<GridPos, diji::GameObject*, GridPosHasher> m_PreviewItemsMap;
         std::unordered_map<GridPos, std::unordered_set<const diji::GameObject*>, GridPosHasher> m_PlacedItemsMap;
-        bool HandleSpecialItems(char item, const GridPos& gridPos);
+        bool HandleSpecialItems(char item, const GridPos& gridPos, bool isSinglePlacement = true);
         void CreateItemAtGridPos(char itemChar, const GridPos& gridPos);
         void CreateAllSpecialBlocks();
         void TryDeletePlacedItem(const GridPos& gridPos);

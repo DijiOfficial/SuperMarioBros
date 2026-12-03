@@ -197,7 +197,7 @@ void superMarioBros::Selector::TryHoldPlaceItem()
 
         if (isEditorTool)
         {
-            HandleSpecialItems(itemChar, gridPos);
+            HandleSpecialItems(itemChar, gridPos, false);
             continue;
         }
 
@@ -461,7 +461,7 @@ void superMarioBros::Selector::CreateBackgroundTexture()
     m_TextureGO->SetRenderLayer(2);
 }
 
-bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos& gridPos)
+bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos& gridPos, const bool isSinglePlacement)
 {
     const GameData& gameData = GameData::GetInstance();
     const TileInfo& itemInfo = gameData.GetTileInfo(item);
@@ -492,6 +492,11 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
     TryDeletePlacedItem(gridPos);
     CreateItemAtGridPos(target.value(), gridPos);
     HandleCreatingSpecialBlocks(target.value(), gridPos);
+
+    const bool isVineBlock = target.value() == tileIds::BRICK_VINE || target.value() == tileIds::LUCKY_BLOCK_VINE;
+    if (isVineBlock && isSinglePlacement)
+        TryPlaceWarpEntrance(sf::Vector2i{ gridPos.col, gridPos.row }, target.value());
+
     return true;
 }
 
@@ -730,6 +735,10 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
     case tileIds::SIDE_PIPE_TOP_LEFT:
         entrance = WarpEntrance{ .cell = sf::Vector2i{ cell.x, cell.y - 1 }, .direction = diji::Directions::Right };
         break;
+    case tileIds::BRICK_VINE:
+    case tileIds::LUCKY_BLOCK_VINE:
+        entrance = WarpEntrance{ .cell = cell, .direction = diji::Directions::Up };
+        break;
     default:
         return;
     }
@@ -737,6 +746,9 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
     LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
     if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
     {
+        if (entrance.direction == diji::Directions::Up)
+            return;
+
         levelEditorManager.SetBonusAreaExit(entrance);
         return;
     }

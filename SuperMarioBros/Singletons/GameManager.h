@@ -29,6 +29,7 @@ namespace superMarioBros
     {
         sf::Vector2f position;
         WarpExitType exitType = WarpExitType::Drop;
+        bool isClimbingVine = false;
     };
 
     class GameManager final : public diji::Singleton<GameManager>
@@ -100,6 +101,7 @@ namespace superMarioBros
 
         static void ApplyTileTheme(const std::string& tileLayerName, AreaTheme theme);
         static void ApplyLevelCameraBounds(int cols);
+        [[nodiscard]] static std::string GetAreaMusic(const MapInfo& mapInfo);
         [[nodiscard]] static int GetCameraLockColumns(const std::vector<char>& levelInfo, int cols);
         void TriggerWarp(diji::Directions direction, const std::string& targetMap, const std::string& targetLevel);
         [[nodiscard]] bool HasPendingLevelWarp() const { return m_PendingWarpLevel.empty() == false; }
@@ -108,7 +110,9 @@ namespace superMarioBros
         void PlayAreaMusic() const;
         [[nodiscard]] AreaArrival ShowNextArea();
         [[nodiscard]] bool IsInBonusArea() const { return m_IsInBonusArea; }
+        [[nodiscard]] bool IsInVineArea() const { return m_IsInBonusArea && m_IsVineWarp; }
         [[nodiscard]] diji::GameObject* GetWorldGameObject() const { return m_WorldGameObject; }
+        [[nodiscard]] diji::GameObject* GetBonusAreaWorldGameObject() const { return m_BonusAreaWorldGameObject; }
         [[nodiscard]] const std::vector<char>& GetBonusAreaInfo() const { return m_BonusAreaInfo; }
         [[nodiscard]] int GetBonusAreaRows() const { return m_BonusAreaRows; }
         [[nodiscard]] int GetBonusAreaCols() const { return m_BonusAreaCols; }
@@ -154,6 +158,7 @@ namespace superMarioBros
         // Warp Zone
         std::string m_PendingWarpLevel;
         std::vector<WarpInfo> m_CurrentWarps;
+        bool m_IsVineWarp = false;
 
         void LoadLevelData();
         [[nodiscard]] const MapInfo& GetMapInfo(const std::string& mapName) const;
@@ -164,6 +169,7 @@ namespace superMarioBros
         void ResetBonusArea();
         void LoadBonusArea(const WarpInfo& warp);
         void LoadBonusAreaForWarp(const WarpInfo& warp);
+        static void LinkVineWarp(const diji::GameObject* world, const sf::Vector2i& cell, const std::string& targetMap);
         void LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo);
         [[nodiscard]] AreaArrival LoadExitArea(const std::string& mapName);
         void RevealExitArea() const;

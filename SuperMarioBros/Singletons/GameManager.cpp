@@ -16,6 +16,7 @@
 #include "LevelEditorManager.h"
 #include "../Components/Backgrounds/BackgroundHandler.h"
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
+#include "../Components/Blocks/SharedBehaviour/VineBlock.h"
 #include "../Components/Enemies/BaseEnemy.h"
 #include "../Components/Other/HUD/PointsBehaviour.h"
 #include "../Components/Player/BroadcastPlayerPosition.h"
@@ -25,6 +26,7 @@
 #include "../Helpers/WorldBuilder.h"
 
 #include <algorithm>
+#include <cmath>
 #include <format>
 #include <utility>
 #include <fstream>
@@ -40,7 +42,7 @@ void superMarioBros::GameManager::LoadLevel()
     m_ShouldPlayTransition = false;
 
     const MapInfo& mapInfo = GetMapInfo(isTransitionLevel ? m_TransitionMapName : GetCurrentLevelEntry().map);
-    m_LevelMusic = GameData::GetInstance().GetThemeMusic(mapInfo.theme);
+    m_LevelMusic = GetAreaMusic(mapInfo);
     if (mapInfo.start.has_value() == false)
         throw std::runtime_error(std::format("Level {} does not have a start position defined.", mapInfo.file));
     
@@ -70,7 +72,7 @@ void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
 {
     LoadLevelData();
     m_LevelBackground = mapInfo.background;
-    m_LevelMusic = GameData::GetInstance().GetThemeMusic(mapInfo.theme);
+    m_LevelMusic = GetAreaMusic(mapInfo);
     ResetBonusArea();
     LoadWarps(m_WorldGameObject, mapInfo);
     PlayAreaMusic();
@@ -80,7 +82,10 @@ void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const
 {
     for (const auto& [entrance, targetMap, targetLevel, returnPoint] : mapInfo.warps)
     {
-        WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, 0, targetMap, targetLevel);
+        if (entrance.direction == diji::Directions::Up)
+            LinkVineWarp(world, entrance.cell, targetMap);
+        else
+            WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, 0, targetMap, targetLevel);
         if (returnPoint.has_value())
             WorldBuilder::SpawnWarpArrival(world, returnPoint->cell, returnPoint->exitType);
     }
@@ -371,6 +376,13 @@ void superMarioBros::GameManager::ApplyLevelCameraBounds(const int cols)
     }
 }
 
+std::string superMarioBros::GameManager::GetAreaMusic(const MapInfo& mapInfo)
+{
+    const GameData& gameData = GameData::GetInstance();
+    const std::string& backgroundMusic = gameData.GetBackgroundData(mapInfo.background).music;
+    return backgroundMusic.empty() ? gameData.GetThemeMusic(mapInfo.theme) : backgroundMusic;
+}
+
 int superMarioBros::GameManager::GetCameraLockColumns(const std::vector<char>& levelInfo, const int cols)
 {
     if (cols <= 0)
@@ -398,6 +410,7 @@ void superMarioBros::GameManager::TriggerWarp(const diji::Directions direction, 
     m_PendingExitMap = isExitWarp ? targetMap : std::string{};
 
     const bool isBonusWarp = m_IsInBonusArea == false && targetMap.empty() == false && GetMapInfo(targetMap).type == MapType::Bonus;
+    m_IsVineWarp = isBonusWarp && direction == diji::Directions::Up;
     if (isBonusWarp)
     {
         const auto warp = std::ranges::find(m_CurrentWarps, targetMap, &WarpInfo::targetMap);
@@ -460,8 +473,8 @@ void superMarioBros::GameManager::HideCurrentArea() const
     }
 
     auto* camera = sceneManager.GetMainCamera()->GetComponent<diji::Camera>();
-    const float bonusAreaCenterX = (static_cast<float>(GameData::GetInstance().GetWorldData().bonusAreaColumnOffset) + static_cast<float>(m_BonusAreaCols) * 0.5f) * GameData::GetInstance().GetWorldData().tileSize;
-    camera->ForceCameraPosition(sf::Vector2f{ bonusAreaCenterX, camera->GetCameraView().getCenter().y });
+    const float bonusAreaLeft = static_cast<float>(GameData::GetInstance().GetWorldData().bonusAreaColumnOffset) * GameData::GetInstance().GetWorldData().tileSize;
+    camera->ForceCameraPosition(sf::Vector2f{ bonusAreaLeft + camera->GetCameraView().getSize().x * 0.5f, camera->GetCameraView().getCenter().y });
 
     ApplyBackground(m_BonusAreaBackground);
     sceneManager.GetGameObject("B_Background")->GetComponent<diji::Render>()->DisableRender();
@@ -485,8 +498,12 @@ superMarioBros::AreaArrival superMarioBros::GameManager::ShowNextArea()
         sceneManager.GetGameObject("B_BonusAreaBackground")->GetComponent<diji::Render>()->EnableRender();
         PlayAreaMusic();
 
-        return m_BonusAreaArrival;
+        AreaArrival arrival = m_BonusAreaArrival;
+        arrival.isClimbingVine = m_IsVineWarp;
+        return arrival;
     }
+
+    m_IsVineWarp = false;
 
     sceneManager.GetMainCamera()->GetComponent<diji::Camera>()->ReleaseForcedCameraPosition();
 
@@ -510,7 +527,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_EnemyColliders = std::unordered_set<diji::Collider*>();
 
     m_LevelBackground = exitMapInfo.background;
-    m_LevelMusic = GameData::GetInstance().GetThemeMusic(exitMapInfo.theme);
+    m_LevelMusic = GetAreaMusic(exitMapInfo);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
     m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.fireBars, exitMapInfo.theme);
@@ -579,7 +596,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
         throw std::runtime_error(std::format("Warp to bonus map {} does not have a return point defined.", warp.targetMap));
 
     m_BonusAreaBackground = bonusMapInfo.background;
-    m_BonusAreaMusic = GameData::GetInstance().GetThemeMusic(bonusMapInfo.theme);
+    m_BonusAreaMusic = GetAreaMusic(bonusMapInfo);
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
 
     m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.fireBars, bonusMapInfo.theme);
@@ -590,6 +607,22 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaArrival = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(bonusMapInfo.arrival.value().cell, bonusMapInfo.arrival.value().exitType, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset), .exitType = bonusMapInfo.arrival.value().exitType };
     const auto& [cell, exitType] = warp.returnPoint.value();
     m_BonusAreaReturn = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(cell, exitType), .exitType = exitType };
+}
+
+void superMarioBros::GameManager::LinkVineWarp(const diji::GameObject* world, const sf::Vector2i& cell, const std::string& targetMap)
+{
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
+    for (const diji::Transform* childTransform : world->GetRootComponent()->GetChildren())
+    {
+        auto* vineBlock = childTransform->GetGameObject()->GetComponent<VineBlock>();
+        if (vineBlock == nullptr)
+            continue;
+
+        const sf::Vector2f position = childTransform->GetGameObject()->GetRootComponent()->GetWorldPosition();
+        const sf::Vector2i blockCell{ static_cast<int>(std::floor(position.x / tileSize)), static_cast<int>(std::floor(position.y / tileSize)) };
+        if (blockCell == cell)
+            vineBlock->SetWarpTargetMap(targetMap);
+    }
 }
 
 void superMarioBros::GameManager::LoadBonusAreaForWarp(const WarpInfo& warp)

@@ -2,6 +2,7 @@
 #include "Engine/Components/Component.h"
 #include "../../../Singletons/GameData.h"
 
+#include <string>
 #include <vector>
 #include <SFML/System/Vector2.hpp>
 
@@ -17,7 +18,7 @@ namespace superMarioBros
     class Vine final : public diji::Component
     {
     public:
-        explicit Vine(diji::GameObject* ownerPtr, const float maxHeight) : Component{ ownerPtr }, m_MaxHeight{ maxHeight } {}
+        explicit Vine(diji::GameObject* ownerPtr, const float maxHeight, std::string warpTargetMap) : Component{ ownerPtr }, m_WarpTargetMap{ std::move(warpTargetMap) }, m_MaxHeight{ maxHeight } {}
         ~Vine() noexcept override = default;
 
         void Init() override;
@@ -31,12 +32,14 @@ namespace superMarioBros
         void OnDisable() override {}
         void OnDestroy() override {}
 
-        static void SpawnVine(const diji::GameObject* world, const sf::Vector2f& bottomCenter);
+        static Vine* SpawnVine(const diji::GameObject* world, const sf::Vector2f& bottomCenter, const std::string& warpTargetMap = {}, float fixedHeight = 0.0f);
 
         void AddStem(diji::SpriteRenderComponent* stemSpriteRenderCompPtr);
         void SetTopPiece(const diji::GameObject* topPiece);
         [[nodiscard]] float GetTopY() const;
         [[nodiscard]] float GetX() const;
+        [[nodiscard]] bool IsFullyGrown() const { return m_Height >= m_MaxHeight; }
+        [[nodiscard]] const std::string& GetWarpTargetMap() const { return m_WarpTargetMap; }
 
     private:
         const VineData& m_VineData = GameData::GetInstance().GetVineData();
@@ -45,9 +48,11 @@ namespace superMarioBros
         diji::Transform* m_TopPieceTransformCompPtr = nullptr;
         diji::SpriteRenderComponent* m_TopPieceSpriteRenderCompPtr = nullptr;
         std::vector<diji::SpriteRenderComponent*> m_StemSpriteRenderCompPtrs;
+        std::string m_WarpTargetMap;
         float m_MaxHeight = 0.0f;
         float m_Height = 0.0f;
 
+        void ApplyHeight() const;
         void UpdateVisuals() const;
     };
 }
