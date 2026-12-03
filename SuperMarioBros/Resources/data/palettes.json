@@ -37,7 +37,7 @@
     "regions": {
         "graphics/tiles_sheet_selection.png": {
             "terrain": [[0, 5], [0, 6], [0, 7], [2, 7]],
-            "questionBlock": [[0, 4], [1, 4], [0, 8], [3, 7], [3, 3], [3, 2]]
+            "questionBlock": [[0, 4], [0, 8], [3, 7], [3, 3], [3, 2]]
         },
         "graphics/enemies_sheet_selection.png": {
             "goomba": [[0, 0], [1, 0]],

@@ -45,8 +45,8 @@
         { "id": "Y", "name": "HiddenStarBlock", "builder": "hiddenBlock", "item": "star", "editorOverlayCells": [[3, 3], [3, 8]] },
 
         { "id": "e", "name": "LuckyBlockCoin", "builder": "luckyBlock", "item": "coin", "acceptsItemTools": true, "paletteCells": [[0, 4]] },
-        { "id": "x", "name": "LuckyBlockPowerUp", "builder": "luckyBlock", "item": "powerUp", "paletteCells": [[1, 4]], "editorOverlayCells": [[1, 4]] },
-        { "id": "y", "name": "LuckyBlockStar", "builder": "luckyBlock", "item": "star" },
+        { "id": "x", "name": "LuckyBlockPowerUp", "builder": "luckyBlock", "item": "powerUp", "editorOverlayCells": [[1, 8]] },
+        { "id": "y", "name": "LuckyBlockStar", "builder": "luckyBlock", "item": "star", "editorOverlayCells": [[3, 8]] },
 
         { "id": "g", "name": "Goomba", "builder": "goomba", "paletteSheet": "enemies", "paletteCells": [[0, 0]] },
         { "id": "h", "name": "GoombaOffset", "builder": "goomba", "hasHalfTileOffset": true, "paletteSheet": "enemies", "paletteCells": [[1, 0]] },
@@ -67,6 +67,7 @@
         { "id": "r", "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[3, 5]], "editorOverlayCells": [[3, 5]] },
 
         { "id": "N", "name": "Platform", "builder": "platform", "paletteCells": [[2, 6]] },
+        { "id": "z", "name": "CloudBlock", "builder": "ground", "backgroundCell": [0, 4], "paletteCells": [[1, 4]] },
         { "id": "T", "name": "Treetop", "builder": "ground", "backgroundCell": [1, 5], "rowEdgeCells": { "left": [0, 5], "middle": [1, 5], "right": [2, 5] }, "paletteCells": [[1, 5]] },
         { "id": "U", "name": "TreeTrunk", "builder": "none", "backgroundCell": [3, 5], "paletteCells": [[1, 6]] },
 
