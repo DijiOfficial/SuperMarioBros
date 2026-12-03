@@ -12,6 +12,7 @@
         { "id": "H", "name": "BridgeChain", "builder": "bridgeChain", "paletteCells": [[4, 1]] },
         { "id": "K", "name": "Axe", "builder": "axe", "paletteCells": [[4, 2]] },
         { "id": "Q", "name": "Toad", "builder": "toad", "paletteCells": [[4, 3]] },
+        { "id": "X", "name": "Springboard", "builder": "springboard", "paletteCells": [[4, 5]] },
 
         { "id": "3", "name": "PipeTopLeft", "builder": "ground", "backgroundCell": [1, 0], "paletteCells": [[1, 0]] },
         { "id": "4", "name": "PipeTopRight", "builder": "ground", "backgroundCell": [2, 0], "paletteCells": [[2, 0]] },

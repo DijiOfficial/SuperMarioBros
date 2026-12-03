@@ -102,6 +102,9 @@
     <ClCompile Include="Components\Other\LevelObjects\MovingPlatform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Other\LevelObjects\Springboard.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Other\LevelObjects\WarpZoneText.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -245,6 +248,9 @@
     <ClInclude Include="Components\Other\LevelObjects\MovingPlatform.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Components\Other\LevelObjects\Springboard.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\WarpZoneText.h">
       <Filter>Header Files</Filter>
     </ClInclude>
@@ -306,6 +312,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Interfaces\IShoveable.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Interfaces\ISpringBouncable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Singletons\GameData.h">

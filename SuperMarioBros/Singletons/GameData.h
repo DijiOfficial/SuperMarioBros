@@ -47,6 +47,7 @@ namespace superMarioBros
         Axe,
         Toad,
         Bowser,
+        Springboard,
         Goomba,
         Koopa,
         PiranhaPlant,
@@ -245,6 +246,20 @@ namespace superMarioBros
         float bumpAreaHeight{};
     };
 
+    struct SpringboardData
+    {
+        std::string texture;
+        sf::Vector2i frameSize{};
+        float stepDuration{};
+        std::vector<float> stepOffsets;
+        std::vector<int> stepFrames;
+        int superJumpFirstStep{};
+        float bounceHeight{};
+        float superBounceHeight{};
+        float exitHorizontalSpeedScale{};
+        float exitMinHorizontalSpeed{};
+    };
+
     struct BowserData
     {
         std::string texture;
@@ -400,6 +415,7 @@ namespace superMarioBros
         [[nodiscard]] const FireBarData& GetFireBarData() const { return m_FireBarData; }
         [[nodiscard]] const CastleEndingData& GetCastleEndingData() const { return m_CastleEndingData; }
         [[nodiscard]] const BowserData& GetBowserData() const { return m_BowserData; }
+        [[nodiscard]] const SpringboardData& GetSpringboardData() const { return m_SpringboardData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
         [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
@@ -431,6 +447,7 @@ namespace superMarioBros
         FireBarData m_FireBarData;
         CastleEndingData m_CastleEndingData;
         BowserData m_BowserData;
+        SpringboardData m_SpringboardData;
         HudData m_HudData;
         EditorData m_EditorData;
         std::unordered_map<char, TileInfo> m_Tiles;
@@ -452,6 +469,7 @@ namespace superMarioBros
         void LoadBackgroundData();
         void LoadCastleEndingData();
         void LoadBowserData();
+        void LoadSpringboardData();
         void LoadHudData();
         void LoadEditorData();
         void LoadTileData();

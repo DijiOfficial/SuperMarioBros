@@ -32,6 +32,7 @@
 #include "../Components/Other/LevelObjects/FireBar.h"
 #include "../Components/Other/LevelObjects/Flag.h"
 #include "../Components/Other/LevelObjects/MovingPlatform.h"
+#include "../Components/Other/LevelObjects/Springboard.h"
 #include "../Components/Other/LevelObjects/WarpZoneText.h"
 #include "../Core/GameState.h"
 #include "../Singletons/GameData.h"
@@ -572,6 +573,35 @@ void superMarioBros::WorldBuilder::Init()
         go->AddComponent<diji::Render>();
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("D_toad", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    // 19) Springboard
+    m_Handlers[TileBuilder::Springboard] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const SpringboardData& springboardData = GameData::GetInstance().GetSpringboardData();
+        const float tileSize = GetWorldData().tileSize;
+        const sf::Vector2f frameSize = static_cast<sf::Vector2f>(springboardData.frameSize);
+        const sf::Vector2f center = { static_cast<float>(col) * tileSize + tileSize * 0.5f, static_cast<float>(row + 1) * tileSize - frameSize.y * 0.5f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(springboardData.texture, springboardData.frameSize, 1, 0.0f);
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, frameSize);
+        go->AddComponent<Springboard>();
+
+        const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
+        spr->SetStartingFrameX(0);
+        spr->SetLooping(false);
+        spr->SkipStart();
+        spr->UpdateFrame();
+
+        const auto collider = go->GetComponent<diji::Collider>();
+        collider->SetStatic(true);
+        collider->SetTag("springboard");
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("springboard", std::move(go), center);
         AttachToWorldObject(world, object);
         return 1;
     };

@@ -4,6 +4,7 @@
 #include "Engine/Singleton/TimeSingleton.h"
 #include "PlayerStates.h"
 #include "../../Interfaces/IPowerUp.h"
+#include "../../Interfaces/ISpringBouncable.h"
 #include "../../Singletons/GameData.h"
 
 #include <functional>
@@ -24,7 +25,7 @@ namespace superMarioBros
 {
     class PlayerStates;
 
-    class PlayerCharacter final : public diji::Component, public IPowerUp
+    class PlayerCharacter final : public diji::Component, public IPowerUp, public ISpringBouncable
     {
     public:
         explicit PlayerCharacter(diji::GameObject* ownerPtr) : Component{ ownerPtr } {}
@@ -51,6 +52,11 @@ namespace superMarioBros
         void LinkLevelObjects();
         void SetCrouchHitbox(bool isCrouched);
         void HitByHazard();
+        void OnSpringLanded(const diji::Collider* springCollider) override;
+        void OnSpringMoved(float offsetY, bool isSuperJumpWindow) override;
+        void LaunchFromSpring(float normalSpeed, float superSpeed) override;
+        void QueueSpringSuperJump();
+        [[nodiscard]] bool IsOnSpring() const { return m_SpringColliderPtr != nullptr; }
         void FreezeForCastleEnding();
         void WalkTo(float targetX, const std::function<void()>& onArrived);
 
@@ -91,6 +97,13 @@ namespace superMarioBros
         diji::Collider* m_ColliderCompPtr = nullptr;
 
         sf::Vector2f m_FlagCenter = { 0.0f, 0.0f };
+        const diji::Collider* m_SpringColliderPtr = nullptr;
+        float m_SpringRestY = 0.0f;
+        float m_SpringStoredVelocityX = 0.0f;
+        float m_SpringLaunchSpeed = 0.0f;
+        float m_SpringNormalMaxSpeedY = 0.0f;
+        bool m_IsSpringSuperJumpWindow = false;
+        bool m_HasSpringSuperJump = false;
 
         enum class PowerUpState : uint8_t
         {
@@ -113,6 +126,8 @@ namespace superMarioBros
         bool m_IsFlagTriggered = false;
         bool m_HasStompedThisStep = false;
         bool m_HasCrouchHitbox = false;
+        bool m_IsDebugGodMode = false;
+        bool m_WasGodModeKeyDown = false;
 
         void HandleDeathSequence();
         void PlayDeathSequence() const;
@@ -130,6 +145,7 @@ namespace superMarioBros
         void HandleLevelCompletion(const sf::Vector2f& center);
         void StopFlagAnimAndMoveToCastle();
         void FreezeForLevelEnd();
+        void ApplySpringLaunchSpeedCap();
         void EnterWalkingState();
         void EnterIdleState();
         [[nodiscard]] float SelectLevelEndCastle(float startX) const;

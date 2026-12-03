@@ -21,6 +21,7 @@
 #include "../Other/LevelObjects/CastleEnding.h"
 #include "../Other/LevelObjects/CastleFlag.h"
 #include "../Other/LevelObjects/Flag.h"
+#include "../Other/LevelObjects/Springboard.h"
 #include "../../Core/GameState.h"
 #include "../../Helpers/MarioHelpers.h"
 #include "../../Interfaces/IKillable.h"
@@ -73,6 +74,11 @@ void superMarioBros::PlayerCharacter::Update()
         GameManager::GetInstance().AddLife();
         PlayDeathSequence();
     }
+
+    const bool isGodModeKeyDown = hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::G);
+    if (isGodModeKeyDown && m_WasGodModeKeyDown == false)
+        m_IsDebugGodMode = !m_IsDebugGodMode;
+    m_WasGodModeKeyDown = isGodModeKeyDown;
     
     if (m_IsDead || m_IsPaused) return;
 
@@ -92,10 +98,13 @@ void superMarioBros::PlayerCharacter::Update()
 void superMarioBros::PlayerCharacter::FixedUpdate()
 {
     m_HasStompedThisStep = false;
+    ApplySpringLaunchSpeedCap();
 }
 
 void superMarioBros::PlayerCharacter::LateUpdate()
 {
+    ApplySpringLaunchSpeedCap();
+
     if (m_IsDead || m_IsPaused) return;
     if (m_IsStartPoweredUp == false) return;
     
@@ -116,6 +125,8 @@ void superMarioBros::PlayerCharacter::OnTriggerEnter(const diji::Collider* other
             castleEnding->Trigger(this);
         return;
     }
+
+    if (m_IsDebugGodMode) return;
 
     if (otherTag == "bowser")
     {
@@ -178,6 +189,13 @@ bool superMarioBros::PlayerCharacter::IsValidStomp(const diji::Collider* other) 
 void superMarioBros::PlayerCharacter::OnHitEvent(const diji::Collider* other, const diji::CollisionInfo& hitInfo)
 {
     const std::string& otherTag = other->GetTag();
+
+    if (otherTag == "springboard" && hitInfo.normal.y <= -0.5f && m_IsDead == false && m_IsPaused == false)
+    {
+        if (auto* springboard = other->GetParent()->GetComponent<Springboard>())
+            springboard->TryStartBounce(GetOwner());
+        return;
+    }
 
     if (GROUND_TAGS.contains(otherTag) == false || hitInfo.normal.y > -0.5f)
         return;
@@ -850,9 +868,69 @@ void superMarioBros::PlayerCharacter::EnterIdleState()
     m_CurrentStateUPtr->OnEnter(GetOwner());
 }
 
+void superMarioBros::PlayerCharacter::OnSpringLanded(const diji::Collider* springCollider)
+{
+    m_SpringColliderPtr = springCollider;
+    m_SpringRestY = m_TransformCompPtr->GetWorldPosition().y;
+    const SpringboardData& springboardData = GameData::GetInstance().GetSpringboardData();
+    m_SpringStoredVelocityX = m_ColliderCompPtr->GetVelocity().x * springboardData.exitHorizontalSpeedScale;
+    if (std::abs(m_SpringStoredVelocityX) < springboardData.exitMinHorizontalSpeed)
+        m_SpringStoredVelocityX = 0.0f;
+    m_IsSpringSuperJumpWindow = false;
+    m_HasSpringSuperJump = false;
+
+    m_ColliderCompPtr->IgnoreCollider(springCollider);
+    m_ColliderCompPtr->SetAffectedByGravity(false);
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
+}
+
+void superMarioBros::PlayerCharacter::OnSpringMoved(const float offsetY, const bool isSuperJumpWindow)
+{
+    m_IsSpringSuperJumpWindow = isSuperJumpWindow;
+    m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ m_TransformCompPtr->GetWorldPosition().x, m_SpringRestY + offsetY });
+    m_ColliderCompPtr->SyncTransform();
+}
+
+void superMarioBros::PlayerCharacter::LaunchFromSpring(const float normalSpeed, const float superSpeed)
+{
+    m_ColliderCompPtr->StopIgnoringCollider(m_SpringColliderPtr);
+    m_SpringColliderPtr = nullptr;
+    m_IsSpringSuperJumpWindow = false;
+
+    m_SpringLaunchSpeed = m_HasSpringSuperJump ? superSpeed : normalSpeed;
+    m_HasSpringSuperJump = false;
+    m_SpringNormalMaxSpeedY = m_ColliderCompPtr->GetMaxVelocity().y;
+
+    m_ColliderCompPtr->SetAffectedByGravity(true);
+    m_ColliderCompPtr->SetMaxVelocity(sf::Vector2f{ m_ColliderCompPtr->GetMaxVelocity().x, std::max(m_SpringNormalMaxSpeedY, m_SpringLaunchSpeed) });
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_SpringStoredVelocityX, -m_SpringLaunchSpeed });
+}
+
+void superMarioBros::PlayerCharacter::ApplySpringLaunchSpeedCap()
+{
+    if (m_SpringLaunchSpeed <= 0.0f) return;
+
+    const sf::Vector2f maxVelocity = m_ColliderCompPtr->GetMaxVelocity();
+    if (m_ColliderCompPtr->GetVelocity().y >= 0.0f)
+    {
+        m_SpringLaunchSpeed = 0.0f;
+        m_ColliderCompPtr->SetMaxVelocity(sf::Vector2f{ maxVelocity.x, m_SpringNormalMaxSpeedY });
+        return;
+    }
+
+    if (maxVelocity.y < m_SpringLaunchSpeed)
+        m_ColliderCompPtr->SetMaxVelocity(sf::Vector2f{ maxVelocity.x, m_SpringLaunchSpeed });
+}
+
+void superMarioBros::PlayerCharacter::QueueSpringSuperJump()
+{
+    if (m_IsSpringSuperJumpWindow)
+        m_HasSpringSuperJump = true;
+}
+
 void superMarioBros::PlayerCharacter::HitByHazard()
 {
-    if (m_IsDead || m_IsPaused || m_IsStartPoweredUp || m_IsInvincible) return;
+    if (m_IsDead || m_IsPaused || m_IsStartPoweredUp || m_IsInvincible || m_IsDebugGodMode) return;
 
     HitByEnemy();
 }

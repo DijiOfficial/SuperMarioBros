@@ -39,7 +39,7 @@ void superMarioBros::PlayerInputManager::Update()
 
 void superMarioBros::PlayerInputManager::FixedUpdate()
 {
-    if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+    if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_PlayerCharacterCompPtr->IsOnSpring()) return;
 
     if (m_MovementDirection != MovementDirection::None)
     {
@@ -236,6 +236,11 @@ void superMarioBros::PlayerInputManager::StopMove()
 void superMarioBros::PlayerInputManager::Jump()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+    if (m_PlayerCharacterCompPtr->IsOnSpring())
+    {
+        m_PlayerCharacterCompPtr->QueueSpringSuperJump();
+        return;
+    }
     if (m_IsOnGround == false || m_IsJumping) return;
     if (m_CanJump == false) return;
     if (m_IsPushedOutOfCeiling) return;
@@ -419,6 +424,12 @@ void superMarioBros::PlayerInputManager::CheckIfPlayerIsGrounded()
     m_CurrSpeed = m_ColliderCompPtr->GetVelocity();
     
     // if(!diji::Helpers::isZero(m_CurrSpeed.y)) return;
+
+    if (m_PlayerCharacterCompPtr->IsOnSpring())
+    {
+        m_IsOnGround = true;
+        return;
+    }
 
     const float offset = m_PlayerCharacterCompPtr->IsSmallMario() ? 22.0f : 44.0f;
     const sf::Vector2f origin = m_TransformCompPtr->GetWorldPosition();

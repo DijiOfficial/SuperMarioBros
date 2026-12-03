@@ -24,6 +24,7 @@ namespace
         { "axe", superMarioBros::TileBuilder::Axe },
         { "toad", superMarioBros::TileBuilder::Toad },
         { "bowser", superMarioBros::TileBuilder::Bowser },
+        { "springboard", superMarioBros::TileBuilder::Springboard },
         { "goomba", superMarioBros::TileBuilder::Goomba },
         { "koopa", superMarioBros::TileBuilder::Koopa },
         { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },
@@ -113,6 +114,7 @@ void superMarioBros::GameData::Load()
     LoadBackgroundData();
     LoadCastleEndingData();
     LoadBowserData();
+    LoadSpringboardData();
     LoadHudData();
     LoadEditorData();
     LoadTileData();
@@ -386,6 +388,28 @@ void superMarioBros::GameData::LoadCastleData()
 
     m_SmallCastleData = readCastle(data.at("small"));
     m_BigCastleData = readCastle(data.at("big"));
+}
+
+void superMarioBros::GameData::LoadSpringboardData()
+{
+    const JSONLoader::json data = LoadDataFile("springboard.json");
+
+    m_SpringboardData = SpringboardData
+    {
+        .texture = data.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(data.at("frameSize")),
+        .stepDuration = data.at("stepDuration").get<float>(),
+        .stepOffsets = data.at("stepOffsets").get<std::vector<float>>(),
+        .stepFrames = data.at("stepFrames").get<std::vector<int>>(),
+        .superJumpFirstStep = data.at("superJumpFirstStep").get<int>(),
+        .bounceHeight = data.at("bounceHeight").get<float>(),
+        .superBounceHeight = data.at("superBounceHeight").get<float>(),
+        .exitHorizontalSpeedScale = data.at("exitHorizontalSpeedScale").get<float>(),
+        .exitMinHorizontalSpeed = data.at("exitMinHorizontalSpeed").get<float>()
+    };
+
+    if (m_SpringboardData.stepOffsets.empty() || m_SpringboardData.stepOffsets.size() != m_SpringboardData.stepFrames.size())
+        throw std::runtime_error("springboard.json needs the same number of stepOffsets and stepFrames, and at least one step.");
 }
 
 void superMarioBros::GameData::LoadBowserData()

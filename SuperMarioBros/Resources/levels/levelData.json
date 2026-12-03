@@ -226,10 +226,11 @@
             ]
         },
         "Level 2-1": {
-            "file": "level5.txt",
+            "background": "background.png",
+            "file": "Level 2-1.txt",
             "start": [
                 2,
-                8
+                10
             ]
         },
         "Level 3-1": {
