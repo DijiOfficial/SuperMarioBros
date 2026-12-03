@@ -107,7 +107,7 @@ std::string onScreenKeyboard::OnScreenKeyboardManager::GetKeyLabel(const char ke
     case KEY_ENTER:
         return "OK";
     default:
-        return { 1, key };
+        return std::string(1, key);  // NOLINT(modernize-return-braced-init-list) // can't use braced init list here because it will be interpreted as a string when I want chars   
     }
 }
 
