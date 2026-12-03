@@ -81,6 +81,11 @@ void diji::Collider::IgnoreCollider(const Collider* collider)
     m_IgnoredColliders.insert(collider);
 }
 
+void diji::Collider::StopIgnoringCollider(const Collider* collider)
+{
+    m_IgnoredColliders.erase(collider);
+}
+
 void diji::Collider::ClearAllIgnoredColliders()
 {
     m_IgnoredColliders = std::unordered_set<const Collider*>();

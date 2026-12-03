@@ -99,6 +99,7 @@ namespace diji
         [[nodiscard]] bool IsMoveable() const { return m_IsMoveable; }
 
         void IgnoreCollider(const Collider* collider);
+        void StopIgnoringCollider(const Collider* collider);
         [[nodiscard]] bool IsIgnoringCollider(const Collider* collider) const;
         void ClearAllIgnoredColliders();
 
