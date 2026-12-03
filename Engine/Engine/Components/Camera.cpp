@@ -113,7 +113,7 @@ void diji::Camera::Clamp(sf::Vector2f& pos) const
     float maxY = levelBottom - halfHeight;
 
     if (m_LevelBoundaries.size.x <= m_Width || maxX < minX)
-        minX = maxX = levelLeft + m_LevelBoundaries.size.x * 0.5f;
+        minX = maxX = levelLeft + halfWidth;
     if (m_LevelBoundaries.size.y <= m_Height || maxY < minY)
         minY = maxY = levelTop + m_LevelBoundaries.size.y * 0.5f;
 
