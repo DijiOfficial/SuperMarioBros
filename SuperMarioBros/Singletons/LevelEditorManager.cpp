@@ -11,7 +11,6 @@
 #include "Engine/Singleton/TimerManager.h"
 #include "GameData.h"
 #include "GameManager.h"
-#include "../Components/Backgrounds/BackgroundHandler.h"
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../Components/LevelEditor/Selector.h"
 #include "../Components/Player/PlayerCharacter.h"
@@ -409,7 +408,6 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
 
     GameManager::GetInstance().LoadPlayTestWarps(m_CurrentMapInfo);
     GameManager::ApplyLevelCameraBounds(GameManager::GetCameraLockColumns(m_LevelInfo, m_LevelWidth));
-    sceneManager.GetGameObject("B_BonusAreaBackground")->GetComponent<BackgroundHandler>()->LoadBonusAreaTiles();
 
     auto* playerCharacterComp = player->GetComponent<PlayerCharacter>();
     playerCharacterComp->LinkLevelObjects();

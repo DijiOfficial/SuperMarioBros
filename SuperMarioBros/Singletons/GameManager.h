@@ -153,6 +153,7 @@ namespace superMarioBros
 
         // Warp Zone
         std::string m_PendingWarpLevel;
+        std::vector<WarpInfo> m_CurrentWarps;
 
         void LoadLevelData();
         [[nodiscard]] const MapInfo& GetMapInfo(const std::string& mapName) const;
@@ -162,6 +163,7 @@ namespace superMarioBros
         static void ReadLevelFile(const std::string& filepath, std::vector<char>& levelInfo, int& rows, int& cols);
         void ResetBonusArea();
         void LoadBonusArea(const WarpInfo& warp);
+        void LoadBonusAreaForWarp(const WarpInfo& warp);
         void LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo);
         [[nodiscard]] AreaArrival LoadExitArea(const std::string& mapName);
         void RevealExitArea() const;

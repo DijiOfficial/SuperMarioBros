@@ -231,6 +231,25 @@
             "start": [
                 2,
                 10
+            ],
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            103,
+                            7
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaA",
+                    "return": {
+                        "cell": [
+                            115,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
             ]
         },
         "Level 3-1": {

@@ -1,5 +1,6 @@
 ﻿#include "GameManager.h"
 
+#include "Engine/Collision/Collider.h"
 #include "Engine/Components/Camera.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/Sprite.h"
@@ -13,6 +14,7 @@
 #include "Engine/Singleton/TimerManager.h"
 #include "GameData.h"
 #include "LevelEditorManager.h"
+#include "../Components/Backgrounds/BackgroundHandler.h"
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../Components/Enemies/BaseEnemy.h"
 #include "../Components/Other/HUD/PointsBehaviour.h"
@@ -83,14 +85,7 @@ void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const
             WorldBuilder::SpawnWarpArrival(world, returnPoint->cell, returnPoint->exitType);
     }
 
-    // todo: only one bonus area per level is supported until the bonus background can hold multiple maps
-    const auto bonusWarp = std::ranges::find_if(mapInfo.warps, [this](const WarpInfo& warp)
-    {
-        return warp.targetMap.empty() == false && GetMapInfo(warp.targetMap).type == MapType::Bonus;
-    });
-
-    if (bonusWarp != mapInfo.warps.end())
-        LoadBonusArea(*bonusWarp);
+    m_CurrentWarps = mapInfo.warps;
 
     WorldBuilder::SpawnWarpZoneTexts(world, mapInfo.warps);
 }
@@ -402,6 +397,19 @@ void superMarioBros::GameManager::TriggerWarp(const diji::Directions direction, 
     const bool isExitWarp = targetMap.empty() == false && GetMapInfo(targetMap).type == MapType::Exit;
     m_PendingExitMap = isExitWarp ? targetMap : std::string{};
 
+    const bool isBonusWarp = m_IsInBonusArea == false && targetMap.empty() == false && GetMapInfo(targetMap).type == MapType::Bonus;
+    if (isBonusWarp)
+    {
+        const auto warp = std::ranges::find(m_CurrentWarps, targetMap, &WarpInfo::targetMap);
+        if (warp != m_CurrentWarps.end())
+        {
+            diji::TimerManager::GetInstance().DelayUntilNextTick([this, bonusWarp = *warp]
+            {
+                LoadBonusAreaForWarp(bonusWarp);
+            });
+        }
+    }
+
     OnBonusAreaTriggeredEvent.Broadcast(direction);
 }
 
@@ -582,6 +590,25 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaArrival = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(bonusMapInfo.arrival.value().cell, bonusMapInfo.arrival.value().exitType, GameData::GetInstance().GetWorldData().bonusAreaColumnOffset), .exitType = bonusMapInfo.arrival.value().exitType };
     const auto& [cell, exitType] = warp.returnPoint.value();
     m_BonusAreaReturn = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(cell, exitType), .exitType = exitType };
+}
+
+void superMarioBros::GameManager::LoadBonusAreaForWarp(const WarpInfo& warp)
+{
+    if (m_BonusAreaWorldGameObject)
+        m_BonusAreaWorldGameObject->Destroy();
+
+    ResetBonusArea();
+    LoadBonusArea(warp);
+
+    const auto& sceneManager = diji::SceneManager::GetInstance();
+    sceneManager.GetGameObject("B_BonusAreaBackground")->GetComponent<BackgroundHandler>()->LoadBonusAreaTiles();
+
+    if (const diji::GameObject* player = sceneManager.GetGameObject("X_PlayerChar"))
+    {
+        auto* playerCollider = player->GetComponent<diji::Collider>();
+        for (const diji::Collider* enemyCollider : m_EnemyColliders)
+            playerCollider->OverlapCollider(enemyCollider);
+    }
 }
 
 std::string superMarioBros::GameManager::GetCurrentLevelName()
