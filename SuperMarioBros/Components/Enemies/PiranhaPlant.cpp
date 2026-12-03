@@ -124,10 +124,6 @@ void superMarioBros::PiranhaPlant::PauseTimeline(const bool isPaused) const
 
 void superMarioBros::PiranhaPlant::OnPipeExitStarted()
 {
-    const float triggerDistance = GameData::GetInstance().GetPiranhaPlantData().triggerDistance;
-    const float distance = m_TransformCompPtr->GetWorldPosition().x - m_PlayerTransformCompPtr->GetWorldPosition().x;
-    if (distance * distance > triggerDistance * triggerDistance) return;
-
     ResetToHiddenState();
 }
 
@@ -136,6 +132,7 @@ void superMarioBros::PiranhaPlant::ResetToHiddenState()
     diji::TimerManager::GetInstance().ClearTimer(m_TimerHandle);
     m_TimelinePtr->Stop();
     m_TransformCompPtr->SetWorldPosition(m_HiddenPosition);
+    m_ColliderCompPtr->SyncTransform();
 
     m_IsAttacking = false;
     m_IsEventTriggered = false;

@@ -534,6 +534,7 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
         {
             auto& gameManager = GameManager::GetInstance();
             const AreaArrival nextArea = gameManager.ShowNextArea();
+            OnPipeExitStartedEvent.Broadcast();
 
             if (nextArea.exitType == WarpExitType::Drop)
             {
@@ -545,7 +546,6 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
             const float height = GetPlayerHeight();
             const float distance = height * m_PlayerData.pipeTravelDistanceMultiplier;
             TeleportPlayer(sf::Vector2f{ nextArea.position.x, nextArea.position.y - height * 0.5f + distance });
-            OnPipeExitStartedEvent.Broadcast();
             diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_pipe.wav", false);
 
             MoveThroughPipe(diji::Transform::UP, distance, height, true, [this]()
