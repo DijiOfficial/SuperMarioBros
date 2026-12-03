@@ -103,7 +103,7 @@ namespace superMarioBros
         sf::Vector2i backgroundCell{};
         PaletteSheet paletteSheet{};
         std::vector<sf::Vector2i> paletteCells;
-        std::optional<sf::Vector2i> editorOverlayCell;
+        std::vector<sf::Vector2i> editorOverlayCells;
         std::optional<RowEdgeCells> rowEdgeCells;
     };
 

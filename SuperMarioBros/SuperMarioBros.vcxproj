@@ -180,7 +180,6 @@
     <ClCompile Include="Components\Backgrounds\CustomBackgroundRenderer.cpp" />
     <ClCompile Include="Components\Blocks\BaseBlock.cpp" />
     <ClCompile Include="Components\Blocks\HiddenBlock\HiddenBlock.cpp" />
-    <ClCompile Include="Components\Blocks\HiddenBlock\OneUpBlock.cpp" />
     <ClCompile Include="Components\Blocks\Others\Debris.cpp" />
     <ClCompile Include="Components\Blocks\SharedBehaviour\PowerUpBlock.cpp" />
     <ClCompile Include="Components\Blocks\SharedBehaviour\OneUpBrick.cpp" />
@@ -248,7 +247,6 @@
     <ClInclude Include="Components\Backgrounds\CustomBackgroundRenderer.h" />
     <ClInclude Include="Components\Blocks\BaseBlock.h" />
     <ClInclude Include="Components\Blocks\HiddenBlock\HiddenBlock.h" />
-    <ClInclude Include="Components\Blocks\HiddenBlock\OneUpBlock.h" />
     <ClInclude Include="Components\Blocks\Others\Debris.h" />
     <ClInclude Include="Components\Blocks\SharedBehaviour\PowerUpBlock.h" />
     <ClInclude Include="Components\Blocks\SharedBehaviour\OneUpBrick.h" />

@@ -33,9 +33,6 @@
     <ClCompile Include="Components\Blocks\HiddenBlock\HiddenBlock.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Components\Blocks\HiddenBlock\OneUpBlock.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Components\Blocks\Others\Debris.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -174,9 +171,6 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Blocks\HiddenBlock\HiddenBlock.h">
-      <Filter>Header Files</Filter>
-    </ClInclude>
-    <ClInclude Include="Components\Blocks\HiddenBlock\OneUpBlock.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Blocks\Others\Debris.h">

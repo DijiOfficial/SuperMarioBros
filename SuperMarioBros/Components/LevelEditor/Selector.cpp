@@ -466,7 +466,7 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
     const GameData& gameData = GameData::GetInstance();
     const TileInfo& itemInfo = gameData.GetTileInfo(item);
 
-    if (itemInfo.editorOverlayCell.has_value())
+    if (itemInfo.editorOverlayCells.empty() == false)
     {
         TryDeletePlacedItem(gridPos);
         CreateItemAtGridPos(item, gridPos);
@@ -587,17 +587,17 @@ void superMarioBros::Selector::ClearPlatformRunTiles(const int row, const int co
 
 void superMarioBros::Selector::HandleCreatingSpecialBlocks(const char itemChar, const GridPos& gridPos)
 {
-    const std::optional<sf::Vector2i>& overlayCell = GameData::GetInstance().GetTileInfo(itemChar).editorOverlayCell;
-    if (overlayCell.has_value() == false)
-        return;
-
-    const auto& gameObject = diji::SceneManager::GetInstance().SpawnGameObject("X_PreviewTexture", m_ItemTemplateUPtr.get(), sf::Vector2f{ gridPos.col * 50 + 25.0f, gridPos.row * 50 + 25.0f });
-    gameObject->SetRenderLayer(2);
-    const auto& sprite = gameObject->GetComponent<diji::SpriteRenderComponent>();
-    sprite->SetStartingFrame(overlayCell->x, overlayCell->y);
-    sprite->UpdateFrame();
-    m_PlacedItemsMap[gridPos].insert(gameObject);
-    GameManager::GetInstance().AttachToWorldObject(gameObject);
+    const std::vector<sf::Vector2i>& overlayCells = GameData::GetInstance().GetTileInfo(itemChar).editorOverlayCells;
+    for (size_t index = 0; index < overlayCells.size(); ++index)
+    {
+        const auto& gameObject = diji::SceneManager::GetInstance().SpawnGameObject("X_PreviewTexture", m_ItemTemplateUPtr.get(), sf::Vector2f{ gridPos.col * 50 + 25.0f, gridPos.row * 50 + 25.0f });
+        gameObject->SetRenderLayer(2 + static_cast<int>(index));
+        const auto& sprite = gameObject->GetComponent<diji::SpriteRenderComponent>();
+        sprite->SetStartingFrame(overlayCells[index].x, overlayCells[index].y);
+        sprite->UpdateFrame();
+        m_PlacedItemsMap[gridPos].insert(gameObject);
+        GameManager::GetInstance().AttachToWorldObject(gameObject);
+    }
 }
 
 void superMarioBros::Selector::TryPlaceCheckPoint(const GridPos& gridPos)

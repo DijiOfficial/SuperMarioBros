@@ -199,9 +199,12 @@ std::optional<char> superMarioBros::GameData::FindItemBlockTileId(const TileBuil
 {
     for (const TileInfo& tile : m_Tiles | std::views::values)
     {
-        if (tile.builder == builder && tile.item == item && tile.editorOverlayCell.has_value())
+        if (tile.builder == builder && tile.item == item && tile.editorOverlayCells.empty() == false)
             return tile.id;
     }
+
+    if (item == BlockItem::MultiCoin)
+        return FindItemBlockTileId(builder, BlockItem::Coin);
 
     return std::nullopt;
 }
@@ -601,8 +604,11 @@ void superMarioBros::GameData::LoadTileData()
                 tile.paletteCells.push_back(ReadVector2i(cell));
         }
 
-        if (tileData.contains("editorOverlayCell"))
-            tile.editorOverlayCell = ReadVector2i(tileData.at("editorOverlayCell"));
+        if (tileData.contains("editorOverlayCells"))
+        {
+            for (const auto& cell : tileData.at("editorOverlayCells"))
+                tile.editorOverlayCells.push_back(ReadVector2i(cell));
+        }
 
         if (tileData.contains("rowEdgeCells"))
         {

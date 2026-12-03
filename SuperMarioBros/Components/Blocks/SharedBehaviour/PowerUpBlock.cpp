@@ -15,26 +15,37 @@ void superMarioBros::PowerUpBlock::Init()
     m_AudioName = "smb_powerup_appears.wav";
 }
 
+std::unique_ptr<diji::GameObject> superMarioBros::PowerUpBlock::CreatePowerUpTemplate()
+{
+    auto itemTemplate = std::make_unique<diji::GameObject>();
+    itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ 50, 50 });
+    itemTemplate->GetComponent<diji::Collider>()->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
+    itemTemplate->GetComponent<diji::Collider>()->SetAffectedByGravity(false);
+    itemTemplate->GetComponent<diji::Collider>()->SetTag("powerUp");
+    return itemTemplate;
+}
+
+void superMarioBros::PowerUpBlock::AddPowerUpVisual(diji::GameObject* itemTemplate)
+{
+    if (GameManager::GetInstance().GetCurrentPlayerState() == PlayerHealthState::Small)
+    {
+        itemTemplate->AddComponent<diji::TextureComp>("graphics/mushroom.png");
+        itemTemplate->AddComponent<diji::Render>();
+        itemTemplate->AddComponent<MushroomScript>(IPowerUp::PowerUpType::Mushroom, true);
+    }
+    else
+    {
+        itemTemplate->AddComponent<diji::SpriteRenderComponent>("graphics/fireFlower.png", sf::Vector2i{ 50, 50 }, 4, 0.065f);
+        itemTemplate->AddComponent<BasePowerUp>(IPowerUp::PowerUpType::FireFlower, false);
+    }
+}
+
 void superMarioBros::PowerUpBlock::CreateItemTemplate()
 {
-    m_ItemTemplateUPtr = std::make_unique<diji::GameObject>();
-    m_ItemTemplateUPtr->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ 50, 50 });
-    m_ItemTemplateUPtr->GetComponent<diji::Collider>()->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
-    m_ItemTemplateUPtr->GetComponent<diji::Collider>()->SetAffectedByGravity(false);
-    m_ItemTemplateUPtr->GetComponent<diji::Collider>()->SetTag("powerUp");
+    m_ItemTemplateUPtr = CreatePowerUpTemplate();
 }
 
 void superMarioBros::PowerUpBlock::OnAnimationEnd()
 {
-    if (GameManager::GetInstance().GetCurrentPlayerState() == PlayerHealthState::Small)
-    {
-        m_ItemTemplateUPtr->AddComponent<diji::TextureComp>("graphics/mushroom.png");
-        m_ItemTemplateUPtr->AddComponent<diji::Render>();
-        m_ItemTemplateUPtr->AddComponent<MushroomScript>(IPowerUp::PowerUpType::Mushroom, true);
-    }
-    else
-    {
-        m_ItemTemplateUPtr->AddComponent<diji::SpriteRenderComponent>("graphics/fireFlower.png", sf::Vector2i{ 50, 50 }, 4, 0.065f);
-        m_ItemTemplateUPtr->AddComponent<BasePowerUp>(IPowerUp::PowerUpType::FireFlower, false);
-    }
+    AddPowerUpVisual(m_ItemTemplateUPtr.get());
 }

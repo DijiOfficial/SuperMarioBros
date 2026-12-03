@@ -1,7 +1,7 @@
 ﻿#include "OneUpBrick.h"
 
 #include "Engine/Core/GameObject.h"
-#include "../HiddenBlock/OneUpBlock.h"
+#include "../HiddenBlock/HiddenBlock.h"
 
 void superMarioBros::OneUpBrick::Init()
 {
@@ -12,5 +12,5 @@ void superMarioBros::OneUpBrick::Init()
 
 void superMarioBros::OneUpBrick::CreateItemTemplate()
 {
-    m_ItemTemplateUPtr = OneUpBlock::CreateOneUpMushroomTemplate();
+    m_ItemTemplateUPtr = HiddenBlock::CreateOneUpMushroomTemplate();
 }

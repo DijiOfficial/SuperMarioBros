@@ -10,6 +10,8 @@ namespace superMarioBros
         ~PowerUpBlock() noexcept override = default;
 
         void Init() override;
+        [[nodiscard]] static std::unique_ptr<diji::GameObject> CreatePowerUpTemplate();
+        static void AddPowerUpVisual(diji::GameObject* itemTemplate);
         
     private:
         void CreateItemTemplate() override;

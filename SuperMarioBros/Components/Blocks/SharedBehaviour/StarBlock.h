@@ -10,6 +10,7 @@ namespace superMarioBros
         ~StarBlock() noexcept override = default;
 
         void Init() override;
+        [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateStarTemplate();
         
     private:
         void CreateItemTemplate() override;

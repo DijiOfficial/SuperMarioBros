@@ -13,7 +13,7 @@
 #include "Engine/Singleton/ResourceManager.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "../Components/Blocks/BaseBlock.h"
-#include "../Components/Blocks/HiddenBlock/OneUpBlock.h"
+#include "../Components/Blocks/HiddenBlock/HiddenBlock.h"
 #include "../Components/Blocks/SharedBehaviour/OneUpBrick.h"
 #include "../Components/Blocks/SharedBehaviour/PowerUpBlock.h"
 #include "../Components/Blocks/SharedBehaviour/StarBlock.h"
@@ -137,18 +137,29 @@ void superMarioBros::WorldBuilder::Init()
 
         if (tile.builder == TileBuilder::HiddenBlock)
         {
-            if (tile.item == BlockItem::OneUp)
+            BaseBlock::ItemSpawnType itemSpawnType = BaseBlock::ItemSpawnType::None;
+            switch (tile.item)
             {
-                collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
-                collider->SetTag("HiddenBlock");
-                go->AddComponent<OneUpBlock>(BaseBlock::ItemSpawnType::OneUpMushroom);
+            case BlockItem::Coin:
+            case BlockItem::MultiCoin:
+                itemSpawnType = BaseBlock::ItemSpawnType::Coin;
+                break;
+            case BlockItem::PowerUp:
+                itemSpawnType = BaseBlock::ItemSpawnType::PowerUp;
+                break;
+            case BlockItem::Star:
+                itemSpawnType = BaseBlock::ItemSpawnType::StarPowerUp;
+                break;
+            case BlockItem::OneUp:
+                itemSpawnType = BaseBlock::ItemSpawnType::OneUpMushroom;
+                break;
+            case BlockItem::None:
+                break;
             }
-            else
-            {
-                go->AddComponent<HiddenBlock>(tile.item == BlockItem::Coin ? BaseBlock::ItemSpawnType::Coin : BaseBlock::ItemSpawnType::None);
-                collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
-                collider->SetTag("HiddenBlock");
-            }
+
+            go->AddComponent<HiddenBlock>(itemSpawnType);
+            collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
+            collider->SetTag("HiddenBlock");
         }
         else
         {

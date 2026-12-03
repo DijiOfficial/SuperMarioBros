@@ -6,7 +6,7 @@
     "stepFrames": [1, 2, 1, 0],
     "superJumpFirstStep": 0,
     "bounceHeight": 200.0,
-    "superBounceHeight": 600.0,
+    "superBounceHeight": 550.0,
     "exitHorizontalSpeedScale": 0.5,
     "exitMinHorizontalSpeed": 60.0
 }

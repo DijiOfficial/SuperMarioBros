@@ -33,17 +33,19 @@
         { "id": "C", "name": "ForegroundSidePipeBottomLeft", "builder": "foreground", "backgroundCell": [2, 3] },
 
         { "id": "d", "name": "Brick", "builder": "brick", "acceptsItemTools": true, "paletteCells": [[0, 7]] },
-        { "id": "f", "name": "BrickMultiCoin", "builder": "brick", "item": "multiCoin", "editorOverlayCell": [0, 8] },
-        { "id": "i", "name": "BrickStar", "builder": "brick", "item": "star", "editorOverlayCell": [3, 8] },
-        { "id": "v", "name": "BrickPowerUp", "builder": "brick", "item": "powerUp", "editorOverlayCell": [1, 8] },
-        { "id": "J", "name": "BrickOneUp", "builder": "brick", "item": "oneUp", "editorOverlayCell": [2, 8] },
+        { "id": "f", "name": "BrickMultiCoin", "builder": "brick", "item": "multiCoin", "editorOverlayCells": [[0, 8]] },
+        { "id": "i", "name": "BrickStar", "builder": "brick", "item": "star", "editorOverlayCells": [[3, 8]] },
+        { "id": "v", "name": "BrickPowerUp", "builder": "brick", "item": "powerUp", "editorOverlayCells": [[1, 8]] },
+        { "id": "J", "name": "BrickOneUp", "builder": "brick", "item": "oneUp", "editorOverlayCells": [[2, 8]] },
 
-        { "id": "t", "name": "HiddenBlock", "builder": "hiddenBlock" },
-        { "id": "n", "name": "HiddenOneUpBlock", "builder": "hiddenBlock", "item": "oneUp" },
-        { "id": "V", "name": "HiddenCoinBlock", "builder": "hiddenBlock", "item": "coin", "paletteCells": [[3, 3]], "editorOverlayCell": [3, 3] },
+        { "id": "t", "name": "HiddenBlock", "builder": "hiddenBlock", "acceptsItemTools": true, "paletteCells": [[3, 3]], "editorOverlayCells": [[3, 3]] },
+        { "id": "n", "name": "HiddenOneUpBlock", "builder": "hiddenBlock", "item": "oneUp", "editorOverlayCells": [[3, 3], [2, 8]] },
+        { "id": "V", "name": "HiddenCoinBlock", "builder": "hiddenBlock", "item": "coin", "editorOverlayCells": [[3, 3], [0, 8]] },
+        { "id": "I", "name": "HiddenPowerUpBlock", "builder": "hiddenBlock", "item": "powerUp", "editorOverlayCells": [[3, 3], [1, 8]] },
+        { "id": "Y", "name": "HiddenStarBlock", "builder": "hiddenBlock", "item": "star", "editorOverlayCells": [[3, 3], [3, 8]] },
 
         { "id": "e", "name": "LuckyBlockCoin", "builder": "luckyBlock", "item": "coin", "acceptsItemTools": true, "paletteCells": [[0, 4]] },
-        { "id": "x", "name": "LuckyBlockPowerUp", "builder": "luckyBlock", "item": "powerUp", "paletteCells": [[1, 4]], "editorOverlayCell": [1, 4] },
+        { "id": "x", "name": "LuckyBlockPowerUp", "builder": "luckyBlock", "item": "powerUp", "paletteCells": [[1, 4]], "editorOverlayCells": [[1, 4]] },
         { "id": "y", "name": "LuckyBlockStar", "builder": "luckyBlock", "item": "star" },
 
         { "id": "g", "name": "Goomba", "builder": "goomba", "paletteSheet": "enemies", "paletteCells": [[0, 0]] },
@@ -61,7 +63,7 @@
         { "id": "l", "name": "SmallCastle", "builder": "castle", "paletteCells": [[3, 6]] },
         { "id": "m", "name": "BigCastle", "builder": "castle", "variant": "big", "paletteCells": [[1, 7]] },
         { "id": "q", "name": "StaticCoin", "builder": "staticCoin", "toolItem": "multiCoin", "paletteCells": [[0, 8]] },
-        { "id": "r", "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[3, 5]], "editorOverlayCell": [3, 5] },
+        { "id": "r", "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[3, 5]], "editorOverlayCells": [[3, 5]] },
 
         { "id": "N", "name": "Platform", "builder": "platform", "paletteCells": [[2, 6]] },
         { "id": "T", "name": "Treetop", "builder": "ground", "backgroundCell": [1, 5], "rowEdgeCells": { "left": [0, 5], "middle": [1, 5], "right": [2, 5] }, "paletteCells": [[1, 5]] },
