@@ -12,5 +12,8 @@
     "ledgeLookAhead": 2.0,
     "ledgeRayLength": 10.0,
     "flightRange": 300.0,
-    "flightPeriod": 3.0
+    "flightPeriod": 3.0,
+    "hopHeight": 150.0,
+    "hopGravityScale": 0.42,
+    "hopMaxFallSpeed": 562.0
 }

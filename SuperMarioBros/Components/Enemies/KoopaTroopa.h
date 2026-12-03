@@ -40,13 +40,17 @@ namespace superMarioBros
             Alive,
             Stomped,
             Bumped,
-            Flying
+            Flying,
+            Hopping
         };
         KoopaTroopaState m_KoopaTroopaState = KoopaTroopaState::Alive;
         
         void HandleStomp();
         void StartFlying();
         void UpdateFlight();
+        void StartHopping();
+        void UpdateHop() const;
+        void IgnoreBlocks() const;
         void LoseWings();
         void FacePlayer();
         void HandleBumped();

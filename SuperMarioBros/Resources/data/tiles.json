@@ -55,6 +55,7 @@
         { "id": "L", "name": "RedKoopa", "builder": "koopa", "variant": "red", "paletteSheet": "enemies", "paletteCells": [[2, 1]] },
         { "id": "M", "name": "RedKoopaOffset", "builder": "koopa", "variant": "red", "hasHalfTileOffset": true, "paletteSheet": "enemies", "paletteCells": [[3, 1]] },
         { "id": "Z", "name": "Bowser", "builder": "bowser", "paletteSheet": "enemies", "paletteCells": [[4, 0]] },
+        { "id": "w", "name": "GreenParatroopa", "builder": "koopa", "isFlying": true, "paletteSheet": "enemies", "paletteCells": [[4, 1]] },
         { "id": "P", "name": "RedParatroopa", "builder": "koopa", "variant": "red", "isFlying": true, "paletteSheet": "enemies", "paletteCells": [[1, 1]] },
         { "id": "s", "name": "PiranhaPlant", "builder": "piranhaPlant", "backgroundCell": [1, 0], "paletteSheet": "enemies", "paletteCells": [[0, 1]] },
 

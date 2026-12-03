@@ -314,7 +314,10 @@ void superMarioBros::GameData::LoadEnemyData()
         .ledgeLookAhead = koopaData.at("ledgeLookAhead").get<float>(),
         .ledgeRayLength = koopaData.at("ledgeRayLength").get<float>(),
         .flightRange = koopaData.at("flightRange").get<float>(),
-        .flightPeriod = koopaData.at("flightPeriod").get<float>()
+        .flightPeriod = koopaData.at("flightPeriod").get<float>(),
+        .hopHeight = koopaData.at("hopHeight").get<float>(),
+        .hopGravityScale = koopaData.at("hopGravityScale").get<float>(),
+        .hopMaxFallSpeed = koopaData.at("hopMaxFallSpeed").get<float>()
     };
 
     const JSONLoader::json piranhaPlantData = LoadDataFile("piranhaPlant.json");
@@ -495,7 +498,8 @@ void superMarioBros::GameData::LoadBackgroundData()
         m_Backgrounds[background] = BackgroundData
         {
             .clearColor = ReadColor(backgroundData, "clearColor"),
-            .offsetY = backgroundData.at("offsetY").get<float>()
+            .offsetY = backgroundData.at("offsetY").get<float>(),
+            .hasTexture = backgroundData.at("hasTexture").get<bool>()
         };
     }
 }

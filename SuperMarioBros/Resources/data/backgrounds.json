@@ -1,5 +1,8 @@
 {
-    "background.png": { "clearColor": [92, 148, 252], "offsetY": 0.0 },
-    "backgroundClouds.png": { "clearColor": [92, 148, 252], "offsetY": 0.0 },
-    "backgroundCastle.png": { "clearColor": [0, 0, 0], "offsetY": 100.0 }
+    "background.png": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": true },
+    "backgroundClouds.png": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": true },
+    "backgroundCastle.png": { "clearColor": [0, 0, 0], "offsetY": 100.0, "hasTexture": true },
+    "backgroundTrees.png": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": true },
+    "black": { "clearColor": [0, 0, 0], "offsetY": 0.0, "hasTexture": false },
+    "blue": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": false }
 }

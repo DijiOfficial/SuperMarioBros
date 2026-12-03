@@ -195,6 +195,9 @@ namespace superMarioBros
         float ledgeRayLength{};
         float flightRange{};
         float flightPeriod{};
+        float hopHeight{};
+        float hopGravityScale{};
+        float hopMaxFallSpeed{};
     };
 
     struct PiranhaPlantData
@@ -324,6 +327,7 @@ namespace superMarioBros
     {
         sf::Color clearColor{};
         float offsetY{};
+        bool hasTexture{};
     };
 
     struct FireBarData

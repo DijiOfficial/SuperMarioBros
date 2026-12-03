@@ -12,6 +12,7 @@
 #include "../../Helpers/MarioHelpers.h"
 #include "../../Singletons/GameManager.h"
 
+#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -23,8 +24,13 @@ void superMarioBros::KoopaTroopa::Start()
     m_EnemyColliderCompPtr = player->GetComponent<diji::Collider>();
     m_PlayerTransformCompPtr = player->GetRootComponent();
 
-    if (m_IsFlying)
+    if (m_IsFlying == false)
+        return;
+
+    if (m_IsTurningAtLedges)
         StartFlying();
+    else
+        StartHopping();
 }
 
 void superMarioBros::KoopaTroopa::FixedUpdate()
@@ -32,6 +38,12 @@ void superMarioBros::KoopaTroopa::FixedUpdate()
     if (m_KoopaTroopaState == KoopaTroopaState::Flying)
     {
         UpdateFlight();
+        return;
+    }
+
+    if (m_KoopaTroopaState == KoopaTroopaState::Hopping)
+    {
+        UpdateHop();
         return;
     }
 
@@ -50,6 +62,7 @@ void superMarioBros::KoopaTroopa::HandleStomp(const diji::Collider* other, const
     switch (m_KoopaTroopaState)
     {
     case KoopaTroopaState::Flying:
+    case KoopaTroopaState::Hopping:
         LoseWings();
         break;
     case KoopaTroopaState::Alive:
@@ -197,12 +210,63 @@ void superMarioBros::KoopaTroopa::LoseWings()
     m_ColliderCompPtr->SetIsMoveable(true);
     m_ColliderCompPtr->SetAffectedByGravity(true);
     m_ColliderCompPtr->SetCanSleep(true);
+    m_ColliderCompPtr->ClearAllIgnoredColliders();
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
 
     m_SpriteRenderCompPtr->SetStartingFrame(0, 0);
     m_SpriteRenderCompPtr->SetTotalAnimationFrames(2);
     m_SpriteRenderCompPtr->SetCurrentAnimationFrame(0);
     m_SpriteRenderCompPtr->UpdateFrame();
+
+    FacePlayer();
+}
+
+void superMarioBros::KoopaTroopa::StartHopping()
+{
+    m_KoopaTroopaState = KoopaTroopaState::Hopping;
+
+    m_ColliderCompPtr->SetAffectedByGravity(false);
+    IgnoreBlocks();
+
+    m_SpriteRenderCompPtr->SetStartingFrame(2, 0);
+    m_SpriteRenderCompPtr->SetTotalAnimationFrames(2);
+    m_SpriteRenderCompPtr->SetCurrentAnimationFrame(0);
+    m_SpriteRenderCompPtr->UpdateFrame();
+
+    FacePlayer();
+}
+
+void superMarioBros::KoopaTroopa::UpdateHop() const
+{
+    if (m_Paused) return;
+
+    sf::Vector2f velocity = m_ColliderCompPtr->GetVelocity();
+    velocity.x = m_Speed;
+
+    const float gravity = GameData::GetInstance().GetWorldData().gravity.y * m_KoopaData.hopGravityScale;
+    if (velocity.y >= 0.0f && IsGroundBelow(0.0f))
+        velocity.y = -std::sqrt(2.0f * gravity * m_KoopaData.hopHeight);
+    else
+        velocity.y = std::min(velocity.y + gravity * diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime(), m_KoopaData.hopMaxFallSpeed);
+
+    m_ColliderCompPtr->SetVelocity(velocity);
+}
+
+void superMarioBros::KoopaTroopa::IgnoreBlocks() const
+{
+    const diji::GameObject* world = GameManager::GetInstance().GetWorldGameObject();
+    if (world == nullptr) return;
+
+    for (const diji::Transform* childTransform : world->GetRootComponent()->GetChildren())
+    {
+        const diji::Collider* collider = childTransform->GetGameObject()->GetComponent<diji::Collider>();
+        if (collider == nullptr)
+            continue;
+
+        const std::string& tag = collider->GetTag();
+        if (tag == "breakBlock" || tag == "luckyBlock" || tag == "HiddenBlock")
+            m_ColliderCompPtr->IgnoreCollider(collider);
+    }
 }
 
 void superMarioBros::KoopaTroopa::FacePlayer()
