@@ -67,7 +67,7 @@
         { "id": "r", "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[3, 5]], "editorOverlayCells": [[3, 5]] },
 
         { "id": "N", "name": "Platform", "builder": "platform", "paletteCells": [[2, 6]] },
-        { "id": "z", "name": "CloudBlock", "builder": "ground", "backgroundCell": [0, 4], "paletteCells": [[1, 4]] },
+        { "id": "z", "name": "CloudBlock", "builder": "ground", "backgroundCell": [3, 3], "paletteCells": [[1, 4]] },
         { "id": "T", "name": "Treetop", "builder": "ground", "backgroundCell": [1, 5], "rowEdgeCells": { "left": [0, 5], "middle": [1, 5], "right": [2, 5] }, "paletteCells": [[1, 5]] },
         { "id": "U", "name": "TreeTrunk", "builder": "none", "backgroundCell": [3, 5], "paletteCells": [[1, 6]] },
 
