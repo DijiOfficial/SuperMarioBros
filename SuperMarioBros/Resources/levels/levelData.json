@@ -226,7 +226,7 @@
             ]
         },
         "Level 2-1": {
-            "background": "background.png",
+            "background": "backgroundTrees.png",
             "file": "Level 2-1.txt",
             "start": [
                 2,

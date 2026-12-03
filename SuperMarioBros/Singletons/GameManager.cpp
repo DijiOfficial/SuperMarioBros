@@ -279,15 +279,14 @@ void superMarioBros::GameManager::ApplyBackground(const std::string& background)
 {
     auto* backgroundRendererComp = diji::SceneManager::GetInstance().GetGameObject("A_StaticBackground")->GetComponent<CustomBackgroundRenderer>();
 
-    if (background == "black")
+    const BackgroundData& backgroundData = GameData::GetInstance().GetBackgroundData(background);
+    diji::Renderer::GetInstance().SetBackgroundColor(backgroundData.clearColor);
+    if (backgroundData.hasTexture == false)
     {
-        diji::Renderer::GetInstance().SetBackgroundColor(sf::Color::Black);
         backgroundRendererComp->DisableRender();
         return;
     }
 
-    const BackgroundData& backgroundData = GameData::GetInstance().GetBackgroundData(background);
-    diji::Renderer::GetInstance().SetBackgroundColor(backgroundData.clearColor);
     backgroundRendererComp->SetBackgroundTexture("graphics/" + background);
     backgroundRendererComp->SetVerticalOffset(backgroundData.offsetY);
     backgroundRendererComp->EnableRender();
