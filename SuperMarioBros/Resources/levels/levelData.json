@@ -13,6 +13,10 @@
             "name": "1-3"
         },
         {
+            "map": "level 1-4",
+            "name": "1-4"
+        },
+        {
             "map": "Level 2-1",
             "name": "2-1"
         },
@@ -60,26 +64,6 @@
             "file": "BonusAreaB.txt",
             "theme": "underground",
             "type": "Bonus"
-        },
-        "Custom Level": {
-            "background": "black",
-            "file": "Custom Level.txt",
-            "fireBars": [
-                {
-                    "cell": [
-                        30,
-                        8
-                    ],
-                    "isClockwise": true,
-                    "isFast": false,
-                    "isLong": false
-                }
-            ],
-            "start": [
-                1,
-                4
-            ],
-            "theme": "castle"
         },
         "Level 1-1": {
             "file": "level 1-1.txt",
@@ -240,44 +224,6 @@
                 2,
                 10
             ]
-        },
-        "Level 1-4": {
-            "background": "black",
-            "file": "Level 1-4.txt",
-            "fireBars": [
-                {
-                    "cell": [
-                        30,
-                        8
-                    ],
-                    "isClockwise": true,
-                    "isFast": false,
-                    "isLong": false
-                },
-                {
-                    "cell": [
-                        60,
-                        4
-                    ],
-                    "isClockwise": true,
-                    "isFast": false,
-                    "isLong": false
-                },
-                {
-                    "cell": [
-                        88,
-                        2
-                    ],
-                    "isClockwise": true,
-                    "isFast": false,
-                    "isLong": false
-                }
-            ],
-            "start": [
-                1,
-                4
-            ],
-            "theme": "castle"
         },
         "Level 2-1": {
             "file": "level5.txt",
