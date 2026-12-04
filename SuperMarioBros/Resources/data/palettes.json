@@ -10,6 +10,12 @@
             "castle": [[[0, 0, 0], [102, 102, 102]]],
             "water": [[[156, 74, 0], [66, 64, 255]]]
         },
+        "coin": {
+            "overworld": [[[255, 0, 255], [156, 74, 0]]],
+            "underground": [[[0, 0, 0], [0, 123, 140]], [[255, 0, 255], [156, 74, 0]]],
+            "castle": [[[0, 0, 0], [102, 102, 102]], [[255, 0, 255], [156, 74, 0]]],
+            "water": [[[255, 0, 255], [148, 148, 255]]]
+        },
         "greenEnemy": {
             "underground": [[[12, 147, 0], [0, 124, 141]], [[255, 255, 255], [255, 198, 181]], [[230, 156, 33], [214, 74, 0]]],
             "castle": [[[12, 147, 0], [0, 124, 141]], [[255, 255, 255], [255, 198, 181]], [[230, 156, 33], [214, 74, 0]]],
@@ -26,7 +32,7 @@
         "graphics/breakableBlock.png": "terrain",
         "graphics/blockDebris.png": "terrain",
         "graphics/luckyBlock.png": "questionBlock",
-        "graphics/staticCoin.png": "questionBlock",
+        "graphics/staticCoin.png": "coin",
         "graphics/goomba.png": "goomba",
         "graphics/koopaTroopa.png": "greenEnemy",
         "graphics/piranhaPlant.png": "greenEnemy"
@@ -36,8 +42,8 @@
     },
     "regions": {
         "graphics/tiles_sheet_selection.png": {
-            "terrain": [[0, 5], [0, 6], [0, 7], [2, 7]],
-            "questionBlock": [[0, 4], [0, 8], [3, 7], [3, 3], [3, 2]]
+            "terrain": [[0, 5], [0, 6], [0, 7], [3, 7]],
+            "questionBlock": [[0, 4], [0, 8], [4, 7], [3, 3], [3, 2]]
         },
         "graphics/enemies_sheet_selection.png": {
             "goomba": [[0, 0], [1, 0]],

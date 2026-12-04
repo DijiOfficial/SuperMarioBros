@@ -14,6 +14,7 @@ namespace superMarioBros
 
         [[nodiscard]] bool ActivateMenu() override;
         [[nodiscard]] bool Select() override;
+        [[nodiscard]] bool IsCellSelectable(int index) const override;
 
     private:
         const std::unordered_map<sf::Vector2i, std::string, Vector2iHash> m_GridToBackgroundMap =
@@ -24,6 +25,7 @@ namespace superMarioBros
             { {3, 0}, "backgroundCastle.png" },
             { {4, 0}, "backgroundTrees.png" },
             { {0, 1}, "blue" },
+            { {5, 0}, "backgroundWater.png" },
         };
     };
 }

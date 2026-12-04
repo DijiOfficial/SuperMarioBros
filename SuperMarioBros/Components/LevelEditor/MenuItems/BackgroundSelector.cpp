@@ -19,12 +19,16 @@ bool superMarioBros::BackgroundSelector::ActivateMenu()
 
 bool superMarioBros::BackgroundSelector::Select()
 {
-    const sf::Vector2i gridPos = GetCurrentGridPos();
-    const auto it = m_GridToBackgroundMap.find(gridPos);
+    const auto it = m_GridToBackgroundMap.find(GetCurrentGridPos());
     if (it == m_GridToBackgroundMap.end())
-        throw std::runtime_error("Invalid background selected at grid position: " + std::to_string(gridPos.x) + ", " + std::to_string(gridPos.y));
+        return true;
 
     LevelEditorManager::GetInstance().SetBackground(it->second);
 
     return false;
+}
+
+bool superMarioBros::BackgroundSelector::IsCellSelectable(const int index) const
+{
+    return m_GridToBackgroundMap.contains(sf::Vector2i{ index % m_GridWidth, index / m_GridWidth });
 }

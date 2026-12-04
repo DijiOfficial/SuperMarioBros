@@ -3,6 +3,6 @@
         "overworld": "sound/LevelMusic.mp3",
         "underground": "sound/UndergroundMusic.mp3",
         "castle": "sound/CastleMusic.mp3",
-        "water": "sound/LevelMusic.mp3"
+        "water": "sound/UnderwaterMusic.mp3"
     }
 }

@@ -295,6 +295,27 @@
                 }
             ]
         },
+        "Level 2-2": {
+            "background": "backgroundWater.png",
+            "file": "Level 2-2.txt",
+            "start": [
+                2,
+                0
+            ],
+            "theme": "water",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            188,
+                            5
+                        ],
+                        "enter": "Right"
+                    },
+                    "map": "UndergroundEndLevel"
+                }
+            ]
+        },
         "Level 3-1": {
             "file": "level9.txt",
             "start": [
