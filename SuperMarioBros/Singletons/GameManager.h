@@ -9,6 +9,7 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 
 namespace diji
@@ -96,7 +97,7 @@ namespace superMarioBros
         void RemoveEnemyCollider(diji::Collider* collider) { m_EnemyColliders.erase(collider); }
         void CreateEmptyWorld();
         [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, char itemID) const;
-        [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo) const;
+        [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo, char tileId) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
 
         static void ApplyTileTheme(const std::string& tileLayerName, AreaTheme theme);
@@ -111,11 +112,13 @@ namespace superMarioBros
         [[nodiscard]] AreaArrival ShowNextArea();
         [[nodiscard]] bool IsInBonusArea() const { return m_IsInBonusArea; }
         [[nodiscard]] bool IsInVineArea() const { return m_IsInBonusArea && m_IsVineWarp; }
+        [[nodiscard]] bool IsInDropZone() const { return m_IsInBonusArea && m_IsBonusAreaDropZone; }
         [[nodiscard]] diji::GameObject* GetWorldGameObject() const { return m_WorldGameObject; }
         [[nodiscard]] diji::GameObject* GetBonusAreaWorldGameObject() const { return m_BonusAreaWorldGameObject; }
         [[nodiscard]] const std::vector<char>& GetBonusAreaInfo() const { return m_BonusAreaInfo; }
         [[nodiscard]] int GetBonusAreaRows() const { return m_BonusAreaRows; }
         [[nodiscard]] int GetBonusAreaCols() const { return m_BonusAreaCols; }
+        [[nodiscard]] int GetBonusAreaColumnOffset() const { return m_BonusAreaColumnOffset; }
 
     private:
         diji::GameObject* m_WorldGameObject = nullptr;
@@ -150,6 +153,7 @@ namespace superMarioBros
         std::string m_BonusAreaMusic;
         int m_BonusAreaRows = 0;
         int m_BonusAreaCols = 0;
+        int m_BonusAreaColumnOffset = 0;
         bool m_IsInBonusArea = false;
 
         // Exit Area
@@ -159,6 +163,9 @@ namespace superMarioBros
         std::string m_PendingWarpLevel;
         std::vector<WarpInfo> m_CurrentWarps;
         bool m_IsVineWarp = false;
+        bool m_IsBonusAreaDropZone = false;
+        sf::FloatRect m_SavedLevelCameraArena;
+        float m_SavedLevelCameraProgress = 0.0f;
 
         void LoadLevelData();
         [[nodiscard]] const MapInfo& GetMapInfo(const std::string& mapName) const;
@@ -169,6 +176,8 @@ namespace superMarioBros
         void ResetBonusArea();
         void LoadBonusArea(const WarpInfo& warp);
         void LoadBonusAreaForWarp(const WarpInfo& warp);
+        void EnterBonusAreaCamera();
+        void RestoreLevelCamera() const;
         static void LinkVineWarp(const diji::GameObject* world, const sf::Vector2i& cell, const std::string& targetMap);
         void LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo);
         [[nodiscard]] AreaArrival LoadExitArea(const std::string& mapName);

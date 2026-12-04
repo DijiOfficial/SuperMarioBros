@@ -67,6 +67,7 @@ namespace superMarioBros
         static constexpr sf::Vector2i START_TOOL_FRAME{ 2, 4 };
         static constexpr sf::Vector2i WARP_TOOL_FRAME{ 3, 4 };
         static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 2, 5 };
+        static constexpr sf::Vector2i DROP_ZONE_TOOL_FRAME{ 4, 4 };
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
         static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
@@ -168,6 +169,7 @@ namespace superMarioBros
         void BuildPlatformRun(int row, int col, int width);
         [[nodiscard]] std::vector<sf::Vector2i> FindPlatformRunsInRow(int row) const;
         [[nodiscard]] const PlatformRun* FindPlatformRunAt(int row, int col) const;
+        [[nodiscard]] static bool IsPlatformTile(char tileId);
         void BeginPlatformEdit(int row, int col);
         [[nodiscard]] bool IsPlatformEndInsideLevel(const PlatformInfo& platformInfo) const;
 

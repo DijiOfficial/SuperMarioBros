@@ -34,6 +34,9 @@ namespace superMarioBros
         void ResetProgress();
         void SetArena(const sf::FloatRect& arena) { m_Arena = arena; }
         void PanToPlayer(const float panSpeed) { m_PanSpeed = panSpeed; }
+        void SetProgress(const float progress) { m_LastArenaPosX = progress; }
+        [[nodiscard]] const sf::FloatRect& GetArena() const { return m_Arena; }
+        [[nodiscard]] float GetProgress() const { return m_LastArenaPosX; }
 
     private:
         PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;

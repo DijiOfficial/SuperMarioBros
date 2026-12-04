@@ -12,10 +12,12 @@
 #include <cmath>
 #include <numbers>
 
-superMarioBros::MovingPlatform::MovingPlatform(diji::GameObject* ownerPtr, const diji::Directions direction, const int range)
+superMarioBros::MovingPlatform::MovingPlatform(diji::GameObject* ownerPtr, const diji::Directions direction, const int range, const bool waitsForRider)
     : Component{ ownerPtr }
     , m_MoveDirection{ diji::Helpers::DirectionToVector<float>(direction) }
     , m_Range{ range }
+    , m_WaitsForRider{ waitsForRider }
+    , m_IsWaitingForRider{ waitsForRider }
 {
 }
 
@@ -31,13 +33,21 @@ void superMarioBros::MovingPlatform::FixedUpdate()
         return;
 
     const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
-    const sf::Vector2f delta = ComputeMoveDelta();
-
     const sf::FloatRect platformAABB = m_ColliderCompPtr->GetAABB();
     const float platformTop = diji::PhysicsWorld::Top(platformAABB);
     const float tolerance = platformData.riderDetectionTolerance;
     const sf::FloatRect riderArea{ { platformAABB.position.x, platformTop - tolerance }, { platformAABB.size.x, tolerance * 2.0f } };
     physicsWorld->OverlapAABB(riderArea, m_RiderCandidates, m_ColliderCompPtr);
+
+    if (m_IsWaitingForRider)
+    {
+        if (HasPlayerLanded(platformTop, tolerance) == false)
+            return;
+
+        m_IsWaitingForRider = false;
+    }
+
+    const sf::Vector2f delta = ComputeMoveDelta();
 
     sf::Vector2f newPosition = GetOwner()->GetObjectPosition() + delta;
     const bool hasWrapped = m_Range == 0 && TryWrapAroundLevel(newPosition);
@@ -69,7 +79,10 @@ sf::Vector2f superMarioBros::MovingPlatform::ComputeMoveDelta()
     const float deltaTime = diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
 
     if (m_Range == 0)
-        return m_MoveDirection * (platformData.speed * deltaTime);
+    {
+        const float speed = m_WaitsForRider ? platformData.riderStartSpeed : platformData.speed;
+        return m_MoveDirection * (speed * deltaTime);
+    }
 
     const float maxDistance = static_cast<float>(m_Range) * GameData::GetInstance().GetWorldData().tileSize;
     const float angularSpeed = 2.0f * platformData.rangePeakSpeed / maxDistance;
@@ -79,6 +92,14 @@ sf::Vector2f superMarioBros::MovingPlatform::ComputeMoveDelta()
     const float offset = maxDistance * (1.0f - std::cos(m_Phase)) * 0.5f;
 
     return m_MoveDirection * (offset - previousOffset);
+}
+
+bool superMarioBros::MovingPlatform::HasPlayerLanded(const float platformTop, const float tolerance) const
+{
+    return std::ranges::any_of(m_RiderCandidates, [platformTop, tolerance](const diji::Collider* rider)
+    {
+        return rider->GetTag() == "player" && diji::PhysicsWorld::Bottom(rider->GetAABB()) <= platformTop + tolerance;
+    });
 }
 
 bool superMarioBros::MovingPlatform::TryWrapAroundLevel(sf::Vector2f& position) const

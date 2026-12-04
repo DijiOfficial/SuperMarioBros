@@ -92,6 +92,12 @@ void superMarioBros::PlayerCharacter::Update()
     
     const WorldData& worldData = GameData::GetInstance().GetWorldData();
     const float killPlaneY = GameManager::GetInstance().IsInVineArea() ? worldData.vineAreaKillPlaneY : worldData.killPlaneY;
+    if (m_TransformCompPtr->GetWorldPosition().y > killPlaneY && GameManager::GetInstance().IsInDropZone())
+    {
+        ReturnFromDropZone();
+        return;
+    }
+
     if (m_TransformCompPtr->GetWorldPosition().y > killPlaneY)
     {
         OnFallingInHoleEvent.Broadcast();
@@ -641,6 +647,19 @@ void superMarioBros::PlayerCharacter::StartVineArrival(const sf::Vector2f& arriv
     EndPipeTransition();
 
     GetOwner()->GetComponent<PlayerInputManager>()->StartVineArrival(vine, arrivalPosition.y);
+}
+
+void superMarioBros::PlayerCharacter::ReturnFromDropZone()
+{
+    auto& gameManager = GameManager::GetInstance();
+    gameManager.HideCurrentArea();
+    const AreaArrival returnArea = gameManager.ShowNextArea();
+    OnPipeExitStartedEvent.Broadcast();
+
+    const sf::View& view = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
+    const float screenTop = view.getCenter().y - view.getSize().y * 0.5f;
+    TeleportPlayer(sf::Vector2f{ returnArea.position.x, screenTop - GetPlayerHeight() * 0.5f });
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
 }
 
 float superMarioBros::PlayerCharacter::GetPlayerHeight() const

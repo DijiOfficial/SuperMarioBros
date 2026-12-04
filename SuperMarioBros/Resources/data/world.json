@@ -7,6 +7,7 @@
     "gravity": [0.0, 2940.0],
     "skyColor": [92, 148, 252],
     "bonusAreaColumnOffset": -80,
+    "bonusAreaGapColumns": 2,
     "enemyActivationDistance": 20,
     "coinRenderLayer": 1,
     "enemyRenderLayer": 2,

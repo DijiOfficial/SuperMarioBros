@@ -33,7 +33,7 @@ void superMarioBros::BackgroundHandler::Start()
 void superMarioBros::BackgroundHandler::LoadBonusAreaTiles() const
 {
     const auto& gameManager = GameManager::GetInstance();
-    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), GameData::GetInstance().GetWorldData().bonusAreaColumnOffset);
+    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), gameManager.GetBonusAreaColumnOffset());
 }
 
 void superMarioBros::BackgroundHandler::OnNewLevelLoaded() const

@@ -129,8 +129,8 @@ std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() cons
         if (m_CurrentMapInfo.arrival.has_value() == false)
             return "Place the bonus area arrival before saving";
 
-        if (m_CurrentMapInfo.exit.has_value() == false)
-            return "Place the bonus area exit before saving";
+        if (m_CurrentMapInfo.exit.has_value() == false && m_CurrentMapInfo.dropZoneMarker.has_value() == false)
+            return "Place the bonus area exit or the drop zone marker before saving";
 
         return {};
     }
@@ -159,6 +159,12 @@ void superMarioBros::LevelEditorManager::SetBonusAreaArrival(const WarpArrival& 
 void superMarioBros::LevelEditorManager::SetBonusAreaExit(const WarpEntrance& exit)
 {
     m_CurrentMapInfo.exit = exit;
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::SetDropZoneMarker(const sf::Vector2i& cell)
+{
+    m_CurrentMapInfo.dropZoneMarker = cell;
     OnMapInfoChangedEvent.Broadcast();
 }
 
@@ -321,8 +327,8 @@ std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() cons
         if (it == levelData.maps.end() || it->second.arrival.has_value() == false)
             return warp.targetMap + " needs an arrival";
 
-        if (it->second.type == MapType::Bonus && it->second.exit.has_value() == false)
-            return warp.targetMap + " needs an exit";
+        if (it->second.type == MapType::Bonus && it->second.exit.has_value() == false && it->second.dropZoneMarker.has_value() == false)
+            return warp.targetMap + " needs an exit or a drop zone marker";
     }
 
     return {};
@@ -439,6 +445,12 @@ bool superMarioBros::LevelEditorManager::TryRemoveMarkerAt(const sf::Vector2i& c
     if (m_CurrentMapInfo.arrival.has_value() && m_CurrentMapInfo.arrival->cell == cell)
     {
         m_CurrentMapInfo.arrival.reset();
+        isRemoved = true;
+    }
+
+    if (m_CurrentMapInfo.dropZoneMarker.has_value() && m_CurrentMapInfo.dropZoneMarker.value() == cell)
+    {
+        m_CurrentMapInfo.dropZoneMarker.reset();
         isRemoved = true;
     }
 

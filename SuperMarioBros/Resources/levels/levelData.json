@@ -74,14 +74,21 @@
                 "exit": "Drop"
             },
             "background": "blue",
-            "exit": {
-                "cell": [
-                    14,
-                    9
-                ],
-                "enter": "Down"
-            },
+            "dropZone": [
+                63,
+                11
+            ],
             "file": "BonusAreaC.txt",
+            "platforms": [
+                {
+                    "cell": [
+                        16,
+                        8
+                    ],
+                    "direction": "Right",
+                    "range": 0
+                }
+            ],
             "type": "Bonus"
         },
         "Level 1-1": {

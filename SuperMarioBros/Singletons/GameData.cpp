@@ -225,6 +225,7 @@ void superMarioBros::GameData::LoadWorldData()
         .gravity = ReadVector2f(data, "gravity"),
         .skyColor = ReadColor(data, "skyColor"),
         .bonusAreaColumnOffset = data.at("bonusAreaColumnOffset").get<int>(),
+        .bonusAreaGapColumns = data.at("bonusAreaGapColumns").get<int>(),
         .enemyActivationDistance = data.at("enemyActivationDistance").get<int>(),
         .coinRenderLayer = data.at("coinRenderLayer").get<int>(),
         .enemyRenderLayer = data.at("enemyRenderLayer").get<int>(),
@@ -557,6 +558,7 @@ void superMarioBros::GameData::LoadPlatformData()
         .height = data.at("height").get<float>(),
         .speed = data.at("speed").get<float>(),
         .rangePeakSpeed = data.at("rangePeakSpeed").get<float>(),
+        .riderStartSpeed = data.at("riderStartSpeed").get<float>(),
         .riderDetectionTolerance = data.at("riderDetectionTolerance").get<float>()
     };
 }
@@ -621,6 +623,8 @@ void superMarioBros::GameData::LoadTileData()
             .acceptsItemTools = tileData.value("acceptsItemTools", false),
             .hasHalfTileOffset = tileData.value("hasHalfTileOffset", false),
             .isFlying = tileData.value("isFlying", false),
+            .waitsForRider = tileData.value("waitsForRider", false),
+            .platformSkin = tileData.value("platformSkin", 0),
             .backgroundCell = tileData.contains("backgroundCell") ? ReadVector2i(tileData.at("backgroundCell")) : invisibleBackgroundCell,
             .paletteSheet = ReadEnum(tileData, "paletteSheet", PALETTE_SHEET_NAMES, PaletteSheet::Tiles)
         };

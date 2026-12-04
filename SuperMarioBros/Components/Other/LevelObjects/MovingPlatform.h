@@ -15,7 +15,7 @@ namespace superMarioBros
     class MovingPlatform final : public diji::Component
     {
     public:
-        explicit MovingPlatform(diji::GameObject* ownerPtr, diji::Directions direction, int range);
+        explicit MovingPlatform(diji::GameObject* ownerPtr, diji::Directions direction, int range, bool waitsForRider);
         ~MovingPlatform() noexcept override = default;
 
         void Init() override;
@@ -35,8 +35,11 @@ namespace superMarioBros
         std::vector<const diji::Collider*> m_RiderCandidates;
         float m_Phase = 0.0f;
         int m_Range = 0;
+        bool m_WaitsForRider = false;
+        bool m_IsWaitingForRider = false;
 
         [[nodiscard]] sf::Vector2f ComputeMoveDelta();
         [[nodiscard]] bool TryWrapAroundLevel(sf::Vector2f& position) const;
+        [[nodiscard]] bool HasPlayerLanded(float platformTop, float tolerance) const;
     };
 }

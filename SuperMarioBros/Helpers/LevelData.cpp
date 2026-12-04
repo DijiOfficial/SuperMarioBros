@@ -53,6 +53,9 @@ namespace
         if (mapData.contains("exit"))
             mapInfo.exit = ParseEntrance(mapData.at("exit"));
 
+        if (mapData.contains("dropZone"))
+            mapInfo.dropZoneMarker = ParseCell(mapData.at("dropZone"));
+
         if (mapData.contains("warps"))
         {
             for (const auto& warpData : mapData.at("warps"))
@@ -164,6 +167,11 @@ namespace
             mapData["exit"] = WriteEntrance(mapInfo.exit.value());
         else
             mapData.erase("exit");
+
+        if (mapInfo.dropZoneMarker.has_value())
+            mapData["dropZone"] = WriteCell(mapInfo.dropZoneMarker.value());
+        else
+            mapData.erase("dropZone");
 
         if (mapInfo.platforms.empty())
         {

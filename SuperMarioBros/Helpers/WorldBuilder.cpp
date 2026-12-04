@@ -810,13 +810,14 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     // 2) Create Platforms, merging each horizontal run of platform tiles into one platform
     const auto mergePlatform = [&](const int row, const int col) -> int
     {
+        const char platformId = levelInfo[row * cols + col];
         int c = col;
-        while (c < cols && gameData.GetTileInfo(levelInfo[row * cols + c]).builder == TileBuilder::Platform)
+        while (c < cols && levelInfo[row * cols + c] == platformId)
             ++c;
         const int width = c - col;
 
         const auto it = std::ranges::find(platforms, sf::Vector2i{ col, row }, &PlatformInfo::cell);
-        (void)CreatePlatform(world, row, col + colOffset, width, it != platforms.end() ? &*it : nullptr);
+        (void)CreatePlatform(world, row, col + colOffset, width, it != platforms.end() ? &*it : nullptr, platformId);
         return width;
     };
     
@@ -867,9 +868,10 @@ std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObj
     return m_LastGameObjectsCreated;
 }
 
-const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji::GameObject* world, const int row, const int col, const int width, const PlatformInfo* platformInfo)
+const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji::GameObject* world, const int row, const int col, const int width, const PlatformInfo* platformInfo, const char tileId)
 {
     const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
+    const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tileId);
     const float tileSize = GetWorldData().tileSize;
     const float left = static_cast<float>(col) * tileSize;
     const float top = static_cast<float>(row) * tileSize;
@@ -893,7 +895,7 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
         collider->SetAffectedByGravity(false);
         collider->SetIsMoveable(false);
         collider->SetCanSleep(false);
-        go->AddComponent<MovingPlatform>(direction, platformInfo->range);
+        go->AddComponent<MovingPlatform>(direction, platformInfo->range, tileInfo.waitsForRider);
     }
 
     const auto platform = diji::SceneManager::GetInstance().SpawnGameObject("E_platform", std::move(go), center);
@@ -910,6 +912,7 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
         const auto SpriteRenderComp = segment->GetComponent<diji::SpriteRenderComponent>();
         SpriteRenderComp->SetLooping(false);
         SpriteRenderComp->SkipStart();
+        SpriteRenderComp->SetStartingFrameX(tileInfo.platformSkin);
         SpriteRenderComp->UpdateFrame();
 
         const auto segmentObject = diji::SceneManager::GetInstance().SpawnGameObject("E_platformSegment", std::move(segment), segmentCenter);

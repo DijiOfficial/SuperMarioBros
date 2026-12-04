@@ -103,6 +103,8 @@ namespace superMarioBros
         bool acceptsItemTools{};
         bool hasHalfTileOffset{};
         bool isFlying{};
+        bool waitsForRider{};
+        int platformSkin{};
         sf::Vector2i backgroundCell{};
         PaletteSheet paletteSheet{};
         std::vector<sf::Vector2i> paletteCells;
@@ -120,6 +122,7 @@ namespace superMarioBros
         sf::Vector2f gravity{};
         sf::Color skyColor{};
         int bonusAreaColumnOffset{};
+        int bonusAreaGapColumns{};
         int enemyActivationDistance{};
         int coinRenderLayer{};
         int enemyRenderLayer{};
@@ -376,6 +379,7 @@ namespace superMarioBros
         float height{};
         float speed{};
         float rangePeakSpeed{};
+        float riderStartSpeed{};
         float riderDetectionTolerance{};
     };
 

@@ -112,9 +112,9 @@ void superMarioBros::Selector::TryPlaceItem()
         return;
     }
 
-    if (itemChar == tileIds::PLATFORM)
+    if (IsPlatformTile(itemChar))
     {
-        if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != tileIds::PLATFORM)
+        if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != itemChar)
         {
             TryDeletePlacedItem(gridPos);
             CreateItemAtGridPos(itemChar, gridPos);
@@ -204,10 +204,10 @@ void superMarioBros::Selector::TryHoldPlaceItem()
         TryDeletePlacedItem(gridPos);
 
         const char previousChar = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
-        if (itemChar == tileIds::PLATFORM || previousChar == tileIds::PLATFORM)
+        if (IsPlatformTile(itemChar) || IsPlatformTile(previousChar))
             platformRows.insert(gridPos.row);
 
-        if (itemChar == tileIds::EMPTY && previousChar == tileIds::PLATFORM)
+        if (itemChar == tileIds::EMPTY && IsPlatformTile(previousChar))
             ClearPlatformRunTiles(gridPos.row, gridPos.col);
 
         cols = LevelEditorManager::GetInstance().SetCharAtPosition(gridPos.col, gridPos.row, itemChar);
@@ -229,7 +229,7 @@ void superMarioBros::Selector::TryHoldPlaceItem()
     for (const int row : platformRows)
         RebuildPlatformRow(row);
 
-    if (itemChar == tileIds::PLATFORM)
+    if (IsPlatformTile(itemChar))
     {
         const sf::Vector2f& pos = m_TransformCompPtr->GetWorldPosition();
         BeginPlatformEdit(static_cast<int>(pos.y - 25.0f) / 50, static_cast<int>(pos.x - 25.0f) / 50);
@@ -503,14 +503,14 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
 void superMarioBros::Selector::CreateItemAtGridPos(const char itemChar, const GridPos& gridPos)
 {
     const char previousChar = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
-    if (itemChar == tileIds::EMPTY && previousChar == tileIds::PLATFORM)
+    if (itemChar == tileIds::EMPTY && IsPlatformTile(previousChar))
         ClearPlatformRunTiles(gridPos.row, gridPos.col);
 
     const int cols = LevelEditorManager::GetInstance().SetCharAtPosition(gridPos.col, gridPos.row, itemChar);
     for (const diji::GameObject* placedObject : GameManager::GetInstance().PlaceNewItem(gridPos.col, gridPos.row, itemChar))
         m_PlacedItemsMap[gridPos].insert(placedObject);
 
-    if (previousChar == tileIds::PLATFORM || itemChar == tileIds::PLATFORM)
+    if (IsPlatformTile(previousChar) || IsPlatformTile(itemChar))
         RebuildPlatformRow(gridPos.row);
 
     m_BackgroundHandlerRef->TempReload(cols, LevelEditorManager::GetInstance().GetLevelInfo()); //todo: fix this  function
@@ -534,7 +534,7 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
     {
         const char item = levelInfo[index];
 
-        if (item == tileIds::EMPTY || item == tileIds::PLATFORM)
+        if (item == tileIds::EMPTY || IsPlatformTile(item))
             continue;
 
         const int row = index / cols;
@@ -692,7 +692,7 @@ bool superMarioBros::Selector::IsMarkerToolSelected() const
     if (m_IsEnemySelected)
         return false;
 
-    return m_CurrentFramePos == START_TOOL_FRAME || m_CurrentFramePos == WARP_TOOL_FRAME || m_CurrentFramePos == ARRIVAL_TOOL_FRAME;
+    return m_CurrentFramePos == START_TOOL_FRAME || m_CurrentFramePos == WARP_TOOL_FRAME || m_CurrentFramePos == ARRIVAL_TOOL_FRAME || m_CurrentFramePos == DROP_ZONE_TOOL_FRAME;
 }
 
 void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell) const
@@ -712,6 +712,13 @@ void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell) const
     if (m_CurrentFramePos == WARP_TOOL_FRAME)
     {
         TryPlaceWarpEntrance(cell, tile);
+        return;
+    }
+
+    if (m_CurrentFramePos == DROP_ZONE_TOOL_FRAME)
+    {
+        if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
+            levelEditorManager.SetDropZoneMarker(cell);
         return;
     }
 
@@ -796,6 +803,9 @@ void superMarioBros::Selector::RefreshMarkers()
 
     if (mapInfo.arrival.has_value())
         SpawnMarker(mapInfo.arrival->cell, ARRIVAL_TOOL_FRAME);
+
+    if (mapInfo.dropZoneMarker.has_value())
+        SpawnMarker(mapInfo.dropZoneMarker.value(), DROP_ZONE_TOOL_FRAME);
 
     for (const WarpInfo& warp : mapInfo.warps)
     {
@@ -922,7 +932,8 @@ void superMarioBros::Selector::RebuildPlatformRow(const int row)
 void superMarioBros::Selector::BuildPlatformRun(const int row, const int col, const int width)
 {
     const PlatformInfo* platformInfo = LevelEditorManager::GetInstance().FindPlatformInfo(sf::Vector2i{ col, row });
-    const diji::GameObject* platform = GameManager::GetInstance().PlaceNewPlatform(col, row, width, platformInfo);
+    const char tileId = LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row);
+    const diji::GameObject* platform = GameManager::GetInstance().PlaceNewPlatform(col, row, width, platformInfo, tileId);
     m_PlatformRunsMap[row].push_back(PlatformRun{ .col = col, .width = width, .object = platform });
 }
 
@@ -935,20 +946,26 @@ std::vector<sf::Vector2i> superMarioBros::Selector::FindPlatformRunsInRow(const 
     int col = 0;
     while (col < cols)
     {
-        if (levelEditorManager.GetLevelInfoAtPos(col, row) != tileIds::PLATFORM)
+        const char tileId = levelEditorManager.GetLevelInfoAtPos(col, row);
+        if (IsPlatformTile(tileId) == false)
         {
             ++col;
             continue;
         }
 
         const int startCol = col;
-        while (col < cols && levelEditorManager.GetLevelInfoAtPos(col, row) == tileIds::PLATFORM)
+        while (col < cols && levelEditorManager.GetLevelInfoAtPos(col, row) == tileId)
             ++col;
 
         runs.emplace_back(startCol, col - startCol);
     }
 
     return runs;
+}
+
+bool superMarioBros::Selector::IsPlatformTile(const char tileId)
+{
+    return GameData::GetInstance().GetTileInfo(tileId).builder == TileBuilder::Platform;
 }
 
 const superMarioBros::Selector::PlatformRun* superMarioBros::Selector::FindPlatformRunAt(const int row, const int col) const

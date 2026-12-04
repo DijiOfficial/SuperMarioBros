@@ -41,6 +41,7 @@ namespace superMarioBros
         void SetStartCell(const sf::Vector2i& cell);
         void SetBonusAreaArrival(const WarpArrival& arrival);
         void SetBonusAreaExit(const WarpEntrance& exit);
+        void SetDropZoneMarker(const sf::Vector2i& cell);
         void BeginWarp(const WarpEntrance& entrance);
         void SetPendingWarpTarget(const std::string& targetMap);
         void CompleteWarp(const WarpArrival& returnPoint);

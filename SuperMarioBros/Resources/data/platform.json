@@ -3,5 +3,6 @@
     "height": 25.0,
     "speed": 176.0,
     "rangePeakSpeed": 276.0,
+    "riderStartSpeed": 188.0,
     "riderDetectionTolerance": 5.0
 }

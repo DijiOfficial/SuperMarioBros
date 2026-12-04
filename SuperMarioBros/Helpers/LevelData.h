@@ -82,6 +82,7 @@ namespace superMarioBros
         AreaTheme theme = AreaTheme::Overworld;
         std::optional<WarpArrival> arrival;
         std::optional<WarpEntrance> exit;
+        std::optional<sf::Vector2i> dropZoneMarker;
         std::vector<WarpInfo> warps;
         std::vector<PlatformInfo> platforms;
         std::vector<FireBarInfo> fireBars;

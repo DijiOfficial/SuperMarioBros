@@ -5,8 +5,8 @@
 
         { "id": "1", "name": "Ground", "builder": "ground", "backgroundCell": [0, 0], "paletteCells": [[0, 5]] },
         { "id": "2", "name": "Stair", "builder": "ground", "backgroundCell": [0, 1], "paletteCells": [[0, 6]] },
-        { "id": "R", "name": "CastleBlock", "builder": "ground", "backgroundCell": [4, 5], "paletteCells": [[2, 7]] },
-        { "id": "S", "name": "UsedBlock", "builder": "usedBlock", "paletteCells": [[3, 7]] },
+        { "id": "R", "name": "CastleBlock", "builder": "ground", "backgroundCell": [4, 5], "paletteCells": [[3, 7]] },
+        { "id": "S", "name": "UsedBlock", "builder": "usedBlock", "paletteCells": [[4, 7]] },
         { "id": "W", "name": "FireBar", "builder": "fireBar", "paletteCells": [[3, 2]] },
         { "id": "G", "name": "Bridge", "builder": "bridge", "paletteCells": [[4, 0]] },
         { "id": "H", "name": "BridgeChain", "builder": "bridgeChain", "paletteCells": [[4, 1]] },
@@ -63,12 +63,13 @@
 
         { "id": "k", "name": "FlagPole", "builder": "flagPole", "paletteCells": [[3, 0]] },
         { "id": "j", "name": "PoleBody", "builder": "none", "backgroundCell": [3, 1], "paletteCells": [[3, 1]] },
-        { "id": "l", "name": "SmallCastle", "builder": "castle", "paletteCells": [[3, 6]] },
+        { "id": "l", "name": "SmallCastle", "builder": "castle", "paletteCells": [[2, 7]] },
         { "id": "m", "name": "BigCastle", "builder": "castle", "variant": "big", "paletteCells": [[1, 7]] },
         { "id": "q", "name": "StaticCoin", "builder": "staticCoin", "toolItem": "multiCoin", "paletteCells": [[0, 8]] },
         { "id": "r", "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[3, 5]], "editorOverlayCells": [[3, 5]] },
 
         { "id": "N", "name": "Platform", "builder": "platform", "paletteCells": [[2, 6]] },
+        { "id": "&", "name": "CloudPlatform", "builder": "platform", "platformSkin": 1, "waitsForRider": true, "paletteCells": [[3, 6]] },
         { "id": "z", "name": "CloudBlock", "builder": "ground", "backgroundCell": [3, 3], "paletteCells": [[1, 4]] },
         { "id": "T", "name": "Treetop", "builder": "ground", "backgroundCell": [1, 5], "rowEdgeCells": { "left": [0, 5], "middle": [1, 5], "right": [2, 5] }, "paletteCells": [[1, 5]] },
         { "id": "U", "name": "TreeTrunk", "builder": "none", "backgroundCell": [3, 5], "paletteCells": [[1, 6]] },
