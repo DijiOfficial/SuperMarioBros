@@ -130,11 +130,31 @@ namespace superMarioBros
         int fireBarRenderLayer{};
         float killPlaneY{};
         float vineAreaKillPlaneY{};
+        float waterKillPlaneY{};
         int firstPlayerMilestone{};
         float backgroundScale{};
         sf::Vector2f fireworksSpawnArea{};
         float nesPixelSize{};
         sf::FloatRect arenaBounds{};
+    };
+
+    struct SwimData
+    {
+        float strokeSpeed{};
+        float riseGravity{};
+        float fallGravity{};
+        float surfaceGravity{};
+        float maxFallSpeed{};
+        float maxSpeedX{};
+        float groundMaxSpeedX{};
+        float surfaceY{};
+        float controlCutoffY{};
+        float strokeDuration{};
+        float armFastFrameTime{};
+        float armSlowFrameTime{};
+        float armFastSpeedThreshold{};
+        float kickFrameTime{};
+        std::string strokeSound;
     };
 
     struct PlayerData
@@ -168,6 +188,7 @@ namespace superMarioBros
         float castleWalkDefaultDistance{};
         std::vector<int> flagPoints;
         float debugRandomImpulse{};
+        SwimData swim;
     };
 
     struct EnemyData

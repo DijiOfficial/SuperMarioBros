@@ -113,6 +113,7 @@ namespace superMarioBros
         [[nodiscard]] bool IsInBonusArea() const { return m_IsInBonusArea; }
         [[nodiscard]] bool IsInVineArea() const { return m_IsInBonusArea && m_IsVineWarp; }
         [[nodiscard]] bool IsInDropZone() const { return m_IsInBonusArea && m_IsBonusAreaDropZone; }
+        [[nodiscard]] bool IsInWater() const { return (m_IsInBonusArea ? m_BonusAreaTheme : m_LevelTheme) == AreaTheme::Water; }
         [[nodiscard]] diji::GameObject* GetWorldGameObject() const { return m_WorldGameObject; }
         [[nodiscard]] diji::GameObject* GetBonusAreaWorldGameObject() const { return m_BonusAreaWorldGameObject; }
         [[nodiscard]] const std::vector<char>& GetBonusAreaInfo() const { return m_BonusAreaInfo; }
@@ -151,6 +152,8 @@ namespace superMarioBros
         std::string m_BonusAreaBackground;
         std::string m_LevelMusic;
         std::string m_BonusAreaMusic;
+        AreaTheme m_LevelTheme = AreaTheme::Overworld;
+        AreaTheme m_BonusAreaTheme = AreaTheme::Overworld;
         int m_BonusAreaRows = 0;
         int m_BonusAreaCols = 0;
         int m_BonusAreaColumnOffset = 0;

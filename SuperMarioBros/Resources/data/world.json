@@ -15,6 +15,7 @@
     "fireBarRenderLayer": 4,
     "killPlaneY": 600.0,
     "vineAreaKillPlaneY": 1400.0,
+    "waterKillPlaneY": 800.0,
     "firstPlayerMilestone": 20,
     "backgroundScale": 3.1,
     "fireworksSpawnArea": [400.0, 400.0]

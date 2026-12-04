@@ -233,6 +233,7 @@ void superMarioBros::GameData::LoadWorldData()
         .fireBarRenderLayer = data.at("fireBarRenderLayer").get<int>(),
         .killPlaneY = data.at("killPlaneY").get<float>(),
         .vineAreaKillPlaneY = data.at("vineAreaKillPlaneY").get<float>(),
+        .waterKillPlaneY = data.at("waterKillPlaneY").get<float>(),
         .firstPlayerMilestone = data.at("firstPlayerMilestone").get<int>(),
         .backgroundScale = data.at("backgroundScale").get<float>(),
         .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea")
@@ -279,6 +280,26 @@ void superMarioBros::GameData::LoadPlayerData()
         .castleWalkDefaultDistance = data.at("castleWalkDefaultDistance").get<float>(),
         .flagPoints = data.at("flagPoints").get<std::vector<int>>(),
         .debugRandomImpulse = data.at("debugRandomImpulse").get<float>()
+    };
+
+    const JSONLoader::json& swimData = data.at("swim");
+    m_PlayerData.swim = SwimData
+    {
+        .strokeSpeed = swimData.at("strokeSpeed").get<float>(),
+        .riseGravity = swimData.at("riseGravity").get<float>(),
+        .fallGravity = swimData.at("fallGravity").get<float>(),
+        .surfaceGravity = swimData.at("surfaceGravity").get<float>(),
+        .maxFallSpeed = swimData.at("maxFallSpeed").get<float>(),
+        .maxSpeedX = swimData.at("maxSpeedX").get<float>(),
+        .groundMaxSpeedX = swimData.at("groundMaxSpeedX").get<float>(),
+        .surfaceY = swimData.at("surfaceY").get<float>(),
+        .controlCutoffY = swimData.at("controlCutoffY").get<float>(),
+        .strokeDuration = swimData.at("strokeDuration").get<float>(),
+        .armFastFrameTime = swimData.at("armFastFrameTime").get<float>(),
+        .armSlowFrameTime = swimData.at("armSlowFrameTime").get<float>(),
+        .armFastSpeedThreshold = swimData.at("armFastSpeedThreshold").get<float>(),
+        .kickFrameTime = swimData.at("kickFrameTime").get<float>(),
+        .strokeSound = swimData.at("strokeSound").get<std::string>()
     };
 }
 

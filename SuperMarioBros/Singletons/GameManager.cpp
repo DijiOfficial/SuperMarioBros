@@ -48,6 +48,7 @@ void superMarioBros::GameManager::LoadLevel()
     
     m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(mapInfo.start.value()) * GameData::GetInstance().GetWorldData().tileSize);
     m_LevelBackground = mapInfo.background;
+    m_LevelTheme = mapInfo.theme;
     diji::TimerManager::GetInstance().DelayUntilNextTick([background = m_LevelBackground]
     {
         ApplyBackground(background);
@@ -72,6 +73,7 @@ void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
 {
     LoadLevelData();
     m_LevelBackground = mapInfo.background;
+    m_LevelTheme = mapInfo.theme;
     m_LevelMusic = GetAreaMusic(mapInfo);
     ResetBonusArea();
     LoadWarps(m_WorldGameObject, mapInfo);
@@ -570,6 +572,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_EnemyColliders = std::unordered_set<diji::Collider*>();
 
     m_LevelBackground = exitMapInfo.background;
+    m_LevelTheme = exitMapInfo.theme;
     m_LevelMusic = GetAreaMusic(exitMapInfo);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
@@ -640,6 +643,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
         throw std::runtime_error(std::format("Warp to bonus map {} does not have a return point defined.", warp.targetMap));
 
     m_BonusAreaBackground = bonusMapInfo.background;
+    m_BonusAreaTheme = bonusMapInfo.theme;
     m_BonusAreaMusic = GetAreaMusic(bonusMapInfo);
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
     const WorldData& worldData = GameData::GetInstance().GetWorldData();

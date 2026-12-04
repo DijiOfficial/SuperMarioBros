@@ -27,5 +27,22 @@
     "castleWalkSpeed": 560.0,
     "castleWalkDefaultDistance": 700.0,
     "flagPoints": [100, 400, 800, 2000, 5000],
-    "debugRandomImpulse": 2000.0
+    "debugRandomImpulse": 2000.0,
+    "swim": {
+        "strokeSpeed": 281.25,
+        "riseGravity": 571.0,
+        "fallGravity": 439.0,
+        "surfaceGravity": 1055.0,
+        "maxFallSpeed": 750.0,
+        "maxSpeedX": 281.0,
+        "groundMaxSpeedX": 188.0,
+        "surfaceY": 50.0,
+        "controlCutoffY": 700.0,
+        "strokeDuration": 0.533,
+        "armFastFrameTime": 0.067,
+        "armSlowFrameTime": 0.117,
+        "armFastSpeedThreshold": 164.0,
+        "kickFrameTime": 0.067,
+        "strokeSound": "sound/smb_stomp.wav"
+    }
 }

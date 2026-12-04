@@ -28,6 +28,7 @@
 #include "../Components/Player/MenuTransition.h"
 #include "../Components/Player/PlayerCharacter.h"
 #include "../Components/Player/PlayerInputManager.h"
+#include "../Components/Player/PlayerSwimming.h"
 #include "../Input/CustomCommands.h"
 #include "../Singletons/GameData.h"
 #include "../Singletons/GameManager.h"
@@ -795,6 +796,7 @@ void SceneLoader::AddPlayerComponents(GameObject* player)
     player->GetComponent<Collider>()->SetMaxVelocity(playerData.colliderMaxVelocity);
     player->GetComponent<Collider>()->SetTag("player");
     player->AddComponent<superMarioBros::PlayerCharacter>();
+    player->AddComponent<superMarioBros::PlayerSwimming>();
     player->AddComponent<superMarioBros::PlayerInputManager>();
     player->AddComponent<superMarioBros::CameraClamping>();
     player->AddComponent<superMarioBros::BroadcastPlayerPosition>();

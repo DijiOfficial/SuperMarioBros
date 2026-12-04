@@ -91,7 +91,12 @@ void superMarioBros::PlayerCharacter::Update()
     }
     
     const WorldData& worldData = GameData::GetInstance().GetWorldData();
-    const float killPlaneY = GameManager::GetInstance().IsInVineArea() ? worldData.vineAreaKillPlaneY : worldData.killPlaneY;
+    float killPlaneY = worldData.killPlaneY;
+    if (GameManager::GetInstance().IsInVineArea())
+        killPlaneY = worldData.vineAreaKillPlaneY;
+    else if (GameManager::GetInstance().IsInWater())
+        killPlaneY = worldData.waterKillPlaneY;
+
     if (m_TransformCompPtr->GetWorldPosition().y > killPlaneY && GameManager::GetInstance().IsInDropZone())
     {
         ReturnFromDropZone();

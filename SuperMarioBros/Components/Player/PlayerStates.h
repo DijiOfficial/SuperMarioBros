@@ -54,6 +54,8 @@ namespace superMarioBros
             BigDrifting,
             FlagPoleSlide,
             Crouching,
+            Swim,
+            BigSwim,
         };
         [[nodiscard]] PlayerState GetState() const { return m_CurrentState; }
         
@@ -211,5 +213,23 @@ namespace superMarioBros
     {
     public:
         FireCrouchingState();
+    };
+
+    class SwimState final : public PlayerStates
+    {
+    public:
+        SwimState();
+    };
+
+    class BigSwimState final : public PlayerStates
+    {
+    public:
+        BigSwimState();
+    };
+
+    class FireSwimState final : public PlayerStates
+    {
+    public:
+        FireSwimState();
     };
 }

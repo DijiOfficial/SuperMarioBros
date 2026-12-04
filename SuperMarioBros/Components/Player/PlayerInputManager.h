@@ -14,6 +14,7 @@ namespace superMarioBros
 {
     class PlayerCharacter;
     class PlayerStates;
+    class PlayerSwimming;
     class Vine;
     
     class PlayerInputManager final : public diji::Component
@@ -57,6 +58,7 @@ namespace superMarioBros
         const PlayerData& m_PlayerData = GameData::GetInstance().GetPlayerData();
         diji::SpriteRenderComponent* m_SpriteRenderCompPtr = nullptr;
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
+        PlayerSwimming* m_PlayerSwimmingCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         diji::Collider* m_ColliderCompPtr = nullptr;
 

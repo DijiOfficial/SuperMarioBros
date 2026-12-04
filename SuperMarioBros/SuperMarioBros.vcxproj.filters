@@ -132,6 +132,9 @@
     <ClCompile Include="Components\Player\PlayerStates.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Player\PlayerSwimming.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\PowerUps\BasePowerUp.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -279,6 +282,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Player\PlayerStates.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Player\PlayerSwimming.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\PowerUps\BasePowerUp.h">

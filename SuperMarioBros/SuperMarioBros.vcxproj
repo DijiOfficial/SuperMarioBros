@@ -228,6 +228,7 @@
     <ClCompile Include="Components\Player\PlayerCharacter.cpp" />
     <ClCompile Include="Components\Player\PlayerInputManager.cpp" />
     <ClCompile Include="Components\Player\PlayerStates.cpp" />
+    <ClCompile Include="Components\Player\PlayerSwimming.cpp" />
     <ClCompile Include="Components\PowerUps\BasePowerUp.cpp" />
     <ClCompile Include="Components\PowerUps\FireBall.cpp" />
     <ClCompile Include="Components\PowerUps\MushroomScript.cpp" />
@@ -301,6 +302,7 @@
     <ClInclude Include="Components\Player\PlayerInformation.h" />
     <ClInclude Include="Components\Player\PlayerInputManager.h" />
     <ClInclude Include="Components\Player\PlayerStates.h" />
+    <ClInclude Include="Components\Player\PlayerSwimming.h" />
     <ClInclude Include="Components\PowerUps\BasePowerUp.h" />
     <ClInclude Include="Components\PowerUps\FireBall.h" />
     <ClInclude Include="Components\PowerUps\MushroomScript.h" />

@@ -10,6 +10,7 @@
 #include "PlayerCharacter.h"
 #include "PlayerInformation.h"
 #include "PlayerStates.h"
+#include "PlayerSwimming.h"
 #include "../Other/LevelObjects/Vine.h"
 #include "../PowerUps/FireBall.h"
 #include "../../Singletons/GameManager.h"
@@ -25,6 +26,7 @@ void superMarioBros::PlayerInputManager::Init()
 {
     m_SpriteRenderCompPtr = GetOwner()->GetComponent<diji::SpriteRenderComponent>();
     m_PlayerCharacterCompPtr = GetOwner()->GetComponent<PlayerCharacter>();
+    m_PlayerSwimmingCompPtr = GetOwner()->GetComponent<PlayerSwimming>();
     m_ColliderCompPtr = GetOwner()->GetComponent<diji::Collider>();
     m_TransformCompPtr = GetOwner()->GetRootComponent();
     
@@ -36,13 +38,15 @@ void superMarioBros::PlayerInputManager::Update()
     CheckIfPlayerIsGrounded();
     UpdateCrouchHitbox();
 
-    if (m_StoppedSprinting)
+    if (m_StoppedSprinting && m_PlayerSwimmingCompPtr->IsSwimming() == false)
         DecelerateAfterSprint();
 }
 
 void superMarioBros::PlayerInputManager::FixedUpdate()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_PlayerCharacterCompPtr->IsOnSpring()) return;
+
+    m_PlayerSwimmingCompPtr->UpdateSwimmingMode();
 
     if (m_VineRegrabTimer > 0.0f)
         m_VineRegrabTimer -= diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
@@ -61,7 +65,7 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
         return;
     }
 
-    if (m_MovementDirection != MovementDirection::None)
+    if (m_MovementDirection != MovementDirection::None && m_PlayerSwimmingCompPtr->IsControlCutOff() == false)
     {
         const float multiplier = m_IsOnGround ? 1.0f : 0.75f;
         const sf::Vector2f direction = m_MovementDirection == MovementDirection::Right ? sf::Vector2f{ 1, 0 } : sf::Vector2f{ -1, 0 };
@@ -71,6 +75,12 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
 
     if (m_IsPushedOutOfCeiling)
         m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_CeilingPushDirection * m_PlayerData.ceilingPushSpeed, m_ColliderCompPtr->GetVelocity().y });
+
+    if (m_PlayerSwimmingCompPtr->IsSwimming())
+    {
+        m_PlayerSwimmingCompPtr->ApplySwimPhysics(m_IsOnGround);
+        return;
+    }
 
     const float multiplier = 1 + (std::abs(m_CurrSpeed.x) / m_PlayerData.sprintMaxVelocity.x) * 0.25f;
     if (m_IsJumping)
@@ -86,6 +96,7 @@ void superMarioBros::PlayerInputManager::LateUpdate()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
     if (IsClimbing()) return;
+    if (m_PlayerSwimmingCompPtr->UpdateAnimation(m_IsOnGround)) return;
     
     const PlayerStates::PlayerState currentState = m_PlayerCharacterCompPtr->GetCurrentState();
     // animator controller code
@@ -281,6 +292,11 @@ void superMarioBros::PlayerInputManager::Jump()
         m_PlayerCharacterCompPtr->QueueSpringSuperJump();
         return;
     }
+    if (m_PlayerSwimmingCompPtr->IsSwimming())
+    {
+        m_PlayerSwimmingCompPtr->Stroke();
+        return;
+    }
     if (m_IsOnGround == false || m_IsJumping) return;
     if (m_CanJump == false) return;
     if (m_IsPushedOutOfCeiling) return;
@@ -447,11 +463,13 @@ void superMarioBros::PlayerInputManager::ClearJump()
     m_JumpTime = 0;
     m_CanJump = true;
     m_IsJumping = false;
+    m_PlayerSwimmingCompPtr->ReleaseStroke();
 }
 
 void superMarioBros::PlayerInputManager::Sprint()
 {
     if (m_IsOnGround == false || m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+    if (m_PlayerSwimmingCompPtr->IsSwimming()) return;
     
     m_Acceleration = m_PlayerData.sprintAcceleration;
     m_ColliderCompPtr->SetMaxVelocity(m_PlayerData.sprintMaxVelocity);

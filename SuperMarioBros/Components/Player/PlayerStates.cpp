@@ -434,3 +434,54 @@ superMarioBros::FireCrouchingState::FireCrouchingState()
 
     m_CurrentState = PlayerState::Crouching;
 }
+
+superMarioBros::SwimState::SwimState()
+{
+    m_AnimationState =
+    {
+        .startingFrameX= 12,
+        .startingFrameY= 4,
+        .totalAnimationFrames= 5,
+        .frameDuration = 0.0f,
+        .frameSize = sf::Vector2i{ 16, 16 },
+
+        .m_IsPlaying= false,
+        .m_IsLooping= false
+    };
+
+    m_CurrentState = PlayerState::Swim;
+}
+
+superMarioBros::BigSwimState::BigSwimState()
+{
+    m_AnimationState =
+    {
+        .startingFrameX= 12,
+        .startingFrameY= 1,
+        .totalAnimationFrames= 6,
+        .frameDuration = 0.0f,
+        .frameSize = sf::Vector2i{ 16, 32 },
+
+        .m_IsPlaying= false,
+        .m_IsLooping= false
+    };
+
+    m_CurrentState = PlayerState::BigSwim;
+}
+
+superMarioBros::FireSwimState::FireSwimState()
+{
+    m_AnimationState =
+    {
+        .startingFrameX= 12,
+        .startingFrameY= 0,
+        .totalAnimationFrames= 6,
+        .frameDuration = 0.0f,
+        .frameSize = sf::Vector2i{ 16, 32 },
+
+        .m_IsPlaying= false,
+        .m_IsLooping= false
+    };
+
+    m_CurrentState = PlayerState::BigSwim;
+}
