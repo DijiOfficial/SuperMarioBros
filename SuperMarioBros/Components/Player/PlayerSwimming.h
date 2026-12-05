@@ -34,6 +34,7 @@ namespace superMarioBros
         void UpdateSwimmingMode();
         void Stroke();
         void ReleaseStroke() { m_IsStrokeHeld = false; }
+        void HeadBump() const;
         void ApplySwimPhysics(bool isOnGround);
         [[nodiscard]] bool UpdateAnimation(bool isOnGround);
 

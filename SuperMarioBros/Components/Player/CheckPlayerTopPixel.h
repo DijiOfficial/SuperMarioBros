@@ -10,6 +10,7 @@ namespace superMarioBros
 {
     class PlayerCharacter;
     class PlayerInputManager;
+    class PlayerSwimming;
 
     class CheckPlayerTopPixel final : public diji::Component
     {
@@ -30,6 +31,7 @@ namespace superMarioBros
 
     private:
         PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;
+        PlayerSwimming* m_PlayerSwimmingCompPtr = nullptr;
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         diji::Collider* m_ColliderCompPtr = nullptr;

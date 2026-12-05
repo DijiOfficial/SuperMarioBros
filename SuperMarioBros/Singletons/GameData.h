@@ -159,6 +159,8 @@ namespace superMarioBros
         float armFastSpeedThreshold{};
         float kickFrameTime{};
         std::string strokeSound;
+        float headBumpSpeed{};
+        std::string headBumpSound;
     };
 
     struct PlayerData

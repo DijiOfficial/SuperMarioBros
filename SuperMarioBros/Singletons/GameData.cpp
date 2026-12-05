@@ -302,7 +302,9 @@ void superMarioBros::GameData::LoadPlayerData()
         .armSlowFrameTime = swimData.at("armSlowFrameTime").get<float>(),
         .armFastSpeedThreshold = swimData.at("armFastSpeedThreshold").get<float>(),
         .kickFrameTime = swimData.at("kickFrameTime").get<float>(),
-        .strokeSound = swimData.at("strokeSound").get<std::string>()
+        .strokeSound = swimData.at("strokeSound").get<std::string>(),
+        .headBumpSpeed = swimData.at("headBumpSpeed").get<float>(),
+        .headBumpSound = swimData.at("headBumpSound").get<std::string>()
     };
 }
 

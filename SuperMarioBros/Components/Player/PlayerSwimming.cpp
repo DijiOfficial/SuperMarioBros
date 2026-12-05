@@ -64,6 +64,12 @@ void superMarioBros::PlayerSwimming::Stroke()
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_PlayerData.swim.strokeSound, false);
 }
 
+void superMarioBros::PlayerSwimming::HeadBump() const
+{
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, m_PlayerData.swim.headBumpSpeed });
+    diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_PlayerData.swim.headBumpSound, false);
+}
+
 void superMarioBros::PlayerSwimming::ApplySwimPhysics(const bool isOnGround)
 {
     const SwimData& swimData = m_PlayerData.swim;

@@ -63,7 +63,7 @@ void superMarioBros::WorldBuilder::Init()
         const auto collider = go->GetComponent<diji::Collider>();
         collider->SetStatic(true);
         collider->SetTag("ground");
-        // go->AddComponent<diji::ShapeRender>();
+        // go->AddComponent<diji::ShapeRender>(false);
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("WorldCollider", std::move(go), center);
         AttachToWorldObject(world, object);
@@ -83,6 +83,7 @@ void superMarioBros::WorldBuilder::Init()
         go->GetComponent<diji::SpriteRenderComponent>()->SetStartingFrameX(1);
         go->GetComponent<diji::SpriteRenderComponent>()->SetUseGlobalClock(true);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
+        // go->AddComponent<diji::ShapeRender>(true);
 
         const auto collider = go->GetComponent<diji::Collider>();
         collider->SetTag("luckyBlock");
@@ -128,6 +129,7 @@ void superMarioBros::WorldBuilder::Init()
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/breakableBlock.png", m_CurrentTheme), sf::Vector2i{50,50}, 1, 0.0f); // todo: replace with new skin
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{50,50});
+        // go->AddComponent<diji::ShapeRender>(true);
 
         const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
         spr->SetStartingFrameX(1);
@@ -463,6 +465,7 @@ void superMarioBros::WorldBuilder::Init()
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/luckyBlock.png", m_CurrentTheme), sf::Vector2i{50,50}, 1, 0.0f);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ GetWorldData().tileSize, GetWorldData().tileSize });
+        // go->AddComponent<diji::ShapeRender>(true);
 
         const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
         spr->SetStartingFrameX(0);
@@ -881,7 +884,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
         const auto collider = go->GetComponent<diji::Collider>();
         collider->SetStatic(true);
         collider->SetTag("ground");
-        // go->AddComponent<diji::ShapeRender>();
+        // go->AddComponent<diji::ShapeRender>(false);
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("WorldCollider", std::move(go), center);
         attachToWorldObject(object);
