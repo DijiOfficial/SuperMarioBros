@@ -198,7 +198,6 @@ namespace superMarioBros
     struct EnemyData
     {
         float baseSpeed{};
-        float maxHitboxHeight{};
         float swimmingDeathGravity{};
         float swimmingDeathMaxFallSpeed{};
     };
@@ -238,7 +237,7 @@ namespace superMarioBros
     struct PiranhaPlantData
     {
         sf::Vector2f hitbox{};
-        float heightScale{};
+        float hitboxOffsetY{};
         float triggerDistance{};
         float riseHeight{};
         float riseEndTime{};
@@ -292,6 +291,7 @@ namespace superMarioBros
     {
         float walkSpeed{};
         float pointsTextOffset{};
+        sf::Vector2f hitbox{};
     };
 
     struct MushroomData
@@ -373,6 +373,7 @@ namespace superMarioBros
         int fireFrameCount{};
         float fireFrameDuration{};
         sf::Vector2f fireHitbox{};
+        sf::Vector2f fireHitboxOffset{};
         float fireSpeed{};
         float fireVerticalSpeed{};
         sf::Vector2f fireSpawnOffset{};

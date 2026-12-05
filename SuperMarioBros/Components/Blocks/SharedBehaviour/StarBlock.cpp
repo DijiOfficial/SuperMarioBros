@@ -4,6 +4,7 @@
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Core/GameObject.h"
 #include "../../PowerUps/StarPower.h"
+#include "../../../Singletons/GameData.h"
 
 void superMarioBros::StarBlock::Init()
 {
@@ -16,7 +17,7 @@ std::unique_ptr<diji::GameObject> superMarioBros::StarBlock::CreateStarTemplate(
 {
     auto itemTemplate = std::make_unique<diji::GameObject>();
     itemTemplate->AddComponent<diji::SpriteRenderComponent>("graphics/star.png", sf::Vector2i{ 50,50 }, 4, 0.035f);
-    itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ 50, 50 });
+    itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, GameData::GetInstance().GetPowerUpData().hitbox * GameData::GetInstance().GetWorldData().nesPixelSize);
     itemTemplate->AddComponent<StarPower>(IPowerUp::PowerUpType::Star, false);
     return itemTemplate;
 }

@@ -1,6 +1,5 @@
 {
     "baseSpeed": -200.0,
-    "maxHitboxHeight": 48.0,
     "swimmingDeathGravity": 659.0,
     "swimmingDeathMaxFallSpeed": 375.0
 }

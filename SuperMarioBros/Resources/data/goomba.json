@@ -1,5 +1,5 @@
 {
-    "hitbox": [10.0, 6.0],
+    "hitbox": [10.0, 10.0],
     "mass": 0.89,
     "staticFriction": 0.25,
     "kineticFriction": 0.15,

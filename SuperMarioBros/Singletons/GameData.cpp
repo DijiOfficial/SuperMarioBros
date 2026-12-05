@@ -312,7 +312,6 @@ void superMarioBros::GameData::LoadEnemyData()
     m_EnemyData = EnemyData
     {
         .baseSpeed = enemyData.at("baseSpeed").get<float>(),
-        .maxHitboxHeight = enemyData.at("maxHitboxHeight").get<float>(),
         .swimmingDeathGravity = enemyData.at("swimmingDeathGravity").get<float>(),
         .swimmingDeathMaxFallSpeed = enemyData.at("swimmingDeathMaxFallSpeed").get<float>()
     };
@@ -355,7 +354,7 @@ void superMarioBros::GameData::LoadEnemyData()
     m_PiranhaPlantData = PiranhaPlantData
     {
         .hitbox = ReadVector2f(piranhaPlantData, "hitbox"),
-        .heightScale = piranhaPlantData.at("heightScale").get<float>(),
+        .hitboxOffsetY = piranhaPlantData.at("hitboxOffsetY").get<float>(),
         .triggerDistance = piranhaPlantData.at("triggerDistance").get<float>(),
         .riseHeight = piranhaPlantData.at("riseHeight").get<float>(),
         .riseEndTime = piranhaPlantData.at("riseEndTime").get<float>(),
@@ -415,7 +414,8 @@ void superMarioBros::GameData::LoadPowerUpData()
     m_PowerUpData = PowerUpData
     {
         .walkSpeed = powerUpData.at("walkSpeed").get<float>(),
-        .pointsTextOffset = powerUpData.at("pointsTextOffset").get<float>()
+        .pointsTextOffset = powerUpData.at("pointsTextOffset").get<float>(),
+        .hitbox = ReadVector2f(powerUpData, "hitbox")
     };
 
     const JSONLoader::json mushroomData = LoadDataFile("mushroom.json");
@@ -536,6 +536,7 @@ void superMarioBros::GameData::LoadBowserData()
         .fireFrameCount = data.at("fireFrameCount").get<int>(),
         .fireFrameDuration = data.at("fireFrameDuration").get<float>(),
         .fireHitbox = ReadVector2f(data, "fireHitbox"),
+        .fireHitboxOffset = ReadVector2f(data, "fireHitboxOffset"),
         .fireSpeed = data.at("fireSpeed").get<float>(),
         .fireVerticalSpeed = data.at("fireVerticalSpeed").get<float>(),
         .fireSpawnOffset = ReadVector2f(data, "fireSpawnOffset"),

@@ -417,7 +417,8 @@ void superMarioBros::WorldBuilder::Init()
         plant->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/piranhaPlant.png", m_CurrentTheme), sf::Vector2i{50,75}, 2, 0.135f);
         plant->SetRenderLayer(GetWorldData().enemyRenderLayer);
         const PiranhaPlantData& piranhaPlantData = GameData::GetInstance().GetPiranhaPlantData();
-        AddEnemyCollider(plant.get(), piranhaPlantData.hitbox, 75.0f, piranhaPlantData.heightScale);
+        plant->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, piranhaPlantData.hitbox * GetWorldData().nesPixelSize);
+        plant->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, piranhaPlantData.hitboxOffsetY });
         // plant->AddComponent<diji::ShapeRender>(true);
         plant->AddComponent<PiranhaPlant>();
         plant->GetComponent<PiranhaPlant>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
@@ -1083,14 +1084,12 @@ diji::Collider* superMarioBros::WorldBuilder::AddSwimmingEnemyCollider(diji::Gam
     return collider;
 }
 
-void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight, const float heightScale)
+void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight)
 {
     const sf::Vector2f hitboxSize = originalHitboxSize * GetWorldData().nesPixelSize;
-    const float bottom = spriteHeight * 0.5f;
-    const float height = std::min(bottom + hitboxSize.y * 0.5f, GameData::GetInstance().GetEnemyData().maxHitboxHeight) * heightScale;
 
-    enemy->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ hitboxSize.x, height });
-    enemy->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, bottom - height * 0.5f });
+    enemy->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, hitboxSize);
+    enemy->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, (spriteHeight - hitboxSize.y) * 0.5f });
     // enemy->AddComponent<diji::ShapeRender>(true);
 }
 

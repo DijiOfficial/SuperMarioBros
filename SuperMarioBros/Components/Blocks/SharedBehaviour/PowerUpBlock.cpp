@@ -6,6 +6,7 @@
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Core/GameObject.h"
 #include "../../PowerUps/MushroomScript.h"
+#include "../../../Singletons/GameData.h"
 #include "../../../Singletons/GameManager.h"
 
 void superMarioBros::PowerUpBlock::Init()
@@ -18,7 +19,7 @@ void superMarioBros::PowerUpBlock::Init()
 std::unique_ptr<diji::GameObject> superMarioBros::PowerUpBlock::CreatePowerUpTemplate()
 {
     auto itemTemplate = std::make_unique<diji::GameObject>();
-    itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ 50, 50 });
+    itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, GameData::GetInstance().GetPowerUpData().hitbox * GameData::GetInstance().GetWorldData().nesPixelSize);
     itemTemplate->GetComponent<diji::Collider>()->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
     itemTemplate->GetComponent<diji::Collider>()->SetAffectedByGravity(false);
     itemTemplate->GetComponent<diji::Collider>()->SetTag("powerUp");

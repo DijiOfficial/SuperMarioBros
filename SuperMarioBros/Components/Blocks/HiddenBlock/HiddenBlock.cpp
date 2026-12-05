@@ -8,6 +8,7 @@
 #include "../SharedBehaviour/PowerUpBlock.h"
 #include "../SharedBehaviour/StarBlock.h"
 #include "../../PowerUps/MushroomScript.h"
+#include "../../../Singletons/GameData.h"
 
 #include <string>
 
@@ -37,7 +38,7 @@ std::unique_ptr<diji::GameObject> superMarioBros::HiddenBlock::CreateOneUpMushro
     auto itemTemplate = std::make_unique<diji::GameObject>();
     itemTemplate->AddComponent<diji::TextureComp>("graphics/oneUpMushroom.png");
     itemTemplate->AddComponent<diji::Render>();
-    itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ 50, 50 });
+    itemTemplate->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, GameData::GetInstance().GetPowerUpData().hitbox * GameData::GetInstance().GetWorldData().nesPixelSize);
     itemTemplate->AddComponent<MushroomScript>(IPowerUp::PowerUpType::OneUpMushroom, true, std::string{ "1UP" });
     return itemTemplate;
 }

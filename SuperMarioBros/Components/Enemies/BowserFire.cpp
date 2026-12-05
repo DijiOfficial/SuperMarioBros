@@ -48,7 +48,7 @@ void superMarioBros::BowserFire::FixedUpdate()
 
 void superMarioBros::BowserFire::CheckPlayerHit() const
 {
-    const sf::FloatRect fireArea{ m_TransformCompPtr->GetWorldPosition() - m_BowserData.fireHitbox * 0.5f, m_BowserData.fireHitbox };
+    const sf::FloatRect fireArea{ m_TransformCompPtr->GetWorldPosition() + m_BowserData.fireHitboxOffset - m_BowserData.fireHitbox * 0.5f, m_BowserData.fireHitbox };
     if (m_PlayerColliderCompPtr->GetAABB().findIntersection(fireArea).has_value() == false)
         return;
 

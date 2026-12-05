@@ -1,4 +1,5 @@
 {
     "walkSpeed": 200.0,
-    "pointsTextOffset": 50.0
+    "pointsTextOffset": 50.0,
+    "hitbox": [12.0, 16.0]
 }

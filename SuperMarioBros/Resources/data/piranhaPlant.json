@@ -1,6 +1,6 @@
 {
-    "hitbox": [8.0, 6.0],
-    "heightScale": 0.5,
+    "hitbox": [10.0, 6.0],
+    "hitboxOffsetY": 7.0,
     "triggerDistance": 100.0,
     "riseHeight": 80.0,
     "riseEndTime": 0.9,
