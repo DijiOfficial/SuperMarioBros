@@ -1,7 +1,5 @@
 ﻿#include "WaterCurrent.h"
 
-#include <algorithm>
-
 superMarioBros::WaterCurrent::WaterCurrent(diji::GameObject* ownerPtr, const float leftX, const float rightX)
     : Component{ ownerPtr }
     , m_LeftX{ leftX }
