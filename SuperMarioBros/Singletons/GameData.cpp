@@ -28,6 +28,8 @@ namespace
         { "goomba", superMarioBros::TileBuilder::Goomba },
         { "koopa", superMarioBros::TileBuilder::Koopa },
         { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },
+        { "cheepCheep", superMarioBros::TileBuilder::CheepCheep },
+        { "cheepCheepSpawner", superMarioBros::TileBuilder::CheepCheepSpawner },
         { "flagPole", superMarioBros::TileBuilder::FlagPole },
         { "castle", superMarioBros::TileBuilder::Castle },
         { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
@@ -358,6 +360,30 @@ void superMarioBros::GameData::LoadEnemyData()
         .lowerEndTime = piranhaPlantData.at("lowerEndTime").get<float>(),
         .attackCooldown = piranhaPlantData.at("attackCooldown").get<float>()
     };
+
+    const JSONLoader::json cheepCheepData = LoadDataFile("cheepCheep.json");
+    m_CheepCheepData = CheepCheepData
+    {
+        .texture = cheepCheepData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(cheepCheepData.at("frameSize")),
+        .frameCount = cheepCheepData.at("frameCount").get<int>(),
+        .frameTime = cheepCheepData.at("frameTime").get<float>(),
+        .hitbox = ReadVector2f(cheepCheepData, "hitbox"),
+        .greySpeed = cheepCheepData.at("greySpeed").get<float>(),
+        .redSpeed = cheepCheepData.at("redSpeed").get<float>(),
+        .bobSpeed = cheepCheepData.at("bobSpeed").get<float>(),
+        .bobRange = cheepCheepData.at("bobRange").get<float>(),
+        .deathGravity = cheepCheepData.at("deathGravity").get<float>(),
+        .deathMaxFallSpeed = cheepCheepData.at("deathMaxFallSpeed").get<float>(),
+        .points = cheepCheepData.at("points").get<int>(),
+        .spawnInterval = cheepCheepData.at("spawnInterval").get<float>(),
+        .maxSpawned = cheepCheepData.at("maxSpawned").get<int>(),
+        .spawnOffsetX = cheepCheepData.at("spawnOffsetX").get<float>(),
+        .spawnHeights = cheepCheepData.at("spawnHeights").get<std::vector<float>>(),
+        .spawnRedChance = cheepCheepData.at("spawnRedChance").get<float>()
+    };
+    for (const JSONLoader::json& swapData : cheepCheepData.at("greyColourSwaps"))
+        m_CheepCheepData.greyColourSwaps.emplace_back(ReadColor(swapData.at(0)), ReadColor(swapData.at(1)));
 }
 
 void superMarioBros::GameData::LoadPowerUpData()
@@ -645,6 +671,7 @@ void superMarioBros::GameData::LoadTileData()
             .hasHalfTileOffset = tileData.value("hasHalfTileOffset", false),
             .isFlying = tileData.value("isFlying", false),
             .waitsForRider = tileData.value("waitsForRider", false),
+            .isStopMarker = tileData.value("isStopMarker", false),
             .platformSkin = tileData.value("platformSkin", 0),
             .backgroundCell = tileData.contains("backgroundCell") ? ReadVector2i(tileData.at("backgroundCell")) : invisibleBackgroundCell,
             .paletteSheet = ReadEnum(tileData, "paletteSheet", PALETTE_SHEET_NAMES, PaletteSheet::Tiles)

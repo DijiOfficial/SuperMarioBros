@@ -1,0 +1,20 @@
+{
+    "texture": "graphics/CheepCheep.png",
+    "frameSize": [50, 50],
+    "frameCount": 2,
+    "frameTime": 0.15,
+    "hitbox": [10.0, 6.0],
+    "greySpeed": 140.625,
+    "redSpeed": 281.25,
+    "bobSpeed": 23.4375,
+    "bobRange": 46.875,
+    "deathGravity": 659.0,
+    "deathMaxFallSpeed": 375.0,
+    "points": 200,
+    "spawnInterval": 0.533,
+    "maxSpawned": 7,
+    "spawnOffsetX": 100.0,
+    "spawnHeights": [175.0, 125.0, 425.0, 225.0, 75.0, 275.0, 475.0, 325.0],
+    "spawnRedChance": 0.34,
+    "greyColourSwaps": [[[181, 49, 33], [173, 173, 173]]]
+}

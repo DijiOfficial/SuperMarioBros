@@ -63,6 +63,12 @@
     <ClCompile Include="Components\Enemies\BowserFire.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Enemies\CheepCheep.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\Enemies\CheepCheepSpawner.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Enemies\GoombaAI.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -210,6 +216,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Enemies\BowserFire.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Enemies\CheepCheep.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Enemies\CheepCheepSpawner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Enemies\GoombaAI.h">

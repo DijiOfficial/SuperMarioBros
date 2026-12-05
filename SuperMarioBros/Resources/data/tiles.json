@@ -60,6 +60,10 @@
         { "id": "w", "name": "GreenParatroopa", "builder": "koopa", "isFlying": true, "paletteSheet": "enemies", "paletteCells": [[4, 1]] },
         { "id": "P", "name": "RedParatroopa", "builder": "koopa", "variant": "red", "isFlying": true, "paletteSheet": "enemies", "paletteCells": [[1, 1]] },
         { "id": "s", "name": "PiranhaPlant", "builder": "piranhaPlant", "backgroundCell": [1, 0], "paletteSheet": "enemies", "paletteCells": [[0, 1]] },
+        { "id": "+", "name": "RedCheepCheep", "builder": "cheepCheep", "variant": "red", "paletteSheet": "enemies", "paletteCells": [[0, 2]] },
+        { "id": "#", "name": "GreyCheepCheep", "builder": "cheepCheep", "paletteSheet": "enemies", "paletteCells": [[1, 2]] },
+        { "id": "@", "name": "CheepCheepSpawnerStart", "builder": "cheepCheepSpawner", "paletteSheet": "enemies", "paletteCells": [[2, 2]] },
+        { "id": "^", "name": "CheepCheepSpawnerStop", "builder": "cheepCheepSpawner", "isStopMarker": true, "paletteSheet": "enemies", "paletteCells": [[3, 2]] },
 
         { "id": "k", "name": "FlagPole", "builder": "flagPole", "paletteCells": [[3, 0]] },
         { "id": "j", "name": "PoleBody", "builder": "none", "backgroundCell": [3, 1], "paletteCells": [[3, 1]] },

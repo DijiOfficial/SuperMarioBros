@@ -21,6 +21,8 @@
 #include "../Components/Blocks/UniqueBehaviour/BreakableBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/MultiCoinBlock.h"
 #include "../Components/Enemies/Bowser.h"
+#include "../Components/Enemies/CheepCheep.h"
+#include "../Components/Enemies/CheepCheepSpawner.h"
 #include "../Components/Enemies/GoombaAI.h"
 #include "../Components/Enemies/KoopaTroopa.h"
 #include "../Components/Enemies/PiranhaPlant.h"
@@ -656,6 +658,57 @@ void superMarioBros::WorldBuilder::Init()
         AttachToWorldObject(world, object);
         return 1;
     };
+
+    // 20) Cheep Cheep (grey and red)
+    m_Handlers[TileBuilder::CheepCheep] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
+    {
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = CreateCheepCheep(center, tile.variant == TileVariant::Red);
+        go->GetComponent<CheepCheep>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
+        go->SetActive(false);
+
+        GameManager::GetInstance().AddEnemyCollider(go->GetComponent<diji::Collider>());
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("cheepCheep", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    // 21) Cheep Cheep spawner start and stop markers
+    m_Handlers[TileBuilder::CheepCheepSpawner] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
+    {
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+
+        const bool isInEditor = static_cast<superMarioBrosState>(diji::GameStateManager::GetInstance().GetCurrentGameState()) == superMarioBrosState::LevelEditor;
+        if (isInEditor && LevelEditorManager::GetInstance().IsPlayTesting() == false)
+        {
+            go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/enemies_sheet_selection.png", m_CurrentTheme), sf::Vector2i{50,50}, 1, 0.0f);
+            go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+
+            const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
+            spr->SetStartingFrame(tile.paletteCells.front().x, tile.paletteCells.front().y);
+            spr->SetLooping(false);
+            spr->SkipStart();
+            spr->UpdateFrame();
+        }
+        else
+        {
+            go->AddComponent<CheepCheepSpawner>(tile.isStopMarker);
+            go->GetComponent<CheepCheepSpawner>()->SetActivationMilestone(col);
+        }
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("cheepCheepSpawner", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
@@ -968,6 +1021,32 @@ std::string superMarioBros::WorldBuilder::GetThemedTexture(const std::string& te
 
     diji::ResourceManager::GetInstance().CreateRecolouredTexture(texturePath, themedTexturePath, patches, regions);
     return themedTexturePath;
+}
+
+std::unique_ptr<diji::GameObject> superMarioBros::WorldBuilder::CreateCheepCheep(const sf::Vector2f& center, const bool isRed)
+{
+    const CheepCheepData& cheepCheepData = GameData::GetInstance().GetCheepCheepData();
+    std::string texture = cheepCheepData.texture;
+    if (isRed == false)
+    {
+        texture += "@grey";
+        diji::ResourceManager::GetInstance().CreateRecolouredTexture(cheepCheepData.texture, texture, cheepCheepData.greyColourSwaps);
+    }
+
+    auto go = std::make_unique<diji::GameObject>();
+    go->SetObjectPosition(center);
+    go->AddComponent<diji::SpriteRenderComponent>(texture, cheepCheepData.frameSize, cheepCheepData.frameCount, cheepCheepData.frameTime);
+    go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+    AddEnemyCollider(go.get(), cheepCheepData.hitbox, static_cast<float>(cheepCheepData.frameSize.y));
+    go->AddComponent<CheepCheep>(isRed);
+
+    const auto collider = go->GetComponent<diji::Collider>();
+    collider->SetIsMoveable(false);
+    collider->SetCanSleep(false);
+    collider->SetAffectedByGravity(false);
+    collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
+    collider->SetTag("enemy");
+    return go;
 }
 
 void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight, const float heightScale)

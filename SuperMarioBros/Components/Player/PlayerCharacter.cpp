@@ -192,6 +192,9 @@ void superMarioBros::PlayerCharacter::OnTriggerEnter(const diji::Collider* other
 
 bool superMarioBros::PlayerCharacter::IsValidStomp(const diji::Collider* other) const
 {
+    if (GameManager::GetInstance().IsInWater())
+        return false;
+
     const bool isAbove = m_TransformCompPtr->GetWorldPosition().y <= other->GetPosition().y;
 
     bool isValid = m_ColliderCompPtr->GetVelocity().y > 0.0f || m_HasStompedThisStep;

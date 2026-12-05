@@ -3,6 +3,7 @@
 
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <unordered_map>
 #include <vector>
 #include <SFML/Graphics/Rect.hpp>
@@ -31,6 +32,7 @@ namespace superMarioBros
         static void SpawnWarpArrival(const diji::GameObject* world, const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
         [[nodiscard]] static sf::Vector2f GetWarpArrivalPosition(const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
         [[nodiscard]] static std::string GetThemedTexture(const std::string& texturePath, AreaTheme theme);
+        [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateCheepCheep(const sf::Vector2f& center, bool isRed);
 
     private:
         using TileHandler = std::function<int(const diji::GameObject* world, int row, int col, const TileInfo& tile)>;

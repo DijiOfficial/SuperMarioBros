@@ -95,6 +95,8 @@ namespace superMarioBros
         void SaveHighScoreToFile() const;
         void AddEnemyCollider(diji::Collider* collider) { m_EnemyColliders.insert(collider); }
         void RemoveEnemyCollider(diji::Collider* collider) { m_EnemyColliders.erase(collider); }
+        void SetCheepCheepFrenzyActive(const bool isActive) { m_IsCheepCheepFrenzyActive = isActive; }
+        [[nodiscard]] bool IsCheepCheepFrenzyActive() const { return m_IsCheepCheepFrenzyActive; }
         void CreateEmptyWorld();
         [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, char itemID) const;
         [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo, char tileId) const;
@@ -124,6 +126,7 @@ namespace superMarioBros
     private:
         diji::GameObject* m_WorldGameObject = nullptr;
         std::unordered_set<diji::Collider*> m_EnemyColliders;
+        bool m_IsCheepCheepFrenzyActive = false;
         std::vector<std::unique_ptr<diji::Collider>> m_TileColliders;
         PlayerHealthState m_CurrentPlayerState = PlayerHealthState::Small;
         PlayerHealthState m_LastPlayerState = PlayerHealthState::Small;

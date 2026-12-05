@@ -65,7 +65,7 @@ void superMarioBros::FireBall::OnHitEvent(const diji::Collider* other, const dij
 
 void superMarioBros::FireBall::OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&)
 {
-    if (other->GetTag() != "plant")
+    if (other->GetTag() != "plant" && other->GetTag() != "enemy")
         return;
 
     SpawnVFX();

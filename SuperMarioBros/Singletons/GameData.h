@@ -53,6 +53,8 @@ namespace superMarioBros
         Goomba,
         Koopa,
         PiranhaPlant,
+        CheepCheep,
+        CheepCheepSpawner,
         FlagPole,
         Castle,
         StaticCoin,
@@ -104,6 +106,7 @@ namespace superMarioBros
         bool hasHalfTileOffset{};
         bool isFlying{};
         bool waitsForRider{};
+        bool isStopMarker{};
         int platformSkin{};
         sf::Vector2i backgroundCell{};
         PaletteSheet paletteSheet{};
@@ -239,6 +242,28 @@ namespace superMarioBros
         float lowerStartTime{};
         float lowerEndTime{};
         float attackCooldown{};
+    };
+
+    struct CheepCheepData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        int frameCount{};
+        float frameTime{};
+        sf::Vector2f hitbox{};
+        float greySpeed{};
+        float redSpeed{};
+        float bobSpeed{};
+        float bobRange{};
+        float deathGravity{};
+        float deathMaxFallSpeed{};
+        int points{};
+        float spawnInterval{};
+        int maxSpawned{};
+        float spawnOffsetX{};
+        std::vector<float> spawnHeights{};
+        float spawnRedChance{};
+        std::vector<std::pair<sf::Color, sf::Color>> greyColourSwaps{};
     };
 
     struct PowerUpData
@@ -453,6 +478,7 @@ namespace superMarioBros
         [[nodiscard]] const GoombaData& GetGoombaData() const { return m_GoombaData; }
         [[nodiscard]] const KoopaData& GetKoopaData() const { return m_KoopaData; }
         [[nodiscard]] const PiranhaPlantData& GetPiranhaPlantData() const { return m_PiranhaPlantData; }
+        [[nodiscard]] const CheepCheepData& GetCheepCheepData() const { return m_CheepCheepData; }
         [[nodiscard]] const PowerUpData& GetPowerUpData() const { return m_PowerUpData; }
         [[nodiscard]] const MushroomData& GetMushroomData() const { return m_MushroomData; }
         [[nodiscard]] const StarData& GetStarData() const { return m_StarData; }
@@ -485,6 +511,7 @@ namespace superMarioBros
         GoombaData m_GoombaData;
         KoopaData m_KoopaData;
         PiranhaPlantData m_PiranhaPlantData;
+        CheepCheepData m_CheepCheepData;
         PowerUpData m_PowerUpData;
         MushroomData m_MushroomData;
         StarData m_StarData;
