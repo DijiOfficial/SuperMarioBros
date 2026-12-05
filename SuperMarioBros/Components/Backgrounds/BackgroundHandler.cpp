@@ -38,11 +38,9 @@ void superMarioBros::BackgroundHandler::LoadBonusAreaTiles() const
 
 void superMarioBros::BackgroundHandler::OnNewLevelLoaded() const
 {
-    auto& gameManager = GameManager::GetInstance();
+    const auto& gameManager = GameManager::GetInstance();
 
     FillVertexArray(gameManager.GetLevelInfo(), gameManager.GetRows(), gameManager.GetCols(), 0);
-
-    gameManager.ClearLevelInfo();
 }
 
 void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>& levelData, const int rows, const int cols, const int colOffset) const

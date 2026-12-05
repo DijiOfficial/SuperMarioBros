@@ -711,7 +711,7 @@ void superMarioBros::WorldBuilder::Init()
     };
 }
 
-void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
+void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<char>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
 {
     const int row = cell.y;
     const int col = cell.x + colOffset;
@@ -728,12 +728,7 @@ void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* wor
     }
     case diji::Directions::Right:
     {
-        SpawnForegroundTile(world, row, col, sf::Vector2i{ 0, 2 });
-        SpawnForegroundTile(world, row, col + 1, sf::Vector2i{ 1, 2 });
-        SpawnForegroundTile(world, row, col + 2, sf::Vector2i{ 2, 2 });
-        SpawnForegroundTile(world, row + 1, col, sf::Vector2i{ 0, 3 });
-        SpawnForegroundTile(world, row + 1, col + 1, sf::Vector2i{ 1, 3 });
-        SpawnForegroundTile(world, row + 1, col + 2, sf::Vector2i{ 2, 3 });
+        SpawnSidePipeOverlay(world, cell, levelInfo, cols, colOffset);
 
         const sf::Vector2f center = { static_cast<float>(col) * GetWorldData().tileSize - 10.0f, static_cast<float>(row + 1) * GetWorldData().tileSize };
         SpawnBonusAreaTrigger(world, center, sf::Vector2f{ 20.0f, GetWorldData().tileSize * 2.0f }, direction, targetMap, targetLevel);
@@ -1092,6 +1087,27 @@ void superMarioBros::WorldBuilder::SpawnVerticalPipeOverlay(const diji::GameObje
     SpawnForegroundTile(world, row, col + 1, sf::Vector2i{ 2, 0 });
     SpawnForegroundTile(world, row + 1, col, sf::Vector2i{ 1, 1 });
     SpawnForegroundTile(world, row + 1, col + 1, sf::Vector2i{ 2, 1 });
+}
+
+void superMarioBros::WorldBuilder::SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<char>& levelInfo, const int cols, const int colOffset)
+{
+    // ReSharper disable once CppTooWideScope
+    constexpr int SIDE_PIPE_WIDTH = 3;
+    constexpr int SIDE_PIPE_HEIGHT = 2;
+
+    const GameData& gameData = GameData::GetInstance();
+    const int rows = static_cast<int>(levelInfo.size()) / cols;
+    for (int row = cell.y; row < std::min(cell.y + SIDE_PIPE_HEIGHT, rows); ++row)
+    {
+        for (int col = cell.x; col < std::min(cell.x + SIDE_PIPE_WIDTH, cols); ++col)
+        {
+            const TileInfo* tile = gameData.FindTileInfo(levelInfo[(row * cols + col)]);
+            if (tile == nullptr || tile->builder != TileBuilder::Ground)
+                continue;
+
+            SpawnForegroundTile(world, row, col + colOffset, tile->backgroundCell);
+        }
+    }
 }
 
 void superMarioBros::WorldBuilder::SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, const diji::Directions entranceDirection, const std::string& targetMap, const std::string& targetLevel)

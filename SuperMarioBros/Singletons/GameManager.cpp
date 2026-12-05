@@ -87,7 +87,7 @@ void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const
         if (entrance.direction == diji::Directions::Up)
             LinkVineWarp(world, entrance.cell, targetMap);
         else
-            WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, 0, targetMap, targetLevel);
+            WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, m_LevelInfo, m_Cols, 0, targetMap, targetLevel);
         if (returnPoint.has_value())
             WorldBuilder::SpawnWarpArrival(world, returnPoint->cell, returnPoint->exitType);
     }
@@ -656,7 +656,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, m_BonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.fireBars, bonusMapInfo.theme);
     ApplyTileTheme("B_BonusAreaBackground", bonusMapInfo.theme);
     if (bonusMapInfo.exit.has_value())
-        WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, m_BonusAreaColumnOffset);
+        WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, m_BonusAreaInfo, m_BonusAreaCols, m_BonusAreaColumnOffset);
     m_BonusAreaWorldGameObject->SetActive(false);
 
     m_BonusAreaArrival = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(bonusMapInfo.arrival.value().cell, bonusMapInfo.arrival.value().exitType, m_BonusAreaColumnOffset), .exitType = bonusMapInfo.arrival.value().exitType };
