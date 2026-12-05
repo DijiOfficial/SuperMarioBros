@@ -188,6 +188,7 @@
     <ClCompile Include="Components\Blocks\UniqueBehaviour\BreakableBlock.cpp" />
     <ClCompile Include="Components\Blocks\UniqueBehaviour\MultiCoinBlock.cpp" />
     <ClCompile Include="Components\Enemies\BaseEnemy.cpp" />
+    <ClCompile Include="Components\Enemies\Blooper.cpp" />
     <ClCompile Include="Components\Enemies\Bowser.cpp" />
     <ClCompile Include="Components\Enemies\BowserFire.cpp" />
     <ClCompile Include="Components\Enemies\CheepCheep.cpp" />
@@ -195,6 +196,7 @@
     <ClCompile Include="Components\Enemies\GoombaAI.cpp" />
     <ClCompile Include="Components\Enemies\KoopaTroopa.cpp" />
     <ClCompile Include="Components\Enemies\PiranhaPlant.cpp" />
+    <ClCompile Include="Components\Enemies\SwimmingEnemy.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\BlockSelector.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\BackgroundSelector.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\ThemeSelector.cpp" />
@@ -260,6 +262,7 @@
     <ClInclude Include="Components\Blocks\UniqueBehaviour\BreakableBlock.h" />
     <ClInclude Include="Components\Blocks\UniqueBehaviour\MultiCoinBlock.h" />
     <ClInclude Include="Components\Enemies\BaseEnemy.h" />
+    <ClInclude Include="Components\Enemies\Blooper.h" />
     <ClInclude Include="Components\Enemies\Bowser.h" />
     <ClInclude Include="Components\Enemies\BowserFire.h" />
     <ClInclude Include="Components\Enemies\CheepCheep.h" />
@@ -267,6 +270,7 @@
     <ClInclude Include="Components\Enemies\GoombaAI.h" />
     <ClInclude Include="Components\Enemies\KoopaTroopa.h" />
     <ClInclude Include="Components\Enemies\PiranhaPlant.h" />
+    <ClInclude Include="Components\Enemies\SwimmingEnemy.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\BlockSelector.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\BackgroundSelector.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\ThemeSelector.h" />

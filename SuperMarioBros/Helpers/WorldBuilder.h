@@ -10,6 +10,7 @@
 
 namespace diji
 {
+    class Collider;
     class GameObject;
     enum class Directions;
 }
@@ -43,6 +44,7 @@ namespace superMarioBros
         [[nodiscard]] static const WorldData& GetWorldData();
         static void AttachToWorldObject(const diji::GameObject* world, const diji::GameObject* object);
         static void AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float spriteHeight, float heightScale = 1.0f);
+        static diji::Collider* AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float offsetY);
         static void SpawnForegroundTile(const diji::GameObject* world, int row, int col, const sf::Vector2i& atlasPos);
         static void SpawnVerticalPipeOverlay(const diji::GameObject* world, int row, int col);
         static void SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<char>& levelInfo, int cols, int colOffset);

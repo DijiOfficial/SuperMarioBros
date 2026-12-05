@@ -64,6 +64,7 @@
         { "id": "#", "name": "GreyCheepCheep", "builder": "cheepCheep", "paletteSheet": "enemies", "paletteCells": [[1, 2]] },
         { "id": "@", "name": "CheepCheepSpawnerStart", "builder": "cheepCheepSpawner", "paletteSheet": "enemies", "paletteCells": [[2, 2]] },
         { "id": "^", "name": "CheepCheepSpawnerStop", "builder": "cheepCheepSpawner", "isStopMarker": true, "paletteSheet": "enemies", "paletteCells": [[3, 2]] },
+        { "id": "~", "name": "Blooper", "builder": "blooper", "paletteSheet": "enemies", "paletteCells": [[4, 2]] },
 
         { "id": "k", "name": "FlagPole", "builder": "flagPole", "paletteCells": [[3, 0]] },
         { "id": "j", "name": "PoleBody", "builder": "none", "backgroundCell": [3, 1], "paletteCells": [[3, 1]] },

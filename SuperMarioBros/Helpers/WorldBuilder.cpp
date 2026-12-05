@@ -20,6 +20,7 @@
 #include "../Components/Blocks/SharedBehaviour/VineBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/BreakableBlock.h"
 #include "../Components/Blocks/UniqueBehaviour/MultiCoinBlock.h"
+#include "../Components/Enemies/Blooper.h"
 #include "../Components/Enemies/Bowser.h"
 #include "../Components/Enemies/CheepCheep.h"
 #include "../Components/Enemies/CheepCheepSpawner.h"
@@ -709,6 +710,37 @@ void superMarioBros::WorldBuilder::Init()
         AttachToWorldObject(world, object);
         return 1;
     };
+
+    // 22) Blooper
+    m_Handlers[TileBuilder::Blooper] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const BlooperData& blooperData = GameData::GetInstance().GetBlooperData();
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(blooperData.texture, m_CurrentTheme), blooperData.frameSize, blooperData.frameCount, 0.0f);
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+
+        const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
+        spr->Pause();
+        spr->SkipStart();
+        spr->SetCurrentAnimationFrame(blooperData.swimFrame);
+        spr->UpdateFrame();
+
+        const auto collider = AddSwimmingEnemyCollider(go.get(), blooperData.hitbox, blooperData.hitboxOffsetY);
+        go->AddComponent<Blooper>();
+        go->GetComponent<Blooper>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
+        go->SetActive(false);
+
+        GameManager::GetInstance().AddEnemyCollider(collider);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("blooper", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<char>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
@@ -1032,16 +1064,23 @@ std::unique_ptr<diji::GameObject> superMarioBros::WorldBuilder::CreateCheepCheep
     go->SetObjectPosition(center);
     go->AddComponent<diji::SpriteRenderComponent>(texture, cheepCheepData.frameSize, cheepCheepData.frameCount, cheepCheepData.frameTime);
     go->SetRenderLayer(GetWorldData().enemyRenderLayer);
-    AddEnemyCollider(go.get(), cheepCheepData.hitbox, static_cast<float>(cheepCheepData.frameSize.y));
+    AddSwimmingEnemyCollider(go.get(), cheepCheepData.hitbox, cheepCheepData.hitboxOffsetY);
     go->AddComponent<CheepCheep>(isRed);
+    return go;
+}
 
-    const auto collider = go->GetComponent<diji::Collider>();
+diji::Collider* superMarioBros::WorldBuilder::AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float offsetY)
+{
+    enemy->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, originalHitboxSize * GetWorldData().nesPixelSize);
+
+    const auto collider = enemy->GetComponent<diji::Collider>();
+    collider->SetColliderOffset(sf::Vector2f{ 0.0f, offsetY });
     collider->SetIsMoveable(false);
     collider->SetCanSleep(false);
     collider->SetAffectedByGravity(false);
     collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
     collider->SetTag("enemy");
-    return go;
+    return collider;
 }
 
 void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight, const float heightScale)

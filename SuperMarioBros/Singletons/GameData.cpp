@@ -30,6 +30,7 @@ namespace
         { "piranhaPlant", superMarioBros::TileBuilder::PiranhaPlant },
         { "cheepCheep", superMarioBros::TileBuilder::CheepCheep },
         { "cheepCheepSpawner", superMarioBros::TileBuilder::CheepCheepSpawner },
+        { "blooper", superMarioBros::TileBuilder::Blooper },
         { "flagPole", superMarioBros::TileBuilder::FlagPole },
         { "castle", superMarioBros::TileBuilder::Castle },
         { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
@@ -311,7 +312,9 @@ void superMarioBros::GameData::LoadEnemyData()
     m_EnemyData = EnemyData
     {
         .baseSpeed = enemyData.at("baseSpeed").get<float>(),
-        .maxHitboxHeight = enemyData.at("maxHitboxHeight").get<float>()
+        .maxHitboxHeight = enemyData.at("maxHitboxHeight").get<float>(),
+        .swimmingDeathGravity = enemyData.at("swimmingDeathGravity").get<float>(),
+        .swimmingDeathMaxFallSpeed = enemyData.at("swimmingDeathMaxFallSpeed").get<float>()
     };
 
     const JSONLoader::json goombaData = LoadDataFile("goomba.json");
@@ -369,12 +372,11 @@ void superMarioBros::GameData::LoadEnemyData()
         .frameCount = cheepCheepData.at("frameCount").get<int>(),
         .frameTime = cheepCheepData.at("frameTime").get<float>(),
         .hitbox = ReadVector2f(cheepCheepData, "hitbox"),
+        .hitboxOffsetY = cheepCheepData.at("hitboxOffsetY").get<float>(),
         .greySpeed = cheepCheepData.at("greySpeed").get<float>(),
         .redSpeed = cheepCheepData.at("redSpeed").get<float>(),
         .bobSpeed = cheepCheepData.at("bobSpeed").get<float>(),
         .bobRange = cheepCheepData.at("bobRange").get<float>(),
-        .deathGravity = cheepCheepData.at("deathGravity").get<float>(),
-        .deathMaxFallSpeed = cheepCheepData.at("deathMaxFallSpeed").get<float>(),
         .points = cheepCheepData.at("points").get<int>(),
         .spawnInterval = cheepCheepData.at("spawnInterval").get<float>(),
         .maxSpawned = cheepCheepData.at("maxSpawned").get<int>(),
@@ -384,6 +386,27 @@ void superMarioBros::GameData::LoadEnemyData()
     };
     for (const JSONLoader::json& swapData : cheepCheepData.at("greyColourSwaps"))
         m_CheepCheepData.greyColourSwaps.emplace_back(ReadColor(swapData.at(0)), ReadColor(swapData.at(1)));
+
+    const JSONLoader::json blooperData = LoadDataFile("blooper.json");
+    m_BlooperData = BlooperData
+    {
+        .texture = blooperData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(blooperData.at("frameSize")),
+        .frameCount = blooperData.at("frameCount").get<int>(),
+        .swimFrame = blooperData.at("swimFrame").get<int>(),
+        .floatFrame = blooperData.at("floatFrame").get<int>(),
+        .hitbox = ReadVector2f(blooperData, "hitbox"),
+        .hitboxOffsetY = blooperData.at("hitboxOffsetY").get<float>(),
+        .speedStepTime = blooperData.at("speedStepTime").get<float>(),
+        .speedPerStep = blooperData.at("speedPerStep").get<float>(),
+        .maxSpeedStep = blooperData.at("maxSpeedStep").get<int>(),
+        .sinkSpeed = blooperData.at("sinkSpeed").get<float>(),
+        .minFloatTime = blooperData.at("minFloatTime").get<float>(),
+        .attackHeightAboveFeet = blooperData.at("attackHeightAboveFeet").get<float>(),
+        .minTopY = blooperData.at("minTopY").get<float>(),
+        .directionChecksPerSecond = blooperData.at("directionChecksPerSecond").get<float>(),
+        .points = blooperData.at("points").get<int>()
+    };
 }
 
 void superMarioBros::GameData::LoadPowerUpData()

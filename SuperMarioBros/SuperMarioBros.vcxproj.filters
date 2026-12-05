@@ -63,6 +63,12 @@
     <ClCompile Include="Components\Enemies\BowserFire.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Enemies\Blooper.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\Enemies\SwimmingEnemy.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Enemies\CheepCheep.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -216,6 +222,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Enemies\BowserFire.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Enemies\Blooper.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Enemies\SwimmingEnemy.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Enemies\CheepCheep.h">

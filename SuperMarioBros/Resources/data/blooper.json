@@ -1,0 +1,18 @@
+{
+    "texture": "graphics/blooper.png",
+    "frameSize": [50, 75],
+    "frameCount": 2,
+    "swimFrame": 1,
+    "floatFrame": 0,
+    "hitbox": [10.0, 6.0],
+    "hitboxOffsetY": 2.0,
+    "speedStepTime": 0.133,
+    "speedPerStep": 562.5,
+    "maxSpeedStep": 2,
+    "sinkSpeed": 281.25,
+    "minFloatTime": 0.5,
+    "attackHeightAboveFeet": 75.0,
+    "minTopY": 50.0,
+    "directionChecksPerSecond": 0.94,
+    "points": 200
+}

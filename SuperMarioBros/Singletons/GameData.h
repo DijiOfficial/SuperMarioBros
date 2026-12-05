@@ -55,6 +55,7 @@ namespace superMarioBros
         PiranhaPlant,
         CheepCheep,
         CheepCheepSpawner,
+        Blooper,
         FlagPole,
         Castle,
         StaticCoin,
@@ -198,6 +199,8 @@ namespace superMarioBros
     {
         float baseSpeed{};
         float maxHitboxHeight{};
+        float swimmingDeathGravity{};
+        float swimmingDeathMaxFallSpeed{};
     };
 
     struct GoombaData
@@ -251,12 +254,11 @@ namespace superMarioBros
         int frameCount{};
         float frameTime{};
         sf::Vector2f hitbox{};
+        float hitboxOffsetY{};
         float greySpeed{};
         float redSpeed{};
         float bobSpeed{};
         float bobRange{};
-        float deathGravity{};
-        float deathMaxFallSpeed{};
         int points{};
         float spawnInterval{};
         int maxSpawned{};
@@ -264,6 +266,26 @@ namespace superMarioBros
         std::vector<float> spawnHeights{};
         float spawnRedChance{};
         std::vector<std::pair<sf::Color, sf::Color>> greyColourSwaps{};
+    };
+
+    struct BlooperData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        int frameCount{};
+        int swimFrame{};
+        int floatFrame{};
+        sf::Vector2f hitbox{};
+        float hitboxOffsetY{};
+        float speedStepTime{};
+        float speedPerStep{};
+        int maxSpeedStep{};
+        float sinkSpeed{};
+        float minFloatTime{};
+        float attackHeightAboveFeet{};
+        float minTopY{};
+        float directionChecksPerSecond{};
+        int points{};
     };
 
     struct PowerUpData
@@ -479,6 +501,7 @@ namespace superMarioBros
         [[nodiscard]] const KoopaData& GetKoopaData() const { return m_KoopaData; }
         [[nodiscard]] const PiranhaPlantData& GetPiranhaPlantData() const { return m_PiranhaPlantData; }
         [[nodiscard]] const CheepCheepData& GetCheepCheepData() const { return m_CheepCheepData; }
+        [[nodiscard]] const BlooperData& GetBlooperData() const { return m_BlooperData; }
         [[nodiscard]] const PowerUpData& GetPowerUpData() const { return m_PowerUpData; }
         [[nodiscard]] const MushroomData& GetMushroomData() const { return m_MushroomData; }
         [[nodiscard]] const StarData& GetStarData() const { return m_StarData; }
@@ -512,6 +535,7 @@ namespace superMarioBros
         KoopaData m_KoopaData;
         PiranhaPlantData m_PiranhaPlantData;
         CheepCheepData m_CheepCheepData;
+        BlooperData m_BlooperData;
         PowerUpData m_PowerUpData;
         MushroomData m_MushroomData;
         StarData m_StarData;
