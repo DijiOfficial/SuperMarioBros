@@ -36,13 +36,16 @@ void superMarioBros::SwimmingEnemy::FixedUpdate()
     if (m_IsDead == false)
     {
         Swim(deltaTime);
-        return;
+    }
+    else
+    {
+        m_FallSpeed = std::min(m_FallSpeed + m_EnemyData.swimmingDeathGravity * deltaTime, m_EnemyData.swimmingDeathMaxFallSpeed);
+        sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
+        position.y += m_FallSpeed * deltaTime;
+        m_TransformCompPtr->SetWorldPosition(position);
     }
 
-    m_FallSpeed = std::min(m_FallSpeed + m_EnemyData.swimmingDeathGravity * deltaTime, m_EnemyData.swimmingDeathMaxFallSpeed);
-    sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
-    position.y += m_FallSpeed * deltaTime;
-    m_TransformCompPtr->SetWorldPosition(position);
+    m_ColliderCompPtr->SyncTransform();
 }
 
 void superMarioBros::SwimmingEnemy::OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&)

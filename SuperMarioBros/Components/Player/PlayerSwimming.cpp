@@ -3,11 +3,13 @@
 #include "Engine/Collision/Collider.h"
 #include "Engine/Collision/PhysicsWorld.h"
 #include "Engine/Components/SpriteRenderComp.h"
+#include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/TimeSingleton.h"
 #include "PlayerCharacter.h"
 #include "PlayerStates.h"
+#include "../Other/LevelObjects/WaterCurrent.h"
 #include "../../Singletons/GameManager.h"
 
 #include <algorithm>
@@ -23,6 +25,7 @@ void superMarioBros::PlayerSwimming::Init()
     m_PlayerCharacterCompPtr = GetOwner()->GetComponent<PlayerCharacter>();
     m_ColliderCompPtr = GetOwner()->GetComponent<diji::Collider>();
     m_SpriteRenderCompPtr = GetOwner()->GetComponent<diji::SpriteRenderComponent>();
+    m_TransformCompPtr = GetOwner()->GetRootComponent();
 }
 
 bool superMarioBros::PlayerSwimming::IsControlCutOff() const
@@ -78,6 +81,8 @@ void superMarioBros::PlayerSwimming::ApplySwimPhysics(const bool isOnGround)
     m_ColliderCompPtr->SetAffectedByGravity(false);
     m_ColliderCompPtr->SetMaxVelocity(sf::Vector2f{ isOnGround ? swimData.groundMaxSpeedX : swimData.maxSpeedX, m_PlayerData.baseMaxVelocity.y });
 
+    const WaterCurrent* current = WaterCurrent::FindCurrentAt(m_TransformCompPtr->GetWorldPosition().x);
+    const bool isInCurrent = current != nullptr;
     const bool isAboveSurface = diji::PhysicsWorld::Bottom(m_ColliderCompPtr->GetAABB()) < swimData.surfaceY;
     const bool isStrokingUp = m_HasPendingStroke && isAboveSurface == false;
     m_HasPendingStroke = false;
@@ -85,21 +90,40 @@ void superMarioBros::PlayerSwimming::ApplySwimPhysics(const bool isOnGround)
     sf::Vector2f velocity = m_ColliderCompPtr->GetVelocity();
     if (isStrokingUp)
     {
-        velocity.y = -swimData.strokeSpeed;
+        velocity.y = -(isInCurrent ? swimData.currentStrokeSpeed : swimData.strokeSpeed);
     }
     else
     {
-        float gravity = swimData.fallGravity;
+        float gravity = isInCurrent ? swimData.currentFallGravity : swimData.fallGravity;
         if (velocity.y < 0.0f)
-            gravity = isAboveSurface ? swimData.surfaceGravity : swimData.riseGravity;
+        {
+            const float riseGravity = isInCurrent ? swimData.currentRiseGravity : swimData.riseGravity;
+            gravity = isAboveSurface ? swimData.surfaceGravity : riseGravity;
+        }
 
         velocity.y = std::min(velocity.y + gravity * deltaTime, swimData.maxFallSpeed);
     }
 
+    if (isInCurrent)
+        velocity.y = std::min(velocity.y + swimData.currentDownForce * deltaTime, swimData.currentMaxFallSpeed);
+
     m_ColliderCompPtr->SetVelocity(velocity);
+
+    if (isInCurrent)
+        ApplyCurrentPull(current, deltaTime);
 
     if (m_StrokeTimer > 0.0f)
         m_StrokeTimer -= deltaTime;
+}
+
+void superMarioBros::PlayerSwimming::ApplyCurrentPull(const WaterCurrent* current, const float deltaTime) const
+{
+    sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
+    const float distanceToCenter = current->GetCenterX() - position.x;
+    const float maxStep = m_PlayerData.swim.currentPullSpeed * deltaTime;
+    position.x += std::clamp(distanceToCenter, -maxStep, maxStep);
+    m_TransformCompPtr->SetWorldPosition(position);
+    m_ColliderCompPtr->SyncTransform();
 }
 
 bool superMarioBros::PlayerSwimming::UpdateAnimation(const bool isOnGround)

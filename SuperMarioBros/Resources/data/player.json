@@ -45,6 +45,13 @@
         "kickFrameTime": 0.067,
         "strokeSound": "sound/smb_stomp.wav",
         "headBumpSpeed": 187.5,
-        "headBumpSound": "sound/smb_bump.wav"
+        "headBumpSound": "sound/smb_bump.wav",
+        "currentEdgeMargin": 25.0,
+        "currentPullSpeed": 93.75,
+        "currentDownForce": 703.0,
+        "currentMaxFallSpeed": 187.5,
+        "currentStrokeSpeed": 187.5,
+        "currentRiseGravity": 176.0,
+        "currentFallGravity": 395.0
     }
 }

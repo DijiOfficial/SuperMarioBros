@@ -304,7 +304,14 @@ void superMarioBros::GameData::LoadPlayerData()
         .kickFrameTime = swimData.at("kickFrameTime").get<float>(),
         .strokeSound = swimData.at("strokeSound").get<std::string>(),
         .headBumpSpeed = swimData.at("headBumpSpeed").get<float>(),
-        .headBumpSound = swimData.at("headBumpSound").get<std::string>()
+        .headBumpSound = swimData.at("headBumpSound").get<std::string>(),
+        .currentEdgeMargin = swimData.at("currentEdgeMargin").get<float>(),
+        .currentPullSpeed = swimData.at("currentPullSpeed").get<float>(),
+        .currentDownForce = swimData.at("currentDownForce").get<float>(),
+        .currentMaxFallSpeed = swimData.at("currentMaxFallSpeed").get<float>(),
+        .currentStrokeSpeed = swimData.at("currentStrokeSpeed").get<float>(),
+        .currentRiseGravity = swimData.at("currentRiseGravity").get<float>(),
+        .currentFallGravity = swimData.at("currentFallGravity").get<float>()
     };
 }
 

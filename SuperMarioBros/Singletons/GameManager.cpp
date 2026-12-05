@@ -77,6 +77,8 @@ void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
     m_LevelMusic = GetAreaMusic(mapInfo);
     ResetBonusArea();
     LoadWarps(m_WorldGameObject, mapInfo);
+    if (mapInfo.theme == AreaTheme::Water)
+        WorldBuilder::CreateWaterCurrents(m_WorldGameObject, m_LevelInfo, m_Rows, m_Cols, 0);
     PlayAreaMusic();
 }
 

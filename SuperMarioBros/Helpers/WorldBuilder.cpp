@@ -38,6 +38,7 @@
 #include "../Components/Other/LevelObjects/MovingPlatform.h"
 #include "../Components/Other/LevelObjects/Springboard.h"
 #include "../Components/Other/LevelObjects/WarpZoneText.h"
+#include "../Components/Other/LevelObjects/WaterCurrent.h"
 #include "../Core/GameState.h"
 #include "../Singletons/GameData.h"
 #include "../Singletons/GameManager.h"
@@ -932,9 +933,64 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
                 ++col;
         }
     }
+
+    if (theme == AreaTheme::Water)
+        CreateWaterCurrents(world, levelInfo, rows, cols, colOffset);
     
     m_LastGameObjectsCreated.clear();
     return world;
+}
+
+void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* world, const std::vector<char>& levelInfo, const int rows, const int cols, const int colOffset)
+{
+    const GameData& gameData = GameData::GetInstance();
+    const auto isGround = [&](const int row, const int col) -> bool
+    {
+        return gameData.GetTileInfo(levelInfo[row * cols + col]).builder == TileBuilder::Ground;
+    };
+
+    int floorRow = -1;
+    for (int row = rows - 1; row >= 0 && floorRow < 0; --row)
+    {
+        for (int col = 0; col < cols; ++col)
+        {
+            if (isGround(row, col))
+            {
+                floorRow = row;
+                break;
+            }
+        }
+    }
+
+    if (floorRow < 0)
+        return;
+
+    const float tileSize = GetWorldData().tileSize;
+    const float edgeMargin = gameData.GetPlayerData().swim.currentEdgeMargin;
+    int col = 0;
+    while (col < cols)
+    {
+        if (isGround(floorRow, col))
+        {
+            ++col;
+            continue;
+        }
+
+        const int startCol = col;
+        while (col < cols && isGround(floorRow, col) == false)
+            ++col;
+
+        const float leftX = static_cast<float>(startCol + colOffset) * tileSize - edgeMargin;
+        const float rightX = static_cast<float>(col + colOffset) * tileSize + edgeMargin;
+        const sf::Vector2f center = { (leftX + rightX) * 0.5f, static_cast<float>(floorRow) * tileSize };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<WaterCurrent>(leftX, rightX);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("waterCurrent", std::move(go), center);
+        AttachToWorldObject(world, object);
+    }
 }
 
 std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars)

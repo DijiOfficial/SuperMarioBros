@@ -6,11 +6,13 @@ namespace diji
 {
     class Collider;
     class SpriteRenderComponent;
+    class Transform;
 }
 
 namespace superMarioBros
 {
     class PlayerCharacter;
+    class WaterCurrent;
 
     class PlayerSwimming final : public diji::Component
     {
@@ -45,6 +47,7 @@ namespace superMarioBros
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
         diji::Collider* m_ColliderCompPtr = nullptr;
         diji::SpriteRenderComponent* m_SpriteRenderCompPtr = nullptr;
+        diji::Transform* m_TransformCompPtr = nullptr;
 
         float m_StrokeTimer = 0.0f;
         float m_ArmTimer = 0.0f;
@@ -56,6 +59,7 @@ namespace superMarioBros
         bool m_HasPendingStroke = false;
 
         void EnterSwimState() const;
+        void ApplyCurrentPull(const WaterCurrent* current, float deltaTime) const;
         void UpdateArms(float deltaTime);
         void UpdateKick(float deltaTime);
     };

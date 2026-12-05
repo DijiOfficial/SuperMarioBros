@@ -161,6 +161,13 @@ namespace superMarioBros
         std::string strokeSound;
         float headBumpSpeed{};
         std::string headBumpSound;
+        float currentEdgeMargin{};
+        float currentPullSpeed{};
+        float currentDownForce{};
+        float currentMaxFallSpeed{};
+        float currentStrokeSpeed{};
+        float currentRiseGravity{};
+        float currentFallGravity{};
     };
 
     struct PlayerData

@@ -223,6 +223,7 @@
     <ClCompile Include="Components\Other\LevelObjects\Springboard.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Vine.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\WarpZoneText.cpp" />
+    <ClCompile Include="Components\Other\LevelObjects\WaterCurrent.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Flag.cpp" />
     <ClCompile Include="Components\Other\SceneLoader.cpp" />
     <ClCompile Include="Components\Player\BroadcastPlayerPosition.cpp" />
@@ -300,6 +301,7 @@
     <ClInclude Include="Components\Other\LevelObjects\Springboard.h" />
     <ClInclude Include="Components\Other\LevelObjects\Vine.h" />
     <ClInclude Include="Components\Other\LevelObjects\WarpZoneText.h" />
+    <ClInclude Include="Components\Other\LevelObjects\WaterCurrent.h" />
     <ClInclude Include="Components\Other\LevelObjects\Flag.h" />
     <ClInclude Include="Components\Other\SceneLoader.h" />
     <ClInclude Include="Components\Player\BroadcastPlayerPosition.h" />
