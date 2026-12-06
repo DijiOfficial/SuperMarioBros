@@ -119,6 +119,7 @@ namespace superMarioBros
         std::vector<sf::Vector2i> paletteCells;
         std::vector<sf::Vector2i> editorOverlayCells;
         std::optional<RowEdgeCells> rowEdgeCells;
+        std::optional<sf::Vector2i> fillBelowCell;
     };
 
     struct WorldData

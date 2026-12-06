@@ -100,6 +100,20 @@ sf::Vector2i superMarioBros::BackgroundHandler::GetAtlasCell(const std::vector<c
 {
     const char tileID = levelData[y * cols + x];
     const TileInfo& tile = GameData::GetInstance().GetTileInfo(tileID);
+    if (tileID == tileIds::EMPTY)
+    {
+        int aboveY = y - 1;
+        while (aboveY >= 0 && levelData[aboveY * cols + x] == tileIds::EMPTY)
+            --aboveY;
+
+        if (aboveY >= 0)
+        {
+            const TileInfo& aboveTile = GameData::GetInstance().GetTileInfo(levelData[aboveY * cols + x]);
+            if (aboveTile.fillBelowCell.has_value())
+                return aboveTile.fillBelowCell.value();
+        }
+    }
+
     if (tile.rowEdgeCells.has_value() == false)
         return tile.backgroundCell;
 

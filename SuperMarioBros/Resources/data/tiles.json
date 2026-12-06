@@ -83,6 +83,7 @@
         { "id": "z", "name": "CloudBlock", "builder": "ground", "backgroundCell": [3, 3], "paletteCells": [[1, 6]] },
         { "id": "=", "name": "WaterBlock", "builder": "ground", "backgroundCell": [4, 3], "paletteCells": [[3, 6]] },
         { "id": "*", "name": "Coral", "builder": "ground", "backgroundCell": [4, 4], "paletteCells": [[4, 6]] },
+        { "id": ":", "name": "WaterSurface", "builder": "none", "backgroundCell": [5, 3], "fillBelowCell": [6, 3], "paletteCells": [[5, 6]] },
         { "id": "T", "name": "Treetop", "builder": "ground", "backgroundCell": [1, 5], "rowEdgeCells": { "left": [0, 5], "middle": [1, 5], "right": [2, 5] }, "paletteCells": [[1, 5]] },
         { "id": "U", "name": "TreeTrunk", "builder": "none", "backgroundCell": [3, 5], "paletteCells": [[2, 5]] },
         { "id": "-", "name": "OverworldBridge", "builder": "ground", "backgroundCell": [3, 2], "paletteCells": [[3, 5]] },

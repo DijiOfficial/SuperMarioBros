@@ -807,6 +807,9 @@ void superMarioBros::GameData::LoadTileData()
             tile.rowEdgeCells = RowEdgeCells{ .left = ReadVector2i(edgeCells.at("left")), .middle = ReadVector2i(edgeCells.at("middle")), .right = ReadVector2i(edgeCells.at("right")) };
         }
 
+        if (tileData.contains("fillBelowCell"))
+            tile.fillBelowCell = ReadVector2i(tileData.at("fillBelowCell"));
+
         if (m_Tiles.emplace(tile.id, std::move(tile)).second == false)
             throw std::runtime_error("Duplicate tile id '" + id + "' in tiles.json.");
     }
