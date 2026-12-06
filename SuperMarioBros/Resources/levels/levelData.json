@@ -339,6 +339,44 @@
         "Level 2-4": {
             "background": "backgroundCastle.png",
             "file": "Level 2-4.txt",
+            "fireBars": [
+                {
+                    "cell": [
+                        81,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        61,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        49,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        54,
+                        3
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                }
+            ],
             "start": [
                 2,
                 4

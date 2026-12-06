@@ -28,6 +28,7 @@
 #include "../Components/Enemies/GoombaAI.h"
 #include "../Components/Enemies/KoopaTroopa.h"
 #include "../Components/Enemies/PiranhaPlant.h"
+#include "../Components/Enemies/Podoboo.h"
 #include "../Components/Other/Coins/StaticCoin.h"
 #include "../Components/Other/LevelObjects/BonusArea.h"
 #include "../Components/Other/LevelObjects/BridgePiece.h"
@@ -744,6 +745,32 @@ void superMarioBros::WorldBuilder::Init()
         GameManager::GetInstance().AddEnemyCollider(collider);
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("blooper", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    // 23) Podoboo
+    m_Handlers[TileBuilder::Podoboo] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const PodobooData& podobooData = GameData::GetInstance().GetPodobooData();
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(podobooData.texture, podobooData.frameSize, podobooData.frameCount, podobooData.frameTime);
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+
+        const auto collider = AddSwimmingEnemyCollider(go.get(), podobooData.hitbox, podobooData.hitboxOffsetY);
+        collider->SetTag("podoboo");
+        go->AddComponent<Podoboo>();
+        go->GetComponent<Podoboo>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
+        go->SetActive(false);
+
+        GameManager::GetInstance().AddEnemyCollider(collider);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("podoboo", std::move(go), center);
         AttachToWorldObject(world, object);
         return 1;
     };

@@ -143,7 +143,7 @@ void superMarioBros::PlayerCharacter::OnTriggerEnter(const diji::Collider* other
 
     if (m_IsDebugGodMode) return;
 
-    if (otherTag == "bowser")
+    if (otherTag == "bowser" || otherTag == "podoboo")
     {
         HitByHazard();
         return;

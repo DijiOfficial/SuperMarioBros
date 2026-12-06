@@ -1,0 +1,14 @@
+{
+    "texture": "graphics/podoboo.png",
+    "frameSize": [50, 50],
+    "frameCount": 1,
+    "frameTime": 0.0,
+    "hitbox": [10.0, 6.0],
+    "hitboxOffsetY": 1.25,
+    "launchSpeedRange": [1125.73, 1218.75],
+    "gravity": 1230.47,
+    "maxFallSpeed": 562.5,
+    "firstJumpDelay": 0.35,
+    "jumpIntervals": [2.1, 2.45, 4.9, 5.25],
+    "spawnBelowScreen": 56.25
+}

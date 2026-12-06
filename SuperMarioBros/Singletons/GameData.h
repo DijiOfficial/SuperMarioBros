@@ -56,6 +56,7 @@ namespace superMarioBros
         CheepCheep,
         CheepCheepSpawner,
         Blooper,
+        Podoboo,
         FlagPole,
         Castle,
         StaticCoin,
@@ -311,6 +312,22 @@ namespace superMarioBros
         float spawnBelowScreen{};
     };
 
+    struct PodobooData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        int frameCount{};
+        float frameTime{};
+        sf::Vector2f hitbox{};
+        float hitboxOffsetY{};
+        sf::Vector2f launchSpeedRange{};
+        float gravity{};
+        float maxFallSpeed{};
+        float firstJumpDelay{};
+        std::vector<float> jumpIntervals{};
+        float spawnBelowScreen{};
+    };
+
     struct PowerUpData
     {
         float walkSpeed{};
@@ -538,6 +555,7 @@ namespace superMarioBros
         [[nodiscard]] const CheepCheepData& GetCheepCheepData() const { return m_CheepCheepData; }
         [[nodiscard]] const BlooperData& GetBlooperData() const { return m_BlooperData; }
         [[nodiscard]] const FlyingCheepCheepData& GetFlyingCheepCheepData() const { return m_FlyingCheepCheepData; }
+        [[nodiscard]] const PodobooData& GetPodobooData() const { return m_PodobooData; }
         [[nodiscard]] const PowerUpData& GetPowerUpData() const { return m_PowerUpData; }
         [[nodiscard]] const MushroomData& GetMushroomData() const { return m_MushroomData; }
         [[nodiscard]] const StarData& GetStarData() const { return m_StarData; }
@@ -574,6 +592,7 @@ namespace superMarioBros
         CheepCheepData m_CheepCheepData;
         BlooperData m_BlooperData;
         FlyingCheepCheepData m_FlyingCheepCheepData;
+        PodobooData m_PodobooData;
         PowerUpData m_PowerUpData;
         MushroomData m_MushroomData;
         StarData m_StarData;

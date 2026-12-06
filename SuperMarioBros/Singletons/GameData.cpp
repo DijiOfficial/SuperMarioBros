@@ -31,6 +31,7 @@ namespace
         { "cheepCheep", superMarioBros::TileBuilder::CheepCheep },
         { "cheepCheepSpawner", superMarioBros::TileBuilder::CheepCheepSpawner },
         { "blooper", superMarioBros::TileBuilder::Blooper },
+        { "podoboo", superMarioBros::TileBuilder::Podoboo },
         { "flagPole", superMarioBros::TileBuilder::FlagPole },
         { "castle", superMarioBros::TileBuilder::Castle },
         { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
@@ -431,6 +432,23 @@ void superMarioBros::GameData::LoadEnemyData()
         .maxSpawned = flyingCheepCheepData.at("maxSpawned").get<int>(),
         .spawnOffsetsX = flyingCheepCheepData.at("spawnOffsetsX").get<std::vector<float>>(),
         .spawnBelowScreen = flyingCheepCheepData.at("spawnBelowScreen").get<float>()
+    };
+
+    const JSONLoader::json podobooData = LoadDataFile("podoboo.json");
+    m_PodobooData = PodobooData
+    {
+        .texture = podobooData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(podobooData.at("frameSize")),
+        .frameCount = podobooData.at("frameCount").get<int>(),
+        .frameTime = podobooData.at("frameTime").get<float>(),
+        .hitbox = ReadVector2f(podobooData, "hitbox"),
+        .hitboxOffsetY = podobooData.at("hitboxOffsetY").get<float>(),
+        .launchSpeedRange = ReadVector2f(podobooData, "launchSpeedRange"),
+        .gravity = podobooData.at("gravity").get<float>(),
+        .maxFallSpeed = podobooData.at("maxFallSpeed").get<float>(),
+        .firstJumpDelay = podobooData.at("firstJumpDelay").get<float>(),
+        .jumpIntervals = podobooData.at("jumpIntervals").get<std::vector<float>>(),
+        .spawnBelowScreen = podobooData.at("spawnBelowScreen").get<float>()
     };
 }
 

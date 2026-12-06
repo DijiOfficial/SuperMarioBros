@@ -87,6 +87,9 @@
     <ClCompile Include="Components\Enemies\PiranhaPlant.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Enemies\Podoboo.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Other\Coins\SmallCoinScript.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -258,6 +261,9 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Enemies\PiranhaPlant.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Enemies\Podoboo.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\Coins\SmallCoinScript.h">
