@@ -51,6 +51,7 @@ namespace superMarioBros
         [[nodiscard]] sf::Vector2i GetGridPosFromChar(char itemChar) const;
         void SelectEnemy(const sf::Vector2i& frame);
         [[nodiscard]] bool IsEnemyCell(const sf::Vector2i& frame) const { return m_EnemyGridToCharMap.contains(frame); }
+        [[nodiscard]] bool IsBlockCell(const sf::Vector2i& frame) const { return m_GridToCharMap.contains(frame) || IsMarkerToolFrame(frame); }
         void SelectItemFromChar(char itemChar);
         [[nodiscard]] bool IsEditingPlatform() const { return m_EditingPlatform.has_value(); }
         void MoveEditingPlatform(const sf::Vector2f& direction);
@@ -64,10 +65,10 @@ namespace superMarioBros
         void ApplyTheme(AreaTheme theme);
 
     private:
-        static constexpr sf::Vector2i START_TOOL_FRAME{ 2, 4 };
-        static constexpr sf::Vector2i WARP_TOOL_FRAME{ 3, 4 };
-        static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 2, 5 };
-        static constexpr sf::Vector2i DROP_ZONE_TOOL_FRAME{ 4, 4 };
+        static constexpr sf::Vector2i START_TOOL_FRAME{ 5, 2 };
+        static constexpr sf::Vector2i WARP_TOOL_FRAME{ 0, 4 };
+        static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 1, 4 };
+        static constexpr sf::Vector2i DROP_ZONE_TOOL_FRAME{ 2, 4 };
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
         static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
@@ -103,6 +104,7 @@ namespace superMarioBros
 
         void CreateBackgroundTexture();
         [[nodiscard]] bool IsMarkerToolSelected() const;
+        [[nodiscard]] static bool IsMarkerToolFrame(const sf::Vector2i& frame);
         void TryPlaceMarker(const sf::Vector2i& cell) const;
         void TryPlaceWarpEntrance(const sf::Vector2i& cell, char tile) const;
         void PlaceArrival(const sf::Vector2i& cell, char tile) const;

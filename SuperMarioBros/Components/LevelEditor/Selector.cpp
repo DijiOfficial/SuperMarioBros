@@ -692,7 +692,12 @@ bool superMarioBros::Selector::IsMarkerToolSelected() const
     if (m_IsEnemySelected)
         return false;
 
-    return m_CurrentFramePos == START_TOOL_FRAME || m_CurrentFramePos == WARP_TOOL_FRAME || m_CurrentFramePos == ARRIVAL_TOOL_FRAME || m_CurrentFramePos == DROP_ZONE_TOOL_FRAME;
+    return IsMarkerToolFrame(m_CurrentFramePos);
+}
+
+bool superMarioBros::Selector::IsMarkerToolFrame(const sf::Vector2i& frame)
+{
+    return frame == START_TOOL_FRAME || frame == WARP_TOOL_FRAME || frame == ARRIVAL_TOOL_FRAME || frame == DROP_ZONE_TOOL_FRAME;
 }
 
 void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell) const

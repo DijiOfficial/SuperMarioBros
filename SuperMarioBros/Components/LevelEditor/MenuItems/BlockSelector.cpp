@@ -13,6 +13,11 @@ bool superMarioBros::BlockSelector::Select()
     return false;
 }
 
+bool superMarioBros::BlockSelector::IsCellSelectable(const int index) const
+{
+    return m_Selector->IsBlockCell(sf::Vector2i{ index % m_GridWidth, index / m_GridWidth });
+}
+
 void superMarioBros::BlockSelector::CopyBlockHoveredPosition() const
 {
     m_Selector->ActivateBackgroundTexture();

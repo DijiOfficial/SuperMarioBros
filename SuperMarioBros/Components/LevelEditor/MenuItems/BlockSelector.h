@@ -14,6 +14,9 @@ namespace superMarioBros
         void SetSelector(Selector* selector) { m_Selector = selector; }
         void CopyBlockHoveredPosition() const;
 
+    protected:
+        [[nodiscard]] bool IsCellSelectable(int index) const override;
+
     private:
         Selector* m_Selector = nullptr;
     };
