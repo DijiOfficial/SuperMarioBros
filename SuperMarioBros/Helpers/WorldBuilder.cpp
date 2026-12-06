@@ -28,6 +28,8 @@
 #include "../Components/Enemies/CheepCheepSpawner.h"
 #include "../Components/Enemies/FlyingCheepCheep.h"
 #include "../Components/Enemies/GoombaAI.h"
+#include "../Components/Enemies/Hammer.h"
+#include "../Components/Enemies/HammerBro.h"
 #include "../Components/Enemies/KoopaTroopa.h"
 #include "../Components/Enemies/PiranhaPlant.h"
 #include "../Components/Enemies/Podoboo.h"
@@ -810,6 +812,31 @@ void superMarioBros::WorldBuilder::Init()
         AttachToWorldObject(world, object);
         return 1;
     };
+
+    // 25) Hammer Bro
+    m_Handlers[TileBuilder::HammerBro] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const HammerBroData& hammerBroData = GameData::GetInstance().GetHammerBroData();
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float top = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, top + GetWorldData().tileSize - static_cast<float>(hammerBroData.frameSize.y) * 0.5f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(hammerBroData.texture, hammerBroData.frameSize, hammerBroData.walkFrameCount, hammerBroData.frameTime);
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+
+        const auto collider = AddSwimmingEnemyCollider(go.get(), hammerBroData.hitbox, hammerBroData.hitboxOffsetY);
+        go->AddComponent<HammerBro>();
+        go->GetComponent<HammerBro>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
+        go->SetActive(false);
+
+        GameManager::GetInstance().AddEnemyCollider(collider);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("hammerBro", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<char>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
@@ -1260,6 +1287,24 @@ void superMarioBros::WorldBuilder::SpawnBowserFire(const sf::Vector2f& position,
     const diji::GameObject* fireObject = diji::SceneManager::GetInstance().SpawnGameObject("bowserFire", std::move(fire), position);
     if (const diji::GameObject* world = GameManager::GetInstance().GetWorldGameObject())
         fireObject->AttachToObject(world, true);
+}
+
+superMarioBros::Hammer* superMarioBros::WorldBuilder::SpawnHammer(const sf::Vector2f& position)
+{
+    const HammerBroData& hammerBroData = GameData::GetInstance().GetHammerBroData();
+
+    auto hammer = std::make_unique<diji::GameObject>();
+    hammer->SetObjectPosition(position);
+    hammer->AddComponent<diji::SpriteRenderComponent>(hammerBroData.hammerTexture, hammerBroData.hammerFrameSize, hammerBroData.hammerFrameCount, hammerBroData.hammerFrameTime);
+    hammer->AddComponent<Hammer>();
+    hammer->SetRenderLayer(GetWorldData().enemyRenderLayer);
+    Hammer* hammerComp = hammer->GetComponent<Hammer>();
+
+    const diji::GameObject* hammerObject = diji::SceneManager::GetInstance().SpawnGameObject("hammer", std::move(hammer), position);
+    if (const diji::GameObject* world = GameManager::GetInstance().GetWorldGameObject())
+        hammerObject->AttachToObject(world, true);
+
+    return hammerComp;
 }
 
 diji::Collider* superMarioBros::WorldBuilder::AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float offsetY)

@@ -58,6 +58,7 @@ namespace superMarioBros
         BowserFlameSpawner,
         Blooper,
         Podoboo,
+        HammerBro,
         FlagPole,
         Castle,
         StaticCoin,
@@ -333,6 +334,45 @@ namespace superMarioBros
         float spawnBelowScreen{};
     };
 
+    struct HammerBroData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        int walkFrameCount{};
+        float frameTime{};
+        int throwFrame{};
+        sf::Vector2f hitbox{};
+        float hitboxOffsetY{};
+        float gravity{};
+        float maxFallSpeed{};
+        float highJumpSpeed{};
+        float lowJumpSpeed{};
+        float highJumpMinFeetY{};
+        float lowJumpMaxFeetY{};
+        float ignoreLandingTime{};
+        sf::Vector2f jumpIntervalRange{};
+        float shimmySpeed{};
+        float shimmyTime{};
+        float chaseDelay{};
+        float chaseSpeed{};
+        float throwInterval{};
+        float throwChance{};
+        float holdTime{};
+        int points{};
+        float deathBumpSpeed{};
+        std::string hammerTexture{};
+        sf::Vector2i hammerFrameSize{};
+        int hammerFrameCount{};
+        float hammerFrameTime{};
+        sf::Vector2f hammerHoldOffset{};
+        sf::Vector2f hammerSpeed{};
+        float hammerGravity{};
+        float hammerMaxFallSpeed{};
+        sf::Vector2f hammerHitbox{};
+        sf::Vector2f hammerHitboxOffset{};
+        float hammerDespawnMargin{};
+    };
+
     struct PowerUpData
     {
         float walkSpeed{};
@@ -574,6 +614,7 @@ namespace superMarioBros
         [[nodiscard]] const BlooperData& GetBlooperData() const { return m_BlooperData; }
         [[nodiscard]] const FlyingCheepCheepData& GetFlyingCheepCheepData() const { return m_FlyingCheepCheepData; }
         [[nodiscard]] const PodobooData& GetPodobooData() const { return m_PodobooData; }
+        [[nodiscard]] const HammerBroData& GetHammerBroData() const { return m_HammerBroData; }
         [[nodiscard]] const PowerUpData& GetPowerUpData() const { return m_PowerUpData; }
         [[nodiscard]] const MushroomData& GetMushroomData() const { return m_MushroomData; }
         [[nodiscard]] const StarData& GetStarData() const { return m_StarData; }
@@ -612,6 +653,7 @@ namespace superMarioBros
         BlooperData m_BlooperData;
         FlyingCheepCheepData m_FlyingCheepCheepData;
         PodobooData m_PodobooData;
+        HammerBroData m_HammerBroData;
         PowerUpData m_PowerUpData;
         MushroomData m_MushroomData;
         StarData m_StarData;

@@ -90,6 +90,12 @@
     <ClCompile Include="Components\Enemies\PiranhaPlant.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Enemies\Hammer.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\Enemies\HammerBro.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Enemies\Podoboo.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -267,6 +273,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Enemies\PiranhaPlant.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Enemies\Hammer.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Enemies\HammerBro.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Enemies\Podoboo.h">

@@ -20,6 +20,7 @@ namespace superMarioBros
     enum class TileBuilder : std::uint8_t;
     struct WorldData;
     struct TileInfo;
+    class Hammer;
 
     class WorldBuilder final
     {
@@ -36,6 +37,7 @@ namespace superMarioBros
         [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateCheepCheep(const sf::Vector2f& center, bool isRed);
         [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateFlyingCheepCheep(const sf::Vector2f& center, float horizontalSpeed);
         static void SpawnBowserFire(const sf::Vector2f& position, float targetY);
+        static Hammer* SpawnHammer(const sf::Vector2f& position);
         static void CreateWaterCurrents(const diji::GameObject* world, const std::vector<char>& levelInfo, int rows, int cols, int colOffset);
 
     private:

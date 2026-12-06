@@ -33,6 +33,7 @@ namespace
         { "bowserFlameSpawner", superMarioBros::TileBuilder::BowserFlameSpawner },
         { "blooper", superMarioBros::TileBuilder::Blooper },
         { "podoboo", superMarioBros::TileBuilder::Podoboo },
+        { "hammerBro", superMarioBros::TileBuilder::HammerBro },
         { "flagPole", superMarioBros::TileBuilder::FlagPole },
         { "castle", superMarioBros::TileBuilder::Castle },
         { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
@@ -450,6 +451,46 @@ void superMarioBros::GameData::LoadEnemyData()
         .firstJumpDelay = podobooData.at("firstJumpDelay").get<float>(),
         .jumpIntervals = podobooData.at("jumpIntervals").get<std::vector<float>>(),
         .spawnBelowScreen = podobooData.at("spawnBelowScreen").get<float>()
+    };
+
+    const JSONLoader::json hammerBroData = LoadDataFile("hammerBro.json");
+    m_HammerBroData = HammerBroData
+    {
+        .texture = hammerBroData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(hammerBroData.at("frameSize")),
+        .walkFrameCount = hammerBroData.at("walkFrameCount").get<int>(),
+        .frameTime = hammerBroData.at("frameTime").get<float>(),
+        .throwFrame = hammerBroData.at("throwFrame").get<int>(),
+        .hitbox = ReadVector2f(hammerBroData, "hitbox"),
+        .hitboxOffsetY = hammerBroData.at("hitboxOffsetY").get<float>(),
+        .gravity = hammerBroData.at("gravity").get<float>(),
+        .maxFallSpeed = hammerBroData.at("maxFallSpeed").get<float>(),
+        .highJumpSpeed = hammerBroData.at("highJumpSpeed").get<float>(),
+        .lowJumpSpeed = hammerBroData.at("lowJumpSpeed").get<float>(),
+        .highJumpMinFeetY = hammerBroData.at("highJumpMinFeetY").get<float>(),
+        .lowJumpMaxFeetY = hammerBroData.at("lowJumpMaxFeetY").get<float>(),
+        .ignoreLandingTime = hammerBroData.at("ignoreLandingTime").get<float>(),
+        .jumpIntervalRange = ReadVector2f(hammerBroData, "jumpIntervalRange"),
+        .shimmySpeed = hammerBroData.at("shimmySpeed").get<float>(),
+        .shimmyTime = hammerBroData.at("shimmyTime").get<float>(),
+        .chaseDelay = hammerBroData.at("chaseDelay").get<float>(),
+        .chaseSpeed = hammerBroData.at("chaseSpeed").get<float>(),
+        .throwInterval = hammerBroData.at("throwInterval").get<float>(),
+        .throwChance = hammerBroData.at("throwChance").get<float>(),
+        .holdTime = hammerBroData.at("holdTime").get<float>(),
+        .points = hammerBroData.at("points").get<int>(),
+        .deathBumpSpeed = hammerBroData.at("deathBumpSpeed").get<float>(),
+        .hammerTexture = hammerBroData.at("hammerTexture").get<std::string>(),
+        .hammerFrameSize = ReadVector2i(hammerBroData.at("hammerFrameSize")),
+        .hammerFrameCount = hammerBroData.at("hammerFrameCount").get<int>(),
+        .hammerFrameTime = hammerBroData.at("hammerFrameTime").get<float>(),
+        .hammerHoldOffset = ReadVector2f(hammerBroData, "hammerHoldOffset"),
+        .hammerSpeed = ReadVector2f(hammerBroData, "hammerSpeed"),
+        .hammerGravity = hammerBroData.at("hammerGravity").get<float>(),
+        .hammerMaxFallSpeed = hammerBroData.at("hammerMaxFallSpeed").get<float>(),
+        .hammerHitbox = ReadVector2f(hammerBroData, "hammerHitbox"),
+        .hammerHitboxOffset = ReadVector2f(hammerBroData, "hammerHitboxOffset"),
+        .hammerDespawnMargin = hammerBroData.at("hammerDespawnMargin").get<float>()
     };
 }
 
