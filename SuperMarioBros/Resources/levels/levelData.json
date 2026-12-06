@@ -35,6 +35,10 @@
         {
             "map": "Level 3-1",
             "name": "3-1"
+        },
+        {
+            "map": "Level 3-2",
+            "name": "3-2"
         }
     ],
     "maps": {
@@ -535,6 +539,15 @@
                     }
                 }
             ]
+        },
+        "Level 3-2": {
+            "background": "backgroundTreesSnow.png",
+            "file": "Level 3-2.txt",
+            "start": [
+                2,
+                10
+            ],
+            "theme": "night"
         },
         "Transition Level": {
             "file": "transitionLevel.txt",
