@@ -22,6 +22,8 @@
 #include "../Components/Blocks/UniqueBehaviour/MultiCoinBlock.h"
 #include "../Components/Enemies/Blooper.h"
 #include "../Components/Enemies/Bowser.h"
+#include "../Components/Enemies/BowserFire.h"
+#include "../Components/Enemies/BowserFlameSpawner.h"
 #include "../Components/Enemies/CheepCheep.h"
 #include "../Components/Enemies/CheepCheepSpawner.h"
 #include "../Components/Enemies/FlyingCheepCheep.h"
@@ -775,6 +777,39 @@ void superMarioBros::WorldBuilder::Init()
         AttachToWorldObject(world, object);
         return 1;
     };
+
+    // 24) Bowser flame frenzy marker
+    m_Handlers[TileBuilder::BowserFlameSpawner] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
+    {
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+
+        const bool isInEditor = static_cast<superMarioBrosState>(diji::GameStateManager::GetInstance().GetCurrentGameState()) == superMarioBrosState::LevelEditor;
+        if (isInEditor && LevelEditorManager::GetInstance().IsPlayTesting() == false)
+        {
+            go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture("graphics/enemies_sheet_selection.png", m_CurrentTheme), sf::Vector2i{50,50}, 1, 0.0f);
+            go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+
+            const auto spr = go->GetComponent<diji::SpriteRenderComponent>();
+            spr->SetStartingFrame(tile.paletteCells.front().x, tile.paletteCells.front().y);
+            spr->SetLooping(false);
+            spr->SkipStart();
+            spr->UpdateFrame();
+        }
+        else
+        {
+            go->AddComponent<BowserFlameSpawner>();
+            go->GetComponent<BowserFlameSpawner>()->SetActivationMilestone(col);
+        }
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("bowserFlameSpawner", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<char>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
@@ -1181,6 +1216,21 @@ std::unique_ptr<diji::GameObject> superMarioBros::WorldBuilder::CreateFlyingChee
     AddSwimmingEnemyCollider(go.get(), cheepCheepData.hitbox, cheepCheepData.hitboxOffsetY);
     go->AddComponent<FlyingCheepCheep>(horizontalSpeed);
     return go;
+}
+
+void superMarioBros::WorldBuilder::SpawnBowserFire(const sf::Vector2f& position, const float targetY)
+{
+    const BowserData& bowserData = GameData::GetInstance().GetBowserData();
+
+    auto fire = std::make_unique<diji::GameObject>();
+    fire->SetObjectPosition(position);
+    fire->AddComponent<diji::SpriteRenderComponent>(bowserData.fireTexture, bowserData.fireFrameSize, bowserData.fireFrameCount, bowserData.fireFrameDuration);
+    fire->AddComponent<BowserFire>(targetY);
+    fire->SetRenderLayer(GetWorldData().enemyRenderLayer);
+
+    const diji::GameObject* fireObject = diji::SceneManager::GetInstance().SpawnGameObject("bowserFire", std::move(fire), position);
+    if (const diji::GameObject* world = GameManager::GetInstance().GetWorldGameObject())
+        fireObject->AttachToObject(world, true);
 }
 
 diji::Collider* superMarioBros::WorldBuilder::AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float offsetY)

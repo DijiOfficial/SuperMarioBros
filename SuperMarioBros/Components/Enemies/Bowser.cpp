@@ -9,13 +9,12 @@
 #include "Engine/Singleton/RandNumber.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimeSingleton.h"
-#include "BowserFire.h"
 #include "../Other/LevelObjects/MovingPlatform.h"
 #include "../Other/LevelObjects/CastleEnding.h"
+#include "../../Helpers/WorldBuilder.h"
 #include "../../Singletons/GameManager.h"
 
 #include <cmath>
-#include <memory>
 
 void superMarioBros::Bowser::Init()
 {
@@ -30,6 +29,10 @@ void superMarioBros::Bowser::Init()
 void superMarioBros::Bowser::OnEnable()
 {
     IgnoreMovingPlatforms();
+
+    GameManager& gameManager = GameManager::GetInstance();
+    if (gameManager.GetActiveFrenzy() == EnemyFrenzy::BowserFlame)
+        gameManager.SetActiveFrenzy(EnemyFrenzy::None);
 }
 
 void superMarioBros::Bowser::Start()
@@ -165,15 +168,7 @@ void superMarioBros::Bowser::BreatheFire() const
         spawnPosition = sf::Vector2f{ view.getCenter().x + view.getSize().x * 0.5f + m_BowserData.offscreenFireMargin, targetY };
     }
 
-    auto fire = std::make_unique<diji::GameObject>();
-    fire->SetObjectPosition(spawnPosition);
-    fire->AddComponent<diji::SpriteRenderComponent>(m_BowserData.fireTexture, m_BowserData.fireFrameSize, m_BowserData.fireFrameCount, m_BowserData.fireFrameDuration);
-    fire->AddComponent<BowserFire>(targetY);
-    fire->SetRenderLayer(GameData::GetInstance().GetWorldData().enemyRenderLayer);
-
-    const diji::GameObject* fireObject = diji::SceneManager::GetInstance().SpawnGameObject("bowserFire", std::move(fire), spawnPosition);
-    if (const diji::GameObject* world = GameManager::GetInstance().GetWorldGameObject())
-        fireObject->AttachToObject(world, true);
+    WorldBuilder::SpawnBowserFire(spawnPosition, targetY);
 }
 
 void superMarioBros::Bowser::TakeFireballHit()

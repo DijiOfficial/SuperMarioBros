@@ -66,6 +66,7 @@
         { "id": "@", "name": "CheepCheepSpawnerStart", "builder": "cheepCheepSpawner", "paletteSheet": "enemies", "paletteCells": [[2, 2]] },
         { "id": "^", "name": "CheepCheepSpawnerStop", "builder": "cheepCheepSpawner", "isStopMarker": true, "paletteSheet": "enemies", "paletteCells": [[3, 2]] },
         { "id": "/", "name": "FlyingCheepCheepSpawnerStart", "builder": "cheepCheepSpawner", "isFlying": true, "paletteSheet": "enemies", "paletteCells": [[0, 3]] },
+        { "id": "<", "name": "BowserFlameSpawnerStart", "builder": "bowserFlameSpawner", "paletteSheet": "enemies", "paletteCells": [[2, 3]] },
         { "id": "~", "name": "Blooper", "builder": "blooper", "paletteSheet": "enemies", "paletteCells": [[4, 2]] },
         { "id": "(", "name": "Podoboo", "builder": "podoboo", "paletteSheet": "enemies", "paletteCells": [[1, 3]] },
 

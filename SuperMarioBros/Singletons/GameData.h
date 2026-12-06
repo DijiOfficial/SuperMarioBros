@@ -55,6 +55,7 @@ namespace superMarioBros
         PiranhaPlant,
         CheepCheep,
         CheepCheepSpawner,
+        BowserFlameSpawner,
         Blooper,
         Podoboo,
         FlagPole,
@@ -440,6 +441,8 @@ namespace superMarioBros
         sf::Vector2f fireSpawnOffset{};
         std::vector<float> fireHeights;
         float offscreenFireMargin{};
+        std::vector<float> frenzyDelays;
+        std::vector<float> frenzyFireHeights;
         std::string fireSound;
         std::string hitSound;
         int hitsToKill{};

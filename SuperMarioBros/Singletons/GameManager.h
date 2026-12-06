@@ -30,7 +30,8 @@ namespace superMarioBros
     {
         None,
         SwimmingCheepCheep,
-        FlyingCheepCheep
+        FlyingCheepCheep,
+        BowserFlame
     };
 
     struct AreaArrival
