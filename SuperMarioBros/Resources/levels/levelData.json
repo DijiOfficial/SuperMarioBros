@@ -39,6 +39,10 @@
         {
             "map": "Level 3-2",
             "name": "3-2"
+        },
+        {
+            "map": "Level 3-3",
+            "name": "3-3"
         }
     ],
     "maps": {
@@ -543,6 +547,65 @@
         "Level 3-2": {
             "background": "backgroundTreesSnow.png",
             "file": "Level 3-2.txt",
+            "start": [
+                2,
+                10
+            ],
+            "theme": "night"
+        },
+        "Level 3-3": {
+            "background": "backgroundCloudsNight.png",
+            "file": "Level 3-3.txt",
+            "platforms": [
+                {
+                    "cell": [
+                        30,
+                        2
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        33,
+                        6
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        94,
+                        7
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        96,
+                        3
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        103,
+                        9
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        132,
+                        4
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                }
+            ],
             "start": [
                 2,
                 10
