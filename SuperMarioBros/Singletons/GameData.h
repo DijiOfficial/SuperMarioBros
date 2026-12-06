@@ -109,6 +109,7 @@ namespace superMarioBros
         bool hasHalfTileOffset{};
         bool isFlying{};
         bool waitsForRider{};
+        bool drawsRope{};
         bool isStopMarker{};
         int platformSkin{};
         int platformFrameRow{};
@@ -515,6 +516,8 @@ namespace superMarioBros
         float rangePeakSpeed{};
         float riderStartSpeed{};
         float riderDetectionTolerance{};
+        std::string ropeTexture;
+        int ropeRenderLayer{};
     };
 
     struct HudData

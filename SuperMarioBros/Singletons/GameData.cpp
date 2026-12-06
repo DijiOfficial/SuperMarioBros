@@ -713,7 +713,9 @@ void superMarioBros::GameData::LoadPlatformData()
         .speed = data.at("speed").get<float>(),
         .rangePeakSpeed = data.at("rangePeakSpeed").get<float>(),
         .riderStartSpeed = data.at("riderStartSpeed").get<float>(),
-        .riderDetectionTolerance = data.at("riderDetectionTolerance").get<float>()
+        .riderDetectionTolerance = data.at("riderDetectionTolerance").get<float>(),
+        .ropeTexture = data.at("ropeTexture").get<std::string>(),
+        .ropeRenderLayer = data.at("ropeRenderLayer").get<int>()
     };
 }
 
@@ -778,6 +780,7 @@ void superMarioBros::GameData::LoadTileData()
             .hasHalfTileOffset = tileData.value("hasHalfTileOffset", false),
             .isFlying = tileData.value("isFlying", false),
             .waitsForRider = tileData.value("waitsForRider", false),
+            .drawsRope = tileData.value("drawsRope", false),
             .isStopMarker = tileData.value("isStopMarker", false),
             .platformSkin = tileData.value("platformSkin", 0),
             .platformFrameRow = tileData.value("platformFrameRow", 0),

@@ -4,5 +4,7 @@
     "speed": 176.0,
     "rangePeakSpeed": 276.0,
     "riderStartSpeed": 188.0,
-    "riderDetectionTolerance": 5.0
+    "riderDetectionTolerance": 5.0,
+    "ropeTexture": "graphics/rope.png",
+    "ropeRenderLayer": -1
 }

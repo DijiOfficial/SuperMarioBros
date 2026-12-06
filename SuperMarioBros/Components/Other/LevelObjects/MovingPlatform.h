@@ -27,10 +27,13 @@ namespace superMarioBros
         void LateUpdate() override {}
 
         void OnDisable() override {}
-        void OnDestroy() override {}
+        void OnDestroy() override;
+
+        void SetRope(const diji::GameObject* rope) { m_RopePtr = rope; }
 
     private:
         diji::Collider* m_ColliderCompPtr = nullptr;
+        const diji::GameObject* m_RopePtr = nullptr;
         sf::Vector2f m_MoveDirection{};
         std::vector<const diji::Collider*> m_RiderCandidates;
         float m_Phase = 0.0f;

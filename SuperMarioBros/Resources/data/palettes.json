@@ -25,6 +25,9 @@
             "underground": [[[214, 74, 0], [0, 124, 141]], [[255, 198, 181], [159, 230, 247]], [[0, 0, 0], [0, 64, 77]]],
             "castle": [[[214, 74, 0], [173, 173, 173]], [[255, 198, 181], [255, 255, 255]], [[0, 0, 0], [102, 102, 102]]],
             "water": [[[214, 74, 0], [173, 173, 173]], [[255, 198, 181], [255, 255, 255]]]
+        },
+        "rope": {
+            "castle": [[[181, 49, 32], [255, 255, 255]]]
         }
     },
     "textures": {
@@ -35,7 +38,8 @@
         "graphics/staticCoin.png": "coin",
         "graphics/goomba.png": "goomba",
         "graphics/koopaTroopa.png": "greenEnemy",
-        "graphics/piranhaPlant.png": "greenEnemy"
+        "graphics/piranhaPlant.png": "greenEnemy",
+        "graphics/rope.png": "rope"
     },
     "frameRows": {
         "graphics/breakableBlock.png": { "underground": 1 }

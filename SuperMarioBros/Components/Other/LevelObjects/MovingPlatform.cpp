@@ -26,6 +26,12 @@ void superMarioBros::MovingPlatform::Init()
     m_ColliderCompPtr = GetOwner()->GetComponent<diji::Collider>();
 }
 
+void superMarioBros::MovingPlatform::OnDestroy()
+{
+    if (m_RopePtr != nullptr)
+        m_RopePtr->Destroy();
+}
+
 void superMarioBros::MovingPlatform::FixedUpdate()
 {
     const diji::PhysicsWorld* physicsWorld = diji::SceneManager::GetInstance().GetPhysicsWorld();

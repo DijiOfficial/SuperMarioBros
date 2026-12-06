@@ -50,6 +50,7 @@ namespace superMarioBros
         static void AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float spriteHeight);
         static diji::Collider* AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float offsetY);
         static void SpawnForegroundTile(const diji::GameObject* world, int row, int col, const sf::Vector2i& atlasPos);
+        [[nodiscard]] static const diji::GameObject* SpawnPlatformRope(float centerX);
         static void SpawnVerticalPipeOverlay(const diji::GameObject* world, int row, int col);
         static void SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<char>& levelInfo, int cols, int colOffset);
         static void SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, diji::Directions entranceDirection, const std::string& targetMap, const std::string& targetLevel);

@@ -1109,6 +1109,9 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
     const auto platform = diji::SceneManager::GetInstance().SpawnGameObject("E_platform", std::move(go), center);
     AttachToWorldObject(world, platform);
 
+    if (tileInfo.drawsRope && direction != diji::Directions::None)
+        platform->GetComponent<MovingPlatform>()->SetRope(SpawnPlatformRope(center.x));
+
     const auto spawnSegment = [&](const sf::Vector2f& segmentCenter, const float segmentWidth)
     {
         auto segment = std::make_unique<diji::GameObject>();
@@ -1136,6 +1139,32 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
         spawnSegment(sf::Vector2f{ left + (static_cast<float>(segmentIndex) + 0.5f) * tileSize, center.y }, tileSize);
 
     return platform;
+}
+
+const diji::GameObject* superMarioBros::WorldBuilder::SpawnPlatformRope(const float centerX)
+{
+    const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
+    const float tileSize = GetWorldData().tileSize;
+    const sf::Vector2f ropePosition{ centerX, 0.0f };
+
+    const auto rope = diji::SceneManager::GetInstance().SpawnGameObject("E_platformRope", std::make_unique<diji::GameObject>(), ropePosition);
+    for (int row = 0; row < GetWorldData().maxLevelHeight; ++row)
+    {
+        const sf::Vector2f pieceCenter{ centerX, (static_cast<float>(row) + 0.5f) * tileSize };
+
+        auto piece = std::make_unique<diji::GameObject>();
+        piece->SetObjectPosition(pieceCenter);
+        auto* pieceSprite = piece->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(platformData.ropeTexture, m_CurrentTheme),sf::Vector2i{ static_cast<int>(tileSize), static_cast<int>(tileSize) }, 1, 0.0f);
+        pieceSprite->SetLooping(false);
+        pieceSprite->SkipStart();
+        pieceSprite->UpdateFrame();
+        piece->SetRenderLayer(platformData.ropeRenderLayer);
+
+        const diji::GameObject* pieceObject = diji::SceneManager::GetInstance().SpawnGameObject("E_platformRopePiece", std::move(piece), pieceCenter);
+        pieceObject->AttachToObject(rope, true);
+    }
+
+    return rope;
 }
 
 void superMarioBros::WorldBuilder::AttachToWorldObject(const diji::GameObject* world, const diji::GameObject* object)
