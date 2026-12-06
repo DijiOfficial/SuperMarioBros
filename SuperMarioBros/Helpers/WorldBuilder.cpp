@@ -24,6 +24,7 @@
 #include "../Components/Enemies/Bowser.h"
 #include "../Components/Enemies/CheepCheep.h"
 #include "../Components/Enemies/CheepCheepSpawner.h"
+#include "../Components/Enemies/FlyingCheepCheep.h"
 #include "../Components/Enemies/GoombaAI.h"
 #include "../Components/Enemies/KoopaTroopa.h"
 #include "../Components/Enemies/PiranhaPlant.h"
@@ -707,7 +708,7 @@ void superMarioBros::WorldBuilder::Init()
         }
         else
         {
-            go->AddComponent<CheepCheepSpawner>(tile.isStopMarker);
+            go->AddComponent<CheepCheepSpawner>(tile.isStopMarker, tile.isFlying);
             go->GetComponent<CheepCheepSpawner>()->SetActivationMilestone(col);
         }
 
@@ -1126,6 +1127,19 @@ std::unique_ptr<diji::GameObject> superMarioBros::WorldBuilder::CreateCheepCheep
     go->SetRenderLayer(GetWorldData().enemyRenderLayer);
     AddSwimmingEnemyCollider(go.get(), cheepCheepData.hitbox, cheepCheepData.hitboxOffsetY);
     go->AddComponent<CheepCheep>(isRed);
+    return go;
+}
+
+std::unique_ptr<diji::GameObject> superMarioBros::WorldBuilder::CreateFlyingCheepCheep(const sf::Vector2f& center, const float horizontalSpeed)
+{
+    const CheepCheepData& cheepCheepData = GameData::GetInstance().GetCheepCheepData();
+
+    auto go = std::make_unique<diji::GameObject>();
+    go->SetObjectPosition(center);
+    go->AddComponent<diji::SpriteRenderComponent>(cheepCheepData.texture, cheepCheepData.frameSize, cheepCheepData.frameCount, cheepCheepData.frameTime);
+    go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+    AddSwimmingEnemyCollider(go.get(), cheepCheepData.hitbox, cheepCheepData.hitboxOffsetY);
+    go->AddComponent<FlyingCheepCheep>(horizontalSpeed);
     return go;
 }
 

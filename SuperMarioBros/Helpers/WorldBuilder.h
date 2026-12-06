@@ -34,6 +34,7 @@ namespace superMarioBros
         [[nodiscard]] static sf::Vector2f GetWarpArrivalPosition(const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
         [[nodiscard]] static std::string GetThemedTexture(const std::string& texturePath, AreaTheme theme);
         [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateCheepCheep(const sf::Vector2f& center, bool isRed);
+        [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateFlyingCheepCheep(const sf::Vector2f& center, float horizontalSpeed);
         static void CreateWaterCurrents(const diji::GameObject* world, const std::vector<char>& levelInfo, int rows, int cols, int colOffset);
 
     private:

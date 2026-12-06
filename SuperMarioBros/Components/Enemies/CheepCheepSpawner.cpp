@@ -1,28 +1,47 @@
 ﻿#include "CheepCheepSpawner.h"
 
+#include "Engine/Collision/Collider.h"
 #include "Engine/Components/Camera.h"
 #include "Engine/Core/GameObject.h"
+#include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/RandNumber.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimeSingleton.h"
 #include "CheepCheep.h"
+#include "FlyingCheepCheep.h"
 #include "../Player/BroadcastPlayerPosition.h"
 #include "../Player/PlayerCharacter.h"
 #include "../../Helpers/WorldBuilder.h"
-#include "../../Singletons/GameManager.h"
+
+#include <cmath>
+
+superMarioBros::CheepCheepSpawner::CheepCheepSpawner(diji::GameObject* ownerPtr, const bool isStopMarker, const bool isFlying)
+    : Component{ ownerPtr }
+    , m_Frenzy{ isFlying ? EnemyFrenzy::FlyingCheepCheep : EnemyFrenzy::SwimmingCheepCheep }
+    , m_IsStopMarker{ isStopMarker }
+{
+}
 
 void superMarioBros::CheepCheepSpawner::Init()
 {
     const auto player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar");
     m_PlayerCharacterCompPtr = player->GetComponent<PlayerCharacter>();
+    m_PlayerColliderCompPtr = player->GetComponent<diji::Collider>();
     player->GetComponent<BroadcastPlayerPosition>()->OnPositionMileStoneReachedEvent.AddListener(this, &CheepCheepSpawner::CheckActivation);
 }
 
 void superMarioBros::CheepCheepSpawner::FixedUpdate()
 {
-    if (m_IsSpawning == false) return;
+    if (m_IsWaitingForPlayer && HasPlayerReachedMarker())
+    {
+        m_IsWaitingForPlayer = false;
+        Activate();
+    }
 
-    if (GameManager::GetInstance().IsCheepCheepFrenzyActive() == false)
+    if (m_IsSpawning == false)
+        return;
+
+    if (GameManager::GetInstance().GetActiveFrenzy() != m_Frenzy)
     {
         m_IsSpawning = false;
         Destroy();
@@ -32,6 +51,15 @@ void superMarioBros::CheepCheepSpawner::FixedUpdate()
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused())
         return;
 
+    const float deltaTime = diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+    if (m_Frenzy == EnemyFrenzy::FlyingCheepCheep)
+        UpdateFlyingSpawns(deltaTime);
+    else
+        UpdateSwimmingSpawns(deltaTime);
+}
+
+void superMarioBros::CheepCheepSpawner::UpdateSwimmingSpawns(const float deltaTime)
+{
     if (*m_SpawnedCount >= m_CheepCheepData.maxSpawned)
     {
         m_SpawnTimer = PickSpawnInterval();
@@ -40,7 +68,7 @@ void superMarioBros::CheepCheepSpawner::FixedUpdate()
 
     if (m_SpawnTimer > 0.0f)
     {
-        m_SpawnTimer -= diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+        m_SpawnTimer -= deltaTime;
         return;
     }
 
@@ -48,20 +76,48 @@ void superMarioBros::CheepCheepSpawner::FixedUpdate()
     m_SpawnTimer = PickSpawnInterval();
 }
 
+void superMarioBros::CheepCheepSpawner::UpdateFlyingSpawns(const float deltaTime)
+{
+    if (m_SpawnTimer > 0.0f)
+    {
+        m_SpawnTimer -= deltaTime;
+        return;
+    }
+
+    const int delayIndex = diji::RandNumber::GetRandomRangeInt(0, static_cast<int>(m_FlyingCheepCheepData.spawnDelays.size()) - 1);
+    m_SpawnTimer = m_FlyingCheepCheepData.spawnDelays[static_cast<size_t>(delayIndex)];
+
+    if (*m_SpawnedCount >= m_FlyingCheepCheepData.maxSpawned)
+        return;
+
+    SpawnFlyingCheepCheep();
+}
+
 void superMarioBros::CheepCheepSpawner::CheckActivation(const int milestone)
 {
     if (m_ActivationMilestone != milestone) return;
 
+    if (HasPlayerReachedMarker() == false)
+    {
+        m_IsWaitingForPlayer = true;
+        return;
+    }
+
+    Activate();
+}
+
+void superMarioBros::CheepCheepSpawner::Activate()
+{
     GameManager& gameManager = GameManager::GetInstance();
     if (m_IsStopMarker)
     {
-        gameManager.SetCheepCheepFrenzyActive(false);
+        gameManager.SetActiveFrenzy(EnemyFrenzy::None);
         Destroy();
         return;
     }
 
-    m_IsSpawning = gameManager.IsCheepCheepFrenzyActive() == false;
-    gameManager.SetCheepCheepFrenzyActive(true);
+    m_IsSpawning = gameManager.GetActiveFrenzy() != m_Frenzy;
+    gameManager.SetActiveFrenzy(m_Frenzy);
     if (m_IsSpawning == false)
         Destroy();
 }
@@ -78,6 +134,49 @@ void superMarioBros::CheepCheepSpawner::SpawnCheepCheep()
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("cheepCheep", std::move(cheepCheep), position);
     GameManager::GetInstance().AttachToWorldObject(object);
+}
+
+void superMarioBros::CheepCheepSpawner::SpawnFlyingCheepCheep() const
+{
+    const sf::View& view = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
+    const float playerX = m_PlayerColliderCompPtr->GetPosition().x;
+    const int offsetIndex = diji::RandNumber::GetRandomRangeInt(0, static_cast<int>(m_FlyingCheepCheepData.spawnOffsetsX.size()) - 1);
+    const float offsetX = m_FlyingCheepCheepData.spawnOffsetsX[static_cast<size_t>(offsetIndex)];
+    const bool isRightOfPlayer = (offsetIndex & 2) != 0;
+    const float spawnX = isRightOfPlayer ? playerX + offsetX : playerX - offsetX;
+    const sf::Vector2f position = { spawnX, view.getCenter().y + view.getSize().y * 0.5f + m_FlyingCheepCheepData.spawnBelowScreen };
+
+    auto cheepCheep = WorldBuilder::CreateFlyingCheepCheep(position, PickFlyingSpeed(spawnX, playerX));
+    cheepCheep->GetComponent<FlyingCheepCheep>()->SetSpawnCounter(m_SpawnedCount);
+    ++*m_SpawnedCount;
+
+    const auto object = diji::SceneManager::GetInstance().SpawnGameObject("flyingCheepCheep", std::move(cheepCheep), position);
+    GameManager::GetInstance().AttachToWorldObject(object);
+}
+
+float superMarioBros::CheepCheepSpawner::PickFlyingSpeed(const float spawnX, const float playerX) const
+{
+    constexpr int SPEEDS_PER_GROUP = 4;
+    const float playerSpeed = std::abs(m_PlayerColliderCompPtr->GetVelocity().x);
+    const bool isPlayerStill = diji::Helpers::isZero(playerSpeed);
+
+    int group = 2;
+    if (isPlayerStill)
+        group = 0;
+    else if (playerSpeed < m_FlyingCheepCheepData.walkingSpeedThreshold)
+        group = 1;
+
+    const int speedIndex = group * SPEEDS_PER_GROUP + diji::RandNumber::GetRandomRangeInt(0, SPEEDS_PER_GROUP - 1);
+    const float speed = m_FlyingCheepCheepData.horizontalSpeeds[static_cast<size_t>(speedIndex)];
+    if (isPlayerStill && spawnX > playerX)
+        return -speed;
+
+    return speed;
+}
+
+bool superMarioBros::CheepCheepSpawner::HasPlayerReachedMarker() const
+{
+    return m_PlayerColliderCompPtr->GetPosition().x >= static_cast<float>(m_ActivationMilestone) * GameData::GetInstance().GetWorldData().tileSize;
 }
 
 float superMarioBros::CheepCheepSpawner::PickSpawnInterval() const

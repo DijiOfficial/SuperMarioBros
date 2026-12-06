@@ -193,6 +193,7 @@
     <ClCompile Include="Components\Enemies\BowserFire.cpp" />
     <ClCompile Include="Components\Enemies\CheepCheep.cpp" />
     <ClCompile Include="Components\Enemies\CheepCheepSpawner.cpp" />
+    <ClCompile Include="Components\Enemies\FlyingCheepCheep.cpp" />
     <ClCompile Include="Components\Enemies\GoombaAI.cpp" />
     <ClCompile Include="Components\Enemies\KoopaTroopa.cpp" />
     <ClCompile Include="Components\Enemies\PiranhaPlant.cpp" />
@@ -270,6 +271,7 @@
     <ClInclude Include="Components\Enemies\BowserFire.h" />
     <ClInclude Include="Components\Enemies\CheepCheep.h" />
     <ClInclude Include="Components\Enemies\CheepCheepSpawner.h" />
+    <ClInclude Include="Components\Enemies\FlyingCheepCheep.h" />
     <ClInclude Include="Components\Enemies\GoombaAI.h" />
     <ClInclude Include="Components\Enemies\KoopaTroopa.h" />
     <ClInclude Include="Components\Enemies\PiranhaPlant.h" />

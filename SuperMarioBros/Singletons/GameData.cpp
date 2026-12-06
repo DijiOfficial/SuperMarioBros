@@ -416,6 +416,22 @@ void superMarioBros::GameData::LoadEnemyData()
         .directionChecksPerSecond = blooperData.at("directionChecksPerSecond").get<float>(),
         .points = blooperData.at("points").get<int>()
     };
+
+    const JSONLoader::json flyingCheepCheepData = LoadDataFile("flyingCheepCheep.json");
+    m_FlyingCheepCheepData = FlyingCheepCheepData
+    {
+        .launchSpeed = flyingCheepCheepData.at("launchSpeed").get<float>(),
+        .gravity = flyingCheepCheepData.at("gravity").get<float>(),
+        .maxFallSpeed = flyingCheepCheepData.at("maxFallSpeed").get<float>(),
+        .horizontalSpeeds = flyingCheepCheepData.at("horizontalSpeeds").get<std::vector<float>>(),
+        .walkingSpeedThreshold = flyingCheepCheepData.at("walkingSpeedThreshold").get<float>(),
+        .despawnMargin = flyingCheepCheepData.at("despawnMargin").get<float>(),
+        .points = flyingCheepCheepData.at("points").get<int>(),
+        .spawnDelays = flyingCheepCheepData.at("spawnDelays").get<std::vector<float>>(),
+        .maxSpawned = flyingCheepCheepData.at("maxSpawned").get<int>(),
+        .spawnOffsetsX = flyingCheepCheepData.at("spawnOffsetsX").get<std::vector<float>>(),
+        .spawnBelowScreen = flyingCheepCheepData.at("spawnBelowScreen").get<float>()
+    };
 }
 
 void superMarioBros::GameData::LoadPowerUpData()

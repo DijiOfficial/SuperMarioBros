@@ -119,7 +119,7 @@ void superMarioBros::GameManager::DestroyWorld()
     m_WorldGameObject->Destroy();
     m_WorldGameObject = nullptr;
     m_EnemyColliders = std::unordered_set<diji::Collider*>();
-    m_IsCheepCheepFrenzyActive = false;
+    m_ActiveFrenzy = EnemyFrenzy::None;
 }
 
 void superMarioBros::GameManager::UnloadBonusArea()
@@ -174,7 +174,7 @@ void superMarioBros::GameManager::EmptyLevel()
         m_WorldGameObject->Destroy();
         m_WorldGameObject = nullptr;
         m_EnemyColliders = std::unordered_set<diji::Collider*>();
-        m_IsCheepCheepFrenzyActive = false;
+        m_ActiveFrenzy = EnemyFrenzy::None;
         CreateEmptyWorld();
     }
     m_Rows = 0;
@@ -209,7 +209,7 @@ void superMarioBros::GameManager::SetLevelCleared()
 void superMarioBros::GameManager::ResetLevel(const bool playerDied)
 {
     m_EnemyColliders = std::unordered_set<diji::Collider*>();
-    m_IsCheepCheepFrenzyActive = false;
+    m_ActiveFrenzy = EnemyFrenzy::None;
 
     if (playerDied)
     {
@@ -575,7 +575,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     if (m_WorldGameObject != nullptr)
         m_WorldGameObject->Destroy();
     m_EnemyColliders = std::unordered_set<diji::Collider*>();
-    m_IsCheepCheepFrenzyActive = false;
+    m_ActiveFrenzy = EnemyFrenzy::None;
 
     m_LevelBackground = exitMapInfo.background;
     m_LevelTheme = exitMapInfo.theme;
