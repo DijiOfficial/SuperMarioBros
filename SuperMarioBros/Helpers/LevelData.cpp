@@ -269,6 +269,8 @@ superMarioBros::AreaTheme superMarioBros::LevelData::StringToAreaTheme(const std
         return AreaTheme::Castle;
     if (theme == "water")
         return AreaTheme::Water;
+    if (theme == "night")
+        return AreaTheme::Night;
 
     throw std::runtime_error("Unknown area theme: " + theme);
 }
@@ -285,6 +287,8 @@ std::string superMarioBros::LevelData::AreaThemeToString(const AreaTheme theme)
         return "castle";
     case AreaTheme::Water:
         return "water";
+    case AreaTheme::Night:
+        return "night";
     }
 
     throw std::runtime_error("Unknown area theme.");

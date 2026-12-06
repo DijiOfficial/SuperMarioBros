@@ -22,6 +22,7 @@ namespace superMarioBros
             { {1, 0}, AreaTheme::Underground },
             { {2, 0}, AreaTheme::Castle },
             { {3, 0}, AreaTheme::Water },
+            { {4, 0}, AreaTheme::Night },
         };
 
         [[nodiscard]] bool IsCellSelectable(int index) const override;

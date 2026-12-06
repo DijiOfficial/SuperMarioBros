@@ -286,7 +286,7 @@ void superMarioBros::WorldBuilder::Init()
         // pole top
         auto poleTop = std::make_unique<diji::GameObject>();
         poleTop->SetObjectPosition(center);
-        poleTop->AddComponent<diji::TextureComp>("graphics/poleTop.png");
+        poleTop->AddComponent<diji::TextureComp>(GetThemedTexture("graphics/poleTop.png", m_CurrentTheme));
         poleTop->AddComponent<diji::Render>();
         const auto object3 = diji::SceneManager::GetInstance().SpawnGameObject("E_poleTop", std::move(poleTop), center - sf::Vector2f{ 0.0f, 75.0f });
         AttachToWorldObject(world, object3);

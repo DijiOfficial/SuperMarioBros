@@ -28,7 +28,8 @@ namespace superMarioBros
         Overworld,
         Underground,
         Castle,
-        Water
+        Water,
+        Night
     };
 
     enum class WarpExitType : std::uint8_t

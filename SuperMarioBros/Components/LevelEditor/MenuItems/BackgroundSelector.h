@@ -26,6 +26,7 @@ namespace superMarioBros
             { {4, 0}, "backgroundTrees.png" },
             { {0, 1}, "blue" },
             { {5, 0}, "backgroundWater.png" },
+            { {4, 1}, "backgroundTreesSnow.png" },
         };
     };
 }

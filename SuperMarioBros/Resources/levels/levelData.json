@@ -103,6 +103,53 @@
             ],
             "type": "Bonus"
         },
+        "BonusAreaD": {
+            "arrival": {
+                "cell": [
+                    12,
+                    1
+                ],
+                "exit": "Drop"
+            },
+            "background": "black",
+            "exit": {
+                "cell": [
+                    24,
+                    9
+                ],
+                "enter": "Right"
+            },
+            "file": "BonusAreaD.txt",
+            "theme": "underground",
+            "type": "Bonus"
+        },
+        "BonusAreaE": {
+            "arrival": {
+                "cell": [
+                    4,
+                    8
+                ],
+                "exit": "Drop"
+            },
+            "background": "black",
+            "dropZone": [
+                84,
+                11
+            ],
+            "file": "BonusAreaE.txt",
+            "platforms": [
+                {
+                    "cell": [
+                        16,
+                        8
+                    ],
+                    "direction": "Right",
+                    "range": 0
+                }
+            ],
+            "theme": "night",
+            "type": "Bonus"
+        },
         "Level 1-1": {
             "file": "level 1-1.txt",
             "start": [
@@ -445,10 +492,48 @@
             "theme": "castle"
         },
         "Level 3-1": {
-            "file": "level9.txt",
+            "background": "backgroundTreesSnow.png",
+            "file": "Level 3-1.txt",
             "start": [
                 2,
-                8
+                10
+            ],
+            "theme": "night",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            38,
+                            7
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaD",
+                    "return": {
+                        "cell": [
+                            67,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            131,
+                            3
+                        ],
+                        "enter": "Up"
+                    },
+                    "map": "BonusAreaE",
+                    "return": {
+                        "cell": [
+                            162,
+                            0
+                        ],
+                        "exit": "Drop"
+                    }
+                }
             ]
         },
         "Transition Level": {
