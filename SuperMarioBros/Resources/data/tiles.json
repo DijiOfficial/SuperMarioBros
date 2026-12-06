@@ -80,6 +80,8 @@
         { "id": "*", "name": "Coral", "builder": "ground", "backgroundCell": [4, 4], "paletteCells": [[5, 1]] },
         { "id": "T", "name": "Treetop", "builder": "ground", "backgroundCell": [1, 5], "rowEdgeCells": { "left": [0, 5], "middle": [1, 5], "right": [2, 5] }, "paletteCells": [[1, 5]] },
         { "id": "U", "name": "TreeTrunk", "builder": "none", "backgroundCell": [3, 5], "paletteCells": [[1, 6]] },
+        { "id": "-", "name": "OverworldBridge", "builder": "ground", "backgroundCell": [3, 2], "paletteCells": [[5, 2]] },
+        { "id": ";", "name": "BridgeRailing", "builder": "none", "backgroundCell": [4, 2], "paletteCells": [[5, 3]] },
 
         { "id": "!", "name": "PowerUpTool", "builder": "editorTool", "toolItem": "powerUp", "paletteCells": [[1, 8]] },
         { "id": "\"", "name": "OneUpTool", "builder": "editorTool", "toolItem": "oneUp", "paletteCells": [[2, 8]] },

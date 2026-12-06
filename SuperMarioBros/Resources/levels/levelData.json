@@ -25,6 +25,10 @@
             "name": "2-2"
         },
         {
+            "map": "Level 2-3",
+            "name": "2-3"
+        },
+        {
             "map": "Level 3-1",
             "name": "3-1"
         }
@@ -318,6 +322,14 @@
                     },
                     "map": "UndergroundEndLevel"
                 }
+            ]
+        },
+        "Level 2-3": {
+            "background": "backgroundClouds.png",
+            "file": "Level 2-3.txt",
+            "start": [
+                2,
+                10
             ]
         },
         "Level 3-1": {
