@@ -28,7 +28,10 @@
     "hitSound": "sound/smb_kick.wav",
     "hitsToKill": 5,
     "killPoints": 5000,
-    "deathTexture": "graphics/goomba.png",
-    "deathFrameSize": [50, 50],
+    "defaultDisguise": "goomba",
+    "disguises": {
+        "goomba": { "texture": "graphics/goomba.png", "frameSize": [50, 50], "frame": [0, 0] },
+        "koopa": { "texture": "graphics/koopaTroopa.png", "frameSize": [50, 75], "frame": [4, 0], "theme": "overworld" }
+    },
     "deathImpulse": [0.0, -300.0]
 }

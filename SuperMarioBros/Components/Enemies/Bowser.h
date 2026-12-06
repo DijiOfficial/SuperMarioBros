@@ -10,7 +10,7 @@ namespace superMarioBros
     class Bowser final : public BaseEnemy
     {
     public:
-        explicit Bowser(diji::GameObject* ownerPtr, std::string deathTexture) : BaseEnemy{ ownerPtr }, m_DeathTexture{ std::move(deathTexture) } {}
+        explicit Bowser(diji::GameObject* ownerPtr, std::string deathTexture, const sf::Vector2i& deathFrameSize, const sf::Vector2i& deathFrame) : BaseEnemy{ ownerPtr }, m_DeathTexture{ std::move(deathTexture) }, m_DeathFrameSize{ deathFrameSize }, m_DeathFrame{ deathFrame } {}
         ~Bowser() noexcept override = default;
 
         void Init() override;
@@ -28,6 +28,8 @@ namespace superMarioBros
     private:
         const BowserData& m_BowserData = GameData::GetInstance().GetBowserData();
         std::string m_DeathTexture;
+        sf::Vector2i m_DeathFrameSize{};
+        sf::Vector2i m_DeathFrame{};
         diji::Transform* m_PlayerTransformCompPtr = nullptr;
         sf::Vector2f m_HomePosition{};
         float m_PatrolRange = 0.0f;

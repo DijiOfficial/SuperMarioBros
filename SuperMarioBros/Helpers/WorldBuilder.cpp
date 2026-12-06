@@ -574,7 +574,7 @@ void superMarioBros::WorldBuilder::Init()
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>(castleEndingData.axeTexture, sf::Vector2i{ 50, 50 }, castleEndingData.axeFrameCount, castleEndingData.axeFrameDuration);
         go->GetComponent<diji::SpriteRenderComponent>()->SetUseGlobalClock(true);
-        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, sf::Vector2f{ GetWorldData().tileSize, GetWorldData().tileSize });
+        go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, castleEndingData.axeHitbox);
         go->AddComponent<CastleEnding>();
 
         const auto collider = go->GetComponent<diji::Collider>();
@@ -649,7 +649,8 @@ void superMarioBros::WorldBuilder::Init()
         go->SetRenderLayer(GetWorldData().enemyRenderLayer);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, bowserData.hitbox);
         go->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, (frameSize.y - bowserData.hitbox.y) * 0.5f });
-        go->AddComponent<Bowser>(GetThemedTexture(bowserData.deathTexture, m_CurrentTheme));
+        const BowserDisguise& disguise = GameData::GetInstance().GetBowserDisguise(m_CurrentBowserDisguise);
+        go->AddComponent<Bowser>(GetThemedTexture(disguise.texture, disguise.theme.value_or(m_CurrentTheme)), disguise.frameSize, disguise.frame);
         go->GetComponent<Bowser>()->SetActivationMilestone(col - bowserData.activationDistance);
         go->SetActive(false);
 
@@ -877,10 +878,11 @@ sf::Vector2f superMarioBros::WorldBuilder::GetWarpArrivalPosition(const sf::Vect
     return sf::Vector2f{ x, static_cast<float>(cell.y) * GetWorldData().tileSize };
 }
 
-diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme)
+diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme, const std::string& bowserDisguise)
 {
     Init();
     m_CurrentTheme = theme;
+    m_CurrentBowserDisguise = bowserDisguise;
     m_CurrentFireBars = fireBars;
     for (FireBarInfo& fireBar : m_CurrentFireBars)
         fireBar.cell.x += colOffset;
@@ -1022,11 +1024,12 @@ void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* w
     }
 }
 
-std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars)
+std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars, const std::string& bowserDisguise)
 {
     m_LastGameObjectsCreated.clear();
     m_CurrentTheme = theme;
     m_CurrentFireBars = fireBars;
+    m_CurrentBowserDisguise = bowserDisguise;
 
     const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tile);
     const auto it = m_Handlers.find(tileInfo.builder);

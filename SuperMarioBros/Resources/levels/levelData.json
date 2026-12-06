@@ -338,6 +338,7 @@
         },
         "Level 2-4": {
             "background": "backgroundCastle.png",
+            "bowserDisguise": "koopa",
             "file": "Level 2-4.txt",
             "fireBars": [
                 {

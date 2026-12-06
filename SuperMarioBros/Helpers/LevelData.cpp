@@ -43,6 +43,7 @@ namespace
 
         mapInfo.theme = superMarioBros::LevelData::StringToAreaTheme(mapData.value("theme", std::string{ "overworld" }));
         mapInfo.background = mapData.value("background", std::string{ mapInfo.type == superMarioBros::MapType::Bonus ? "black" : "background.png" });
+        mapInfo.bowserDisguise = mapData.value("bowserDisguise", std::string{});
 
         if (mapData.contains("start"))
             mapInfo.start = ParseCell(mapData.at("start"));
@@ -152,6 +153,11 @@ namespace
             mapData["theme"] = superMarioBros::LevelData::AreaThemeToString(mapInfo.theme);
 
         mapData["background"] = mapInfo.background;
+
+        if (mapInfo.bowserDisguise.empty())
+            mapData.erase("bowserDisguise");
+        else
+            mapData["bowserDisguise"] = mapInfo.bowserDisguise;
 
         if (mapInfo.start.has_value())
             mapData["start"] = WriteCell(mapInfo.start.value());

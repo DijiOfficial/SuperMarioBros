@@ -4,6 +4,7 @@
     "axeTexture": "graphics/axe.png",
     "axeFrameCount": 3,
     "axeFrameDuration": 0.15,
+    "axeHitbox": [30.0, 50.0],
     "toadTexture": "graphics/toad.png",
     "collapseInterval": 0.06,
     "collapseSound": "sound/smb_breakblock.wav",

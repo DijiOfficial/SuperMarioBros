@@ -405,6 +405,14 @@ namespace superMarioBros
         float exitMinHorizontalSpeed{};
     };
 
+    struct BowserDisguise
+    {
+        std::string texture;
+        sf::Vector2i frameSize{};
+        sf::Vector2i frame{};
+        std::optional<AreaTheme> theme;
+    };
+
     struct BowserData
     {
         std::string texture;
@@ -436,8 +444,8 @@ namespace superMarioBros
         std::string hitSound;
         int hitsToKill{};
         int killPoints{};
-        std::string deathTexture;
-        sf::Vector2i deathFrameSize{};
+        std::unordered_map<std::string, BowserDisguise> disguises;
+        std::string defaultDisguise;
         sf::Vector2f deathImpulse{};
     };
 
@@ -448,6 +456,7 @@ namespace superMarioBros
         std::string axeTexture;
         int axeFrameCount{};
         float axeFrameDuration{};
+        sf::Vector2f axeHitbox{};
         std::string toadTexture;
         float collapseInterval{};
         std::string collapseSound;
@@ -568,6 +577,7 @@ namespace superMarioBros
         [[nodiscard]] const FireBarData& GetFireBarData() const { return m_FireBarData; }
         [[nodiscard]] const CastleEndingData& GetCastleEndingData() const { return m_CastleEndingData; }
         [[nodiscard]] const BowserData& GetBowserData() const { return m_BowserData; }
+        [[nodiscard]] const BowserDisguise& GetBowserDisguise(const std::string& disguiseName) const;
         [[nodiscard]] const SpringboardData& GetSpringboardData() const { return m_SpringboardData; }
         [[nodiscard]] const AirBubbleData& GetAirBubbleData() const { return m_AirBubbleData; }
         [[nodiscard]] const VineData& GetVineData() const { return m_VineData; }

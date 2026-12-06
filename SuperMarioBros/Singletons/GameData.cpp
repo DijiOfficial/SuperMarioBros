@@ -605,10 +605,30 @@ void superMarioBros::GameData::LoadBowserData()
         .hitSound = data.at("hitSound").get<std::string>(),
         .hitsToKill = data.at("hitsToKill").get<int>(),
         .killPoints = data.at("killPoints").get<int>(),
-        .deathTexture = data.at("deathTexture").get<std::string>(),
-        .deathFrameSize = ReadVector2i(data.at("deathFrameSize")),
+        .defaultDisguise = data.at("defaultDisguise").get<std::string>(),
         .deathImpulse = ReadVector2f(data, "deathImpulse")
     };
+
+    for (const auto& [disguiseName, disguiseData] : data.at("disguises").items())
+    {
+        BowserDisguise& disguise = m_BowserData.disguises[disguiseName];
+        disguise = BowserDisguise{ .texture = disguiseData.at("texture").get<std::string>(), .frameSize = ReadVector2i(disguiseData.at("frameSize")), .frame = ReadVector2i(disguiseData.at("frame")) };
+        if (disguiseData.contains("theme"))
+            disguise.theme = LevelData::StringToAreaTheme(disguiseData.at("theme").get<std::string>());
+    }
+
+    if (m_BowserData.disguises.contains(m_BowserData.defaultDisguise) == false)
+        throw std::runtime_error("bowser.json defaultDisguise " + m_BowserData.defaultDisguise + " is not in disguises.");
+}
+
+const superMarioBros::BowserDisguise& superMarioBros::GameData::GetBowserDisguise(const std::string& disguiseName) const
+{
+    const std::string& name = disguiseName.empty() ? m_BowserData.defaultDisguise : disguiseName;
+    const auto it = m_BowserData.disguises.find(name);
+    if (it == m_BowserData.disguises.end())
+        throw std::runtime_error("No Bowser disguise named " + name + " in bowser.json.");
+
+    return it->second;
 }
 
 void superMarioBros::GameData::LoadCastleEndingData()
@@ -622,6 +642,7 @@ void superMarioBros::GameData::LoadCastleEndingData()
         .axeTexture = data.at("axeTexture").get<std::string>(),
         .axeFrameCount = data.at("axeFrameCount").get<int>(),
         .axeFrameDuration = data.at("axeFrameDuration").get<float>(),
+        .axeHitbox = ReadVector2f(data, "axeHitbox"),
         .toadTexture = data.at("toadTexture").get<std::string>(),
         .collapseInterval = data.at("collapseInterval").get<float>(),
         .collapseSound = data.at("collapseSound").get<std::string>(),

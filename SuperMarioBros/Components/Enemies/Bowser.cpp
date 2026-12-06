@@ -190,8 +190,8 @@ void superMarioBros::Bowser::Die()
     m_IsDead = true;
 
     m_SpriteRenderCompPtr->SetTexture(m_DeathTexture);
-    m_SpriteRenderCompPtr->SetFrameSize(m_BowserData.deathFrameSize);
-    m_SpriteRenderCompPtr->SetStartingFrame(0, 0);
+    m_SpriteRenderCompPtr->SetFrameSize(m_DeathFrameSize);
+    m_SpriteRenderCompPtr->SetStartingFrame(m_DeathFrame.x, m_DeathFrame.y);
     m_SpriteRenderCompPtr->SetCurrentAnimationFrame(0);
     m_SpriteRenderCompPtr->Pause();
     m_SpriteRenderCompPtr->UpdateFrame();

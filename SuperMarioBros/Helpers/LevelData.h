@@ -87,6 +87,7 @@ namespace superMarioBros
         std::vector<PlatformInfo> platforms;
         std::vector<FireBarInfo> fireBars;
         std::string background = "background.png";
+        std::string bowserDisguise;
     };
 
     struct LevelEntry
