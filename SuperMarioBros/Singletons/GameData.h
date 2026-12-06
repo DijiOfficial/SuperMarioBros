@@ -268,7 +268,7 @@ namespace superMarioBros
         float bobSpeed{};
         float bobRange{};
         int points{};
-        float spawnInterval{};
+        sf::Vector2f spawnIntervalRange{};
         int maxSpawned{};
         float spawnOffsetX{};
         std::vector<float> spawnHeights{};

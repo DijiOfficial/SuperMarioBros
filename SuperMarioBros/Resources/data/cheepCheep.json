@@ -10,7 +10,7 @@
     "bobSpeed": 23.4375,
     "bobRange": 46.875,
     "points": 200,
-    "spawnInterval": 0.533,
+    "spawnIntervalRange": [0.75, 1.5],
     "maxSpawned": 7,
     "spawnOffsetX": 100.0,
     "spawnHeights": [175.0, 125.0, 425.0, 225.0, 75.0, 275.0, 475.0, 325.0],

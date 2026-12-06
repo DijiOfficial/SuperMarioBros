@@ -40,5 +40,6 @@ namespace superMarioBros
         void CheckActivation(int milestone);
         void SpawnCheepCheep();
         [[nodiscard]] float PickSpawnHeight();
+        [[nodiscard]] float PickSpawnInterval() const;
     };
 }

@@ -387,7 +387,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .bobSpeed = cheepCheepData.at("bobSpeed").get<float>(),
         .bobRange = cheepCheepData.at("bobRange").get<float>(),
         .points = cheepCheepData.at("points").get<int>(),
-        .spawnInterval = cheepCheepData.at("spawnInterval").get<float>(),
+        .spawnIntervalRange = ReadVector2f(cheepCheepData, "spawnIntervalRange"),
         .maxSpawned = cheepCheepData.at("maxSpawned").get<int>(),
         .spawnOffsetX = cheepCheepData.at("spawnOffsetX").get<float>(),
         .spawnHeights = cheepCheepData.at("spawnHeights").get<std::vector<float>>(),

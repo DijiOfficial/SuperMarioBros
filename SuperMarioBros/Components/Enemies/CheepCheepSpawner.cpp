@@ -32,17 +32,20 @@ void superMarioBros::CheepCheepSpawner::FixedUpdate()
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused())
         return;
 
+    if (*m_SpawnedCount >= m_CheepCheepData.maxSpawned)
+    {
+        m_SpawnTimer = PickSpawnInterval();
+        return;
+    }
+
     if (m_SpawnTimer > 0.0f)
     {
         m_SpawnTimer -= diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
         return;
     }
 
-    if (*m_SpawnedCount >= m_CheepCheepData.maxSpawned)
-        return;
-
     SpawnCheepCheep();
-    m_SpawnTimer = m_CheepCheepData.spawnInterval;
+    m_SpawnTimer = PickSpawnInterval();
 }
 
 void superMarioBros::CheepCheepSpawner::CheckActivation(const int milestone)
@@ -75,6 +78,11 @@ void superMarioBros::CheepCheepSpawner::SpawnCheepCheep()
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("cheepCheep", std::move(cheepCheep), position);
     GameManager::GetInstance().AttachToWorldObject(object);
+}
+
+float superMarioBros::CheepCheepSpawner::PickSpawnInterval() const
+{
+    return diji::RandNumber::GetRandomRangeFloat(m_CheepCheepData.spawnIntervalRange.x, m_CheepCheepData.spawnIntervalRange.y);
 }
 
 float superMarioBros::CheepCheepSpawner::PickSpawnHeight()
