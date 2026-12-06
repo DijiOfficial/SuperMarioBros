@@ -29,6 +29,10 @@
             "name": "2-3"
         },
         {
+            "map": "Level 2-4",
+            "name": "2-4"
+        },
+        {
             "map": "Level 3-1",
             "name": "3-1"
         }
@@ -331,6 +335,15 @@
                 2,
                 10
             ]
+        },
+        "Level 2-4": {
+            "background": "backgroundCastle.png",
+            "file": "Level 2-4.txt",
+            "start": [
+                2,
+                4
+            ],
+            "theme": "castle"
         },
         "Level 3-1": {
             "file": "level9.txt",
