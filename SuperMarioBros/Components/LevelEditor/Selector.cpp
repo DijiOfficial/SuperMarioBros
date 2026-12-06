@@ -959,7 +959,9 @@ std::vector<sf::Vector2i> superMarioBros::Selector::FindPlatformRunsInRow(const 
         }
 
         const int startCol = col;
-        while (col < cols && levelEditorManager.GetLevelInfoAtPos(col, row) == tileId)
+        const bool hasFixedWidth = GameData::GetInstance().GetTileInfo(tileId).platformWidth > 0.0f;
+        ++col;
+        while (hasFixedWidth == false && col < cols && levelEditorManager.GetLevelInfoAtPos(col, row) == tileId)
             ++col;
 
         runs.emplace_back(startCol, col - startCol);

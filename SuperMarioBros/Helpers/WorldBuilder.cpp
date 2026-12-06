@@ -924,8 +924,9 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     const auto mergePlatform = [&](const int row, const int col) -> int
     {
         const char platformId = levelInfo[row * cols + col];
-        int c = col;
-        while (c < cols && levelInfo[row * cols + c] == platformId)
+        const bool hasFixedWidth = gameData.GetTileInfo(platformId).platformWidth > 0.0f;
+        int c = col + 1;
+        while (hasFixedWidth == false && c < cols && levelInfo[row * cols + c] == platformId)
             ++c;
         const int width = c - col;
 
@@ -1043,7 +1044,8 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
     const float tileSize = GetWorldData().tileSize;
     const float left = static_cast<float>(col) * tileSize;
     const float top = static_cast<float>(row) * tileSize;
-    const sf::Vector2f size = { static_cast<float>(width) * tileSize, platformData.height };
+    const float widthInTiles = tileInfo.platformWidth > 0.0f ? tileInfo.platformWidth : static_cast<float>(width);
+    const sf::Vector2f size = { widthInTiles * tileSize, platformData.height };
     const sf::Vector2f center = { left + size.x * 0.5f, top + size.y * 0.5f };
     const diji::Directions direction = platformInfo != nullptr ? platformInfo->direction : diji::Directions::None;
 
@@ -1069,23 +1071,31 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
     const auto platform = diji::SceneManager::GetInstance().SpawnGameObject("E_platform", std::move(go), center);
     AttachToWorldObject(world, platform);
 
-    for (int segmentIndex = 0; segmentIndex < width; ++segmentIndex)
+    const auto spawnSegment = [&](const sf::Vector2f& segmentCenter, const float segmentWidth)
     {
-        const sf::Vector2f segmentCenter = { left + (static_cast<float>(segmentIndex) + 0.5f) * tileSize, center.y };
-
         auto segment = std::make_unique<diji::GameObject>();
         segment->SetObjectPosition(segmentCenter);
-        segment->AddComponent<diji::SpriteRenderComponent>(platformData.spritePath, sf::Vector2i{ static_cast<int>(tileSize), static_cast<int>(platformData.height) }, 1, 0.0f);
+        segment->AddComponent<diji::SpriteRenderComponent>(platformData.spritePath, sf::Vector2i{ static_cast<int>(segmentWidth), static_cast<int>(platformData.height) }, 1, 0.0f);
 
         const auto SpriteRenderComp = segment->GetComponent<diji::SpriteRenderComponent>();
         SpriteRenderComp->SetLooping(false);
         SpriteRenderComp->SkipStart();
         SpriteRenderComp->SetStartingFrameX(tileInfo.platformSkin);
+        SpriteRenderComp->SetStartingFrameY(tileInfo.platformFrameRow);
         SpriteRenderComp->UpdateFrame();
 
         const auto segmentObject = diji::SceneManager::GetInstance().SpawnGameObject("E_platformSegment", std::move(segment), segmentCenter);
         segmentObject->AttachToObject(platform, true);
+    };
+
+    if (tileInfo.platformWidth > 0.0f)
+    {
+        spawnSegment(center, size.x);
+        return platform;
     }
+
+    for (int segmentIndex = 0; segmentIndex < width; ++segmentIndex)
+        spawnSegment(sf::Vector2f{ left + (static_cast<float>(segmentIndex) + 0.5f) * tileSize, center.y }, tileSize);
 
     return platform;
 }

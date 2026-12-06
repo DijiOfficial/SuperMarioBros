@@ -110,6 +110,8 @@ namespace superMarioBros
         bool waitsForRider{};
         bool isStopMarker{};
         int platformSkin{};
+        int platformFrameRow{};
+        float platformWidth{};
         sf::Vector2i backgroundCell{};
         PaletteSheet paletteSheet{};
         std::vector<sf::Vector2i> paletteCells;

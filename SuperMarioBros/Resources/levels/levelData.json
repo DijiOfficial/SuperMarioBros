@@ -342,7 +342,7 @@
             "fireBars": [
                 {
                     "cell": [
-                        81,
+                        82,
                         4
                     ],
                     "isClockwise": false,
@@ -369,12 +369,72 @@
                 },
                 {
                     "cell": [
-                        54,
+                        55,
                         3
                     ],
                     "isClockwise": false,
                     "isFast": false,
                     "isLong": false
+                },
+                {
+                    "cell": [
+                        92,
+                        8
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        73,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                }
+            ],
+            "platforms": [
+                {
+                    "cell": [
+                        86,
+                        8
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        86,
+                        0
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        135,
+                        4
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        89,
+                        4
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        89,
+                        12
+                    ],
+                    "direction": "Down",
+                    "range": 0
                 }
             ],
             "start": [

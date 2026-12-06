@@ -756,6 +756,8 @@ void superMarioBros::GameData::LoadTileData()
             .waitsForRider = tileData.value("waitsForRider", false),
             .isStopMarker = tileData.value("isStopMarker", false),
             .platformSkin = tileData.value("platformSkin", 0),
+            .platformFrameRow = tileData.value("platformFrameRow", 0),
+            .platformWidth = tileData.value("platformWidth", 0.0f),
             .backgroundCell = tileData.contains("backgroundCell") ? ReadVector2i(tileData.at("backgroundCell")) : invisibleBackgroundCell,
             .paletteSheet = ReadEnum(tileData, "paletteSheet", PALETTE_SHEET_NAMES, PaletteSheet::Tiles)
         };
