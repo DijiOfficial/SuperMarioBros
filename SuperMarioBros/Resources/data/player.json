@@ -27,6 +27,7 @@
     "castleWalkSpeed": 560.0,
     "castleWalkDefaultDistance": 700.0,
     "flagPoints": [100, 400, 800, 2000, 5000],
+    "flagPointHeights": [430.0, 255.0, 150.0, -51.25],
     "debugRandomImpulse": 2000.0,
     "swim": {
         "strokeSpeed": 281.25,

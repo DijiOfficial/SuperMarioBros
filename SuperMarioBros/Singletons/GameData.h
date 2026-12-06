@@ -207,6 +207,7 @@ namespace superMarioBros
         float castleWalkSpeed{};
         float castleWalkDefaultDistance{};
         std::vector<int> flagPoints;
+        std::vector<float> flagPointHeights;
         float debugRandomImpulse{};
         SwimData swim;
     };

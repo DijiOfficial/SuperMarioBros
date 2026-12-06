@@ -737,9 +737,13 @@ void superMarioBros::PlayerCharacter::HandleLevelCompletion(const sf::Vector2f& 
     };
 
     // handle pole score
-    const int flagPoleChunk = static_cast<int>(std::floorf(distanceToMove * 0.01f));
-    const int index = std::clamp(flagPoleChunk, 0, static_cast<int>(m_PlayerData.flagPoints.size() - 1));
-    const int flagPoints = m_PlayerData.flagPoints[static_cast<size_t>(index)];
+    const sf::FloatRect playerAABB = m_ColliderCompPtr->GetAABB();
+    const float feetY = playerAABB.position.y + playerAABB.size.y;
+    size_t index = 0;
+    while (index < m_PlayerData.flagPointHeights.size() && feetY < m_PlayerData.flagPointHeights[index])
+        ++index;
+
+    const int flagPoints = m_PlayerData.flagPoints[index];
 
     GameManager::GetInstance().OnScoreAddedEvent.Broadcast(flagPoints);
     const std::string pointsString = std::to_string(flagPoints);

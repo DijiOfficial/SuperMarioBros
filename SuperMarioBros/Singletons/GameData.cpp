@@ -286,6 +286,7 @@ void superMarioBros::GameData::LoadPlayerData()
         .castleWalkSpeed = data.at("castleWalkSpeed").get<float>(),
         .castleWalkDefaultDistance = data.at("castleWalkDefaultDistance").get<float>(),
         .flagPoints = data.at("flagPoints").get<std::vector<int>>(),
+        .flagPointHeights = data.at("flagPointHeights").get<std::vector<float>>(),
         .debugRandomImpulse = data.at("debugRandomImpulse").get<float>()
     };
 
