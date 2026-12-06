@@ -129,6 +129,12 @@
     <ClCompile Include="Components\Other\LevelObjects\Flag.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Player\AirBubble.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\Player\AirBubbleSpawner.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Player\BroadcastPlayerPosition.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -294,6 +300,12 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\Flag.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Player\AirBubble.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Player\AirBubbleSpawner.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Player\BroadcastPlayerPosition.h">

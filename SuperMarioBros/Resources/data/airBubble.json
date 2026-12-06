@@ -1,0 +1,8 @@
+{
+    "texture": "graphics/bubble.png",
+    "maxBubbles": 3,
+    "spawnDelays": [1.067, 0.533],
+    "riseSpeeds": [186.8, 58.6],
+    "spawnOffset": [12.5, -62.5],
+    "removeY": 50.0
+}

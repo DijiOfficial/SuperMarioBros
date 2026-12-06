@@ -47,6 +47,7 @@ namespace superMarioBros
         void SetClimbInput(float direction, bool isStart);
         void StartVineArrival(const Vine* vine, float targetY);
         [[nodiscard]] bool IsOnGround() const { return m_IsOnGround; }
+        [[nodiscard]] bool IsLookingRight() const { return m_LookDirection == MovementDirection::Right; }
         [[nodiscard]] bool IsClimbing() const { return m_ClimbingVinePtr != nullptr; }
         [[nodiscard]] bool IsCollisionOffForAutoClimb() const { return m_IsCollisionOffForAutoClimb; }
 

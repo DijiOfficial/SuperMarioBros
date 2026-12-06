@@ -226,6 +226,8 @@
     <ClCompile Include="Components\Other\LevelObjects\WaterCurrent.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Flag.cpp" />
     <ClCompile Include="Components\Other\SceneLoader.cpp" />
+    <ClCompile Include="Components\Player\AirBubble.cpp" />
+    <ClCompile Include="Components\Player\AirBubbleSpawner.cpp" />
     <ClCompile Include="Components\Player\BroadcastPlayerPosition.cpp" />
     <ClCompile Include="Components\Player\CameraClamping.cpp" />
     <ClCompile Include="Components\Player\CheckPlayerTopPixel.cpp" />
@@ -304,6 +306,8 @@
     <ClInclude Include="Components\Other\LevelObjects\WaterCurrent.h" />
     <ClInclude Include="Components\Other\LevelObjects\Flag.h" />
     <ClInclude Include="Components\Other\SceneLoader.h" />
+    <ClInclude Include="Components\Player\AirBubble.h" />
+    <ClInclude Include="Components\Player\AirBubbleSpawner.h" />
     <ClInclude Include="Components\Player\BroadcastPlayerPosition.h" />
     <ClInclude Include="Components\Player\CameraClamping.h" />
     <ClInclude Include="Components\Player\CheckPlayerTopPixel.h" />

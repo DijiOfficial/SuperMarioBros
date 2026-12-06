@@ -119,6 +119,7 @@ void superMarioBros::GameData::Load()
     LoadCastleEndingData();
     LoadBowserData();
     LoadSpringboardData();
+    LoadAirBubbleData();
     LoadVineData();
     LoadHudData();
     LoadEditorData();
@@ -495,6 +496,21 @@ void superMarioBros::GameData::LoadVineData()
         .climbSpeed = data.at("climbSpeed").get<float>(),
         .climbOffsetX = data.at("climbOffsetX").get<float>(),
         .regrabDelay = data.at("regrabDelay").get<float>()
+    };
+}
+
+void superMarioBros::GameData::LoadAirBubbleData()
+{
+    const JSONLoader::json data = LoadDataFile("airBubble.json");
+
+    m_AirBubbleData = AirBubbleData
+    {
+        .texture = data.at("texture").get<std::string>(),
+        .maxBubbles = data.at("maxBubbles").get<int>(),
+        .spawnDelays = data.at("spawnDelays").get<std::vector<float>>(),
+        .riseSpeeds = data.at("riseSpeeds").get<std::vector<float>>(),
+        .spawnOffset = ReadVector2f(data, "spawnOffset"),
+        .removeY = data.at("removeY").get<float>()
     };
 }
 

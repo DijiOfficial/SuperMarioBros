@@ -347,6 +347,16 @@ namespace superMarioBros
         float regrabDelay{};
     };
 
+    struct AirBubbleData
+    {
+        std::string texture;
+        int maxBubbles{};
+        std::vector<float> spawnDelays;
+        std::vector<float> riseSpeeds;
+        sf::Vector2f spawnOffset{};
+        float removeY{};
+    };
+
     struct SpringboardData
     {
         std::string texture;
@@ -523,6 +533,7 @@ namespace superMarioBros
         [[nodiscard]] const CastleEndingData& GetCastleEndingData() const { return m_CastleEndingData; }
         [[nodiscard]] const BowserData& GetBowserData() const { return m_BowserData; }
         [[nodiscard]] const SpringboardData& GetSpringboardData() const { return m_SpringboardData; }
+        [[nodiscard]] const AirBubbleData& GetAirBubbleData() const { return m_AirBubbleData; }
         [[nodiscard]] const VineData& GetVineData() const { return m_VineData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
@@ -558,6 +569,7 @@ namespace superMarioBros
         CastleEndingData m_CastleEndingData;
         BowserData m_BowserData;
         SpringboardData m_SpringboardData;
+        AirBubbleData m_AirBubbleData;
         VineData m_VineData;
         HudData m_HudData;
         EditorData m_EditorData;
@@ -581,6 +593,7 @@ namespace superMarioBros
         void LoadCastleEndingData();
         void LoadBowserData();
         void LoadSpringboardData();
+        void LoadAirBubbleData();
         void LoadVineData();
         void LoadHudData();
         void LoadEditorData();

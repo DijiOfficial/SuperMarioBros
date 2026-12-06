@@ -22,6 +22,7 @@
 #include "../Components/Other/HUD/HudManager.h"
 #include "../Components/Other/HUD/TimerScript.h"
 #include "../Components/Other/SceneLoader.h"
+#include "../Components/Player/AirBubbleSpawner.h"
 #include "../Components/Player/BroadcastPlayerPosition.h"
 #include "../Components/Player/CameraClamping.h"
 #include "../Components/Player/CheckPlayerTopPixel.h"
@@ -801,6 +802,7 @@ void SceneLoader::AddPlayerComponents(GameObject* player)
     player->AddComponent<superMarioBros::CameraClamping>();
     player->AddComponent<superMarioBros::BroadcastPlayerPosition>();
     player->AddComponent<superMarioBros::CheckPlayerTopPixel>();
+    player->AddComponent<superMarioBros::AirBubbleSpawner>();
     // player->AddComponent<ShapeRender>(true);
 }
 
