@@ -20,6 +20,7 @@ namespace superMarioBros
         void HandleStomp(const diji::Collider* other, const std::string& score) override;
         void HandleBumpedBehavior(bool isBumpingLeft, const bool addPoints = true) override;
         void Kill(bool isBumpingLeft, const bool addPoints = true) override;
+        [[nodiscard]] int GetStompPoints() const override { return m_FlyingCheepCheepData.stompPoints; }
 
         void SetSpawnCounter(std::shared_ptr<int> spawnCounter) { m_SpawnCounter = std::move(spawnCounter); }
 

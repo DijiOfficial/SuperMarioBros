@@ -33,6 +33,7 @@ namespace superMarioBros
         void OnDestroy() override {}
 
         virtual void HandleStomp(const diji::Collider* other, const std::string& score) = 0;
+        [[nodiscard]] virtual int GetStompPoints() const { return 0; }
         void HandleBumpedBehavior(bool isBumpingLeft, const bool addPoints = true) override = 0;
         void Kill(bool isBumpingLeft, const bool addPoints = true) override = 0;
         void SetActivationMilestone(const int milestone) { m_ActivationMilestone = std::max(milestone, 1); }
