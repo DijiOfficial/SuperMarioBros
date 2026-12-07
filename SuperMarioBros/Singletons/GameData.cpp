@@ -590,6 +590,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .stompPoints = bulletBillData.at("stompPoints").get<int>(),
         .fireSound = bulletBillData.at("fireSound").get<std::string>(),
         .maxBullets = bulletBillData.at("maxBullets").get<int>(),
+        .cannonTickSlots = bulletBillData.at("cannonTickSlots").get<int>(),
         .cannonFrameTime = bulletBillData.at("cannonFrameTime").get<float>(),
         .cannonPickChance = bulletBillData.at("cannonPickChance").get<float>(),
         .cannonTimerReset = bulletBillData.at("cannonTimerReset").get<int>(),

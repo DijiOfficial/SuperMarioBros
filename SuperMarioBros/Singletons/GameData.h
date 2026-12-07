@@ -451,6 +451,7 @@ namespace superMarioBros
         int stompPoints{};
         std::string fireSound{};
         int maxBullets{};
+        int cannonTickSlots{};
         float cannonFrameTime{};
         float cannonPickChance{};
         int cannonTimerReset{};

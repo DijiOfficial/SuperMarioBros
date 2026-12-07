@@ -12,6 +12,7 @@
 #include "../Player/PlayerCharacter.h"
 #include "../../Helpers/WorldBuilder.h"
 
+#include <algorithm>
 #include <cmath>
 
 void superMarioBros::BulletBillCannon::Init()
@@ -38,7 +39,8 @@ void superMarioBros::BulletBillCannon::FixedUpdate()
 void superMarioBros::BulletBillCannon::RunCannonFrame()
 {
     const int freeSlots = m_BulletBillData.maxBullets - m_BulletCount;
-    for (int slot = 0; slot < freeSlots; ++slot)
+    const int tickSlots = std::min(freeSlots, m_BulletBillData.cannonTickSlots);
+    for (int slot = 0; slot < tickSlots; ++slot)
     {
         if (diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= m_BulletBillData.cannonPickChance)
             continue;

@@ -11,6 +11,7 @@
     "stompPoints": 200,
     "fireSound": "sound/smb_fireworks.wav",
     "maxBullets": 9,
+    "cannonTickSlots": 3,
     "cannonFrameTime": 0.01667,
     "cannonPickChance": 0.0625,
     "cannonTimerReset": 14,
