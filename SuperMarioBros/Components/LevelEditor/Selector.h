@@ -169,6 +169,7 @@ namespace superMarioBros
         void BuildAllPlatforms();
         void RebuildPlatformRow(int row);
         void BuildPlatformRun(int row, int col, int width);
+        void LinkBalanceLifts() const;
         [[nodiscard]] std::vector<sf::Vector2i> FindPlatformRunsInRow(int row) const;
         [[nodiscard]] const PlatformRun* FindPlatformRunAt(int row, int col) const;
         [[nodiscard]] static bool IsPlatformTile(char tileId);

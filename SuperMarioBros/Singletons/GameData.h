@@ -85,6 +85,13 @@ namespace superMarioBros
         Vine
     };
 
+    enum class PlatformBehaviour : std::uint8_t
+    {
+        Moving,
+        Drop,
+        Balance
+    };
+
     enum class PaletteSheet : std::uint8_t
     {
         Tiles,
@@ -112,6 +119,7 @@ namespace superMarioBros
         bool waitsForRider{};
         bool drawsRope{};
         bool isStopMarker{};
+        PlatformBehaviour platformBehaviour{};
         int platformSkin{};
         int platformFrameRow{};
         float platformWidth{};
@@ -560,6 +568,14 @@ namespace superMarioBros
         float riderDetectionTolerance{};
         std::string ropeTexture;
         int ropeRenderLayer{};
+        float dropAcceleration{};
+        float dropMaxSpeed{};
+        float balanceAcceleration{};
+        float balanceMaxSpeed{};
+        float balanceFallAcceleration{};
+        float balanceTopLimit{};
+        float balanceRopeTop{};
+        int balanceBreakPoints{};
     };
 
     struct HudData

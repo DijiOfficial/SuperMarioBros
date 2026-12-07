@@ -65,6 +65,12 @@ namespace superMarioBros
         int range{};
     };
 
+    struct BalanceLiftInfo
+    {
+        sf::Vector2i left;
+        sf::Vector2i right;
+    };
+
     struct FireBarInfo
     {
         sf::Vector2i cell;
@@ -86,6 +92,7 @@ namespace superMarioBros
         std::optional<sf::Vector2i> dropZoneMarker;
         std::vector<WarpInfo> warps;
         std::vector<PlatformInfo> platforms;
+        std::vector<BalanceLiftInfo> balanceLifts;
         std::vector<FireBarInfo> fireBars;
         std::string background = "background.png";
         std::string bowserDisguise;

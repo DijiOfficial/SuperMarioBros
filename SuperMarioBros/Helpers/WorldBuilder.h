@@ -26,7 +26,7 @@ namespace superMarioBros
     {
     public:
         static void Init();
-        static diji::GameObject* CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, int colOffset = 0, const std::vector<PlatformInfo>& platforms = {}, const std::vector<FireBarInfo>& fireBars = {}, AreaTheme theme = AreaTheme::Overworld, const std::string& bowserDisguise = {});
+        static diji::GameObject* CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, int colOffset = 0, const std::vector<PlatformInfo>& platforms = {}, const std::vector<BalanceLiftInfo>& balanceLifts = {}, const std::vector<FireBarInfo>& fireBars = {}, AreaTheme theme = AreaTheme::Overworld, const std::string& bowserDisguise = {});
         static const diji::GameObject* CreatePlatform(const diji::GameObject* world, int row, int col, int width, const PlatformInfo* platformInfo, char tileId);
         [[nodiscard]] static std::vector<const diji::GameObject*> CreateTileObject(const diji::GameObject* world, int row, int col, char tile, AreaTheme theme = AreaTheme::Overworld, const std::vector<FireBarInfo>& fireBars = {}, const std::string& bowserDisguise = {});
         static void SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, diji::Directions direction, const std::vector<char>& levelInfo, int cols, int colOffset = 0, const std::string& targetMap = {}, const std::string& targetLevel = {});
@@ -53,6 +53,7 @@ namespace superMarioBros
         static diji::Collider* AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float offsetY);
         static void SpawnForegroundTile(const diji::GameObject* world, int row, int col, const sf::Vector2i& atlasPos);
         [[nodiscard]] static const diji::GameObject* SpawnPlatformRope(float centerX);
+        [[nodiscard]] static const diji::GameObject* SpawnBalanceRope(float centerX);
         static void SpawnVerticalPipeOverlay(const diji::GameObject* world, int row, int col);
         static void SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<char>& levelInfo, int cols, int colOffset);
         static void SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, diji::Directions entranceDirection, const std::string& targetMap, const std::string& targetLevel);

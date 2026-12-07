@@ -129,6 +129,15 @@
     <ClCompile Include="Components\Other\LevelObjects\MovingPlatform.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
+    <ClCompile Include="Components\Other\LevelObjects\PlatformRiders.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\Other\LevelObjects\DropLift.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Components\Other\LevelObjects\BalanceLift.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
     <ClCompile Include="Components\Other\LevelObjects\Springboard.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -315,6 +324,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\MovingPlatform.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Other\LevelObjects\PlatformRiders.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Other\LevelObjects\DropLift.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Components\Other\LevelObjects\BalanceLift.h">
       <Filter>Header Files</Filter>
     </ClInclude>
     <ClInclude Include="Components\Other\LevelObjects\Springboard.h">

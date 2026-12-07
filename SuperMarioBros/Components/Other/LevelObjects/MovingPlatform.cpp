@@ -8,7 +8,6 @@
 #include "Engine/Singleton/TimeSingleton.h"
 #include "../../../Singletons/GameData.h"
 
-#include <algorithm>
 #include <cmath>
 #include <numbers>
 
@@ -38,16 +37,11 @@ void superMarioBros::MovingPlatform::FixedUpdate()
     if (physicsWorld->IsPhysicsEnabled() == false)
         return;
 
-    const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
-    const sf::FloatRect platformAABB = m_ColliderCompPtr->GetAABB();
-    const float platformTop = diji::PhysicsWorld::Top(platformAABB);
-    const float tolerance = platformData.riderDetectionTolerance;
-    const sf::FloatRect riderArea{ { platformAABB.position.x, platformTop - tolerance }, { platformAABB.size.x, tolerance * 2.0f } };
-    physicsWorld->OverlapAABB(riderArea, m_RiderCandidates, m_ColliderCompPtr);
+    m_Riders.Gather(m_ColliderCompPtr);
 
     if (m_IsWaitingForRider)
     {
-        if (HasPlayerLanded(platformTop, tolerance) == false)
+        if (m_Riders.HasPlayer() == false)
             return;
 
         m_IsWaitingForRider = false;
@@ -63,20 +57,7 @@ void superMarioBros::MovingPlatform::FixedUpdate()
     if (hasWrapped)
         return;
 
-    for (const diji::Collider* rider : m_RiderCandidates)
-    {
-        if (rider->IsStatic() || rider->IsMoveable() == false)
-            continue;
-        if (rider->GetCollisionResponse() != diji::Collider::CollisionResponse::Block)
-            continue;
-        if (diji::PhysicsWorld::Bottom(rider->GetAABB()) > platformTop + tolerance)
-            continue;
-
-        const diji::GameObject* riderObject = rider->GetParent();
-        riderObject->SetObjectPosition(riderObject->GetObjectPosition() + delta);
-        riderObject->GetComponent<diji::Collider>()->SyncTransform();
-        rider->QueueWake();
-    }
+    m_Riders.Carry(delta);
 }
 
 sf::Vector2f superMarioBros::MovingPlatform::ComputeMoveDelta()
@@ -98,14 +79,6 @@ sf::Vector2f superMarioBros::MovingPlatform::ComputeMoveDelta()
     const float offset = maxDistance * (1.0f - std::cos(m_Phase)) * 0.5f;
 
     return m_MoveDirection * (offset - previousOffset);
-}
-
-bool superMarioBros::MovingPlatform::HasPlayerLanded(const float platformTop, const float tolerance) const
-{
-    return std::ranges::any_of(m_RiderCandidates, [platformTop, tolerance](const diji::Collider* rider)
-    {
-        return rider->GetTag() == "player" && diji::PhysicsWorld::Bottom(rider->GetAABB()) <= platformTop + tolerance;
-    });
 }
 
 bool superMarioBros::MovingPlatform::TryWrapAroundLevel(sf::Vector2f& position) const

@@ -12,6 +12,7 @@
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/ResourceManager.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "Vector2iHash.h"
 #include "../Components/Blocks/BaseBlock.h"
 #include "../Components/Blocks/HiddenBlock/HiddenBlock.h"
 #include "../Components/Blocks/SharedBehaviour/OneUpBrick.h"
@@ -34,11 +35,13 @@
 #include "../Components/Enemies/PiranhaPlant.h"
 #include "../Components/Enemies/Podoboo.h"
 #include "../Components/Other/Coins/StaticCoin.h"
+#include "../Components/Other/LevelObjects/BalanceLift.h"
 #include "../Components/Other/LevelObjects/BonusArea.h"
 #include "../Components/Other/LevelObjects/BridgePiece.h"
 #include "../Components/Other/LevelObjects/CastleEnding.h"
 #include "../Components/Other/LevelObjects/CastleFlag.h"
 #include "../Components/Other/LevelObjects/CheckPoint.h"
+#include "../Components/Other/LevelObjects/DropLift.h"
 #include "../Components/Other/LevelObjects/FireBar.h"
 #include "../Components/Other/LevelObjects/Flag.h"
 #include "../Components/Other/LevelObjects/MovingPlatform.h"
@@ -940,7 +943,7 @@ sf::Vector2f superMarioBros::WorldBuilder::GetWarpArrivalPosition(const sf::Vect
     return sf::Vector2f{ x, static_cast<float>(cell.y) * GetWorldData().tileSize };
 }
 
-diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme, const std::string& bowserDisguise)
+diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<BalanceLiftInfo>& balanceLifts, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme, const std::string& bowserDisguise)
 {
     Init();
     m_CurrentTheme = theme;
@@ -985,6 +988,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     };
 
     // 2) Create Platforms, merging each horizontal run of platform tiles into one platform
+    std::unordered_map<sf::Vector2i, const diji::GameObject*, Vector2iHash> createdPlatforms;
     const auto mergePlatform = [&](const int row, const int col) -> int
     {
         const char platformId = levelInfo[row * cols + col];
@@ -995,7 +999,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
         const int width = c - col;
 
         const auto it = std::ranges::find(platforms, sf::Vector2i{ col, row }, &PlatformInfo::cell);
-        (void)CreatePlatform(world, row, col + colOffset, width, it != platforms.end() ? &*it : nullptr, platformId);
+        createdPlatforms[sf::Vector2i{ col, row }] = CreatePlatform(world, row, col + colOffset, width, it != platforms.end() ? &*it : nullptr, platformId);
         return width;
     };
     
@@ -1025,6 +1029,21 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
             else
                 ++col;
         }
+    }
+
+    // 3) Link balance lift pairs
+    const auto findBalanceLift = [&](const sf::Vector2i& cell) -> BalanceLift*
+    {
+        const auto it = createdPlatforms.find(cell);
+        return it != createdPlatforms.end() ? it->second->GetComponent<BalanceLift>() : nullptr;
+    };
+
+    for (const BalanceLiftInfo& balanceLift : balanceLifts)
+    {
+        BalanceLift* leftLift = findBalanceLift(balanceLift.left);
+        BalanceLift* rightLift = findBalanceLift(balanceLift.right);
+        if (leftLift != nullptr && rightLift != nullptr)
+            leftLift->LinkPartner(rightLift);
     }
 
     if (theme == AreaTheme::Water)
@@ -1112,7 +1131,8 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
     const float widthInTiles = tileInfo.platformWidth > 0.0f ? tileInfo.platformWidth : static_cast<float>(width);
     const sf::Vector2f size = { widthInTiles * tileSize, platformData.height };
     const sf::Vector2f center = { left + size.x * 0.5f, top + size.y * 0.5f };
-    const diji::Directions direction = platformInfo != nullptr ? platformInfo->direction : diji::Directions::None;
+    const bool isMovingBehaviour = tileInfo.platformBehaviour == PlatformBehaviour::Moving;
+    const diji::Directions direction = platformInfo != nullptr && isMovingBehaviour ? platformInfo->direction : diji::Directions::None;
 
     auto go = std::make_unique<diji::GameObject>();
     go->SetObjectPosition(center);
@@ -1121,7 +1141,7 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
     const auto collider = go->GetComponent<diji::Collider>();
     collider->SetTag("platform");
 
-    if (direction == diji::Directions::None)
+    if (isMovingBehaviour && direction == diji::Directions::None)
     {
         collider->SetStatic(true);
     }
@@ -1130,7 +1150,20 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
         collider->SetAffectedByGravity(false);
         collider->SetIsMoveable(false);
         collider->SetCanSleep(false);
-        go->AddComponent<MovingPlatform>(direction, platformInfo->range, tileInfo.waitsForRider);
+    }
+
+    switch (tileInfo.platformBehaviour)
+    {
+    case PlatformBehaviour::Drop:
+        go->AddComponent<DropLift>();
+        break;
+    case PlatformBehaviour::Balance:
+        go->AddComponent<BalanceLift>();
+        break;
+    case PlatformBehaviour::Moving:
+        if (direction != diji::Directions::None)
+            go->AddComponent<MovingPlatform>(direction, platformInfo->range, tileInfo.waitsForRider);
+        break;
     }
 
     const auto platform = diji::SceneManager::GetInstance().SpawnGameObject("E_platform", std::move(go), center);
@@ -1138,6 +1171,9 @@ const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji:
 
     if (tileInfo.drawsRope && direction != diji::Directions::None)
         platform->GetComponent<MovingPlatform>()->SetRope(SpawnPlatformRope(center.x));
+
+    if (tileInfo.platformBehaviour == PlatformBehaviour::Balance)
+        platform->GetComponent<BalanceLift>()->SetRope(SpawnBalanceRope(center.x));
 
     const auto spawnSegment = [&](const sf::Vector2f& segmentCenter, const float segmentWidth)
     {
@@ -1192,6 +1228,24 @@ const diji::GameObject* superMarioBros::WorldBuilder::SpawnPlatformRope(const fl
     }
 
     return rope;
+}
+
+const diji::GameObject* superMarioBros::WorldBuilder::SpawnBalanceRope(const float centerX)
+{
+    const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
+    const sf::Vector2f ropePosition{ centerX, platformData.balanceRopeTop };
+    const std::string ropeTexture = GetThemedTexture(platformData.ropeTexture, m_CurrentTheme);
+    diji::ResourceManager::GetInstance().SetTextureRepeated(ropeTexture, true);
+
+    auto rope = std::make_unique<diji::GameObject>();
+    rope->SetObjectPosition(ropePosition);
+    auto* ropeSprite = rope->AddComponent<diji::SpriteRenderComponent>(ropeTexture, sf::Vector2i{ static_cast<int>(GetWorldData().tileSize), 0 }, 1, 0.0f);
+    ropeSprite->SetLooping(false);
+    ropeSprite->SkipStart();
+    ropeSprite->UpdateFrame();
+    rope->SetRenderLayer(platformData.ropeRenderLayer);
+
+    return diji::SceneManager::GetInstance().SpawnGameObject("E_balanceRope", std::move(rope), ropePosition);
 }
 
 void superMarioBros::WorldBuilder::AttachToWorldObject(const diji::GameObject* world, const diji::GameObject* object)

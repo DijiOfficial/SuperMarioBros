@@ -60,6 +60,13 @@ namespace
         { "vine", superMarioBros::BlockItem::Vine }
     };
 
+    const std::unordered_map<std::string, superMarioBros::PlatformBehaviour> PLATFORM_BEHAVIOUR_NAMES =
+    {
+        { "moving", superMarioBros::PlatformBehaviour::Moving },
+        { "drop", superMarioBros::PlatformBehaviour::Drop },
+        { "balance", superMarioBros::PlatformBehaviour::Balance }
+    };
+
     const std::unordered_map<std::string, superMarioBros::PaletteSheet> PALETTE_SHEET_NAMES =
     {
         { "tiles", superMarioBros::PaletteSheet::Tiles },
@@ -757,7 +764,15 @@ void superMarioBros::GameData::LoadPlatformData()
         .riderStartSpeed = data.at("riderStartSpeed").get<float>(),
         .riderDetectionTolerance = data.at("riderDetectionTolerance").get<float>(),
         .ropeTexture = data.at("ropeTexture").get<std::string>(),
-        .ropeRenderLayer = data.at("ropeRenderLayer").get<int>()
+        .ropeRenderLayer = data.at("ropeRenderLayer").get<int>(),
+        .dropAcceleration = data.at("dropAcceleration").get<float>(),
+        .dropMaxSpeed = data.at("dropMaxSpeed").get<float>(),
+        .balanceAcceleration = data.at("balanceAcceleration").get<float>(),
+        .balanceMaxSpeed = data.at("balanceMaxSpeed").get<float>(),
+        .balanceFallAcceleration = data.at("balanceFallAcceleration").get<float>(),
+        .balanceTopLimit = data.at("balanceTopLimit").get<float>(),
+        .balanceRopeTop = data.at("balanceRopeTop").get<float>(),
+        .balanceBreakPoints = data.at("balanceBreakPoints").get<int>()
     };
 }
 
@@ -824,6 +839,7 @@ void superMarioBros::GameData::LoadTileData()
             .waitsForRider = tileData.value("waitsForRider", false),
             .drawsRope = tileData.value("drawsRope", false),
             .isStopMarker = tileData.value("isStopMarker", false),
+            .platformBehaviour = ReadEnum(tileData, "platformBehaviour", PLATFORM_BEHAVIOUR_NAMES, PlatformBehaviour::Moving),
             .platformSkin = tileData.value("platformSkin", 0),
             .platformFrameRow = tileData.value("platformFrameRow", 0),
             .platformWidth = tileData.value("platformWidth", 0.0f),

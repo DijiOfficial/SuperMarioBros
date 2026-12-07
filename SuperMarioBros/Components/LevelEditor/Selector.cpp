@@ -9,6 +9,7 @@
 #include "SelectorControls.h"
 #include "../Backgrounds/BackgroundHandler.h"
 #include "../Enemies/BaseEnemy.h"
+#include "../Other/LevelObjects/BalanceLift.h"
 #include "../../Helpers/WorldBuilder.h"
 #include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
@@ -898,6 +899,8 @@ void superMarioBros::Selector::BuildAllPlatforms()
         for (const sf::Vector2i& run : FindPlatformRunsInRow(row))
             BuildPlatformRun(row, run.x, run.y);
     }
+
+    LinkBalanceLifts();
 }
 
 void superMarioBros::Selector::RebuildPlatformRow(const int row)
@@ -932,6 +935,8 @@ void superMarioBros::Selector::RebuildPlatformRow(const int row)
 
     for (const sf::Vector2i& run : newRuns)
         BuildPlatformRun(row, run.x, run.y);
+
+    LinkBalanceLifts();
 }
 
 void superMarioBros::Selector::BuildPlatformRun(const int row, const int col, const int width)
@@ -940,6 +945,24 @@ void superMarioBros::Selector::BuildPlatformRun(const int row, const int col, co
     const char tileId = LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row);
     const diji::GameObject* platform = GameManager::GetInstance().PlaceNewPlatform(col, row, width, platformInfo, tileId);
     m_PlatformRunsMap[row].push_back(PlatformRun{ .col = col, .width = width, .object = platform });
+}
+
+void superMarioBros::Selector::LinkBalanceLifts() const
+{
+    for (const BalanceLiftInfo& balanceLift : LevelEditorManager::GetInstance().GetCurrentMapInfo().balanceLifts)
+    {
+        const PlatformRun* leftRun = FindPlatformRunAt(balanceLift.left.y, balanceLift.left.x);
+        const PlatformRun* rightRun = FindPlatformRunAt(balanceLift.right.y, balanceLift.right.x);
+        if (leftRun == nullptr || rightRun == nullptr)
+            continue;
+
+        BalanceLift* leftLift = leftRun->object->GetComponent<BalanceLift>();
+        BalanceLift* rightLift = rightRun->object->GetComponent<BalanceLift>();
+        if (leftLift == nullptr || rightLift == nullptr)
+            continue;
+
+        leftLift->LinkPartner(rightLift);
+    }
 }
 
 std::vector<sf::Vector2i> superMarioBros::Selector::FindPlatformRunsInRow(const int row) const

@@ -6,5 +6,13 @@
     "riderStartSpeed": 188.0,
     "riderDetectionTolerance": 5.0,
     "ropeTexture": "graphics/rope.png",
-    "ropeRenderLayer": -1
+    "ropeRenderLayer": -1,
+    "dropAcceleration": 5581.05,
+    "dropMaxSpeed": 375.0,
+    "balanceAcceleration": 219.73,
+    "balanceMaxSpeed": 562.5,
+    "balanceFallAcceleration": 1406.25,
+    "balanceTopLimit": 40.625,
+    "balanceRopeTop": 50.0,
+    "balanceBreakPoints": 1000
 }

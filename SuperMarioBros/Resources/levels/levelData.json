@@ -555,6 +555,28 @@
         },
         "Level 3-3": {
             "background": "backgroundCloudsNight.png",
+            "balanceLifts": [
+                {
+                    "left": [
+                        81,
+                        4
+                    ],
+                    "right": [
+                        88,
+                        6
+                    ]
+                },
+                {
+                    "left": [
+                        136,
+                        3
+                    ],
+                    "right": [
+                        140,
+                        6
+                    ]
+                }
+            ],
             "file": "Level 3-3.txt",
             "platforms": [
                 {
@@ -562,7 +584,7 @@
                         30,
                         2
                     ],
-                    "direction": "Right",
+                    "direction": "Left",
                     "range": 3
                 },
                 {
@@ -570,7 +592,7 @@
                         33,
                         6
                     ],
-                    "direction": "Right",
+                    "direction": "Left",
                     "range": 3
                 },
                 {
@@ -578,7 +600,7 @@
                         94,
                         7
                     ],
-                    "direction": "Right",
+                    "direction": "Left",
                     "range": 3
                 },
                 {
@@ -586,15 +608,15 @@
                         96,
                         3
                     ],
-                    "direction": "Right",
+                    "direction": "Left",
                     "range": 3
                 },
                 {
                     "cell": [
-                        103,
+                        102,
                         9
                     ],
-                    "direction": "Right",
+                    "direction": "Left",
                     "range": 3
                 },
                 {
@@ -602,7 +624,7 @@
                         132,
                         4
                     ],
-                    "direction": "Right",
+                    "direction": "Left",
                     "range": 3
                 }
             ],

@@ -225,6 +225,9 @@
     <ClCompile Include="Components\Other\LevelObjects\CheckPoint.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\FireBar.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\MovingPlatform.cpp" />
+    <ClCompile Include="Components\Other\LevelObjects\PlatformRiders.cpp" />
+    <ClCompile Include="Components\Other\LevelObjects\DropLift.cpp" />
+    <ClCompile Include="Components\Other\LevelObjects\BalanceLift.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Springboard.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\Vine.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\WarpZoneText.cpp" />
@@ -310,6 +313,9 @@
     <ClInclude Include="Components\Other\LevelObjects\CheckPoint.h" />
     <ClInclude Include="Components\Other\LevelObjects\FireBar.h" />
     <ClInclude Include="Components\Other\LevelObjects\MovingPlatform.h" />
+    <ClInclude Include="Components\Other\LevelObjects\PlatformRiders.h" />
+    <ClInclude Include="Components\Other\LevelObjects\DropLift.h" />
+    <ClInclude Include="Components\Other\LevelObjects\BalanceLift.h" />
     <ClInclude Include="Components\Other\LevelObjects\Springboard.h" />
     <ClInclude Include="Components\Other\LevelObjects\Vine.h" />
     <ClInclude Include="Components\Other\LevelObjects\WarpZoneText.h" />

@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
+#include "PlatformRiders.h"
 
-#include <vector>
 #include <SFML/System/Vector2.hpp>
 
 namespace diji
@@ -35,7 +35,7 @@ namespace superMarioBros
         diji::Collider* m_ColliderCompPtr = nullptr;
         const diji::GameObject* m_RopePtr = nullptr;
         sf::Vector2f m_MoveDirection{};
-        std::vector<const diji::Collider*> m_RiderCandidates;
+        PlatformRiders m_Riders;
         float m_Phase = 0.0f;
         int m_Range = 0;
         bool m_WaitsForRider = false;
@@ -43,6 +43,5 @@ namespace superMarioBros
 
         [[nodiscard]] sf::Vector2f ComputeMoveDelta();
         [[nodiscard]] bool TryWrapAroundLevel(sf::Vector2f& position) const;
-        [[nodiscard]] bool HasPlayerLanded(float platformTop, float tolerance) const;
     };
 }

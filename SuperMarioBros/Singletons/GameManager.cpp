@@ -56,7 +56,7 @@ void superMarioBros::GameManager::LoadLevel()
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.fireBars, mapInfo.theme, mapInfo.bowserDisguise);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.balanceLifts, mapInfo.fireBars, mapInfo.theme, mapInfo.bowserDisguise);
     ApplyTileTheme("B_Background", mapInfo.theme);
 
     OnNewLevelLoadedEvent.Broadcast();
@@ -582,7 +582,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_LevelMusic = GetAreaMusic(exitMapInfo);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.fireBars, exitMapInfo.theme, exitMapInfo.bowserDisguise);
+    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.balanceLifts, exitMapInfo.fireBars, exitMapInfo.theme, exitMapInfo.bowserDisguise);
     ApplyTileTheme("B_Background", exitMapInfo.theme);
     m_WorldGameObject->SetActive(false);
     OnNewLevelLoadedEvent.Broadcast();
@@ -655,7 +655,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     const WorldData& worldData = GameData::GetInstance().GetWorldData();
     m_BonusAreaColumnOffset = std::min(worldData.bonusAreaColumnOffset, -(m_BonusAreaCols + worldData.bonusAreaGapColumns));
 
-    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, m_BonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.fireBars, bonusMapInfo.theme, bonusMapInfo.bowserDisguise);
+    m_BonusAreaWorldGameObject = WorldBuilder::CreateWorld(m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols, m_BonusAreaColumnOffset, bonusMapInfo.platforms, bonusMapInfo.balanceLifts, bonusMapInfo.fireBars, bonusMapInfo.theme, bonusMapInfo.bowserDisguise);
     ApplyTileTheme("B_BonusAreaBackground", bonusMapInfo.theme);
     if (bonusMapInfo.exit.has_value())
         WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, m_BonusAreaInfo, m_BonusAreaCols, m_BonusAreaColumnOffset);
