@@ -70,6 +70,9 @@
         { "id": "~", "name": "Blooper", "builder": "blooper", "paletteSheet": "enemies", "paletteCells": [[4, 2]] },
         { "id": "(", "name": "Podoboo", "builder": "podoboo", "paletteSheet": "enemies", "paletteCells": [[1, 3]] },
         { "id": "{", "name": "HammerBro", "builder": "hammerBro", "paletteSheet": "enemies", "paletteCells": [[3, 3]] },
+        { "id": ",", "name": "Spiny", "builder": "spiny", "paletteSheet": "enemies", "paletteCells": [[0, 4]] },
+        { "id": "[", "name": "Lakitu", "builder": "lakitu", "paletteSheet": "enemies", "paletteCells": [[4, 3]] },
+        { "id": ">", "name": "LakituSpawnerStop", "builder": "cheepCheepSpawner", "isStopMarker": true, "paletteSheet": "enemies", "paletteCells": [[1, 4]] },
 
         { "id": "k", "name": "FlagPole", "builder": "flagPole", "paletteCells": [[3, 4]] },
         { "id": "j", "name": "PoleBody", "builder": "none", "backgroundCell": [3, 1], "paletteCells": [[4, 4]] },

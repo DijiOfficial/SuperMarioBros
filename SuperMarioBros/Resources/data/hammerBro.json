@@ -22,6 +22,7 @@
     "throwChance": 0.75,
     "holdTime": 0.2333,
     "points": 1000,
+    "stompPoints": 1000,
     "deathBumpSpeed": 750.0,
     "hammerTexture": "graphics/hammer.png",
     "hammerFrameSize": [50, 50],

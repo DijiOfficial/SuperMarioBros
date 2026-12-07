@@ -47,6 +47,10 @@
         {
             "map": "Level 3-4",
             "name": "3-4"
+        },
+        {
+            "map": "Level 4-1",
+            "name": "4-1"
         }
     ],
     "maps": {
@@ -160,6 +164,26 @@
                 }
             ],
             "theme": "night",
+            "type": "Bonus"
+        },
+        "BonusAreaF": {
+            "arrival": {
+                "cell": [
+                    12,
+                    1
+                ],
+                "exit": "Drop"
+            },
+            "background": "black",
+            "exit": {
+                "cell": [
+                    24,
+                    9
+                ],
+                "enter": "Right"
+            },
+            "file": "BonusAreaF.txt",
+            "theme": "underground",
             "type": "Bonus"
         },
         "Level 1-1": {
@@ -740,6 +764,32 @@
                 4
             ],
             "theme": "castle"
+        },
+        "Level 4-1": {
+            "file": "Level 4-1.txt",
+            "start": [
+                2,
+                10
+            ],
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            132,
+                            7
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaF",
+                    "return": {
+                        "cell": [
+                            163,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
+            ]
         },
         "Transition Level": {
             "file": "transitionLevel.txt",

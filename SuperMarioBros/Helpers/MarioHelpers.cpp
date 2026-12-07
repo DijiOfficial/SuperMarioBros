@@ -59,7 +59,7 @@ void superMarioBros::MarioHelpers::CheckForCollisionAboveBlock(const diji::Colli
     for (const diji::Collider* hit : hits)
     {
         const std::string& tag = hit->GetTag();
-        if (tag != "enemy" && tag != "powerUp" && tag != "coin") continue;
+        if (tag != "enemy" && tag != "spiny" && tag != "powerUp" && tag != "coin") continue;
 
         diji::InterfaceRegistry::GetInterface<superMarioBros::IBumpable>(hit->GetParent())->HandleBumpedBehavior(true);
     }

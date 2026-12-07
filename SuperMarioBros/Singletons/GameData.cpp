@@ -34,6 +34,8 @@ namespace
         { "blooper", superMarioBros::TileBuilder::Blooper },
         { "podoboo", superMarioBros::TileBuilder::Podoboo },
         { "hammerBro", superMarioBros::TileBuilder::HammerBro },
+        { "spiny", superMarioBros::TileBuilder::Spiny },
+        { "lakitu", superMarioBros::TileBuilder::Lakitu },
         { "flagPole", superMarioBros::TileBuilder::FlagPole },
         { "castle", superMarioBros::TileBuilder::Castle },
         { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
@@ -438,6 +440,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .walkingSpeedThreshold = flyingCheepCheepData.at("walkingSpeedThreshold").get<float>(),
         .despawnMargin = flyingCheepCheepData.at("despawnMargin").get<float>(),
         .points = flyingCheepCheepData.at("points").get<int>(),
+        .stompPoints = flyingCheepCheepData.at("stompPoints").get<int>(),
         .spawnDelays = flyingCheepCheepData.at("spawnDelays").get<std::vector<float>>(),
         .maxSpawned = flyingCheepCheepData.at("maxSpawned").get<int>(),
         .spawnOffsetsX = flyingCheepCheepData.at("spawnOffsetsX").get<std::vector<float>>(),
@@ -487,6 +490,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .throwChance = hammerBroData.at("throwChance").get<float>(),
         .holdTime = hammerBroData.at("holdTime").get<float>(),
         .points = hammerBroData.at("points").get<int>(),
+        .stompPoints = hammerBroData.at("stompPoints").get<int>(),
         .deathBumpSpeed = hammerBroData.at("deathBumpSpeed").get<float>(),
         .hammerTexture = hammerBroData.at("hammerTexture").get<std::string>(),
         .hammerFrameSize = ReadVector2i(hammerBroData.at("hammerFrameSize")),
@@ -499,6 +503,63 @@ void superMarioBros::GameData::LoadEnemyData()
         .hammerHitbox = ReadVector2f(hammerBroData, "hammerHitbox"),
         .hammerHitboxOffset = ReadVector2f(hammerBroData, "hammerHitboxOffset"),
         .hammerDespawnMargin = hammerBroData.at("hammerDespawnMargin").get<float>()
+    };
+
+    const JSONLoader::json spinyData = LoadDataFile("spiny.json");
+    m_SpinyData = SpinyData
+    {
+        .texture = spinyData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(spinyData.at("frameSize")),
+        .eggFrame = spinyData.at("eggFrame").get<int>(),
+        .walkFrame = spinyData.at("walkFrame").get<int>(),
+        .frameCount = spinyData.at("frameCount").get<int>(),
+        .frameTime = spinyData.at("frameTime").get<float>(),
+        .hitbox = ReadVector2f(spinyData, "hitbox"),
+        .mass = spinyData.at("mass").get<float>(),
+        .staticFriction = spinyData.at("staticFriction").get<float>(),
+        .kineticFriction = spinyData.at("kineticFriction").get<float>(),
+        .maxVelocity = ReadVector2f(spinyData, "maxVelocity"),
+        .eggLaunchSpeed = spinyData.at("eggLaunchSpeed").get<float>(),
+        .eggGravity = spinyData.at("eggGravity").get<float>(),
+        .eggMaxFallSpeed = spinyData.at("eggMaxFallSpeed").get<float>(),
+        .walkRightChance = spinyData.at("walkRightChance").get<float>(),
+        .bumpImpulse = ReadVector2f(spinyData, "bumpImpulse"),
+        .points = spinyData.at("points").get<int>()
+    };
+
+    const JSONLoader::json lakituData = LoadDataFile("lakitu.json");
+    m_LakituData = LakituData
+    {
+        .texture = lakituData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(lakituData.at("frameSize")),
+        .normalFrame = lakituData.at("normalFrame").get<int>(),
+        .duckFrame = lakituData.at("duckFrame").get<int>(),
+        .duckTime = lakituData.at("duckTime").get<float>(),
+        .hitbox = ReadVector2f(lakituData, "hitbox"),
+        .hitboxOffsetY = lakituData.at("hitboxOffsetY").get<float>(),
+        .baseSpeeds = lakituData.at("baseSpeeds").get<std::vector<float>>(),
+        .speedStep = lakituData.at("speedStep").get<float>(),
+        .distanceStep = lakituData.at("distanceStep").get<float>(),
+        .maxDistance = lakituData.at("maxDistance").get<float>(),
+        .turnDeceleration = lakituData.at("turnDeceleration").get<float>(),
+        .runningSpeedThreshold = lakituData.at("runningSpeedThreshold").get<float>(),
+        .fastScrollSpeed = lakituData.at("fastScrollSpeed").get<float>(),
+        .catchUpSpeedMultiplier = lakituData.at("catchUpSpeedMultiplier").get<float>(),
+        .scrollSampleTimeout = lakituData.at("scrollSampleTimeout").get<float>(),
+        .fleeSpeed = lakituData.at("fleeSpeed").get<float>(),
+        .throwInterval = lakituData.at("throwInterval").get<float>(),
+        .throwMinPlayerBottom = lakituData.at("throwMinPlayerBottom").get<float>(),
+        .eggOffsetY = lakituData.at("eggOffsetY").get<float>(),
+        .maxSpinies = lakituData.at("maxSpinies").get<int>(),
+        .respawnDelay = lakituData.at("respawnDelay").get<float>(),
+        .respawnOffsetX = lakituData.at("respawnOffsetX").get<float>(),
+        .respawnTop = lakituData.at("respawnTop").get<float>(),
+        .despawnMargin = lakituData.at("despawnMargin").get<float>(),
+        .deathGravity = lakituData.at("deathGravity").get<float>(),
+        .deathMaxFallSpeed = lakituData.at("deathMaxFallSpeed").get<float>(),
+        .deathBumpSpeed = lakituData.at("deathBumpSpeed").get<float>(),
+        .points = lakituData.at("points").get<int>(),
+        .stompPoints = lakituData.at("stompPoints").get<int>()
     };
 }
 

@@ -24,6 +24,7 @@ namespace superMarioBros
         void Shove(bool isShovingLeft) override;
 
         bool IsStomped() const { return m_KoopaTroopaState == KoopaTroopaState::Stomped; }
+        bool IsMovingShell() const { return m_KoopaTroopaState == KoopaTroopaState::Bumped; }
     private:
         diji::TimerManager::TimerHandle m_TimerHandle{ std::numeric_limits<std::size_t>::max() };
         diji::Collider* m_EnemyColliderCompPtr = nullptr;

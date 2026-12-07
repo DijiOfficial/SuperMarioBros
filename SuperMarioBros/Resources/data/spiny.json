@@ -1,0 +1,19 @@
+{
+    "texture": "graphics/spiny.png",
+    "frameSize": [50, 50],
+    "eggFrame": 0,
+    "walkFrame": 2,
+    "frameCount": 2,
+    "frameTime": 0.133,
+    "hitbox": [10.0, 10.0],
+    "mass": 0.89,
+    "staticFriction": 0.25,
+    "kineticFriction": 0.15,
+    "maxVelocity": [400.0, 10000.0],
+    "eggLaunchSpeed": 562.5,
+    "eggGravity": 1406.25,
+    "eggMaxFallSpeed": 562.5,
+    "walkRightChance": 0.125,
+    "bumpImpulse": [100.0, -800.0],
+    "points": 200
+}

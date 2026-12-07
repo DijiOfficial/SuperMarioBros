@@ -21,6 +21,7 @@ namespace superMarioBros
     struct WorldData;
     struct TileInfo;
     class Hammer;
+    class Spiny;
 
     class WorldBuilder final
     {
@@ -38,6 +39,7 @@ namespace superMarioBros
         [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateFlyingCheepCheep(const sf::Vector2f& center, float horizontalSpeed);
         static void SpawnBowserFire(const sf::Vector2f& position, float targetY);
         static Hammer* SpawnHammer(const sf::Vector2f& position);
+        static Spiny* SpawnSpinyEgg(const sf::Vector2f& center);
         static void CreateWaterCurrents(const diji::GameObject* world, const std::vector<char>& levelInfo, int rows, int cols, int colOffset);
 
     private:
@@ -51,6 +53,7 @@ namespace superMarioBros
         static void AttachToWorldObject(const diji::GameObject* world, const diji::GameObject* object);
         static void AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float spriteHeight);
         static diji::Collider* AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, float offsetY);
+        [[nodiscard]] static std::unique_ptr<diji::GameObject> CreateSpiny(const sf::Vector2f& center, bool isEgg);
         static void SpawnForegroundTile(const diji::GameObject* world, int row, int col, const sf::Vector2i& atlasPos);
         [[nodiscard]] static const diji::GameObject* SpawnPlatformRope(float centerX);
         [[nodiscard]] static const diji::GameObject* SpawnBalanceRope(float centerX);

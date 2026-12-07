@@ -32,8 +32,10 @@
 #include "../Components/Enemies/Hammer.h"
 #include "../Components/Enemies/HammerBro.h"
 #include "../Components/Enemies/KoopaTroopa.h"
+#include "../Components/Enemies/Lakitu.h"
 #include "../Components/Enemies/PiranhaPlant.h"
 #include "../Components/Enemies/Podoboo.h"
+#include "../Components/Enemies/Spiny.h"
 #include "../Components/Other/Coins/StaticCoin.h"
 #include "../Components/Other/LevelObjects/BalanceLift.h"
 #include "../Components/Other/LevelObjects/BonusArea.h"
@@ -840,6 +842,45 @@ void superMarioBros::WorldBuilder::Init()
         AttachToWorldObject(world, object);
         return 1;
     };
+
+    m_Handlers[TileBuilder::Spiny] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float top = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, top + 25.0f };
+
+        auto go = CreateSpiny(center, false);
+        go->GetComponent<Spiny>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
+        go->SetActive(false);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("spiny", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
+
+    m_Handlers[TileBuilder::Lakitu] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        const LakituData& lakituData = GameData::GetInstance().GetLakituData();
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float top = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, top + static_cast<float>(lakituData.frameSize.y) * 0.5f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<diji::SpriteRenderComponent>(lakituData.texture, lakituData.frameSize, 1, 0.0f);
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+
+        const auto collider = AddSwimmingEnemyCollider(go.get(), lakituData.hitbox, lakituData.hitboxOffsetY);
+        go->AddComponent<Lakitu>();
+        go->GetComponent<Lakitu>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
+        go->SetActive(false);
+
+        GameManager::GetInstance().AddEnemyCollider(collider);
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("lakitu", std::move(go), center);
+        AttachToWorldObject(world, object);
+        return 1;
+    };
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<char>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
@@ -1361,6 +1402,28 @@ superMarioBros::Hammer* superMarioBros::WorldBuilder::SpawnHammer(const sf::Vect
     return hammerComp;
 }
 
+superMarioBros::Spiny* superMarioBros::WorldBuilder::SpawnSpinyEgg(const sf::Vector2f& center)
+{
+    auto go = CreateSpiny(center, true);
+    Spiny* spiny = go->GetComponent<Spiny>();
+    const diji::Collider* collider = go->GetComponent<diji::Collider>();
+
+    const auto& sceneManager = diji::SceneManager::GetInstance();
+    if (const diji::GameObject* player = sceneManager.GetGameObject("X_PlayerChar"))
+        player->GetComponent<diji::Collider>()->OverlapCollider(collider);
+
+    for (diji::Collider* enemyCollider : GameManager::GetInstance().GetEnemyColliders())
+    {
+        const KoopaTroopa* koopa = enemyCollider->GetParent()->GetComponent<KoopaTroopa>();
+        if (koopa != nullptr && koopa->IsMovingShell())
+            enemyCollider->OverlapCollider(collider);
+    }
+
+    const diji::GameObject* object = sceneManager.SpawnGameObject("spinyEgg", std::move(go), center);
+    GameManager::GetInstance().AttachToWorldObject(object);
+    return spiny;
+}
+
 diji::Collider* superMarioBros::WorldBuilder::AddSwimmingEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float offsetY)
 {
     enemy->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, originalHitboxSize * GetWorldData().nesPixelSize);
@@ -1373,6 +1436,31 @@ diji::Collider* superMarioBros::WorldBuilder::AddSwimmingEnemyCollider(diji::Gam
     collider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
     collider->SetTag("enemy");
     return collider;
+}
+
+std::unique_ptr<diji::GameObject> superMarioBros::WorldBuilder::CreateSpiny(const sf::Vector2f& center, const bool isEgg)
+{
+    const SpinyData& spinyData = GameData::GetInstance().GetSpinyData();
+
+    auto go = std::make_unique<diji::GameObject>();
+    go->SetObjectPosition(center);
+    go->AddComponent<diji::SpriteRenderComponent>(spinyData.texture, spinyData.frameSize, spinyData.frameCount, spinyData.frameTime);
+    go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+    AddEnemyCollider(go.get(), spinyData.hitbox, static_cast<float>(spinyData.frameSize.y));
+    go->AddComponent<Spiny>(isEgg);
+
+    const auto collider = go->GetComponent<diji::Collider>();
+    collider->SetRestitution(0.0f);
+    collider->SetMass(spinyData.mass);
+    collider->SetStaticFriction(spinyData.staticFriction);
+    collider->SetKineticFriction(spinyData.kineticFriction);
+    collider->SetMaxVelocity(spinyData.maxVelocity);
+    collider->SetGenerateHitEvents(true);
+    collider->SetAffectedByGravity(isEgg == false);
+    collider->SetTag("spiny");
+
+    GameManager::GetInstance().AddEnemyCollider(collider);
+    return go;
 }
 
 void superMarioBros::WorldBuilder::AddEnemyCollider(diji::GameObject* enemy, const sf::Vector2f& originalHitboxSize, const float spriteHeight)

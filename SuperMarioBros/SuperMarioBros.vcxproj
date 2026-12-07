@@ -199,8 +199,10 @@
     <ClCompile Include="Components\Enemies\Hammer.cpp" />
     <ClCompile Include="Components\Enemies\HammerBro.cpp" />
     <ClCompile Include="Components\Enemies\KoopaTroopa.cpp" />
+    <ClCompile Include="Components\Enemies\Lakitu.cpp" />
     <ClCompile Include="Components\Enemies\PiranhaPlant.cpp" />
     <ClCompile Include="Components\Enemies\Podoboo.cpp" />
+    <ClCompile Include="Components\Enemies\Spiny.cpp" />
     <ClCompile Include="Components\Enemies\SwimmingEnemy.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\BlockSelector.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\BackgroundSelector.cpp" />
@@ -284,8 +286,10 @@
     <ClInclude Include="Components\Enemies\Hammer.h" />
     <ClInclude Include="Components\Enemies\HammerBro.h" />
     <ClInclude Include="Components\Enemies\KoopaTroopa.h" />
+    <ClInclude Include="Components\Enemies\Lakitu.h" />
     <ClInclude Include="Components\Enemies\PiranhaPlant.h" />
     <ClInclude Include="Components\Enemies\Podoboo.h" />
+    <ClInclude Include="Components\Enemies\Spiny.h" />
     <ClInclude Include="Components\Enemies\SwimmingEnemy.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\BlockSelector.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\BackgroundSelector.h" />

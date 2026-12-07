@@ -59,6 +59,8 @@ namespace superMarioBros
         Blooper,
         Podoboo,
         HammerBro,
+        Spiny,
+        Lakitu,
         FlagPole,
         Castle,
         StaticCoin,
@@ -321,6 +323,7 @@ namespace superMarioBros
         float walkingSpeedThreshold{};
         float despawnMargin{};
         int points{};
+        int stompPoints{};
         std::vector<float> spawnDelays{};
         int maxSpawned{};
         std::vector<float> spawnOffsetsX{};
@@ -368,6 +371,7 @@ namespace superMarioBros
         float throwChance{};
         float holdTime{};
         int points{};
+        int stompPoints{};
         float deathBumpSpeed{};
         std::string hammerTexture{};
         sf::Vector2i hammerFrameSize{};
@@ -380,6 +384,61 @@ namespace superMarioBros
         sf::Vector2f hammerHitbox{};
         sf::Vector2f hammerHitboxOffset{};
         float hammerDespawnMargin{};
+    };
+
+    struct SpinyData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        int eggFrame{};
+        int walkFrame{};
+        int frameCount{};
+        float frameTime{};
+        sf::Vector2f hitbox{};
+        float mass{};
+        float staticFriction{};
+        float kineticFriction{};
+        sf::Vector2f maxVelocity{};
+        float eggLaunchSpeed{};
+        float eggGravity{};
+        float eggMaxFallSpeed{};
+        float walkRightChance{};
+        sf::Vector2f bumpImpulse{};
+        int points{};
+    };
+
+    struct LakituData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        int normalFrame{};
+        int duckFrame{};
+        float duckTime{};
+        sf::Vector2f hitbox{};
+        float hitboxOffsetY{};
+        std::vector<float> baseSpeeds{};
+        float speedStep{};
+        float distanceStep{};
+        float maxDistance{};
+        float turnDeceleration{};
+        float runningSpeedThreshold{};
+        float fastScrollSpeed{};
+        float catchUpSpeedMultiplier{};
+        float scrollSampleTimeout{};
+        float fleeSpeed{};
+        float throwInterval{};
+        float throwMinPlayerBottom{};
+        float eggOffsetY{};
+        int maxSpinies{};
+        float respawnDelay{};
+        float respawnOffsetX{};
+        float respawnTop{};
+        float despawnMargin{};
+        float deathGravity{};
+        float deathMaxFallSpeed{};
+        float deathBumpSpeed{};
+        int points{};
+        int stompPoints{};
     };
 
     struct PowerUpData
@@ -632,6 +691,8 @@ namespace superMarioBros
         [[nodiscard]] const FlyingCheepCheepData& GetFlyingCheepCheepData() const { return m_FlyingCheepCheepData; }
         [[nodiscard]] const PodobooData& GetPodobooData() const { return m_PodobooData; }
         [[nodiscard]] const HammerBroData& GetHammerBroData() const { return m_HammerBroData; }
+        [[nodiscard]] const SpinyData& GetSpinyData() const { return m_SpinyData; }
+        [[nodiscard]] const LakituData& GetLakituData() const { return m_LakituData; }
         [[nodiscard]] const PowerUpData& GetPowerUpData() const { return m_PowerUpData; }
         [[nodiscard]] const MushroomData& GetMushroomData() const { return m_MushroomData; }
         [[nodiscard]] const StarData& GetStarData() const { return m_StarData; }
@@ -671,6 +732,8 @@ namespace superMarioBros
         FlyingCheepCheepData m_FlyingCheepCheepData;
         PodobooData m_PodobooData;
         HammerBroData m_HammerBroData;
+        SpinyData m_SpinyData;
+        LakituData m_LakituData;
         PowerUpData m_PowerUpData;
         MushroomData m_MushroomData;
         StarData m_StarData;

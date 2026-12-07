@@ -17,6 +17,7 @@
 #include "Engine/Singleton/TimerManager.h"
 #include "PlayerInformation.h"
 #include "PlayerInputManager.h"
+#include "../Enemies/BaseEnemy.h"
 #include "../Enemies/KoopaTroopa.h"
 #include "../Other/HUD/PointsBehaviour.h"
 #include "../Other/LevelObjects/CastleEnding.h"
@@ -149,7 +150,7 @@ void superMarioBros::PlayerCharacter::OnTriggerEnter(const diji::Collider* other
         return;
     }
 
-    if (otherTag != "enemy" && otherTag != "koopa" && otherTag != "plant") return;
+    if (otherTag != "enemy" && otherTag != "koopa" && otherTag != "plant" && otherTag != "spiny") return;
     if (m_IsStartPoweredUp)
     {
         const auto enemyInterface = diji::InterfaceRegistry::GetInterface<IKillable>(other->GetParent());
@@ -158,7 +159,7 @@ void superMarioBros::PlayerCharacter::OnTriggerEnter(const diji::Collider* other
     }
 
     if (m_IsInvincible) return;
-    if (otherTag == "plant")
+    if (otherTag == "plant" || otherTag == "spiny")
     {
         HitByEnemy();
         return;
@@ -476,6 +477,15 @@ void superMarioBros::PlayerCharacter::StompEnemy(const diji::Collider* other)
     // I'm capping vertical velocity so max it out to ensure the bounce is same height as normal jump
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
     m_ColliderCompPtr->ApplyImpulse(sf::Vector2f(0, -m_PlayerData.deathBumpStrength));
+
+    const BaseEnemy* enemy = other->GetOwner()->GetComponent<BaseEnemy>();
+    if (const int fixedPoints = enemy != nullptr ? enemy->GetStompPoints() : 0; fixedPoints > 0)
+    {
+        GameManager::GetInstance().OnScoreAddedEvent.Broadcast(fixedPoints);
+        OnEnemyStompedEvent.Broadcast(other, std::to_string(fixedPoints));
+        m_ColliderCompPtr->IgnoreCollider(other);
+        return;
+    }
 
     if (m_HasStompedThisStep)
         ++m_BounceScoreMultiplier;

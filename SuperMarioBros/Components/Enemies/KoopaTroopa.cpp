@@ -108,7 +108,7 @@ void superMarioBros::KoopaTroopa::OnTriggerEnter(const diji::Collider* other, co
 
     if (m_KoopaTroopaState != KoopaTroopaState::Bumped) return;
     
-    if (other->GetTag() == "enemy" || other->GetTag() == "koopa")
+    if (other->GetTag() == "enemy" || other->GetTag() == "koopa" || other->GetTag() == "spiny")
     {
         const auto enemyInterface = diji::InterfaceRegistry::GetInterface<IKillable>(other->GetParent());
         enemyInterface->Kill(m_TransformCompPtr->GetWorldPosition().x > other->GetPosition().x, false);

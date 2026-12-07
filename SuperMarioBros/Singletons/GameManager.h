@@ -31,7 +31,8 @@ namespace superMarioBros
         None,
         SwimmingCheepCheep,
         FlyingCheepCheep,
-        BowserFlame
+        BowserFlame,
+        Lakitu
     };
 
     struct AreaArrival

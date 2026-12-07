@@ -57,7 +57,7 @@ void superMarioBros::FireBall::OnDestroy()
 
 void superMarioBros::FireBall::OnHitEvent(const diji::Collider* other, const diji::CollisionInfo& hitInfo)
 {
-    if (diji::Helpers::isZero(hitInfo.normal.x) && other->GetTag() != "enemy" && other->GetTag() != "koopa" && other->GetTag() != "bowser")
+    if (diji::Helpers::isZero(hitInfo.normal.x) && other->GetTag() != "enemy" && other->GetTag() != "koopa" && other->GetTag() != "bowser" && other->GetTag() != "spiny")
         return;
 
     SpawnVFX();
