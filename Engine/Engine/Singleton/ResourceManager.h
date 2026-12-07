@@ -41,6 +41,7 @@ namespace diji
     public:
         void Init(const std::string& dataPath);
         [[nodiscard]] TextureHandle LoadTexture(const std::string& file);
+        void SetTextureRepeated(const std::string& file, bool isRepeated);
         void CreateRecolouredTexture(const std::string& sourceFile, const std::string& key, const std::vector<std::pair<sf::Color, sf::Color>>& colourSwaps);
         void CreateRecolouredTexture(const std::string& sourceFile, const std::string& key, const std::vector<ImagePatch>& patches, const std::vector<ColourSwapRegion>& regions);
         [[nodiscard]] sf::Font& LoadFont(const std::string& file);

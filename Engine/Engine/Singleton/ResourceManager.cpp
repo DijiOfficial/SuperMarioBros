@@ -31,6 +31,12 @@ diji::TextureHandle diji::ResourceManager::LoadTexture(const std::string& file)
 	return TextureHandle{ m_TexturesUMap.emplace(fullPath, std::move(tempTexture)).first->second };
 }
 
+void diji::ResourceManager::SetTextureRepeated(const std::string& file, const bool isRepeated)
+{
+	(void)LoadTexture(file);
+	m_TexturesUMap.at(m_DataPath + file).setRepeated(isRepeated);
+}
+
 void diji::ResourceManager::CreateRecolouredTexture(const std::string& sourceFile, const std::string& key, const std::vector<std::pair<sf::Color, sf::Color>>& colourSwaps)
 {
 	const auto fullKey = m_DataPath + key;
