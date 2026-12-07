@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <limits>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -15,6 +16,27 @@ namespace superMarioBros
 {
     static const std::string MAPS_PATH = "../SuperMarioBros/Resources/levels/";
     static const std::string LEVEL_DATA_PATH = MAPS_PATH + "levelData.json";
+
+    using TileId = std::uint16_t;
+
+    namespace tileIds
+    {
+        inline constexpr TileId NONE = std::numeric_limits<TileId>::max();
+        inline constexpr TileId EMPTY = 0;
+        inline constexpr TileId PIPE_TOP_LEFT = 20;
+        inline constexpr TileId PIPE_TOP_RIGHT = 21;
+        inline constexpr TileId PIPE_MIDDLE_LEFT = 22;
+        inline constexpr TileId PIPE_MIDDLE_RIGHT = 23;
+        inline constexpr TileId SIDE_PIPE_TOP_RIGHT = 24;
+        inline constexpr TileId SIDE_PIPE_TOP_LEFT = 27;
+        inline constexpr TileId PIRANHA_PLANT = 209;
+        inline constexpr TileId CHECK_POINT = 301;
+        inline constexpr TileId PLATFORM = 310;
+        inline constexpr TileId FIRE_BAR = 320;
+        inline constexpr TileId AXE = 323;
+        inline constexpr TileId BRICK_VINE = 105;
+        inline constexpr TileId LUCKY_BLOCK_VINE = 115;
+    }
 
     enum class MapType : std::uint8_t
     {

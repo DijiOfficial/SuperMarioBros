@@ -18,6 +18,7 @@
 #include "../Helpers/WorldBuilder.h"
 
 #include <algorithm>
+#include <format>
 #include <fstream>
 #include <ranges>
 
@@ -56,7 +57,7 @@ void superMarioBros::LevelEditorManager::LoadLevel(const std::string& levelName)
 void superMarioBros::LevelEditorManager::LoadNewLevel()
 {
     GameManager::GetInstance().EmptyLevel();
-    m_LevelInfo = std::vector<char>();
+    m_LevelInfo = std::vector<TileId>();
     m_CurrentLevelName = "New Level";
     m_LevelWidth = -1;
     m_CurrentMapInfo = MapInfo{};
@@ -590,7 +591,7 @@ void superMarioBros::LevelEditorManager::CreateMap(const std::string& mapName, c
     m_MapTypes[mapName] = mapInfo.type;
 }
 
-int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int y, const char value)
+int superMarioBros::LevelEditorManager::SetTileAtPosition(const int x, const int y, const TileId value)
 {
     if (x < 0)
         return -1;
@@ -615,7 +616,7 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
         m_LevelWidth = newWidth;
     }
 
-    const char previousValue = m_LevelInfo[y * m_LevelWidth + x];
+    const TileId previousValue = m_LevelInfo[y * m_LevelWidth + x];
     m_LevelInfo[y * m_LevelWidth + x] = value;
 
     if (previousValue == tileIds::FIRE_BAR && value != tileIds::FIRE_BAR)
@@ -635,7 +636,7 @@ int superMarioBros::LevelEditorManager::SetCharAtPosition(const int x, const int
     return m_LevelWidth;
 }
 
-char superMarioBros::LevelEditorManager::GetLevelInfoAtPos(const int x, const int y) const
+superMarioBros::TileId superMarioBros::LevelEditorManager::GetLevelInfoAtPos(const int x, const int y) const
 {
     if (x < 0 || y < 0 || y >= GameData::GetInstance().GetWorldData().maxLevelHeight)
         return tileIds::EMPTY;
@@ -665,8 +666,11 @@ void superMarioBros::LevelEditorManager::SaveLevelInfo(const std::string& filepa
     {
         for (int col = 0; col < cols; ++col)
         {
+            if (col > 0)
+                file << ' ';
+
             const int index = row * cols + col;
-            file << m_LevelInfo[index];
+            file << std::format("{:03}", m_LevelInfo[index]);
         }
 
         file << '\n';

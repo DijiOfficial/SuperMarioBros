@@ -105,12 +105,12 @@ void superMarioBros::Selector::TryPlaceItem()
         return;
     }
 
-    const char itemChar = GetSelectedItemChar();
-    if (itemChar == '\0')
+    const TileId itemTileId = GetSelectedTileId();
+    if (itemTileId == tileIds::NONE)
         return;
 
     const GridPos gridPos{ .row= row, .col= col };
-    if (itemChar == tileIds::CHECK_POINT)
+    if (itemTileId == tileIds::CHECK_POINT)
     {
         TryPlaceCheckPoint(gridPos);
         return;
@@ -118,44 +118,44 @@ void superMarioBros::Selector::TryPlaceItem()
 
     if (m_IsEnemySelected)
     {
-        PlaceEnemy(itemChar, gridPos);
+        PlaceEnemy(itemTileId, gridPos);
         return;
     }
 
-    if (IsPlatformTile(itemChar))
+    if (IsPlatformTile(itemTileId))
     {
-        if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != itemChar)
+        if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != itemTileId)
         {
             TryDeletePlacedItem(gridPos);
-            CreateItemAtGridPos(itemChar, gridPos);
+            CreateItemAtGridPos(itemTileId, gridPos);
         }
 
         BeginPlatformEdit(row, col);
         return;
     }
 
-    if (itemChar == tileIds::FIRE_BAR)
+    if (itemTileId == tileIds::FIRE_BAR)
     {
         if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != tileIds::FIRE_BAR)
         {
             TryDeletePlacedItem(gridPos);
-            CreateItemAtGridPos(itemChar, gridPos);
+            CreateItemAtGridPos(itemTileId, gridPos);
         }
 
         BeginFireBarEdit(gridPos);
         return;
     }
 
-    if (itemChar == tileIds::EMPTY)
+    if (itemTileId == tileIds::EMPTY)
     {
         DeleteItemAt(gridPos);
         return;
     }
     
-    if (HandleSpecialItems(itemChar, gridPos))
+    if (HandleSpecialItems(itemTileId, gridPos))
         return;
 
-    CreateItemAtGridPos(itemChar, gridPos);
+    CreateItemAtGridPos(itemTileId, gridPos);
 }
 
 void superMarioBros::Selector::DeleteHoveredItem()
@@ -176,7 +176,7 @@ void superMarioBros::Selector::TryHoldPlaceItem()
         return;
     }
 
-    if (m_IsHolding == false && GetSelectedItemChar() == tileIds::CHECK_POINT)
+    if (m_IsHolding == false && GetSelectedTileId() == tileIds::CHECK_POINT)
     {
         ShowRefusal("Check points are placed one at a time");
         return;
@@ -192,8 +192,8 @@ void superMarioBros::Selector::TryHoldPlaceItem()
         return;
     }
 
-    const char itemChar = GetSelectedItemChar();
-    const TileInfo* itemInfo = GameData::GetInstance().FindTileInfo(itemChar);
+    const TileId itemTileId = GetSelectedTileId();
+    const TileInfo* itemInfo = GameData::GetInstance().FindTileInfo(itemTileId);
     const bool isEditorTool = itemInfo != nullptr && itemInfo->builder == TileBuilder::EditorTool;
     int cols = 0;
     std::vector<GridPos> piranhaPlantCells;
@@ -203,7 +203,7 @@ void superMarioBros::Selector::TryHoldPlaceItem()
     {
         preview->Destroy();
 
-        if (itemChar == tileIds::PIRANHA_PLANT)
+        if (itemTileId == tileIds::PIRANHA_PLANT)
         {
             piranhaPlantCells.push_back(gridPos);
             continue;
@@ -211,28 +211,28 @@ void superMarioBros::Selector::TryHoldPlaceItem()
 
         if (isEditorTool)
         {
-            HandleSpecialItems(itemChar, gridPos, false);
+            HandleSpecialItems(itemTileId, gridPos, false);
             continue;
         }
 
         TryDeletePlacedItem(gridPos);
 
-        const char previousChar = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
-        if (IsPlatformTile(itemChar) || IsPlatformTile(previousChar))
+        const TileId previousTileId = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
+        if (IsPlatformTile(itemTileId) || IsPlatformTile(previousTileId))
             platformRows.insert(gridPos.row);
 
-        if (itemChar == tileIds::EMPTY && IsPlatformTile(previousChar))
+        if (itemTileId == tileIds::EMPTY && IsPlatformTile(previousTileId))
             ClearPlatformRunTiles(gridPos.row, gridPos.col);
 
-        cols = LevelEditorManager::GetInstance().SetCharAtPosition(gridPos.col, gridPos.row, itemChar);
-        for (const diji::GameObject* placedObject : GameManager::GetInstance().PlaceNewItem(gridPos.col, gridPos.row, itemChar))
+        cols = LevelEditorManager::GetInstance().SetTileAtPosition(gridPos.col, gridPos.row, itemTileId);
+        for (const diji::GameObject* placedObject : GameManager::GetInstance().PlaceNewItem(gridPos.col, gridPos.row, itemTileId))
         {
             m_PlacedItemsMap[gridPos].insert(placedObject);
             if (m_IsEnemySelected)
                 PrepareEnemyForEditing(placedObject);
         }
 
-        HandleCreatingSpecialBlocks(itemChar, gridPos);
+        HandleCreatingSpecialBlocks(itemTileId, gridPos);
     }
 
     m_PreviewItemsMap.clear();
@@ -243,13 +243,13 @@ void superMarioBros::Selector::TryHoldPlaceItem()
     for (const int row : platformRows)
         RebuildPlatformRow(row);
 
-    if (IsPlatformTile(itemChar))
+    if (IsPlatformTile(itemTileId))
     {
         const sf::Vector2f& pos = m_TransformCompPtr->GetWorldPosition();
         BeginPlatformEdit(static_cast<int>(pos.y - 25.0f) / 50, static_cast<int>(pos.x - 25.0f) / 50);
     }
 
-    if (itemChar == tileIds::PIRANHA_PLANT)
+    if (itemTileId == tileIds::PIRANHA_PLANT)
     {
         std::unordered_set<GridPos, GridPosHasher> pipeTops;
         for (const GridPos& cell : piranhaPlantCells)
@@ -328,9 +328,9 @@ void superMarioBros::Selector::DisablePreview() const
     m_TextureGO->SetActive(false);
 }
 
-sf::Vector2i superMarioBros::Selector::GetGridPosFromChar(const char itemChar) const
+sf::Vector2i superMarioBros::Selector::GetGridPosFromTileId(const TileId itemTileId) const
 {
-    const TileInfo* tile = GameData::GetInstance().FindTileInfo(itemChar);
+    const TileInfo* tile = GameData::GetInstance().FindTileInfo(itemTileId);
     if (tile == nullptr || tile->paletteSheet != PaletteSheet::Tiles || tile->paletteCells.empty())
         return sf::Vector2i{ -1, -1 };
 
@@ -339,12 +339,12 @@ sf::Vector2i superMarioBros::Selector::GetGridPosFromChar(const char itemChar) c
 
 void superMarioBros::Selector::SelectEnemy(const sf::Vector2i& frame)
 {
-    const auto it = m_EnemyGridToCharMap.find(frame);
-    if (it == m_EnemyGridToCharMap.end())
+    const auto it = m_EnemyGridToTileIdMap.find(frame);
+    if (it == m_EnemyGridToTileIdMap.end())
         throw std::runtime_error("Invalid enemy selected at grid position: " + std::to_string(frame.x) + ", " + std::to_string(frame.y));
 
     SetSelectedSheet(true);
-    m_SelectedEnemyChar = it->second;
+    m_SelectedEnemyTileId = it->second;
     m_CurrentFramePos = frame;
 
     m_SpriteRenderComp->SetStartingFrame(frame.x, frame.y);
@@ -355,26 +355,26 @@ void superMarioBros::Selector::SelectEnemy(const sf::Vector2i& frame)
     m_TextureGO->GetRootComponent()->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + GetPreviewOffset());
 }
 
-void superMarioBros::Selector::SelectItemFromChar(const char itemChar)
+void superMarioBros::Selector::SelectItemFromTileId(const TileId itemTileId)
 {
-    const TileInfo* tile = GameData::GetInstance().FindTileInfo(itemChar);
+    const TileInfo* tile = GameData::GetInstance().FindTileInfo(itemTileId);
     if (tile != nullptr && tile->paletteSheet == PaletteSheet::Enemies && tile->paletteCells.empty() == false)
     {
         SelectEnemy(tile->paletteCells.front());
         return;
     }
 
-    const sf::Vector2i frame = GetGridPosFromChar(itemChar);
+    const sf::Vector2i frame = GetGridPosFromTileId(itemTileId);
     SetFramePosition(frame.x, frame.y);
 }
 
-char superMarioBros::Selector::GetSelectedItemChar() const
+superMarioBros::TileId superMarioBros::Selector::GetSelectedTileId() const
 {
     if (m_IsEnemySelected)
-        return m_SelectedEnemyChar;
+        return m_SelectedEnemyTileId;
 
-    const auto it = m_GridToCharMap.find(m_CurrentFramePos);
-    return it != m_GridToCharMap.end() ? it->second : '\0';
+    const auto it = m_GridToTileIdMap.find(m_CurrentFramePos);
+    return it != m_GridToTileIdMap.end() ? it->second : tileIds::NONE;
 }
 
 const diji::GameObject* superMarioBros::Selector::GetPreviewTemplate() const
@@ -384,7 +384,7 @@ const diji::GameObject* superMarioBros::Selector::GetPreviewTemplate() const
 
 sf::Vector2f superMarioBros::Selector::GetPreviewOffset() const
 {
-    const TileInfo* tile = GameData::GetInstance().FindTileInfo(GetSelectedItemChar());
+    const TileInfo* tile = GameData::GetInstance().FindTileInfo(GetSelectedTileId());
     if (tile != nullptr && tile->hasHalfTileOffset)
         return ENEMY_OFFSET;
 
@@ -421,7 +421,7 @@ void superMarioBros::Selector::UpdateEdgePiecePreview()
     std::optional<sf::Vector2i> edgeCell;
     if (m_IsEnemySelected == false)
     {
-        const TileInfo* tile = GameData::GetInstance().FindTileInfo(GetSelectedItemChar());
+        const TileInfo* tile = GameData::GetInstance().FindTileInfo(GetSelectedTileId());
         if (tile != nullptr && tile->rowEdgeCells.has_value())
         {
             const sf::Vector2f cursorPos = m_TransformCompPtr->GetWorldPosition();
@@ -490,7 +490,7 @@ void superMarioBros::Selector::CreateBackgroundTexture()
     m_TextureGO->SetRenderLayer(2);
 }
 
-bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos& gridPos, const bool isSinglePlacement)
+bool superMarioBros::Selector::HandleSpecialItems(const TileId item, const GridPos& gridPos, const bool isSinglePlacement)
 {
     const GameData& gameData = GameData::GetInstance();
     const TileInfo& itemInfo = gameData.GetTileInfo(item);
@@ -522,7 +522,7 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
         return isEditorTool;
     }
 
-    const std::optional<char> target = gameData.FindItemBlockTileId(currentInfo.builder, itemInfo.toolItem);
+    const std::optional<TileId> target = gameData.FindItemBlockTileId(currentInfo.builder, itemInfo.toolItem);
     if (target.has_value() == false)
     {
         if (isEditorTool && isSinglePlacement)
@@ -541,17 +541,17 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
     return true;
 }
 
-void superMarioBros::Selector::CreateItemAtGridPos(const char itemChar, const GridPos& gridPos)
+void superMarioBros::Selector::CreateItemAtGridPos(const TileId itemTileId, const GridPos& gridPos)
 {
-    const char previousChar = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
-    if (itemChar == tileIds::EMPTY && IsPlatformTile(previousChar))
+    const TileId previousTileId = LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row);
+    if (itemTileId == tileIds::EMPTY && IsPlatformTile(previousTileId))
         ClearPlatformRunTiles(gridPos.row, gridPos.col);
 
-    const int cols = LevelEditorManager::GetInstance().SetCharAtPosition(gridPos.col, gridPos.row, itemChar);
-    for (const diji::GameObject* placedObject : GameManager::GetInstance().PlaceNewItem(gridPos.col, gridPos.row, itemChar))
+    const int cols = LevelEditorManager::GetInstance().SetTileAtPosition(gridPos.col, gridPos.row, itemTileId);
+    for (const diji::GameObject* placedObject : GameManager::GetInstance().PlaceNewItem(gridPos.col, gridPos.row, itemTileId))
         m_PlacedItemsMap[gridPos].insert(placedObject);
 
-    if (IsPlatformTile(previousChar) || IsPlatformTile(itemChar))
+    if (IsPlatformTile(previousTileId) || IsPlatformTile(itemTileId))
         RebuildPlatformRow(gridPos.row);
 
     m_BackgroundHandlerRef->TempReload(cols, LevelEditorManager::GetInstance().GetLevelInfo()); //todo: fix this  function
@@ -573,7 +573,7 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
     const int cols = static_cast<int>(levelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
     for (int index = 0; index < static_cast<int>(levelInfo.size()); ++index)
     {
-        const char item = levelInfo[index];
+        const TileId item = levelInfo[index];
 
         if (item == tileIds::EMPTY || IsPlatformTile(item))
             continue;
@@ -628,12 +628,12 @@ void superMarioBros::Selector::ClearPlatformRunTiles(const int row, const int co
         return;
 
     for (int runCol = run->col; runCol < run->col + run->width; ++runCol)
-        (void)LevelEditorManager::GetInstance().SetCharAtPosition(runCol, row, tileIds::EMPTY);
+        (void)LevelEditorManager::GetInstance().SetTileAtPosition(runCol, row, tileIds::EMPTY);
 }
 
-void superMarioBros::Selector::HandleCreatingSpecialBlocks(const char itemChar, const GridPos& gridPos)
+void superMarioBros::Selector::HandleCreatingSpecialBlocks(const TileId itemTileId, const GridPos& gridPos)
 {
-    const std::vector<sf::Vector2i>& overlayCells = GameData::GetInstance().GetTileInfo(itemChar).editorOverlayCells;
+    const std::vector<sf::Vector2i>& overlayCells = GameData::GetInstance().GetTileInfo(itemTileId).editorOverlayCells;
     for (size_t index = 0; index < overlayCells.size(); ++index)
     {
         const auto& gameObject = diji::SceneManager::GetInstance().SpawnGameObject("X_PreviewTexture", m_ItemTemplateUPtr.get(), sf::Vector2f{ gridPos.col * 50 + 25.0f, gridPos.row * 50 + 25.0f });
@@ -681,9 +681,9 @@ void superMarioBros::Selector::RemoveAllCheckPoints()
     }
 }
 
-void superMarioBros::Selector::PlaceEnemy(const char enemyChar, const GridPos& gridPos)
+void superMarioBros::Selector::PlaceEnemy(const TileId enemyTileId, const GridPos& gridPos)
 {
-    if (enemyChar == tileIds::PIRANHA_PLANT)
+    if (enemyTileId == tileIds::PIRANHA_PLANT)
     {
         if (const std::optional<GridPos> pipeTop = GetPipeTopLeft(gridPos))
             TryPlacePiranhaPlant(pipeTop.value());
@@ -693,7 +693,7 @@ void superMarioBros::Selector::PlaceEnemy(const char enemyChar, const GridPos& g
     }
 
     TryDeletePlacedItem(gridPos);
-    CreateItemAtGridPos(enemyChar, gridPos);
+    CreateItemAtGridPos(enemyTileId, gridPos);
 
     for (const diji::GameObject* placedObject : m_PlacedItemsMap[gridPos])
         PrepareEnemyForEditing(placedObject);
@@ -713,7 +713,7 @@ std::optional<superMarioBros::Selector::GridPos> superMarioBros::Selector::GetPi
     const LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
     int col = gridPos.col;
     int row = gridPos.row;
-    char tile = levelEditorManager.GetLevelInfoAtPos(col, row);
+    TileId tile = levelEditorManager.GetLevelInfoAtPos(col, row);
 
     if (tile == tileIds::PIPE_TOP_RIGHT || tile == tileIds::PIPE_MIDDLE_RIGHT)
     {
@@ -749,7 +749,7 @@ bool superMarioBros::Selector::IsMarkerToolFrame(const sf::Vector2i& frame)
 void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell)
 {
     LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
-    const char tile = levelEditorManager.GetLevelInfoAtPos(cell.x, cell.y);
+    const TileId tile = levelEditorManager.GetLevelInfoAtPos(cell.x, cell.y);
 
     if (m_CurrentFramePos == START_TOOL_FRAME)
     {
@@ -787,7 +787,7 @@ void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell)
     PlaceArrival(cell, tile);
 }
 
-void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, const char tile)
+void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, const TileId tile)
 {
     WarpEntrance entrance;
     switch (tile)
@@ -830,7 +830,7 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
     m_SelectorControlsRef->OpenWarpTargetMenu();
 }
 
-void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const char tile)
+void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const TileId tile)
 {
     WarpArrival arrival{ .cell = cell, .exitType = WarpExitType::Drop };
     if (tile == tileIds::PIPE_TOP_LEFT || tile == tileIds::PIRANHA_PLANT)
@@ -1024,12 +1024,12 @@ void superMarioBros::Selector::OnPlayTestToggled(bool)
 
 void superMarioBros::Selector::BuildPaletteMaps()
 {
-    m_GridToCharMap.clear();
-    m_EnemyGridToCharMap.clear();
+    m_GridToTileIdMap.clear();
+    m_EnemyGridToTileIdMap.clear();
 
     for (const TileInfo& tile : GameData::GetInstance().GetTiles() | std::views::values)
     {
-        auto& paletteMap = tile.paletteSheet == PaletteSheet::Enemies ? m_EnemyGridToCharMap : m_GridToCharMap;
+        auto& paletteMap = tile.paletteSheet == PaletteSheet::Enemies ? m_EnemyGridToTileIdMap : m_GridToTileIdMap;
         for (const sf::Vector2i& cell : tile.paletteCells)
         {
             if (paletteMap.emplace(cell, tile.id).second == false)
@@ -1147,7 +1147,7 @@ void superMarioBros::Selector::RebuildPlatformRow(const int row)
 void superMarioBros::Selector::BuildPlatformRun(const int row, const int col, const int width)
 {
     const PlatformInfo* platformInfo = LevelEditorManager::GetInstance().FindPlatformInfo(sf::Vector2i{ col, row });
-    const char tileId = LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row);
+    const TileId tileId = LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row);
     const diji::GameObject* platform = GameManager::GetInstance().PlaceNewPlatform(col, row, width, platformInfo, tileId);
     m_PlatformRunsMap[row].push_back(PlatformRun{ .col = col, .width = width, .object = platform });
 }
@@ -1179,7 +1179,7 @@ std::vector<sf::Vector2i> superMarioBros::Selector::FindPlatformRunsInRow(const 
     int col = 0;
     while (col < cols)
     {
-        const char tileId = levelEditorManager.GetLevelInfoAtPos(col, row);
+        const TileId tileId = levelEditorManager.GetLevelInfoAtPos(col, row);
         if (IsPlatformTile(tileId) == false)
         {
             ++col;
@@ -1198,7 +1198,7 @@ std::vector<sf::Vector2i> superMarioBros::Selector::FindPlatformRunsInRow(const 
     return runs;
 }
 
-bool superMarioBros::Selector::IsPlatformTile(const char tileId)
+bool superMarioBros::Selector::IsPlatformTile(const TileId tileId)
 {
     return GameData::GetInstance().GetTileInfo(tileId).builder == TileBuilder::Platform;
 }

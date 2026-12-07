@@ -31,6 +31,7 @@
 #include <format>
 #include <utility>
 #include <fstream>
+#include <sstream>
 
 void superMarioBros::GameManager::LoadLevel()
 {
@@ -103,7 +104,7 @@ void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const
     WorldBuilder::SpawnWarpZoneTexts(world, mapInfo.warps);
 }
 
-void superMarioBros::GameManager::BuildLevelSegments(const std::vector<char>& levelInfo, const MapInfo& mapInfo)
+void superMarioBros::GameManager::BuildLevelSegments(const std::vector<TileId>& levelInfo, const MapInfo& mapInfo)
 {
     if (mapInfo.warps.empty() == false)
         throw std::runtime_error(std::format("Level {} has maze loops and warps, which is not supported yet.", mapInfo.file));
@@ -274,7 +275,7 @@ void superMarioBros::GameManager::BuildLevelSegment(const int firstColumn, const
     const int columns = endColumn - firstColumn;
     const auto isInSegment = [firstColumn, endColumn](const int layoutColumn) { return layoutColumn >= firstColumn && layoutColumn < endColumn; };
 
-    std::vector<char> segmentInfo;
+    std::vector<TileId> segmentInfo;
     segmentInfo.reserve(static_cast<size_t>(m_Rows) * columns);
     for (int row = 0; row < m_Rows; ++row)
     {
@@ -404,7 +405,7 @@ void superMarioBros::GameManager::UnloadBonusArea()
     ResetBonusArea();
 }
 
-void superMarioBros::GameManager::BuildEditorWorld(const std::vector<char>& levelInfo)
+void superMarioBros::GameManager::BuildEditorWorld(const std::vector<TileId>& levelInfo)
 {
     m_LevelInfo = levelInfo;
     m_Rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
@@ -613,13 +614,13 @@ void superMarioBros::GameManager::CreateEmptyWorld()
     m_WorldGameObject = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
 }
 
-std::vector<const diji::GameObject*> superMarioBros::GameManager::PlaceNewItem(const int x, const int y, const char itemID) const
+std::vector<const diji::GameObject*> superMarioBros::GameManager::PlaceNewItem(const int x, const int y, const TileId itemID) const
 {
     const MapInfo& mapInfo = LevelEditorManager::GetInstance().GetCurrentMapInfo();
     return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID, mapInfo.theme, mapInfo.fireBars, mapInfo.bowserDisguise);
 }
 
-const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int x, const int y, const int width, const PlatformInfo* platformInfo, const char tileId) const
+const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int x, const int y, const int width, const PlatformInfo* platformInfo, const TileId tileId) const
 {
     return WorldBuilder::CreatePlatform(m_WorldGameObject, y, x, width, platformInfo, tileId);
 }
@@ -653,7 +654,7 @@ std::string superMarioBros::GameManager::GetAreaMusic(const MapInfo& mapInfo)
     return backgroundMusic.empty() ? gameData.GetThemeMusic(mapInfo.theme) : backgroundMusic;
 }
 
-int superMarioBros::GameManager::GetCameraLockColumns(const std::vector<char>& levelInfo, const int cols)
+int superMarioBros::GameManager::GetCameraLockColumns(const std::vector<TileId>& levelInfo, const int cols)
 {
     if (cols <= 0)
         return cols;
@@ -890,7 +891,7 @@ void superMarioBros::GameManager::ResetBonusArea()
 {
     m_IsInBonusArea = false;
     m_BonusAreaWorldGameObject = nullptr;
-    m_BonusAreaInfo = std::vector<char>();
+    m_BonusAreaInfo = std::vector<TileId>();
     m_BonusAreaRows = 0;
     m_BonusAreaCols = 0;
 }
@@ -1006,7 +1007,7 @@ void superMarioBros::GameManager::ReadLevelInfo(const std::string& filepath)
     ReadLevelFile(filepath, m_LevelInfo, m_Rows, m_Cols);
 }
 
-void superMarioBros::GameManager::ReadLevelFile(const std::string& filepath, std::vector<char>& levelInfo, int& rows, int& cols)
+void superMarioBros::GameManager::ReadLevelFile(const std::string& filepath, std::vector<TileId>& levelInfo, int& rows, int& cols)
 {
     std::ifstream file(filepath);
     if (file.is_open() == false)
@@ -1015,21 +1016,25 @@ void superMarioBros::GameManager::ReadLevelFile(const std::string& filepath, std
     std::string line;
     rows = 0;
     cols = 0;
-    levelInfo = std::vector<char>();
+    levelInfo = std::vector<TileId>();
 
     while (std::getline(file, line))
     {
+        std::istringstream lineStream{ line };
         int colCount = 0;
+        int tileId = 0;
 
-        for (const char c : line)
+        while (lineStream >> tileId)
         {
-            // files saved with windows line endings (CRLF) leave a '\r' at the end of each line which is not a tile
-            if (c == '\r')
-                continue;
+            if (tileId < 0 || tileId >= tileIds::NONE)
+                throw std::runtime_error("Tile id " + std::to_string(tileId) + " out of range in level file: " + filepath);
 
-            levelInfo.push_back(c);
+            levelInfo.push_back(static_cast<TileId>(tileId));
             ++colCount;
         }
+
+        if (lineStream.eof() == false)
+            throw std::runtime_error("Invalid tile id on row " + std::to_string(rows) + " in level file: " + filepath);
 
         if (rows == 0)
             cols = colCount;

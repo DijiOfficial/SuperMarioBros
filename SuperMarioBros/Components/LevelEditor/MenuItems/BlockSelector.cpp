@@ -25,5 +25,5 @@ void superMarioBros::BlockSelector::CopyBlockHoveredPosition() const
 
     const int row = static_cast<int>(pos.y - 25.0f) / 50;
     const int col = static_cast<int>(pos.x - 25.0f) / 50;
-    m_Selector->SelectItemFromChar(LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row));
+    m_Selector->SelectItemFromTileId(LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row));
 }

@@ -58,13 +58,13 @@ namespace superMarioBros
         void LoadLevel();
         void LoadLevel(const std::string& levelFilePath);
         void DestroyWorld();
-        void BuildEditorWorld(const std::vector<char>& levelInfo);
+        void BuildEditorWorld(const std::vector<TileId>& levelInfo);
         void LoadPlayTestWarps(const MapInfo& mapInfo);
         void PrepareLevelTest(const sf::Vector2i& startCell);
         void EmptyLevel();
-        void ClearLevelInfo() { m_LevelInfo = std::vector<char>(); }
+        void ClearLevelInfo() { m_LevelInfo = std::vector<TileId>(); }
         void SwitchToNextScene();
-        [[nodiscard]] const std::vector<char>& GetLevelInfo() const { return m_LevelInfo; }
+        [[nodiscard]] const std::vector<TileId>& GetLevelInfo() const { return m_LevelInfo; }
         [[nodiscard]] const sf::Vector2u& GetStartPosition() const { return m_StartPosition; }
         [[nodiscard]] std::string GetCurrentLevelName();
         [[nodiscard]] int GetRows() const { return m_Rows; }
@@ -107,16 +107,16 @@ namespace superMarioBros
         void SetActiveFrenzy(const EnemyFrenzy frenzy) { m_ActiveFrenzy = frenzy; }
         [[nodiscard]] EnemyFrenzy GetActiveFrenzy() const { return m_ActiveFrenzy; }
         void CreateEmptyWorld();
-        [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, char itemID) const;
-        [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo, char tileId) const;
+        [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, TileId itemID) const;
+        [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo, TileId tileId) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
-        void BuildLevelSegments(const std::vector<char>& levelInfo, const MapInfo& mapInfo);
+        void BuildLevelSegments(const std::vector<TileId>& levelInfo, const MapInfo& mapInfo);
         void RepeatMazeLoop(int layoutColumn, const MazeLoopInfo& mazeLoopInfo);
 
         static void ApplyTileTheme(const std::string& tileLayerName, AreaTheme theme);
         static void ApplyLevelCameraBounds(int cols);
         [[nodiscard]] static std::string GetAreaMusic(const MapInfo& mapInfo);
-        [[nodiscard]] static int GetCameraLockColumns(const std::vector<char>& levelInfo, int cols);
+        [[nodiscard]] static int GetCameraLockColumns(const std::vector<TileId>& levelInfo, int cols);
         void TriggerWarp(diji::Directions direction, const std::string& targetMap, const std::string& targetLevel);
         [[nodiscard]] bool HasPendingLevelWarp() const { return m_PendingWarpLevel.empty() == false; }
         void WarpToLevel();
@@ -129,7 +129,7 @@ namespace superMarioBros
         [[nodiscard]] bool IsInWater() const { return (m_IsInBonusArea ? m_BonusAreaTheme : m_LevelTheme) == AreaTheme::Water; }
         [[nodiscard]] diji::GameObject* GetWorldGameObject() const { return m_WorldGameObject; }
         [[nodiscard]] diji::GameObject* GetBonusAreaWorldGameObject() const { return m_BonusAreaWorldGameObject; }
-        [[nodiscard]] const std::vector<char>& GetBonusAreaInfo() const { return m_BonusAreaInfo; }
+        [[nodiscard]] const std::vector<TileId>& GetBonusAreaInfo() const { return m_BonusAreaInfo; }
         [[nodiscard]] int GetBonusAreaRows() const { return m_BonusAreaRows; }
         [[nodiscard]] int GetBonusAreaCols() const { return m_BonusAreaCols; }
         [[nodiscard]] int GetBonusAreaColumnOffset() const { return m_BonusAreaColumnOffset; }
@@ -142,7 +142,7 @@ namespace superMarioBros
         PlayerHealthState m_CurrentPlayerState = PlayerHealthState::Small;
         PlayerHealthState m_LastPlayerState = PlayerHealthState::Small;
         sf::Vector2u m_StartPosition;
-        std::vector<char> m_LevelInfo;
+        std::vector<TileId> m_LevelInfo;
 		// todo: remove string literal
         const std::string m_HighScoreFileName = "../SuperMarioBros/Resources/levels/highscores.txt";
         int m_Rows = 0;
@@ -159,7 +159,7 @@ namespace superMarioBros
 
         // Bonus Area
         diji::GameObject* m_BonusAreaWorldGameObject = nullptr;
-        std::vector<char> m_BonusAreaInfo;
+        std::vector<TileId> m_BonusAreaInfo;
         AreaArrival m_BonusAreaArrival;
         AreaArrival m_BonusAreaReturn;
         std::string m_LevelBackground;
@@ -184,7 +184,7 @@ namespace superMarioBros
             int firstColumn{};
             std::vector<diji::GameObject*> objects;
         };
-        std::vector<char> m_SourceLevelInfo;
+        std::vector<TileId> m_SourceLevelInfo;
         int m_SourceCols = 0;
         MapInfo m_SegmentedMapInfo;
         std::vector<LevelRange> m_LevelLayout;
@@ -206,7 +206,7 @@ namespace superMarioBros
         [[nodiscard]] const LevelEntry& GetCurrentLevelEntry() const;
         void ReadLevelInfo(const std::string& filepath);
         void CreateWorld();
-        static void ReadLevelFile(const std::string& filepath, std::vector<char>& levelInfo, int& rows, int& cols);
+        static void ReadLevelFile(const std::string& filepath, std::vector<TileId>& levelInfo, int& rows, int& cols);
         void ResetBonusArea();
         void LoadBonusArea(const WarpInfo& warp);
         void LoadBonusAreaForWarp(const WarpInfo& warp);

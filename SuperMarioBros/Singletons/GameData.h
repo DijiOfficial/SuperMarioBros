@@ -16,24 +16,6 @@ namespace superMarioBros
 {
     static const std::string DATA_PATH = "../SuperMarioBros/Resources/data/";
 
-    namespace tileIds
-    {
-        inline constexpr char EMPTY = '0';
-        inline constexpr char PIPE_TOP_LEFT = '3';
-        inline constexpr char PIPE_TOP_RIGHT = '4';
-        inline constexpr char PIPE_MIDDLE_LEFT = '5';
-        inline constexpr char PIPE_MIDDLE_RIGHT = '6';
-        inline constexpr char SIDE_PIPE_TOP_RIGHT = '7';
-        inline constexpr char SIDE_PIPE_TOP_LEFT = 'a';
-        inline constexpr char PIRANHA_PLANT = 's';
-        inline constexpr char CHECK_POINT = 'r';
-        inline constexpr char PLATFORM = 'N';
-        inline constexpr char FIRE_BAR = 'W';
-        inline constexpr char AXE = 'K';
-        inline constexpr char BRICK_VINE = 'O';
-        inline constexpr char LUCKY_BLOCK_VINE = 'u';
-    }
-
     enum class TileBuilder : std::uint8_t
     {
         None,
@@ -110,7 +92,7 @@ namespace superMarioBros
 
     struct TileInfo
     {
-        char id{};
+        TileId id{};
         std::string name;
         TileBuilder builder{};
         TileVariant variant{};
@@ -133,7 +115,7 @@ namespace superMarioBros
         std::optional<RowEdgeCells> rowEdgeCells;
         std::optional<sf::Vector2i> fillBelowCell;
         std::optional<sf::Vector2i> topCell;
-        char topCellBelow{};
+        TileId topCellBelow{};
     };
 
     struct WorldData
@@ -729,10 +711,10 @@ namespace superMarioBros
         [[nodiscard]] const VineData& GetVineData() const { return m_VineData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
-        [[nodiscard]] const std::unordered_map<char, TileInfo>& GetTiles() const { return m_Tiles; }
-        [[nodiscard]] const TileInfo& GetTileInfo(char tileId) const;
-        [[nodiscard]] const TileInfo* FindTileInfo(char tileId) const;
-        [[nodiscard]] std::optional<char> FindItemBlockTileId(TileBuilder builder, BlockItem item) const;
+        [[nodiscard]] const std::unordered_map<TileId, TileInfo>& GetTiles() const { return m_Tiles; }
+        [[nodiscard]] const TileInfo& GetTileInfo(TileId tileId) const;
+        [[nodiscard]] const TileInfo* FindTileInfo(TileId tileId) const;
+        [[nodiscard]] std::optional<TileId> FindItemBlockTileId(TileBuilder builder, BlockItem item) const;
         [[nodiscard]] const ColourSwaps* FindColourSwaps(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] int GetThemeFrameRow(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] const std::string& GetThemeMusic(AreaTheme theme) const;
@@ -771,7 +753,7 @@ namespace superMarioBros
         VineData m_VineData;
         HudData m_HudData;
         EditorData m_EditorData;
-        std::unordered_map<char, TileInfo> m_Tiles;
+        std::unordered_map<TileId, TileInfo> m_Tiles;
         std::unordered_map<std::string, std::unordered_map<AreaTheme, ColourSwaps>> m_TextureColourSwaps;
         std::unordered_map<std::string, std::unordered_map<AreaTheme, int>> m_TextureFrameRows;
         std::unordered_map<std::string, std::unordered_map<AreaTheme, CellColourSwaps>> m_TextureCellColourSwaps;

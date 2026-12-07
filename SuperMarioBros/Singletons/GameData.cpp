@@ -199,22 +199,22 @@ const std::vector<superMarioBros::CellCopy>* superMarioBros::GameData::FindCellC
     return themeIt != textureIt->second.end() ? &themeIt->second : nullptr;
 }
 
-const superMarioBros::TileInfo& superMarioBros::GameData::GetTileInfo(const char tileId) const
+const superMarioBros::TileInfo& superMarioBros::GameData::GetTileInfo(const TileId tileId) const
 {
     const auto it = m_Tiles.find(tileId);
     if (it == m_Tiles.end())
-        throw std::runtime_error(std::string{ "Unknown tile id '" } + tileId + "', add it to tiles.json.");
+        throw std::runtime_error("Unknown tile id '" + std::to_string(tileId) + "', add it to tiles.json.");
 
     return it->second;
 }
 
-const superMarioBros::TileInfo* superMarioBros::GameData::FindTileInfo(const char tileId) const
+const superMarioBros::TileInfo* superMarioBros::GameData::FindTileInfo(const TileId tileId) const
 {
     const auto it = m_Tiles.find(tileId);
     return it != m_Tiles.end() ? &it->second : nullptr;
 }
 
-std::optional<char> superMarioBros::GameData::FindItemBlockTileId(const TileBuilder builder, const BlockItem item) const
+std::optional<superMarioBros::TileId> superMarioBros::GameData::FindItemBlockTileId(const TileBuilder builder, const BlockItem item) const
 {
     for (const TileInfo& tile : m_Tiles | std::views::values)
     {
@@ -900,13 +900,13 @@ void superMarioBros::GameData::LoadTileData()
     m_Tiles.clear();
     for (const JSONLoader::json& tileData : data.at("tiles"))
     {
-        const std::string id = tileData.at("id").get<std::string>();
-        if (id.size() != 1)
-            throw std::runtime_error("Tile id '" + id + "' in tiles.json must be a single character.");
+        const int id = tileData.at("id").get<int>();
+        if (id < 0 || id >= tileIds::NONE)
+            throw std::runtime_error("Tile id '" + std::to_string(id) + "' in tiles.json must be between 0 and " + std::to_string(tileIds::NONE - 1) + ".");
 
         TileInfo tile
         {
-            .id = id.front(),
+            .id = static_cast<TileId>(id),
             .name = tileData.at("name").get<std::string>(),
             .builder = ReadEnum(tileData, "builder", TILE_BUILDER_NAMES, std::nullopt),
             .variant = ReadEnum(tileData, "variant", TILE_VARIANT_NAMES, TileVariant::Normal),
@@ -950,14 +950,14 @@ void superMarioBros::GameData::LoadTileData()
         if (tileData.contains("topCell"))
         {
             tile.topCell = ReadVector2i(tileData.at("topCell"));
-            tile.topCellBelow = tileData.at("topCellBelow").get<std::string>().at(0);
+            tile.topCellBelow = tileData.at("topCellBelow").get<TileId>();
         }
 
         if (m_Tiles.emplace(tile.id, std::move(tile)).second == false)
-            throw std::runtime_error("Duplicate tile id '" + id + "' in tiles.json.");
+            throw std::runtime_error("Duplicate tile id '" + std::to_string(id) + "' in tiles.json.");
     }
 
-    for (const char requiredId : { tileIds::EMPTY, tileIds::PIPE_TOP_LEFT, tileIds::PIPE_TOP_RIGHT, tileIds::PIPE_MIDDLE_LEFT, tileIds::PIPE_MIDDLE_RIGHT, tileIds::SIDE_PIPE_TOP_RIGHT, tileIds::SIDE_PIPE_TOP_LEFT, tileIds::PIRANHA_PLANT, tileIds::CHECK_POINT, tileIds::PLATFORM })
+    for (const TileId requiredId : { tileIds::EMPTY, tileIds::PIPE_TOP_LEFT, tileIds::PIPE_TOP_RIGHT, tileIds::PIPE_MIDDLE_LEFT, tileIds::PIPE_MIDDLE_RIGHT, tileIds::SIDE_PIPE_TOP_RIGHT, tileIds::SIDE_PIPE_TOP_LEFT, tileIds::PIRANHA_PLANT, tileIds::CHECK_POINT, tileIds::PLATFORM })
         (void)GetTileInfo(requiredId);
 }
 

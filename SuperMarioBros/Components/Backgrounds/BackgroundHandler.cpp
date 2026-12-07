@@ -48,7 +48,7 @@ void superMarioBros::BackgroundHandler::ReloadLevelTiles() const
     FillVertexArray(gameManager.GetLevelInfo(), gameManager.GetRows(), gameManager.GetCols(), 0);
 }
 
-void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>& levelData, const int rows, const int cols, const int colOffset) const
+void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<TileId>& levelData, const int rows, const int cols, const int colOffset) const
 {
     const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
 
@@ -101,9 +101,9 @@ void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<char>&
     }
 }
 
-sf::Vector2i superMarioBros::BackgroundHandler::GetAtlasCell(const std::vector<char>& levelData, const int cols, const int x, const int y)
+sf::Vector2i superMarioBros::BackgroundHandler::GetAtlasCell(const std::vector<TileId>& levelData, const int cols, const int x, const int y)
 {
-    const char tileID = levelData[y * cols + x];
+    const TileId tileID = levelData[y * cols + x];
     const TileInfo& tile = GameData::GetInstance().GetTileInfo(tileID);
     if (tileID == tileIds::EMPTY)
     {
@@ -144,7 +144,7 @@ sf::Vector2i superMarioBros::BackgroundHandler::PickRowEdgeCell(const RowEdgeCel
     return cells.middle;
 }
 
-void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, const int cols, const char tileID) const
+void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, const int cols, const TileId tileID) const
 {
     const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
     auto& vertices = m_BackgroundSprite->GetVertexArray();
@@ -191,7 +191,7 @@ void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, cons
     quad[5].texCoords = { texRight, texBottom };
 }
 
-void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::vector<char>& levelData) const
+void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::vector<TileId>& levelData) const
 {
     const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
 

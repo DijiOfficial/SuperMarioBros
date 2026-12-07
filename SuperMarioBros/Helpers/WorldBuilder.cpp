@@ -894,7 +894,7 @@ void superMarioBros::WorldBuilder::Init()
     };
 }
 
-void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<char>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
+void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<TileId>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
 {
     const int row = cell.y;
     const int col = cell.x + colOffset;
@@ -995,7 +995,7 @@ sf::Vector2f superMarioBros::WorldBuilder::GetWarpArrivalPosition(const sf::Vect
     return sf::Vector2f{ x, static_cast<float>(cell.y) * GetWorldData().tileSize };
 }
 
-diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<char>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<BalanceLiftInfo>& balanceLifts, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme, const std::string& bowserDisguise)
+diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<TileId>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<BalanceLiftInfo>& balanceLifts, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme, const std::string& bowserDisguise)
 {
     Init();
     m_CurrentTheme = theme;
@@ -1043,7 +1043,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     std::unordered_map<sf::Vector2i, const diji::GameObject*, Vector2iHash> createdPlatforms;
     const auto mergePlatform = [&](const int row, const int col) -> int
     {
-        const char platformId = levelInfo[row * cols + col];
+        const TileId platformId = levelInfo[row * cols + col];
         const bool hasFixedWidth = gameData.GetTileInfo(platformId).platformWidth > 0.0f;
         int c = col + 1;
         while (hasFixedWidth == false && c < cols && levelInfo[row * cols + c] == platformId)
@@ -1105,7 +1105,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<ch
     return world;
 }
 
-void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* world, const std::vector<char>& levelInfo, const int rows, const int cols, const int colOffset)
+void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* world, const std::vector<TileId>& levelInfo, const int rows, const int cols, const int colOffset)
 {
     const GameData& gameData = GameData::GetInstance();
     const auto isGround = [&](const int row, const int col) -> bool
@@ -1157,7 +1157,7 @@ void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* w
     }
 }
 
-std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const char tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars, const std::string& bowserDisguise)
+std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const TileId tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars, const std::string& bowserDisguise)
 {
     m_LastGameObjectsCreated.clear();
     m_CurrentTheme = theme;
@@ -1173,7 +1173,7 @@ std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObj
     return m_LastGameObjectsCreated;
 }
 
-const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji::GameObject* world, const int row, const int col, const int width, const PlatformInfo* platformInfo, const char tileId)
+const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji::GameObject* world, const int row, const int col, const int width, const PlatformInfo* platformInfo, const TileId tileId)
 {
     const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
     const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tileId);
@@ -1517,7 +1517,7 @@ void superMarioBros::WorldBuilder::SpawnVerticalPipeOverlay(const diji::GameObje
     SpawnForegroundTile(world, row + 1, col + 1, sf::Vector2i{ 2, 1 });
 }
 
-void superMarioBros::WorldBuilder::SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<char>& levelInfo, const int cols, const int colOffset)
+void superMarioBros::WorldBuilder::SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<TileId>& levelInfo, const int cols, const int colOffset)
 {
     // ReSharper disable once CppTooWideScope
     constexpr int SIDE_PIPE_WIDTH = 3;

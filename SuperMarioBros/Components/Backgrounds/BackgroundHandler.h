@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
+#include "../../Helpers/LevelData.h"
 
 #include <SFML/System/Vector2.hpp>
 
@@ -31,9 +32,9 @@ namespace superMarioBros
         void OnDestroy() override {}
 
         void DisableLevelLoadingOnStart() { m_ShouldLoadFirstLevel = false; }
-        void ApplyTile(int x, int y, int cols, char tileID) const;
+        void ApplyTile(int x, int y, int cols, TileId tileID) const;
         void ReloadLevelTiles() const;
-        void TempReload(const int cols, const std::vector<char>& levelData) const;
+        void TempReload(const int cols, const std::vector<TileId>& levelData) const;
         void LoadBonusAreaTiles() const;
         [[nodiscard]] static sf::Vector2i PickRowEdgeCell(const RowEdgeCells& cells, bool hasSameLeft, bool hasSameRight);
 
@@ -43,7 +44,7 @@ namespace superMarioBros
         bool m_ShouldLoadFirstLevel = true;
         bool m_IsBonusAreaBackground = false;
         void OnNewLevelLoaded() const;
-        void FillVertexArray(const std::vector<char>& levelData, int rows, int cols, int colOffset) const;
-        [[nodiscard]] static sf::Vector2i GetAtlasCell(const std::vector<char>& levelData, int cols, int x, int y);
+        void FillVertexArray(const std::vector<TileId>& levelData, int rows, int cols, int colOffset) const;
+        [[nodiscard]] static sf::Vector2i GetAtlasCell(const std::vector<TileId>& levelData, int cols, int x, int y);
     };
 }

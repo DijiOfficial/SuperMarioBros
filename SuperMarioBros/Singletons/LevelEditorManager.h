@@ -27,10 +27,10 @@ namespace superMarioBros
 
         [[nodiscard]] const std::string& GetCurrentLevelName() const { return m_CurrentLevelName; }
         [[nodiscard]] bool DoesLevelExist(const std::string& levelName) const { return m_LevelNameToFileUMap.contains(levelName); }
-        void SetLevelInfo(const std::vector<char>& levelInfo) { m_LevelInfo = levelInfo; RecalculateLevelWidth(); OnLevelLoadedEvent.Broadcast(); }
-        [[nodiscard]] int SetCharAtPosition(int x, int y, char value);
-        [[nodiscard]] const std::vector<char>& GetLevelInfo() const { return m_LevelInfo; }
-        [[nodiscard]] char GetLevelInfoAtPos(int x, int y) const;
+        void SetLevelInfo(const std::vector<TileId>& levelInfo) { m_LevelInfo = levelInfo; RecalculateLevelWidth(); OnLevelLoadedEvent.Broadcast(); }
+        [[nodiscard]] int SetTileAtPosition(int x, int y, TileId value);
+        [[nodiscard]] const std::vector<TileId>& GetLevelInfo() const { return m_LevelInfo; }
+        [[nodiscard]] TileId GetLevelInfoAtPos(int x, int y) const;
         [[nodiscard]] int GetLevelWidth() const { return m_LevelWidth; }
 
         [[nodiscard]] const MapInfo& GetCurrentMapInfo() const { return m_CurrentMapInfo; }
@@ -83,7 +83,7 @@ namespace superMarioBros
         int m_LevelWidth = -1;
         std::unordered_map<std::string, std::string> m_LevelNameToFileUMap;
         std::unordered_map<std::string, MapType> m_MapTypes;
-        std::vector<char> m_LevelInfo;
+        std::vector<TileId> m_LevelInfo;
         MapInfo m_CurrentMapInfo;
         std::optional<WarpInfo> m_PendingWarp;
         std::optional<MazeLoopInfo> m_PendingMazeLoop;

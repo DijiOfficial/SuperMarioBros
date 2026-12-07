@@ -49,11 +49,11 @@ namespace superMarioBros
         void UpdatePreviewItems();
         void EnablePreview() const;
         void DisablePreview() const;
-        [[nodiscard]] sf::Vector2i GetGridPosFromChar(char itemChar) const;
+        [[nodiscard]] sf::Vector2i GetGridPosFromTileId(TileId itemTileId) const;
         void SelectEnemy(const sf::Vector2i& frame);
-        [[nodiscard]] bool IsEnemyCell(const sf::Vector2i& frame) const { return m_EnemyGridToCharMap.contains(frame); }
-        [[nodiscard]] bool IsBlockCell(const sf::Vector2i& frame) const { return m_GridToCharMap.contains(frame) || IsMarkerToolFrame(frame); }
-        void SelectItemFromChar(char itemChar);
+        [[nodiscard]] bool IsEnemyCell(const sf::Vector2i& frame) const { return m_EnemyGridToTileIdMap.contains(frame); }
+        [[nodiscard]] bool IsBlockCell(const sf::Vector2i& frame) const { return m_GridToTileIdMap.contains(frame) || IsMarkerToolFrame(frame); }
+        void SelectItemFromTileId(TileId itemTileId);
         [[nodiscard]] bool IsEditingPlatform() const { return m_EditingPlatform.has_value(); }
         void MoveEditingPlatform(const sf::Vector2f& direction);
         void ConfirmPlatformEdit();
@@ -103,7 +103,7 @@ namespace superMarioBros
         std::vector<const diji::GameObject*> m_MarkerObjects;
         diji::GameObject* m_RefusalText = nullptr;
         diji::TimerManager::TimerHandle m_RefusalTimerHandle = 0;
-        char m_SelectedEnemyChar = '\0';
+        TileId m_SelectedEnemyTileId = tileIds::NONE;
         bool m_IsEnemySelected = false;
         bool m_IsHolding = false;
         int m_StartingRow = 0;
@@ -116,8 +116,8 @@ namespace superMarioBros
         void CreateRefusalText();
         void ShowRefusal(const std::string& message);
         void TryPlaceMarker(const sf::Vector2i& cell);
-        void TryPlaceWarpEntrance(const sf::Vector2i& cell, char tile);
-        void PlaceArrival(const sf::Vector2i& cell, char tile);
+        void TryPlaceWarpEntrance(const sf::Vector2i& cell, TileId tile);
+        void PlaceArrival(const sf::Vector2i& cell, TileId tile);
         void TryPlaceMazeLoopMarker(const sf::Vector2i& cell);
         [[nodiscard]] static std::string GetMazeLoopRepeatRefusal(const MazeLoopInfo& mazeLoopInfo, int repeatColumn);
         void RefreshMarkers();
@@ -128,7 +128,7 @@ namespace superMarioBros
         void SpawnMazeLoopMarkers(const MazeLoopInfo& mazeLoopInfo, int zoneNumber, bool isPending);
         void SelectArrivalTool();
         void OnPlayTestToggled(bool isPlayTesting);
-        [[nodiscard]] char GetSelectedItemChar() const;
+        [[nodiscard]] TileId GetSelectedTileId() const;
         [[nodiscard]] const diji::GameObject* GetPreviewTemplate() const;
         [[nodiscard]] sf::Vector2f GetPreviewOffset() const;
         void SetSelectedSheet(bool isEnemySheet);
@@ -153,24 +153,24 @@ namespace superMarioBros
         };
         std::unordered_map<GridPos, diji::GameObject*, GridPosHasher> m_PreviewItemsMap;
         std::unordered_map<GridPos, std::unordered_set<const diji::GameObject*>, GridPosHasher> m_PlacedItemsMap;
-        bool HandleSpecialItems(char item, const GridPos& gridPos, bool isSinglePlacement = true);
-        void CreateItemAtGridPos(char itemChar, const GridPos& gridPos);
+        bool HandleSpecialItems(TileId item, const GridPos& gridPos, bool isSinglePlacement = true);
+        void CreateItemAtGridPos(TileId itemTileId, const GridPos& gridPos);
         void CreateAllSpecialBlocks();
         void TryDeletePlacedItem(const GridPos& gridPos);
         void DeleteItemAt(const GridPos& gridPos);
         void ClearPlatformRunTiles(int row, int col) const;
-        void HandleCreatingSpecialBlocks(const char itemChar, const GridPos& gridPos);
+        void HandleCreatingSpecialBlocks(const TileId itemTileId, const GridPos& gridPos);
         void TryPlaceCheckPoint(const GridPos& gridPos);
         void RemoveAllCheckPoints();
-        void PlaceEnemy(char enemyChar, const GridPos& gridPos);
+        void PlaceEnemy(TileId enemyTileId, const GridPos& gridPos);
         void TryPlacePiranhaPlant(const GridPos& gridPos);
         [[nodiscard]] std::optional<GridPos> GetPipeTopLeft(const GridPos& gridPos) const;
         void BeginFireBarEdit(const GridPos& gridPos);
         void MoveEditingFireBar(const sf::Vector2f& direction);
         void ApplyFireBarInfo(const FireBarInfo& fireBarInfo);
 
-        std::unordered_map<sf::Vector2i, char, Vector2iHash> m_EnemyGridToCharMap;
-        std::unordered_map<sf::Vector2i, char, Vector2iHash> m_GridToCharMap;
+        std::unordered_map<sf::Vector2i, TileId, Vector2iHash> m_EnemyGridToTileIdMap;
+        std::unordered_map<sf::Vector2i, TileId, Vector2iHash> m_GridToTileIdMap;
         void BuildPaletteMaps();
 
         struct PlatformRun
@@ -186,7 +186,7 @@ namespace superMarioBros
         void LinkBalanceLifts() const;
         [[nodiscard]] std::vector<sf::Vector2i> FindPlatformRunsInRow(int row) const;
         [[nodiscard]] const PlatformRun* FindPlatformRunAt(int row, int col) const;
-        [[nodiscard]] static bool IsPlatformTile(char tileId);
+        [[nodiscard]] static bool IsPlatformTile(TileId tileId);
         void BeginPlatformEdit(int row, int col);
         [[nodiscard]] bool IsPlatformEndInsideLevel(const PlatformInfo& platformInfo) const;
 
