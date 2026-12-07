@@ -34,7 +34,8 @@
     "disguises": {
         "goomba": { "texture": "graphics/goomba.png", "frameSize": [50, 50], "frame": [0, 0] },
         "koopa": { "texture": "graphics/koopaTroopa.png", "frameSize": [50, 75], "frame": [4, 0], "theme": "overworld" },
-        "buzzyBeetle": { "texture": "graphics/BuzzyBeetle.png", "frameSize": [50, 50], "frame": [0, 0] }
+        "buzzyBeetle": { "texture": "graphics/BuzzyBeetle.png", "frameSize": [50, 50], "frame": [0, 0] },
+        "spiny": { "texture": "graphics/spiny.png", "frameSize": [50, 50], "frame": [2, 0] }
     },
     "deathImpulse": [0.0, -300.0]
 }

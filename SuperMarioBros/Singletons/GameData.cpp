@@ -882,7 +882,13 @@ void superMarioBros::GameData::LoadEditorData()
         .markerRenderLayer = data.at("markerRenderLayer").get<int>(),
         .selectorInitialMoveDelay = data.at("selectorInitialMoveDelay").get<float>(),
         .selectorRepeatMoveDelay = data.at("selectorRepeatMoveDelay").get<float>(),
-        .exitAreaMap = data.at("exitAreaMap").get<std::string>()
+        .exitAreaMap = data.at("exitAreaMap").get<std::string>(),
+        .refusalTextSize = data.at("refusalTextSize").get<unsigned int>(),
+        .refusalTextViewportY = data.at("refusalTextViewportY").get<float>(),
+        .repeatZoneTextSize = data.at("repeatZoneTextSize").get<unsigned int>(),
+        .repeatZoneTextRowsAbove = data.at("repeatZoneTextRowsAbove").get<int>(),
+        .repeatZoneFromText = data.at("repeatZoneFromText").get<std::string>(),
+        .repeatZoneToText = data.at("repeatZoneToText").get<std::string>()
     };
 }
 

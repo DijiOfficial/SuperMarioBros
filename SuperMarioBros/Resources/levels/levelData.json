@@ -59,6 +59,10 @@
         {
             "map": "Level 4-3",
             "name": "4-3"
+        },
+        {
+            "map": "Level 4-4",
+            "name": "4-4"
         }
     ],
     "maps": {
@@ -1023,6 +1027,77 @@
                 2,
                 10
             ]
+        },
+        "Level 4-4": {
+            "background": "backgroundCastle.png",
+            "bowserDisguise": "spiny",
+            "file": "Level 4-4.txt",
+            "fireBars": [
+                {
+                    "cell": [
+                        53,
+                        4
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        60,
+                        7
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        115,
+                        4
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        122,
+                        8
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        162,
+                        8
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                }
+            ],
+            "mazeLoops": [
+                {
+                    "firstPassRow": 4,
+                    "lastPassRow": 4,
+                    "repeatColumn": 16,
+                    "triggerColumn": 80
+                },
+                {
+                    "firstPassRow": 11,
+                    "lastPassRow": 11,
+                    "repeatColumn": 80,
+                    "triggerColumn": 144
+                }
+            ],
+            "start": [
+                2,
+                4
+            ],
+            "theme": "castle"
         },
         "Transition Level": {
             "file": "transitionLevel.txt",

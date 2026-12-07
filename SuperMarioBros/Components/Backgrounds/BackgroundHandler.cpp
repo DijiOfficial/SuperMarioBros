@@ -38,6 +38,11 @@ void superMarioBros::BackgroundHandler::LoadBonusAreaTiles() const
 
 void superMarioBros::BackgroundHandler::OnNewLevelLoaded() const
 {
+    ReloadLevelTiles();
+}
+
+void superMarioBros::BackgroundHandler::ReloadLevelTiles() const
+{
     const auto& gameManager = GameManager::GetInstance();
 
     FillVertexArray(gameManager.GetLevelInfo(), gameManager.GetRows(), gameManager.GetCols(), 0);

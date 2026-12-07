@@ -37,6 +37,7 @@ namespace superMarioBros
         [[nodiscard]] const std::optional<WarpInfo>& GetPendingWarp() const { return m_PendingWarp; }
         [[nodiscard]] bool IsWaitingForWarpTarget() const { return m_PendingWarp.has_value() && m_PendingWarp->targetMap.empty(); }
         [[nodiscard]] bool IsWaitingForWarpReturn() const { return m_PendingWarp.has_value() && m_PendingWarp->targetMap.empty() == false; }
+        [[nodiscard]] const std::optional<MazeLoopInfo>& GetPendingMazeLoop() const { return m_PendingMazeLoop; }
         [[nodiscard]] std::string GetMissingSaveRequirement() const;
         void SetStartCell(const sf::Vector2i& cell);
         void SetBonusAreaArrival(const WarpArrival& arrival);
@@ -48,6 +49,10 @@ namespace superMarioBros
         void CompleteOneWayWarp(const std::string& targetMap);
         void CompleteLevelWarp(const std::string& targetLevel);
         void CancelPendingWarp();
+        void BeginMazeLoop(const sf::Vector2i& triggerCell);
+        void ExtendPendingMazeLoop(int row);
+        void CompleteMazeLoop(int repeatColumn);
+        void CancelPendingMazeLoop();
         void SetBackground(const std::string& background);
         void SetTheme(AreaTheme theme);
         static void ApplyEditorTheme(AreaTheme theme);
@@ -81,6 +86,7 @@ namespace superMarioBros
         std::vector<char> m_LevelInfo;
         MapInfo m_CurrentMapInfo;
         std::optional<WarpInfo> m_PendingWarp;
+        std::optional<MazeLoopInfo> m_PendingMazeLoop;
         sf::Vector2f m_PlayTestExitPosition{ 0.0f, 0.0f };
         bool m_IsPlayTesting = false;
         bool m_IsReloadingWorld = false;
@@ -90,5 +96,6 @@ namespace superMarioBros
         void SpawnPlayer() const;
         void RecalculateLevelWidth();
         void CreateMap(const std::string& mapName, const MapInfo& mapInfo);
+        [[nodiscard]] static bool IsMazeLoopMarkerCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell);
     };
 }

@@ -675,6 +675,12 @@ namespace superMarioBros
         float selectorInitialMoveDelay{};
         float selectorRepeatMoveDelay{};
         std::string exitAreaMap{};
+        unsigned int refusalTextSize{};
+        float refusalTextViewportY{};
+        unsigned int repeatZoneTextSize{};
+        int repeatZoneTextRowsAbove{};
+        std::string repeatZoneFromText{};
+        std::string repeatZoneToText{};
     };
 
     using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;

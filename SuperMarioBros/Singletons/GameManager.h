@@ -110,6 +110,8 @@ namespace superMarioBros
         [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, char itemID) const;
         [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo, char tileId) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
+        void BuildLevelSegments(const std::vector<char>& levelInfo, const MapInfo& mapInfo);
+        void RepeatMazeLoop(int layoutColumn, const MazeLoopInfo& mazeLoopInfo);
 
         static void ApplyTileTheme(const std::string& tileLayerName, AreaTheme theme);
         static void ApplyLevelCameraBounds(int cols);
@@ -171,6 +173,23 @@ namespace superMarioBros
         int m_BonusAreaColumnOffset = 0;
         bool m_IsInBonusArea = false;
 
+        // Maze Loops
+        struct LevelRange
+        {
+            int firstColumn{};
+            int endColumn{};
+        };
+        struct LevelSegment
+        {
+            int firstColumn{};
+            std::vector<diji::GameObject*> objects;
+        };
+        std::vector<char> m_SourceLevelInfo;
+        int m_SourceCols = 0;
+        MapInfo m_SegmentedMapInfo;
+        std::vector<LevelRange> m_LevelLayout;
+        std::vector<LevelSegment> m_LevelSegments;
+
         // Exit Area
         std::string m_PendingExitMap;
 
@@ -195,6 +214,12 @@ namespace superMarioBros
         void RestoreLevelCamera() const;
         static void LinkVineWarp(const diji::GameObject* world, const sf::Vector2i& cell, const std::string& targetMap);
         void LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo);
+        [[nodiscard]] std::vector<int> GetMazeLoopTriggerColumns(int sourceColumn) const;
+        [[nodiscard]] std::vector<int> GetLayoutColumns(int sourceColumn) const;
+        [[nodiscard]] int GetSourceColumn(int layoutColumn) const;
+        void RebuildLevelFrom(int layoutColumn);
+        static void CollectColliders(const diji::GameObject* object, std::vector<diji::Collider*>& colliders);
+        void BuildLevelSegment(int firstColumn, int endColumn);
         [[nodiscard]] AreaArrival LoadExitArea(const std::string& mapName);
         void RevealExitArea() const;
         void UnloadBonusArea();

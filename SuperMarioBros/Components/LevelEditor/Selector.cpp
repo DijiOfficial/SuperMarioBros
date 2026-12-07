@@ -2,7 +2,10 @@
 
 #include "Engine/Collision/Collider.h"
 #include "Engine/Components/Camera.h"
+#include "Engine/Components/Render.h"
 #include "Engine/Components/SpriteRenderComp.h"
+#include "Engine/Components/TextComp.h"
+#include "Engine/Core/Engine.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
@@ -16,6 +19,9 @@
 #include "../../Singletons/LevelEditorManager.h"
 
 #include <algorithm>
+#include <cmath>
+#include <format>
+#include <ranges>
 
 void superMarioBros::Selector::Init()
 {
@@ -29,6 +35,7 @@ void superMarioBros::Selector::Init()
     }
 
     CreateBackgroundTexture();
+    CreateRefusalText();
     
     m_ItemTemplateUPtr = std::make_unique<diji::GameObject>();
     m_TemplateSpriteRenderComp = m_ItemTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(TILES_SELECTION_SHEET, sf::Vector2i{ 50, 50 }, 1, 1.0f);
@@ -38,6 +45,8 @@ void superMarioBros::Selector::Init()
 
     m_PlatformArrowTemplateUPtr = std::make_unique<diji::GameObject>();
     m_PlatformArrowTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(PLATFORM_ARROWS_SHEET, sf::Vector2i{ 50, 50 }, 1, 1.0f);
+    m_MazeLoopMarkerTemplateUPtr = std::make_unique<diji::GameObject>();
+    m_MazeLoopMarkerTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(MAZE_LOOP_MARKERS_SHEET, sf::Vector2i{ 50, 50 }, 1, 1.0f);
 
     LevelEditorManager::GetInstance().OnLevelLoadedEvent.AddListener(this, &Selector::CreateAllSpecialBlocks);
     LevelEditorManager::GetInstance().OnMapInfoChangedEvent.AddListener(this, &Selector::RefreshMarkers);
@@ -163,11 +172,15 @@ void superMarioBros::Selector::TryHoldPlaceItem()
     if (m_IsHolding == false && IsMarkerToolSelected())
     {
         LevelEditorManager::GetInstance().CancelPendingWarp();
+        LevelEditorManager::GetInstance().CancelPendingMazeLoop();
         return;
     }
 
     if (m_IsHolding == false && GetSelectedItemChar() == tileIds::CHECK_POINT)
+    {
+        ShowRefusal("Check points are placed one at a time");
         return;
+    }
 
     m_IsHolding = m_IsHolding == false;
     if (m_IsHolding)
@@ -245,6 +258,9 @@ void superMarioBros::Selector::TryHoldPlaceItem()
             if (pipeTop.has_value() && pipeTops.insert(pipeTop.value()).second)
                 TryPlacePiranhaPlant(pipeTop.value());
         }
+
+        if (pipeTops.empty())
+            ShowRefusal("Piranha plants can only be placed on a vertical pipe");
         return;
     }
 
@@ -492,15 +508,27 @@ bool superMarioBros::Selector::HandleSpecialItems(const char item, const GridPos
 
     const bool isEditorTool = itemInfo.builder == TileBuilder::EditorTool;
     if (m_PlacedItemsMap[gridPos].empty())
+    {
+        if (isEditorTool && isSinglePlacement)
+            ShowRefusal("Item tools can only be placed on a block");
         return isEditorTool;
+    }
 
     const TileInfo& currentInfo = gameData.GetTileInfo(LevelEditorManager::GetInstance().GetLevelInfoAtPos(gridPos.col, gridPos.row));
     if (currentInfo.acceptsItemTools == false)
+    {
+        if (isEditorTool && isSinglePlacement)
+            ShowRefusal("This block can't hold an item");
         return isEditorTool;
+    }
 
     const std::optional<char> target = gameData.FindItemBlockTileId(currentInfo.builder, itemInfo.toolItem);
     if (target.has_value() == false)
+    {
+        if (isEditorTool && isSinglePlacement)
+            ShowRefusal("This block can't hold that item");
         return isEditorTool;
+    }
 
     TryDeletePlacedItem(gridPos);
     CreateItemAtGridPos(target.value(), gridPos);
@@ -621,7 +649,10 @@ void superMarioBros::Selector::HandleCreatingSpecialBlocks(const char itemChar, 
 void superMarioBros::Selector::TryPlaceCheckPoint(const GridPos& gridPos)
 {
     if (LevelEditorManager::GetInstance().GetCurrentMapInfo().type != MapType::Level)
+    {
+        ShowRefusal("Check points can only be placed in levels");
         return;
+    }
 
     RemoveAllCheckPoints();
     TryDeletePlacedItem(gridPos);
@@ -656,6 +687,8 @@ void superMarioBros::Selector::PlaceEnemy(const char enemyChar, const GridPos& g
     {
         if (const std::optional<GridPos> pipeTop = GetPipeTopLeft(gridPos))
             TryPlacePiranhaPlant(pipeTop.value());
+        else
+            ShowRefusal("Piranha plants can only be placed on a vertical pipe");
         return;
     }
 
@@ -710,10 +743,10 @@ bool superMarioBros::Selector::IsMarkerToolSelected() const
 
 bool superMarioBros::Selector::IsMarkerToolFrame(const sf::Vector2i& frame)
 {
-    return frame == START_TOOL_FRAME || frame == WARP_TOOL_FRAME || frame == ARRIVAL_TOOL_FRAME || frame == DROP_ZONE_TOOL_FRAME;
+    return frame == START_TOOL_FRAME || frame == WARP_TOOL_FRAME || frame == ARRIVAL_TOOL_FRAME || frame == DROP_ZONE_TOOL_FRAME || frame == MAZE_LOOP_TOOL_FRAME;
 }
 
-void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell) const
+void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell)
 {
     LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
     const char tile = levelEditorManager.GetLevelInfoAtPos(cell.x, cell.y);
@@ -721,7 +754,10 @@ void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell) const
     if (m_CurrentFramePos == START_TOOL_FRAME)
     {
         if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
+        {
+            ShowRefusal("Bonus areas have no start, place the arrival instead");
             return;
+        }
 
         levelEditorManager.SetStartCell(cell);
         return;
@@ -733,17 +769,25 @@ void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell) const
         return;
     }
 
+    if (m_CurrentFramePos == MAZE_LOOP_TOOL_FRAME)
+    {
+        TryPlaceMazeLoopMarker(cell);
+        return;
+    }
+
     if (m_CurrentFramePos == DROP_ZONE_TOOL_FRAME)
     {
         if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
             levelEditorManager.SetDropZoneMarker(cell);
+        else
+            ShowRefusal("The drop zone marker can only be placed in bonus areas");
         return;
     }
 
     PlaceArrival(cell, tile);
 }
 
-void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, const char tile) const
+void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, const char tile)
 {
     WarpEntrance entrance;
     switch (tile)
@@ -765,6 +809,7 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
         entrance = WarpEntrance{ .cell = cell, .direction = diji::Directions::Up };
         break;
     default:
+        ShowRefusal("Warps start on a pipe top or a vine block");
         return;
     }
 
@@ -772,7 +817,10 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
     if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
     {
         if (entrance.direction == diji::Directions::Up)
+        {
+            ShowRefusal("Vine blocks can't be bonus area exits");
             return;
+        }
 
         levelEditorManager.SetBonusAreaExit(entrance);
         return;
@@ -782,7 +830,7 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
     m_SelectorControlsRef->OpenWarpTargetMenu();
 }
 
-void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const char tile) const
+void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const char tile)
 {
     WarpArrival arrival{ .cell = cell, .exitType = WarpExitType::Drop };
     if (tile == tileIds::PIPE_TOP_LEFT || tile == tileIds::PIRANHA_PLANT)
@@ -797,7 +845,103 @@ void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const char
         return;
     }
 
+    if (levelEditorManager.IsWaitingForWarpReturn() == false)
+    {
+        ShowRefusal("Place a warp entrance and choose its target first");
+        return;
+    }
+
     levelEditorManager.CompleteWarp(arrival);
+}
+
+void superMarioBros::Selector::TryPlaceMazeLoopMarker(const sf::Vector2i& cell)
+{
+    LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+    const MapInfo& mapInfo = levelEditorManager.GetCurrentMapInfo();
+    const std::optional<MazeLoopInfo>& pendingMazeLoop = levelEditorManager.GetPendingMazeLoop();
+
+    if (pendingMazeLoop.has_value() == false)
+    {
+        if (mapInfo.type != MapType::Level)
+        {
+            ShowRefusal("Repeat zones can only be placed in levels");
+            return;
+        }
+
+        if (mapInfo.warps.empty() == false)
+        {
+            ShowRefusal("Repeat zones can't be combined with warps yet");
+            return;
+        }
+
+        if (std::ranges::any_of(mapInfo.mazeLoops, [&cell](const MazeLoopInfo& mazeLoop) { return mazeLoop.triggerColumn == cell.x; }))
+        {
+            ShowRefusal("This column already ends a repeat zone");
+            return;
+        }
+
+        levelEditorManager.BeginMazeLoop(cell);
+        return;
+    }
+
+    if (cell.x == pendingMazeLoop->triggerColumn)
+    {
+        levelEditorManager.ExtendPendingMazeLoop(cell.y);
+        return;
+    }
+
+    if (const std::string refusal = GetMazeLoopRepeatRefusal(pendingMazeLoop.value(), cell.x); refusal.empty() == false)
+    {
+        ShowRefusal(refusal);
+        return;
+    }
+
+    levelEditorManager.CompleteMazeLoop(cell.x);
+}
+
+std::string superMarioBros::Selector::GetMazeLoopRepeatRefusal(const MazeLoopInfo& mazeLoopInfo, const int repeatColumn)
+{
+    if (repeatColumn > mazeLoopInfo.triggerColumn)
+        return "A repeat zone must start left of where it ends";
+
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
+    const float viewWidth = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView().getSize().x;
+    const int minimumColumns = static_cast<int>(std::ceil(viewWidth / tileSize));
+    if (mazeLoopInfo.triggerColumn - repeatColumn < minimumColumns)
+        return std::format("A repeat zone must be at least {} columns wide (one screen)", minimumColumns);
+
+    const auto isInRepeatZone = [&mazeLoopInfo, repeatColumn](const int column) { return column >= repeatColumn && column < mazeLoopInfo.triggerColumn; };
+    const bool isSplittingBalanceLift = std::ranges::any_of(LevelEditorManager::GetInstance().GetCurrentMapInfo().balanceLifts, [&isInRepeatZone](const BalanceLiftInfo& balanceLift)
+    {
+        return isInRepeatZone(balanceLift.left.x) != isInRepeatZone(balanceLift.right.x);
+    });
+
+    return isSplittingBalanceLift ? "A repeat zone can't split a balance lift pair" : "";
+}
+
+void superMarioBros::Selector::CreateRefusalText()
+{
+    const EditorData& editorData = GameData::GetInstance().GetEditorData();
+
+    auto go = std::make_unique<diji::GameObject>();
+    go->AddComponent<diji::TextComp>("", MARKER_FONT, sf::Color::White, true)->GetText().setCharacterSize(editorData.refusalTextSize);
+    go->AddComponent<diji::Render>();
+
+    const sf::Vector2f position{ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * editorData.refusalTextViewportY };
+    m_RefusalText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_SelectorRefusalText", std::move(go), position);
+    m_RefusalText->SetActive(false);
+}
+
+void superMarioBros::Selector::ShowRefusal(const std::string& message)
+{
+    m_RefusalText->GetComponent<diji::TextComp>()->GetText().setString(message);
+    m_RefusalText->SetActive(true);
+
+    diji::TimerManager::GetInstance().ClearTimer(m_RefusalTimerHandle);
+    m_RefusalTimerHandle = diji::TimerManager::GetInstance().SetTimer(this, [this]()
+    {
+        m_RefusalText->SetActive(false);
+    }, GameData::GetInstance().GetEditorData().errorMessageDuration);
 }
 
 void superMarioBros::Selector::RefreshMarkers()
@@ -845,6 +989,12 @@ void superMarioBros::Selector::RefreshMarkers()
 
     if (m_EditingPlatform.has_value())
         SpawnPlatformMarkers(m_EditingPlatform.value());
+
+    for (size_t index = 0; index < mapInfo.mazeLoops.size(); ++index)
+        SpawnMazeLoopMarkers(mapInfo.mazeLoops[index], static_cast<int>(index) + 1, false);
+
+    if (levelEditorManager.GetPendingMazeLoop().has_value())
+        SpawnMazeLoopMarkers(levelEditorManager.GetPendingMazeLoop().value(), static_cast<int>(mapInfo.mazeLoops.size()) + 1, true);
 }
 
 void superMarioBros::Selector::SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame)
@@ -902,6 +1052,49 @@ void superMarioBros::Selector::SpawnPlatformMarkers(const PlatformInfo& platform
 
     if (platformInfo.range > 0)
         SpawnMarker(platformInfo.cell + diji::Helpers::DirectionToVector<int>(platformInfo.direction) * platformInfo.range, PLATFORM_END_MARKER_FRAME, m_PlatformArrowTemplateUPtr.get());
+}
+
+void superMarioBros::Selector::SpawnMarkerText(const sf::Vector2i& cell, const std::string& text)
+{
+    const GameData& gameData = GameData::GetInstance();
+    const float tileSize = gameData.GetWorldData().tileSize;
+    const sf::Vector2f center{ static_cast<float>(cell.x) * tileSize + tileSize * 0.5f, static_cast<float>(cell.y) * tileSize + tileSize * 0.5f };
+    const unsigned int characterSize = gameData.GetEditorData().repeatZoneTextSize;
+
+    std::vector<std::string> lines;
+    for (const auto line : std::views::split(text, '\n'))
+        lines.emplace_back(line.begin(), line.end());
+
+    for (size_t index = 0; index < lines.size(); ++index)
+    {
+        auto go = std::make_unique<diji::GameObject>();
+        sf::Text& lineText = go->AddComponent<diji::TextComp>(lines[index], MARKER_FONT, sf::Color::White, true)->GetText();
+        lineText.setCharacterSize(characterSize);
+        go->AddComponent<diji::Render>();
+
+        const float lineSpacing = lineText.getFont().getLineSpacing(characterSize);
+        const float lineOffset = (static_cast<float>(index) - static_cast<float>(lines.size() - 1) * 0.5f) * lineSpacing;
+
+        diji::GameObject* marker = diji::SceneManager::GetInstance().SpawnGameObject("X_MarkerText", std::move(go), sf::Vector2f{ center.x, center.y + lineOffset });
+        marker->SetRenderLayer(gameData.GetEditorData().markerRenderLayer);
+        m_MarkerObjects.push_back(marker);
+    }
+}
+
+void superMarioBros::Selector::SpawnMazeLoopMarkers(const MazeLoopInfo& mazeLoopInfo, const int zoneNumber, const bool isPending)
+{
+    const EditorData& editorData = GameData::GetInstance().GetEditorData();
+    const int labelRow = mazeLoopInfo.firstPassRow - editorData.repeatZoneTextRowsAbove;
+
+    for (int row = mazeLoopInfo.firstPassRow; row <= mazeLoopInfo.lastPassRow; ++row)
+        SpawnMarker(sf::Vector2i{ mazeLoopInfo.triggerColumn, row }, MAZE_LOOP_TRIGGER_MARKER_FRAME, m_MazeLoopMarkerTemplateUPtr.get());
+
+    SpawnMarkerText(sf::Vector2i{ mazeLoopInfo.triggerColumn, labelRow }, std::vformat(editorData.repeatZoneToText, std::make_format_args(zoneNumber)));
+
+    if (isPending)
+        return;
+
+    SpawnMarkerText(sf::Vector2i{ mazeLoopInfo.repeatColumn, labelRow }, std::vformat(editorData.repeatZoneFromText, std::make_format_args(zoneNumber)));
 }
 
 void superMarioBros::Selector::BuildAllPlatforms()
@@ -1064,7 +1257,10 @@ void superMarioBros::Selector::MoveEditingPlatform(const sf::Vector2f& direction
     }
 
     if (IsPlatformEndInsideLevel(editedPlatform) == false)
+    {
+        ShowRefusal("The platform would move outside the level");
         return;
+    }
 
     m_EditingPlatform = editedPlatform;
     RefreshMarkers();

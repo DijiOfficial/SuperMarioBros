@@ -1,6 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 #include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/TimerManager.h"
 #include "../../Helpers/LevelData.h"
 #include "../../Helpers/Vector2iHash.h"
 
@@ -69,12 +70,16 @@ namespace superMarioBros
         static constexpr sf::Vector2i WARP_TOOL_FRAME{ 0, 4 };
         static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 1, 4 };
         static constexpr sf::Vector2i DROP_ZONE_TOOL_FRAME{ 2, 4 };
+        static constexpr sf::Vector2i MAZE_LOOP_TOOL_FRAME{ 6, 2 };
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
         static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
+        static constexpr sf::Vector2i MAZE_LOOP_TRIGGER_MARKER_FRAME{ 0, 0 };
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
         inline static const std::string ENEMIES_SELECTION_SHEET = "graphics/enemies_sheet_selection.png";
         inline static const std::string TILES_SHEET = "graphics/tiles_sheet.png";
         inline static const std::string PLATFORM_ARROWS_SHEET = "graphics/editor_platform_arrows.png";
+        inline static const std::string MAZE_LOOP_MARKERS_SHEET = "graphics/editor_maze_loop_markers.png";
+        inline static const std::string MARKER_FONT = "fonts/PressStart2P-vaV7.ttf";
 
         std::string m_TilesSelectionSheet = TILES_SELECTION_SHEET;
         std::string m_TilesSheet = TILES_SHEET;
@@ -91,10 +96,13 @@ namespace superMarioBros
         std::unique_ptr<diji::GameObject> m_ItemTemplateUPtr = nullptr;
         std::unique_ptr<diji::GameObject> m_EnemyTemplateUPtr = nullptr;
         std::unique_ptr<diji::GameObject> m_PlatformArrowTemplateUPtr = nullptr;
+        std::unique_ptr<diji::GameObject> m_MazeLoopMarkerTemplateUPtr = nullptr;
         std::optional<PlatformInfo> m_EditingPlatform;
         std::optional<FireBarInfo> m_EditingFireBar;
         std::optional<FireBarInfo> m_FireBarBeforeEdit;
         std::vector<const diji::GameObject*> m_MarkerObjects;
+        diji::GameObject* m_RefusalText = nullptr;
+        diji::TimerManager::TimerHandle m_RefusalTimerHandle = 0;
         char m_SelectedEnemyChar = '\0';
         bool m_IsEnemySelected = false;
         bool m_IsHolding = false;
@@ -105,13 +113,19 @@ namespace superMarioBros
         void CreateBackgroundTexture();
         [[nodiscard]] bool IsMarkerToolSelected() const;
         [[nodiscard]] static bool IsMarkerToolFrame(const sf::Vector2i& frame);
-        void TryPlaceMarker(const sf::Vector2i& cell) const;
-        void TryPlaceWarpEntrance(const sf::Vector2i& cell, char tile) const;
-        void PlaceArrival(const sf::Vector2i& cell, char tile) const;
+        void CreateRefusalText();
+        void ShowRefusal(const std::string& message);
+        void TryPlaceMarker(const sf::Vector2i& cell);
+        void TryPlaceWarpEntrance(const sf::Vector2i& cell, char tile);
+        void PlaceArrival(const sf::Vector2i& cell, char tile);
+        void TryPlaceMazeLoopMarker(const sf::Vector2i& cell);
+        [[nodiscard]] static std::string GetMazeLoopRepeatRefusal(const MazeLoopInfo& mazeLoopInfo, int repeatColumn);
         void RefreshMarkers();
         void SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame);
         void SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame, const diji::GameObject* markerTemplate);
         void SpawnPlatformMarkers(const PlatformInfo& platformInfo);
+        void SpawnMarkerText(const sf::Vector2i& cell, const std::string& text);
+        void SpawnMazeLoopMarkers(const MazeLoopInfo& mazeLoopInfo, int zoneNumber, bool isPending);
         void SelectArrivalTool();
         void OnPlayTestToggled(bool isPlayTesting);
         [[nodiscard]] char GetSelectedItemChar() const;

@@ -111,6 +111,20 @@ namespace
             }
         }
 
+        if (mapData.contains("mazeLoops"))
+        {
+            for (const auto& mazeLoopData : mapData.at("mazeLoops"))
+            {
+                mapInfo.mazeLoops.push_back(superMarioBros::MazeLoopInfo
+                {
+                    .triggerColumn = mazeLoopData.at("triggerColumn").get<int>(),
+                    .firstPassRow = mazeLoopData.at("firstPassRow").get<int>(),
+                    .lastPassRow = mazeLoopData.at("lastPassRow").get<int>(),
+                    .repeatColumn = mazeLoopData.at("repeatColumn").get<int>()
+                });
+            }
+        }
+
         return mapInfo;
     }
 
@@ -231,6 +245,19 @@ namespace
                 fireBarsData.push_back(JSONLoader::json{ { "cell", WriteCell(fireBar.cell) }, { "isClockwise", fireBar.isClockwise }, { "isFast", fireBar.isFast }, { "isLong", fireBar.isLong } });
 
             mapData["fireBars"] = fireBarsData;
+        }
+
+        if (mapInfo.mazeLoops.empty())
+        {
+            mapData.erase("mazeLoops");
+        }
+        else
+        {
+            JSONLoader::json mazeLoopsData = JSONLoader::json::array();
+            for (const superMarioBros::MazeLoopInfo& mazeLoop : mapInfo.mazeLoops)
+                mazeLoopsData.push_back(JSONLoader::json{ { "triggerColumn", mazeLoop.triggerColumn }, { "firstPassRow", mazeLoop.firstPassRow }, { "lastPassRow", mazeLoop.lastPassRow }, { "repeatColumn", mazeLoop.repeatColumn } });
+
+            mapData["mazeLoops"] = mazeLoopsData;
         }
 
         if (mapInfo.warps.empty())

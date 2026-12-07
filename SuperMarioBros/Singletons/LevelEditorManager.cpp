@@ -47,6 +47,7 @@ void superMarioBros::LevelEditorManager::LoadLevel(const std::string& levelName)
     const auto it = levelData.maps.find(levelName);
     m_CurrentMapInfo = it != levelData.maps.end() ? it->second : MapInfo{};
     m_PendingWarp.reset();
+    m_PendingMazeLoop.reset();
     GameManager::ApplyBackground(m_CurrentMapInfo.background);
     ApplyEditorTheme(m_CurrentMapInfo.theme);
     OnMapInfoChangedEvent.Broadcast();
@@ -60,6 +61,7 @@ void superMarioBros::LevelEditorManager::LoadNewLevel()
     m_LevelWidth = -1;
     m_CurrentMapInfo = MapInfo{};
     m_PendingWarp.reset();
+    m_PendingMazeLoop.reset();
     GameManager::ApplyBackground(m_CurrentMapInfo.background);
     ApplyEditorTheme(m_CurrentMapInfo.theme);
     OnLevelLoadedEvent.Broadcast();
@@ -140,6 +142,9 @@ std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() cons
 
     if (m_PendingWarp.has_value())
         return "Finish the warp (place its return point) before saving";
+
+    if (m_PendingMazeLoop.has_value())
+        return "Finish the repeat zone (place where it repeats from) before saving";
 
     return {};
 }
@@ -226,6 +231,52 @@ void superMarioBros::LevelEditorManager::CancelPendingWarp()
 
     m_PendingWarp.reset();
     OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::BeginMazeLoop(const sf::Vector2i& triggerCell)
+{
+    m_PendingMazeLoop = MazeLoopInfo{ .triggerColumn = triggerCell.x, .firstPassRow = triggerCell.y, .lastPassRow = triggerCell.y, .repeatColumn = triggerCell.x };
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::ExtendPendingMazeLoop(const int row)
+{
+    if (m_PendingMazeLoop.has_value() == false)
+        return;
+
+    m_PendingMazeLoop->firstPassRow = std::min(m_PendingMazeLoop->firstPassRow, row);
+    m_PendingMazeLoop->lastPassRow = std::max(m_PendingMazeLoop->lastPassRow, row);
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::CompleteMazeLoop(const int repeatColumn)
+{
+    if (m_PendingMazeLoop.has_value() == false)
+        return;
+
+    m_PendingMazeLoop->repeatColumn = repeatColumn;
+    const auto it = std::ranges::upper_bound(m_CurrentMapInfo.mazeLoops, m_PendingMazeLoop->triggerColumn, {}, &MazeLoopInfo::triggerColumn);
+    m_CurrentMapInfo.mazeLoops.insert(it, m_PendingMazeLoop.value());
+    m_PendingMazeLoop.reset();
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::CancelPendingMazeLoop()
+{
+    if (m_PendingMazeLoop.has_value() == false)
+        return;
+
+    m_PendingMazeLoop.reset();
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+bool superMarioBros::LevelEditorManager::IsMazeLoopMarkerCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell)
+{
+    const int labelRow = mazeLoopInfo.firstPassRow - GameData::GetInstance().GetEditorData().repeatZoneTextRowsAbove;
+    if (cell.x == mazeLoopInfo.repeatColumn && cell.y == labelRow)
+        return true;
+
+    return cell.x == mazeLoopInfo.triggerColumn && cell.y >= labelRow && cell.y <= mazeLoopInfo.lastPassRow;
 }
 
 void superMarioBros::LevelEditorManager::SetBackground(const std::string& background)
@@ -317,6 +368,9 @@ std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() cons
     if (m_CurrentMapInfo.start.has_value() == false)
         return "Place the start position before playing";
 
+    if (m_CurrentMapInfo.mazeLoops.empty() == false && m_CurrentMapInfo.warps.empty() == false)
+        return "Repeat zones and warps can't be combined yet";
+
     const LevelDataFile levelData = LevelData::Load();
     for (const WarpInfo& warp : m_CurrentMapInfo.warps)
     {
@@ -400,7 +454,15 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
     SceneLoader::AddPlayerComponents(playerUPtr.get());
     diji::GameObject* player = sceneManager.SpawnGameObject("X_PlayerChar", std::move(playerUPtr), sf::Vector2f{ 200.0f, 0.0f });
 
-    GameManager::GetInstance().BuildEditorWorld(m_LevelInfo);
+    if (m_IsPlayTesting && m_CurrentMapInfo.mazeLoops.empty() == false)
+    {
+        GameManager::GetInstance().BuildLevelSegments(m_LevelInfo, m_CurrentMapInfo);
+        GameManager::GetInstance().OnNewLevelLoadedEvent.Broadcast();
+    }
+    else
+    {
+        GameManager::GetInstance().BuildEditorWorld(m_LevelInfo);
+    }
 
     auto* backgroundRendererComp = sceneManager.GetGameObject("A_StaticBackground")->GetComponent<CustomBackgroundRenderer>();
 
@@ -465,6 +527,15 @@ bool superMarioBros::LevelEditorManager::TryRemoveMarkerAt(const sf::Vector2i& c
         m_PendingWarp.reset();
         isRemoved = true;
     }
+
+    if (m_PendingMazeLoop.has_value() && IsMazeLoopMarkerCell(m_PendingMazeLoop.value(), cell))
+    {
+        m_PendingMazeLoop.reset();
+        isRemoved = true;
+    }
+
+    if (std::erase_if(m_CurrentMapInfo.mazeLoops, [&cell](const MazeLoopInfo& mazeLoop) { return IsMazeLoopMarkerCell(mazeLoop, cell); }) > 0)
+        isRemoved = true;
 
     const auto removedWarpCount = std::erase_if(m_CurrentMapInfo.warps, [&cell](const WarpInfo& warp)
     {

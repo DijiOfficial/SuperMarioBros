@@ -19,6 +19,7 @@
 #include "../Components/Blocks/SharedBehaviour/VineBlock.h"
 #include "../Components/Enemies/BaseEnemy.h"
 #include "../Components/Other/HUD/PointsBehaviour.h"
+#include "../Components/Other/LevelObjects/MazeLoop.h"
 #include "../Components/Player/BroadcastPlayerPosition.h"
 #include "../Components/Player/CameraClamping.h"
 #include "../Components/Player/PlayerCharacter.h"
@@ -56,7 +57,10 @@ void superMarioBros::GameManager::LoadLevel()
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.balanceLifts, mapInfo.fireBars, mapInfo.theme, mapInfo.bowserDisguise);
+    if (mapInfo.mazeLoops.empty())
+        m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.balanceLifts, mapInfo.fireBars, mapInfo.theme, mapInfo.bowserDisguise);
+    else
+        BuildLevelSegments(m_LevelInfo, mapInfo);
     ApplyTileTheme("B_Background", mapInfo.theme);
 
     OnNewLevelLoadedEvent.Broadcast();
@@ -97,6 +101,263 @@ void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const
     m_CurrentWarps = mapInfo.warps;
 
     WorldBuilder::SpawnWarpZoneTexts(world, mapInfo.warps);
+}
+
+void superMarioBros::GameManager::BuildLevelSegments(const std::vector<char>& levelInfo, const MapInfo& mapInfo)
+{
+    if (mapInfo.warps.empty() == false)
+        throw std::runtime_error(std::format("Level {} has maze loops and warps, which is not supported yet.", mapInfo.file));
+
+    m_SourceLevelInfo = levelInfo;
+    m_Rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
+    m_SourceCols = static_cast<int>(m_SourceLevelInfo.size()) / m_Rows;
+    m_SegmentedMapInfo = mapInfo;
+    m_LevelLayout = { LevelRange{ .firstColumn = 0, .endColumn = m_SourceCols } };
+    m_LevelSegments.clear();
+
+    CreateEmptyWorld();
+    RebuildLevelFrom(0);
+}
+
+void superMarioBros::GameManager::RepeatMazeLoop(const int layoutColumn, const MazeLoopInfo& mazeLoopInfo)
+{
+    int rangeStart = 0;
+    for (auto it = m_LevelLayout.begin(); it != m_LevelLayout.end(); ++it)
+    {
+        const int rangeColumns = it->endColumn - it->firstColumn;
+        if (layoutColumn >= rangeStart + rangeColumns)
+        {
+            rangeStart += rangeColumns;
+            continue;
+        }
+
+        const auto [firstColumn, endColumn] = *it;
+        const int splitColumn = firstColumn + layoutColumn - rangeStart;
+        it = m_LevelLayout.erase(it);
+        it = m_LevelLayout.insert(it, LevelRange{ .firstColumn = splitColumn, .endColumn = endColumn });
+        it = m_LevelLayout.insert(it, LevelRange{ .firstColumn = mazeLoopInfo.repeatColumn, .endColumn = mazeLoopInfo.triggerColumn });
+        if (splitColumn > firstColumn)
+            m_LevelLayout.insert(it, LevelRange{ .firstColumn = firstColumn, .endColumn = splitColumn });
+        break;
+    }
+
+    RebuildLevelFrom(layoutColumn);
+
+    const auto& sceneManager = diji::SceneManager::GetInstance();
+    sceneManager.GetGameObject("B_Background")->GetComponent<BackgroundHandler>()->ReloadLevelTiles();
+    ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
+
+    const diji::GameObject* player = sceneManager.GetGameObject("X_PlayerChar");
+    if (player == nullptr)
+        return;
+
+    std::vector<diji::Collider*> rebuiltColliders;
+    for (const auto& [firstColumn, objects] : m_LevelSegments)
+    {
+        if (firstColumn < layoutColumn)
+            continue;
+
+        for (const diji::GameObject* object : objects)
+            CollectColliders(object, rebuiltColliders);
+    }
+
+    diji::Collider* playerCollider = player->GetComponent<diji::Collider>();
+    for (diji::Collider* collider : rebuiltColliders)
+    {
+        if (m_EnemyColliders.contains(collider))
+            playerCollider->OverlapCollider(collider);
+    }
+}
+
+void superMarioBros::GameManager::CollectColliders(const diji::GameObject* object, std::vector<diji::Collider*>& colliders)
+{
+    if (diji::Collider* collider = object->GetCollider())
+        colliders.push_back(collider);
+
+    for (const diji::Transform* childTransform : object->GetRootComponent()->GetChildren())
+        CollectColliders(childTransform->GetGameObject(), colliders);
+}
+
+std::vector<int> superMarioBros::GameManager::GetLayoutColumns(const int sourceColumn) const
+{
+    std::vector<int> layoutColumns;
+    int rangeStart = 0;
+    for (const auto& [firstColumn, endColumn] : m_LevelLayout)
+    {
+        if (sourceColumn >= firstColumn && sourceColumn < endColumn)
+            layoutColumns.push_back(rangeStart + sourceColumn - firstColumn);
+
+        rangeStart += endColumn - firstColumn;
+    }
+
+    return layoutColumns;
+}
+
+int superMarioBros::GameManager::GetSourceColumn(const int layoutColumn) const
+{
+    int rangeStart = 0;
+    for (const auto& [firstColumn, endColumn] : m_LevelLayout)
+    {
+        const int rangeColumns = endColumn - firstColumn;
+        if (layoutColumn < rangeStart + rangeColumns)
+            return firstColumn + layoutColumn - rangeStart;
+
+        rangeStart += rangeColumns;
+    }
+
+    throw std::runtime_error(std::format("Layout column {} is outside of the level.", layoutColumn));
+}
+
+std::vector<int> superMarioBros::GameManager::GetMazeLoopTriggerColumns(const int sourceColumn) const
+{
+    std::vector<int> triggerColumns = GetLayoutColumns(sourceColumn);
+    std::erase_if(triggerColumns, [this, sourceColumn](const int layoutColumn)
+    {
+        return layoutColumn == 0 || GetSourceColumn(layoutColumn - 1) != sourceColumn - 1;
+    });
+
+    return triggerColumns;
+}
+
+void superMarioBros::GameManager::RebuildLevelFrom(const int layoutColumn)
+{
+    for (const auto& [firstColumn, objects] : m_LevelSegments)
+    {
+        if (firstColumn < layoutColumn)
+            continue;
+
+        std::vector<diji::Collider*> destroyedColliders;
+        for (const diji::GameObject* object : objects)
+            CollectColliders(object, destroyedColliders);
+
+        for (diji::Collider* collider : destroyedColliders)
+            m_EnemyColliders.erase(collider);
+
+        for (diji::GameObject* object : objects)
+        {
+            object->SetActive(false);
+            object->Destroy();
+        }
+    }
+    std::erase_if(m_LevelSegments, [layoutColumn](const LevelSegment& segment) { return segment.firstColumn >= layoutColumn; });
+
+    m_Cols = 0;
+    for (const auto& [firstColumn, endColumn] : m_LevelLayout)
+        m_Cols += endColumn - firstColumn;
+
+    m_LevelInfo.assign(static_cast<size_t>(m_Rows) * m_Cols, tileIds::EMPTY);
+    for (int row = 0; row < m_Rows; ++row)
+    {
+        for (int col = 0; col < m_Cols; ++col)
+            m_LevelInfo[row * m_Cols + col] = m_SourceLevelInfo[row * m_SourceCols + GetSourceColumn(col)];
+    }
+
+    std::vector segmentStarts{ layoutColumn };
+    for (const MazeLoopInfo& mazeLoop : m_SegmentedMapInfo.mazeLoops)
+    {
+        for (const int triggerColumn : GetMazeLoopTriggerColumns(mazeLoop.triggerColumn))
+        {
+            if (triggerColumn > layoutColumn)
+                segmentStarts.push_back(triggerColumn);
+        }
+    }
+    std::ranges::sort(segmentStarts);
+    const auto [duplicatesBegin, duplicatesEnd] = std::ranges::unique(segmentStarts);
+    segmentStarts.erase(duplicatesBegin, duplicatesEnd);
+
+    for (size_t index = 0; index < segmentStarts.size(); ++index)
+        BuildLevelSegment(segmentStarts[index], index + 1 < segmentStarts.size() ? segmentStarts[index + 1] : m_Cols);
+}
+
+void superMarioBros::GameManager::BuildLevelSegment(const int firstColumn, const int endColumn)
+{
+    const int columns = endColumn - firstColumn;
+    const auto isInSegment = [firstColumn, endColumn](const int layoutColumn) { return layoutColumn >= firstColumn && layoutColumn < endColumn; };
+
+    std::vector<char> segmentInfo;
+    segmentInfo.reserve(static_cast<size_t>(m_Rows) * columns);
+    for (int row = 0; row < m_Rows; ++row)
+    {
+        for (int col = firstColumn; col < endColumn; ++col)
+            segmentInfo.push_back(m_LevelInfo[row * m_Cols + col]);
+    }
+
+    std::vector<PlatformInfo> platforms;
+    for (const PlatformInfo& platform : m_SegmentedMapInfo.platforms)
+    {
+        for (const int layoutColumn : GetLayoutColumns(platform.cell.x))
+        {
+            if (isInSegment(layoutColumn) == false)
+                continue;
+
+            PlatformInfo segmentPlatform = platform;
+            segmentPlatform.cell.x = layoutColumn - firstColumn;
+            platforms.push_back(segmentPlatform);
+        }
+    }
+
+    std::vector<BalanceLiftInfo> balanceLifts;
+    for (const auto& [left, right] : m_SegmentedMapInfo.balanceLifts)
+    {
+        for (const int layoutColumn : GetLayoutColumns(left.x))
+        {
+            if (isInSegment(layoutColumn) == false)
+                continue;
+
+            const int rightColumn = layoutColumn + right.x - left.x;
+            if (isInSegment(rightColumn) == false)
+                throw std::runtime_error(std::format("Balance lift at column {} is split by a maze loop in level {}.", left.x, m_SegmentedMapInfo.file));
+
+            balanceLifts.push_back(BalanceLiftInfo
+            {
+                .left = sf::Vector2i{ layoutColumn - firstColumn, left.y },
+                .right = sf::Vector2i{ rightColumn - firstColumn, right.y }
+            });
+        }
+    }
+
+    std::vector<FireBarInfo> fireBars;
+    for (const FireBarInfo& fireBar : m_SegmentedMapInfo.fireBars)
+    {
+        for (const int layoutColumn : GetLayoutColumns(fireBar.cell.x))
+        {
+            if (isInSegment(layoutColumn) == false)
+                continue;
+
+            FireBarInfo segmentFireBar = fireBar;
+            segmentFireBar.cell.x = layoutColumn - firstColumn;
+            fireBars.push_back(segmentFireBar);
+        }
+    }
+
+    const diji::GameObject* segmentWorld = WorldBuilder::CreateWorld(segmentInfo, m_Rows, columns, firstColumn, platforms, balanceLifts, fireBars, m_SegmentedMapInfo.theme, m_SegmentedMapInfo.bowserDisguise);
+
+    LevelSegment segment{ .firstColumn = firstColumn };
+    const std::vector<diji::Transform*> segmentChildren = segmentWorld->GetRootComponent()->GetChildren();
+    for (const diji::Transform* childTransform : segmentChildren)
+    {
+        diji::GameObject* object = childTransform->GetGameObject();
+        object->AttachToObject(m_WorldGameObject, true);
+        segment.objects.push_back(object);
+    }
+    segmentWorld->Destroy();
+
+    for (const MazeLoopInfo& mazeLoop : m_SegmentedMapInfo.mazeLoops)
+    {
+        for (const int triggerColumn : GetMazeLoopTriggerColumns(mazeLoop.triggerColumn))
+        {
+            if (triggerColumn != firstColumn)
+                continue;
+
+            auto go = std::make_unique<diji::GameObject>();
+            go->AddComponent<MazeLoop>(mazeLoop, triggerColumn);
+            diji::GameObject* object = diji::SceneManager::GetInstance().SpawnGameObject("mazeLoop", std::move(go), sf::Vector2f{ 0.0f, 0.0f });
+            object->AttachToObject(m_WorldGameObject, true);
+            segment.objects.push_back(object);
+        }
+    }
+
+    m_LevelSegments.push_back(std::move(segment));
 }
 
 void superMarioBros::GameManager::LoadLevel(const std::string& levelFilePath)

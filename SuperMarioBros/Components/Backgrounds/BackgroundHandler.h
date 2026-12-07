@@ -32,6 +32,7 @@ namespace superMarioBros
 
         void DisableLevelLoadingOnStart() { m_ShouldLoadFirstLevel = false; }
         void ApplyTile(int x, int y, int cols, char tileID) const;
+        void ReloadLevelTiles() const;
         void TempReload(const int cols, const std::vector<char>& levelData) const;
         void LoadBonusAreaTiles() const;
         [[nodiscard]] static sf::Vector2i PickRowEdgeCell(const RowEdgeCells& cells, bool hasSameLeft, bool hasSameRight);

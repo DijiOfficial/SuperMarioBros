@@ -81,6 +81,14 @@ namespace superMarioBros
         bool operator==(const FireBarInfo&) const = default;
     };
 
+    struct MazeLoopInfo
+    {
+        int triggerColumn{};
+        int firstPassRow{};
+        int lastPassRow{};
+        int repeatColumn{};
+    };
+
     struct MapInfo
     {
         std::string file;
@@ -94,6 +102,7 @@ namespace superMarioBros
         std::vector<PlatformInfo> platforms;
         std::vector<BalanceLiftInfo> balanceLifts;
         std::vector<FireBarInfo> fireBars;
+        std::vector<MazeLoopInfo> mazeLoops;
         std::string background = "background.png";
         std::string bowserDisguise;
     };
