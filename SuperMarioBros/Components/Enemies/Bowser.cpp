@@ -177,10 +177,10 @@ void superMarioBros::Bowser::TakeFireballHit()
 
     ++m_HitsTaken;
     if (m_HitsTaken >= m_BowserData.hitsToKill)
-        Die();
+        Kill();
 }
 
-void superMarioBros::Bowser::Die()
+void superMarioBros::Bowser::Kill()
 {
     m_IsDead = true;
 

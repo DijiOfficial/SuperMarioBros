@@ -28,7 +28,7 @@ namespace superMarioBros
         float m_VerticalSpeed = 0.0f;
         std::shared_ptr<int> m_SpawnCounter;
 
-        void Die();
+        void Kill();
         [[nodiscard]] bool IsBelowScreen() const;
     };
 }

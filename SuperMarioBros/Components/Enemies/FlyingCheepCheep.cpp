@@ -73,7 +73,7 @@ void superMarioBros::FlyingCheepCheep::HandleStomp(const diji::Collider* other, 
 {
     if (other != m_ColliderCompPtr || m_IsDead) return;
 
-    Die();
+    Kill();
     SpawnPointsText(score);
 }
 
@@ -87,7 +87,7 @@ void superMarioBros::FlyingCheepCheep::Kill(const bool, const bool addPoints)
     if (m_IsDead) return;
 
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_kick.wav", false);
-    Die();
+    Kill();
 
     if (addPoints == false) return;
 
@@ -95,7 +95,7 @@ void superMarioBros::FlyingCheepCheep::Kill(const bool, const bool addPoints)
     GameManager::GetInstance().OnScoreAddedEvent.Broadcast(m_FlyingCheepCheepData.points);
 }
 
-void superMarioBros::FlyingCheepCheep::Die()
+void superMarioBros::FlyingCheepCheep::Kill()
 {
     m_IsDead = true;
     m_Speed = 0.0f;

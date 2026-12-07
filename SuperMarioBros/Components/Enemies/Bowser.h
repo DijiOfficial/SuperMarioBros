@@ -50,7 +50,7 @@ namespace superMarioBros
         void SetMouthOpen(bool isMouthOpen);
         void BreatheFire() const;
         void TakeFireballHit();
-        void Die();
+        void Kill();
         [[nodiscard]] static float PickRandom(const std::vector<float>& values);
         [[nodiscard]] bool IsOnScreen() const;
     };
