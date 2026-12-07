@@ -5,6 +5,7 @@
     "backgroundCastle.png": { "clearColor": [0, 0, 0], "offsetY": 100.0, "hasTexture": true, "music": "" },
     "backgroundTrees.png": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": true, "music": "" },
     "backgroundTreesSnow.png": { "clearColor": [0, 0, 0], "offsetY": 0.0, "hasTexture": true, "music": "" },
+    "backgroundTreesSnowDay.png": { "texture": "backgroundTreesSnow.png", "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": true, "music": "" },
     "backgroundWater.png": { "clearColor": [92, 148, 252], "offsetY": 100.0, "hasTexture": true, "music": "" },
     "black": { "clearColor": [0, 0, 0], "offsetY": 0.0, "hasTexture": false, "music": "" },
     "blue": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": false, "music": "sound/InvincibilityNew.mp3" }

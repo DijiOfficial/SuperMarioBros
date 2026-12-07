@@ -36,6 +36,7 @@ namespace
         { "hammerBro", superMarioBros::TileBuilder::HammerBro },
         { "spiny", superMarioBros::TileBuilder::Spiny },
         { "lakitu", superMarioBros::TileBuilder::Lakitu },
+        { "bulletBillCannon", superMarioBros::TileBuilder::BulletBillCannon },
         { "flagPole", superMarioBros::TileBuilder::FlagPole },
         { "castle", superMarioBros::TileBuilder::Castle },
         { "staticCoin", superMarioBros::TileBuilder::StaticCoin },
@@ -573,6 +574,27 @@ void superMarioBros::GameData::LoadEnemyData()
         .points = lakituData.at("points").get<int>(),
         .stompPoints = lakituData.at("stompPoints").get<int>()
     };
+
+    const JSONLoader::json bulletBillData = LoadDataFile("bulletBill.json");
+    m_BulletBillData = BulletBillData
+    {
+        .texture = bulletBillData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(bulletBillData.at("frameSize")),
+        .hitbox = ReadVector2f(bulletBillData, "hitbox"),
+        .hitboxOffsetY = bulletBillData.at("hitboxOffsetY").get<float>(),
+        .speed = bulletBillData.at("speed").get<float>(),
+        .gravity = bulletBillData.at("gravity").get<float>(),
+        .maxFallSpeed = bulletBillData.at("maxFallSpeed").get<float>(),
+        .despawnMargin = bulletBillData.at("despawnMargin").get<float>(),
+        .points = bulletBillData.at("points").get<int>(),
+        .stompPoints = bulletBillData.at("stompPoints").get<int>(),
+        .fireSound = bulletBillData.at("fireSound").get<std::string>(),
+        .maxBullets = bulletBillData.at("maxBullets").get<int>(),
+        .cannonFrameTime = bulletBillData.at("cannonFrameTime").get<float>(),
+        .cannonPickChance = bulletBillData.at("cannonPickChance").get<float>(),
+        .cannonTimerReset = bulletBillData.at("cannonTimerReset").get<int>(),
+        .playerTooCloseDistance = bulletBillData.at("playerTooCloseDistance").get<float>()
+    };
 }
 
 void superMarioBros::GameData::LoadPowerUpData()
@@ -796,6 +818,7 @@ void superMarioBros::GameData::LoadBackgroundData()
     {
         m_Backgrounds[background] = BackgroundData
         {
+            .texture = backgroundData.value("texture", background),
             .clearColor = ReadColor(backgroundData, "clearColor"),
             .offsetY = backgroundData.at("offsetY").get<float>(),
             .hasTexture = backgroundData.at("hasTexture").get<bool>(),

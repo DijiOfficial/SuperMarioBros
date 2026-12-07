@@ -1,0 +1,74 @@
+﻿#include "BulletBillCannon.h"
+
+#include "Engine/Collision/Collider.h"
+#include "Engine/Components/Camera.h"
+#include "Engine/Components/Transform.h"
+#include "Engine/Core/GameObject.h"
+#include "Engine/Interfaces/ISoundSystem.h"
+#include "Engine/Singleton/RandNumber.h"
+#include "Engine/Singleton/SceneManager.h"
+#include "Engine/Singleton/TimeSingleton.h"
+#include "../Player/PlayerCharacter.h"
+#include "../../Helpers/WorldBuilder.h"
+
+#include <cmath>
+
+void superMarioBros::BulletBillCannon::Init()
+{
+    const auto player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar");
+    m_PlayerCharacterCompPtr = player->GetComponent<PlayerCharacter>();
+    m_PlayerColliderCompPtr = player->GetComponent<diji::Collider>();
+    m_TransformCompPtr = GetOwner()->GetRootComponent();
+}
+
+void superMarioBros::BulletBillCannon::FixedUpdate()
+{
+    if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || IsOnScreen() == false)
+        return;
+
+    m_FrameTimer += diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+    while (m_FrameTimer >= m_BulletBillData.cannonFrameTime)
+    {
+        m_FrameTimer -= m_BulletBillData.cannonFrameTime;
+        RunCannonFrame();
+    }
+}
+
+void superMarioBros::BulletBillCannon::RunCannonFrame()
+{
+    const int freeSlots = m_BulletBillData.maxBullets - *s_BulletCount;
+    for (int slot = 0; slot < freeSlots; ++slot)
+    {
+        if (diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= m_BulletBillData.cannonPickChance)
+            continue;
+
+        if (m_FireTimer > 0)
+        {
+            --m_FireTimer;
+            continue;
+        }
+
+        m_FireTimer = m_BulletBillData.cannonTimerReset;
+        Fire();
+        return;
+    }
+}
+
+void superMarioBros::BulletBillCannon::Fire() const
+{
+    const sf::Vector2f cannonPosition = m_TransformCompPtr->GetWorldPosition();
+    const float playerX = m_PlayerColliderCompPtr->GetPosition().x;
+    if (std::abs(playerX - cannonPosition.x) < m_BulletBillData.playerTooCloseDistance)
+        return;
+
+    const float speed = playerX < cannonPosition.x ? -m_BulletBillData.speed : m_BulletBillData.speed;
+    ++*s_BulletCount;
+    WorldBuilder::SpawnBulletBill(cannonPosition, speed, s_BulletCount);
+    diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_BulletBillData.fireSound, false);
+}
+
+bool superMarioBros::BulletBillCannon::IsOnScreen() const
+{
+    const sf::View& view = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
+    return std::abs(m_TransformCompPtr->GetWorldPosition().x - view.getCenter().x) <= view.getSize().x * 0.5f;
+}

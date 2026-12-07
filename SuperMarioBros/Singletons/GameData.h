@@ -43,6 +43,7 @@ namespace superMarioBros
         HammerBro,
         Spiny,
         Lakitu,
+        BulletBillCannon,
         FlagPole,
         Castle,
         StaticCoin,
@@ -436,6 +437,26 @@ namespace superMarioBros
         int stompPoints{};
     };
 
+    struct BulletBillData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        sf::Vector2f hitbox{};
+        float hitboxOffsetY{};
+        float speed{};
+        float gravity{};
+        float maxFallSpeed{};
+        float despawnMargin{};
+        int points{};
+        int stompPoints{};
+        std::string fireSound{};
+        int maxBullets{};
+        float cannonFrameTime{};
+        float cannonPickChance{};
+        int cannonTimerReset{};
+        float playerTooCloseDistance{};
+    };
+
     struct PowerUpData
     {
         float walkSpeed{};
@@ -585,6 +606,7 @@ namespace superMarioBros
 
     struct BackgroundData
     {
+        std::string texture;
         sf::Color clearColor{};
         float offsetY{};
         bool hasTexture{};
@@ -695,6 +717,7 @@ namespace superMarioBros
         [[nodiscard]] const SpinyData& GetSpinyData() const { return m_SpinyData; }
         [[nodiscard]] const BuzzyBeetleData& GetBuzzyBeetleData() const { return m_BuzzyBeetleData; }
         [[nodiscard]] const LakituData& GetLakituData() const { return m_LakituData; }
+        [[nodiscard]] const BulletBillData& GetBulletBillData() const { return m_BulletBillData; }
         [[nodiscard]] const PowerUpData& GetPowerUpData() const { return m_PowerUpData; }
         [[nodiscard]] const MushroomData& GetMushroomData() const { return m_MushroomData; }
         [[nodiscard]] const StarData& GetStarData() const { return m_StarData; }
@@ -737,6 +760,7 @@ namespace superMarioBros
         SpinyData m_SpinyData;
         BuzzyBeetleData m_BuzzyBeetleData;
         LakituData m_LakituData;
+        BulletBillData m_BulletBillData;
         PowerUpData m_PowerUpData;
         MushroomData m_MushroomData;
         StarData m_StarData;

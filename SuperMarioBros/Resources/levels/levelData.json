@@ -63,6 +63,10 @@
         {
             "map": "Level 4-4",
             "name": "4-4"
+        },
+        {
+            "map": "Level 5-1",
+            "name": "5-1"
         }
     ],
     "maps": {
@@ -82,13 +86,14 @@
                 "enter": "Right"
             },
             "file": "BonusAreaA.txt",
+            "lockCamera": true,
             "theme": "underground",
             "type": "Bonus"
         },
         "BonusAreaB": {
             "arrival": {
                 "cell": [
-                    13,
+                    12,
                     1
                 ],
                 "exit": "Drop"
@@ -96,12 +101,13 @@
             "background": "black",
             "exit": {
                 "cell": [
-                    25,
+                    24,
                     9
                 ],
                 "enter": "Right"
             },
             "file": "BonusAreaB.txt",
+            "lockCamera": true,
             "theme": "underground",
             "type": "Bonus"
         },
@@ -148,6 +154,7 @@
                 "enter": "Right"
             },
             "file": "BonusAreaD.txt",
+            "lockCamera": true,
             "theme": "underground",
             "type": "Bonus"
         },
@@ -195,6 +202,7 @@
                 "enter": "Right"
             },
             "file": "BonusAreaF.txt",
+            "lockCamera": true,
             "theme": "underground",
             "type": "Bonus"
         },
@@ -215,6 +223,7 @@
                 "enter": "Right"
             },
             "file": "BonusAreaG.txt",
+            "lockCamera": true,
             "theme": "underground",
             "type": "Bonus"
         },
@@ -949,6 +958,16 @@
                         "enter": "Right"
                     },
                     "map": "UndergroundEndLevel"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            214,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "level": "5-1"
                 }
             ]
         },
@@ -1098,6 +1117,34 @@
                 4
             ],
             "theme": "castle"
+        },
+        "Level 5-1": {
+            "background": "backgroundTreesSnowDay.png",
+            "file": "Level 5-1.txt",
+            "start": [
+                2,
+                10
+            ],
+            "theme": "night",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            156,
+                            5
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaG",
+                    "return": {
+                        "cell": [
+                            163,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
+            ]
         },
         "Transition Level": {
             "file": "transitionLevel.txt",

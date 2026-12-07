@@ -25,6 +25,8 @@
 #include "../Components/Enemies/Bowser.h"
 #include "../Components/Enemies/BowserFire.h"
 #include "../Components/Enemies/BowserFlameSpawner.h"
+#include "../Components/Enemies/BulletBill.h"
+#include "../Components/Enemies/BulletBillCannon.h"
 #include "../Components/Enemies/CheepCheep.h"
 #include "../Components/Enemies/CheepCheepSpawner.h"
 #include "../Components/Enemies/FlyingCheepCheep.h"
@@ -892,6 +894,28 @@ void superMarioBros::WorldBuilder::Init()
         AttachToWorldObject(world, object);
         return 1;
     };
+
+    m_Handlers[TileBuilder::BulletBillCannon] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
+    {
+        (void)m_Handlers[TileBuilder::Ground](world, row, col, tile);
+
+        const bool isInEditor = static_cast<superMarioBrosState>(diji::GameStateManager::GetInstance().GetCurrentGameState()) == superMarioBrosState::LevelEditor;
+        if (isInEditor && LevelEditorManager::GetInstance().IsPlayTesting() == false)
+            return 1;
+
+        const float left = static_cast<float>(col) * GetWorldData().tileSize;
+        const float top = static_cast<float>(row) * GetWorldData().tileSize;
+        const sf::Vector2f center = { left + 25.0f, top + 25.0f };
+
+        auto go = std::make_unique<diji::GameObject>();
+        go->SetObjectPosition(center);
+        go->AddComponent<BulletBillCannon>();
+
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("bulletBillCannon", std::move(go), center);
+        AttachToWorldObject(world, object);
+        SpawnForegroundTile(world, row, col, tile.backgroundCell);
+        return 1;
+    };
 }
 
 void superMarioBros::WorldBuilder::SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, const diji::Directions direction, const std::vector<TileId>& levelInfo, const int cols, const int colOffset, const std::string& targetMap, const std::string& targetLevel)
@@ -1393,6 +1417,22 @@ void superMarioBros::WorldBuilder::SpawnBowserFire(const sf::Vector2f& position,
     const diji::GameObject* fireObject = diji::SceneManager::GetInstance().SpawnGameObject("bowserFire", std::move(fire), position);
     if (const diji::GameObject* world = GameManager::GetInstance().GetWorldGameObject())
         fireObject->AttachToObject(world, true);
+}
+
+void superMarioBros::WorldBuilder::SpawnBulletBill(const sf::Vector2f& position, const float horizontalSpeed, std::shared_ptr<int> bulletCounter)
+{
+    const BulletBillData& bulletBillData = GameData::GetInstance().GetBulletBillData();
+
+    auto go = std::make_unique<diji::GameObject>();
+    go->SetObjectPosition(position);
+    go->AddComponent<diji::SpriteRenderComponent>(bulletBillData.texture, bulletBillData.frameSize, 1, 0.0f);
+    go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+    AddSwimmingEnemyCollider(go.get(), bulletBillData.hitbox, bulletBillData.hitboxOffsetY);
+    go->AddComponent<BulletBill>(horizontalSpeed);
+    go->GetComponent<BulletBill>()->SetBulletCounter(std::move(bulletCounter));
+
+    const auto object = diji::SceneManager::GetInstance().SpawnGameObject("bulletBill", std::move(go), position);
+    GameManager::GetInstance().AttachToWorldObject(object);
 }
 
 superMarioBros::Hammer* superMarioBros::WorldBuilder::SpawnHammer(const sf::Vector2f& position)

@@ -198,6 +198,7 @@ namespace superMarioBros
         std::vector<WarpInfo> m_CurrentWarps;
         bool m_IsVineWarp = false;
         bool m_IsBonusAreaDropZone = false;
+        bool m_IsBonusAreaCameraLocked = false;
         sf::FloatRect m_SavedLevelCameraArena;
         float m_SavedLevelCameraProgress = 0.0f;
 

@@ -95,6 +95,7 @@ namespace superMarioBros
         void ReloadWorld();
         void SpawnPlayer() const;
         void RecalculateLevelWidth();
+        void TrimEmptyEndColumns();
         void CreateMap(const std::string& mapName, const MapInfo& mapInfo);
         [[nodiscard]] static bool IsMazeLoopMarkerCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell);
     };

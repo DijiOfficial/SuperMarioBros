@@ -1,0 +1,18 @@
+{
+    "texture": "graphics/bulletBill.png",
+    "frameSize": [50, 50],
+    "hitbox": [10.0, 6.0],
+    "hitboxOffsetY": 1.25,
+    "speed": 281.25,
+    "gravity": 2680.66,
+    "maxFallSpeed": 562.5,
+    "despawnMargin": 50.0,
+    "points": 200,
+    "stompPoints": 200,
+    "fireSound": "sound/smb_fireworks.wav",
+    "maxBullets": 3,
+    "cannonFrameTime": 0.01667,
+    "cannonPickChance": 0.0625,
+    "cannonTimerReset": 14,
+    "playerTooCloseDistance": 125.0
+}

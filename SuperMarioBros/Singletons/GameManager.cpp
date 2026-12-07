@@ -558,7 +558,7 @@ void superMarioBros::GameManager::ApplyBackground(const std::string& background)
         return;
     }
 
-    backgroundRendererComp->SetBackgroundTexture("graphics/" + background);
+    backgroundRendererComp->SetBackgroundTexture("graphics/" + backgroundData.texture);
     backgroundRendererComp->SetVerticalOffset(backgroundData.offsetY);
     backgroundRendererComp->EnableRender();
 }
@@ -744,8 +744,11 @@ void superMarioBros::GameManager::HideCurrentArea() const
     }
 
     auto* camera = sceneManager.GetMainCamera()->GetComponent<diji::Camera>();
-    const float bonusAreaLeft = static_cast<float>(m_BonusAreaColumnOffset) * GameData::GetInstance().GetWorldData().tileSize;
-    camera->ForceCameraPosition(sf::Vector2f{ bonusAreaLeft + camera->GetCameraView().getSize().x * 0.5f, camera->GetCameraView().getCenter().y });
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
+    const float bonusAreaLeft = static_cast<float>(m_BonusAreaColumnOffset) * tileSize;
+    const float viewWidth = camera->GetCameraView().getSize().x;
+    const float bonusAreaViewWidth = m_IsBonusAreaCameraLocked ? std::max(static_cast<float>(m_BonusAreaCols) * tileSize, viewWidth) : viewWidth;
+    camera->ForceCameraPosition(sf::Vector2f{ bonusAreaLeft + bonusAreaViewWidth * 0.5f, camera->GetCameraView().getCenter().y });
 
     ApplyBackground(m_BonusAreaBackground);
     sceneManager.GetGameObject("B_Background")->GetComponent<diji::Render>()->DisableRender();
@@ -810,6 +813,9 @@ void superMarioBros::GameManager::EnterBonusAreaCamera()
     camera->SetLevelBoundaries(bonusAreaBounds);
     cameraClamping->SetArena(bonusAreaBounds);
     cameraClamping->SetProgress(bonusAreaBounds.position.x);
+
+    if (m_IsBonusAreaCameraLocked)
+        camera->ForceCameraPosition(sf::Vector2f{ bonusAreaBounds.position.x + bonusAreaBounds.size.x * 0.5f, camera->GetCameraView().getCenter().y });
 }
 
 void superMarioBros::GameManager::RestoreLevelCamera() const
@@ -904,6 +910,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
         throw std::runtime_error(std::format("Bonus map {} does not have an arrival position defined.", bonusMapInfo.file));
 
     m_IsBonusAreaDropZone = bonusMapInfo.dropZoneMarker.has_value();
+    m_IsBonusAreaCameraLocked = bonusMapInfo.lockCamera;
     if (bonusMapInfo.exit.has_value() == false && m_IsBonusAreaDropZone == false)
         throw std::runtime_error(std::format("Bonus map {} has neither an exit nor a drop zone marker.", bonusMapInfo.file));
 

@@ -127,6 +127,7 @@ namespace superMarioBros
         std::vector<MazeLoopInfo> mazeLoops;
         std::string background = "background.png";
         std::string bowserDisguise;
+        bool lockCamera = false;
     };
 
     struct LevelEntry

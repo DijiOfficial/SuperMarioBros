@@ -633,7 +633,49 @@ int superMarioBros::LevelEditorManager::SetTileAtPosition(const int x, const int
             OnMapInfoChangedEvent.Broadcast();
     }
 
+    if (value == tileIds::EMPTY && x == m_LevelWidth - 1)
+        TrimEmptyEndColumns();
+
     return m_LevelWidth;
+}
+
+void superMarioBros::LevelEditorManager::TrimEmptyEndColumns()
+{
+    const int rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
+
+    int newWidth = m_LevelWidth;
+    while (newWidth > 1)
+    {
+        bool isColumnEmpty = true;
+        for (int row = 0; row < rows; ++row)
+        {
+            if (m_LevelInfo[row * m_LevelWidth + newWidth - 1] != tileIds::EMPTY)
+            {
+                isColumnEmpty = false;
+                break;
+            }
+        }
+
+        if (isColumnEmpty == false)
+            break;
+
+        --newWidth;
+    }
+
+    if (newWidth == m_LevelWidth)
+        return;
+
+    std::vector newLevel(static_cast<size_t>(newWidth) * rows, tileIds::EMPTY);
+    for (int row = 0; row < rows; ++row)
+    {
+        for (int col = 0; col < newWidth; ++col)
+        {
+            newLevel[row * newWidth + col] = m_LevelInfo[row * m_LevelWidth + col];
+        }
+    }
+
+    m_LevelInfo = std::move(newLevel);
+    m_LevelWidth = newWidth;
 }
 
 superMarioBros::TileId superMarioBros::LevelEditorManager::GetLevelInfoAtPos(const int x, const int y) const
