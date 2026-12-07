@@ -43,6 +43,10 @@
         {
             "map": "Level 3-3",
             "name": "3-3"
+        },
+        {
+            "map": "Level 3-4",
+            "name": "3-4"
         }
     ],
     "maps": {
@@ -633,6 +637,109 @@
                 10
             ],
             "theme": "night"
+        },
+        "Level 3-4": {
+            "background": "backgroundCastle.png",
+            "bowserDisguise": "buzzyBeetle",
+            "file": "Level 3-4.txt",
+            "fireBars": [
+                {
+                    "cell": [
+                        19,
+                        9
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        24,
+                        9
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        29,
+                        9
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        54,
+                        3
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        54,
+                        9
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        64,
+                        3
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        64,
+                        9
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        80,
+                        3
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        80,
+                        9
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                }
+            ],
+            "platforms": [
+                {
+                    "cell": [
+                        135,
+                        4
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                }
+            ],
+            "start": [
+                2,
+                4
+            ],
+            "theme": "castle"
         },
         "Transition Level": {
             "file": "transitionLevel.txt",
