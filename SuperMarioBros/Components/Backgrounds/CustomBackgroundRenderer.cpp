@@ -6,6 +6,8 @@
 #include "Engine/Core/Renderer.h"
 #include "../../Singletons/GameData.h"
 
+#include <cmath>
+
 void superMarioBros::CustomBackgroundRenderer::Init()
 {
     const float scale = GameData::GetInstance().GetWorldData().backgroundScale;
@@ -39,7 +41,7 @@ void superMarioBros::CustomBackgroundRenderer::RenderFrame() const
 
     // not very efficient but works for now
     const float posY = m_TransformCompPtr->GetWorldPosition().y + m_VerticalOffset;
-    const int chunk = static_cast<int>(m_PlayerTransformPtr->GetWorldPosition().x - m_WidthCenter) / static_cast<int>(m_Width);
+    const int chunk = static_cast<int>(std::floor((m_PlayerTransformPtr->GetWorldPosition().x - m_WidthCenter) / m_Width));
 
     const float posX = m_Width * chunk + m_WidthCenter;
     const float posX2 = m_Width * (chunk + 1) + m_WidthCenter;

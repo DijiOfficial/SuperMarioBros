@@ -114,6 +114,13 @@ sf::Vector2i superMarioBros::BackgroundHandler::GetAtlasCell(const std::vector<c
         }
     }
 
+    if (tile.topCell.has_value())
+    {
+        const bool isBelowTopTile = y > 0 && levelData[(y - 1) * cols + x] == tile.topCellBelow;
+        const bool isContinuingAbove = y > 1 && levelData[(y - 2) * cols + x] == tileID;
+        return isBelowTopTile && isContinuingAbove == false ? tile.topCell.value() : tile.backgroundCell;
+    }
+
     if (tile.rowEdgeCells.has_value() == false)
         return tile.backgroundCell;
 
