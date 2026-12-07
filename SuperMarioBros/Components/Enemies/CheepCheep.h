@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include "SwimmingEnemy.h"
-
-#include <memory>
+#include "Engine/Interfaces/EventSystem.h"
 
 namespace superMarioBros
 {
@@ -14,7 +13,7 @@ namespace superMarioBros
         void Start() override;
         void OnDestroy() override;
 
-        void SetSpawnCounter(std::shared_ptr<int> spawnCounter) { m_SpawnCounter = std::move(spawnCounter); }
+        diji::Event<> OnDestroyedEvent;
 
     protected:
         void Swim(float deltaTime) override;
@@ -23,6 +22,5 @@ namespace superMarioBros
         const CheepCheepData& m_CheepCheepData = GameData::GetInstance().GetCheepCheepData();
         float m_SpawnY = 0.0f;
         float m_VerticalDirection = -1.0f;
-        std::shared_ptr<int> m_SpawnCounter;
     };
 }

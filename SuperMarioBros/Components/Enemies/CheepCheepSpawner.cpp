@@ -60,7 +60,7 @@ void superMarioBros::CheepCheepSpawner::FixedUpdate()
 
 void superMarioBros::CheepCheepSpawner::UpdateSwimmingSpawns(const float deltaTime)
 {
-    if (*m_SpawnedCount >= m_CheepCheepData.maxSpawned)
+    if (m_SpawnedCount >= m_CheepCheepData.maxSpawned)
     {
         m_SpawnTimer = PickSpawnInterval();
         return;
@@ -87,7 +87,7 @@ void superMarioBros::CheepCheepSpawner::UpdateFlyingSpawns(const float deltaTime
     const int delayIndex = diji::RandNumber::GetRandomRangeInt(0, static_cast<int>(m_FlyingCheepCheepData.spawnDelays.size()) - 1);
     m_SpawnTimer = m_FlyingCheepCheepData.spawnDelays[static_cast<size_t>(delayIndex)];
 
-    if (*m_SpawnedCount >= m_FlyingCheepCheepData.maxSpawned)
+    if (m_SpawnedCount >= m_FlyingCheepCheepData.maxSpawned)
         return;
 
     SpawnFlyingCheepCheep();
@@ -129,14 +129,14 @@ void superMarioBros::CheepCheepSpawner::SpawnCheepCheep()
     const bool isRed = diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) < m_CheepCheepData.spawnRedChance;
 
     auto cheepCheep = WorldBuilder::CreateCheepCheep(position, isRed);
-    cheepCheep->GetComponent<CheepCheep>()->SetSpawnCounter(m_SpawnedCount);
-    ++*m_SpawnedCount;
+    cheepCheep->GetComponent<CheepCheep>()->OnDestroyedEvent.AddListener(this, &CheepCheepSpawner::OnCheepCheepDestroyed);
+    ++m_SpawnedCount;
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("cheepCheep", std::move(cheepCheep), position);
     GameManager::GetInstance().AttachToWorldObject(object);
 }
 
-void superMarioBros::CheepCheepSpawner::SpawnFlyingCheepCheep() const
+void superMarioBros::CheepCheepSpawner::SpawnFlyingCheepCheep()
 {
     const sf::View& view = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
     const float playerX = m_PlayerColliderCompPtr->GetPosition().x;
@@ -147,11 +147,16 @@ void superMarioBros::CheepCheepSpawner::SpawnFlyingCheepCheep() const
     const sf::Vector2f position = { spawnX, view.getCenter().y + view.getSize().y * 0.5f + m_FlyingCheepCheepData.spawnBelowScreen };
 
     auto cheepCheep = WorldBuilder::CreateFlyingCheepCheep(position, PickFlyingSpeed(spawnX, playerX));
-    cheepCheep->GetComponent<FlyingCheepCheep>()->SetSpawnCounter(m_SpawnedCount);
-    ++*m_SpawnedCount;
+    cheepCheep->GetComponent<FlyingCheepCheep>()->OnDestroyedEvent.AddListener(this, &CheepCheepSpawner::OnCheepCheepDestroyed);
+    ++m_SpawnedCount;
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("flyingCheepCheep", std::move(cheepCheep), position);
     GameManager::GetInstance().AttachToWorldObject(object);
+}
+
+void superMarioBros::CheepCheepSpawner::OnCheepCheepDestroyed()
+{
+    --m_SpawnedCount;
 }
 
 float superMarioBros::CheepCheepSpawner::PickFlyingSpeed(const float spawnX, const float playerX) const

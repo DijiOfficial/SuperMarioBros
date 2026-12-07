@@ -60,8 +60,7 @@ void superMarioBros::Spiny::OnDestroy()
 {
     BaseEnemy::OnDestroy();
 
-    if (m_SpawnCounter != nullptr)
-        --*m_SpawnCounter;
+    OnDestroyedEvent.Broadcast();
 }
 
 void superMarioBros::Spiny::OnHitEvent(const diji::Collider* other, const diji::CollisionInfo& hitInfo)

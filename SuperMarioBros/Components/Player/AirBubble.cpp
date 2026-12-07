@@ -7,12 +7,6 @@
 #include "Engine/Singleton/TimeSingleton.h"
 #include "PlayerCharacter.h"
 
-superMarioBros::AirBubble::AirBubble(diji::GameObject* ownerPtr, std::shared_ptr<int> bubbleCount)
-    : Component{ ownerPtr }
-    , m_BubbleCount{ std::move(bubbleCount) }
-{
-}
-
 void superMarioBros::AirBubble::Init()
 {
     m_TransformCompPtr = GetOwner()->GetRootComponent();
@@ -36,6 +30,5 @@ void superMarioBros::AirBubble::FixedUpdate()
 
 void superMarioBros::AirBubble::OnDestroy()
 {
-    if (m_BubbleCount != nullptr)
-        --*m_BubbleCount;
+    OnDestroyedEvent.Broadcast();
 }

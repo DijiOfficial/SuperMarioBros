@@ -1,8 +1,7 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
+#include "Engine/Interfaces/EventSystem.h"
 #include "../../Singletons/GameData.h"
-
-#include <memory>
 
 namespace diji
 {
@@ -16,7 +15,7 @@ namespace superMarioBros
     class AirBubble final : public diji::Component
     {
     public:
-        explicit AirBubble(diji::GameObject* ownerPtr, std::shared_ptr<int> bubbleCount);
+        explicit AirBubble(diji::GameObject* ownerPtr) : Component{ ownerPtr } {}
         ~AirBubble() noexcept override = default;
 
         void Init() override;
@@ -30,10 +29,11 @@ namespace superMarioBros
         void OnDisable() override {}
         void OnDestroy() override;
 
+        diji::Event<> OnDestroyedEvent;
+
     private:
         const AirBubbleData& m_AirBubbleData = GameData::GetInstance().GetAirBubbleData();
         diji::Transform* m_TransformCompPtr = nullptr;
         const PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
-        std::shared_ptr<int> m_BubbleCount;
     };
 }

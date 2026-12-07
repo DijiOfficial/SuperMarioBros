@@ -33,7 +33,7 @@ void superMarioBros::AirBubbleSpawner::FixedUpdate()
         return;
     }
 
-    if (*m_BubbleCount >= m_AirBubbleData.maxBubbles)
+    if (m_BubbleCount >= m_AirBubbleData.maxBubbles)
         return;
 
     SpawnBubble();
@@ -41,7 +41,7 @@ void superMarioBros::AirBubbleSpawner::FixedUpdate()
     m_SpawnTimer = m_AirBubbleData.spawnDelays[static_cast<size_t>(delayIndex)];
 }
 
-void superMarioBros::AirBubbleSpawner::SpawnBubble() const
+void superMarioBros::AirBubbleSpawner::SpawnBubble()
 {
     const sf::FloatRect playerAABB = m_ColliderCompPtr->GetAABB();
     const float offsetX = m_PlayerInputManagerCompPtr->IsLookingRight() ? m_AirBubbleData.spawnOffset.x : -m_AirBubbleData.spawnOffset.x;
@@ -52,9 +52,15 @@ void superMarioBros::AirBubbleSpawner::SpawnBubble() const
     bubble->AddComponent<diji::TextureComp>(m_AirBubbleData.texture);
     bubble->AddComponent<diji::Render>();
     bubble->SetRenderLayer(GameData::GetInstance().GetWorldData().enemyRenderLayer);
-    bubble->AddComponent<AirBubble>(m_BubbleCount);
-    ++*m_BubbleCount;
+    bubble->AddComponent<AirBubble>();
+    bubble->GetComponent<AirBubble>()->OnDestroyedEvent.AddListener(this, &AirBubbleSpawner::OnAirBubbleDestroyed);
+    ++m_BubbleCount;
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("airBubble", std::move(bubble), position);
     GameManager::GetInstance().AttachToWorldObject(object);
+}
+
+void superMarioBros::AirBubbleSpawner::OnAirBubbleDestroyed()
+{
+    --m_BubbleCount;
 }

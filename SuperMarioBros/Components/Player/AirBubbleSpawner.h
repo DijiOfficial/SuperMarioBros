@@ -2,8 +2,6 @@
 #include "Engine/Components/Component.h"
 #include "../../Singletons/GameData.h"
 
-#include <memory>
-
 namespace diji
 {
     class Collider;
@@ -38,9 +36,10 @@ namespace superMarioBros
         PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;
         PlayerSwimming* m_PlayerSwimmingCompPtr = nullptr;
         diji::Collider* m_ColliderCompPtr = nullptr;
-        std::shared_ptr<int> m_BubbleCount = std::make_shared<int>(0);
         float m_SpawnTimer = 0.0f;
+        int m_BubbleCount = 0;
 
-        void SpawnBubble() const;
+        void SpawnBubble();
+        void OnAirBubbleDestroyed();
     };
 }

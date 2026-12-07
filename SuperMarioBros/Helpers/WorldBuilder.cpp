@@ -1419,7 +1419,7 @@ void superMarioBros::WorldBuilder::SpawnBowserFire(const sf::Vector2f& position,
         fireObject->AttachToObject(world, true);
 }
 
-void superMarioBros::WorldBuilder::SpawnBulletBill(const sf::Vector2f& position, const float horizontalSpeed, std::shared_ptr<int> bulletCounter)
+superMarioBros::BulletBill* superMarioBros::WorldBuilder::SpawnBulletBill(const sf::Vector2f& position, const float horizontalSpeed)
 {
     const BulletBillData& bulletBillData = GameData::GetInstance().GetBulletBillData();
 
@@ -1429,10 +1429,11 @@ void superMarioBros::WorldBuilder::SpawnBulletBill(const sf::Vector2f& position,
     go->SetRenderLayer(GetWorldData().enemyRenderLayer);
     AddSwimmingEnemyCollider(go.get(), bulletBillData.hitbox, bulletBillData.hitboxOffsetY);
     go->AddComponent<BulletBill>(horizontalSpeed);
-    go->GetComponent<BulletBill>()->SetBulletCounter(std::move(bulletCounter));
+    BulletBill* bulletBill = go->GetComponent<BulletBill>();
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("bulletBill", std::move(go), position);
     GameManager::GetInstance().AttachToWorldObject(object);
+    return bulletBill;
 }
 
 superMarioBros::Hammer* superMarioBros::WorldBuilder::SpawnHammer(const sf::Vector2f& position)

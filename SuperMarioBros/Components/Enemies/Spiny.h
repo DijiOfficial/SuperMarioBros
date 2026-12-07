@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include "BaseEnemy.h"
-
-#include <memory>
+#include "Engine/Interfaces/EventSystem.h"
 
 namespace superMarioBros
 {
@@ -20,12 +19,11 @@ namespace superMarioBros
         void HandleBumpedBehavior(bool isBumpingLeft, const bool addPoints = true) override;
         void Kill(bool isBumpingLeft, const bool addPoints = true) override;
 
-        void SetSpawnCounter(std::shared_ptr<int> spawnCounter) { m_SpawnCounter = std::move(spawnCounter); }
+        diji::Event<> OnDestroyedEvent;
         [[nodiscard]] bool IsEgg() const { return m_IsEgg; }
 
     private:
         const SpinyData& m_SpinyData = GameData::GetInstance().GetSpinyData();
-        std::shared_ptr<int> m_SpawnCounter;
         float m_VerticalSpeed = 0.0f;
         bool m_IsEgg;
 

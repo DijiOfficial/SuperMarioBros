@@ -3,8 +3,6 @@
 #include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
 
-#include <memory>
-
 namespace diji
 {
     class Collider;
@@ -38,7 +36,7 @@ namespace superMarioBros
         const FlyingCheepCheepData& m_FlyingCheepCheepData = GameData::GetInstance().GetFlyingCheepCheepData();
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
         const diji::Collider* m_PlayerColliderCompPtr = nullptr;
-        std::shared_ptr<int> m_SpawnedCount = std::make_shared<int>(0);
+        int m_SpawnedCount = 0;
         float m_SpawnTimer = 0.0f;
         int m_UsedHeightsMask = 0;
         int m_ActivationMilestone = -1;
@@ -53,7 +51,8 @@ namespace superMarioBros
         void UpdateSwimmingSpawns(float deltaTime);
         void UpdateFlyingSpawns(float deltaTime);
         void SpawnCheepCheep();
-        void SpawnFlyingCheepCheep() const;
+        void SpawnFlyingCheepCheep();
+        void OnCheepCheepDestroyed();
         [[nodiscard]] float PickFlyingSpeed(float spawnX, float playerX) const;
         [[nodiscard]] float PickSpawnHeight();
         [[nodiscard]] float PickSpawnInterval() const;

@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include "BaseEnemy.h"
-
-#include <memory>
+#include "Engine/Interfaces/EventSystem.h"
 
 namespace superMarioBros
 {
@@ -21,12 +20,11 @@ namespace superMarioBros
         void Kill(bool isBumpingLeft, const bool addPoints = true) override;
         [[nodiscard]] int GetStompPoints() const override { return m_BulletBillData.stompPoints; }
 
-        void SetBulletCounter(std::shared_ptr<int> bulletCounter) { m_BulletCounter = std::move(bulletCounter); }
+        diji::Event<> OnDestroyedEvent;
 
     private:
         const BulletBillData& m_BulletBillData = GameData::GetInstance().GetBulletBillData();
         float m_VerticalSpeed = 0.0f;
-        std::shared_ptr<int> m_BulletCounter;
 
         void StartFalling(bool isFlipped);
         [[nodiscard]] bool IsOffScreen() const;

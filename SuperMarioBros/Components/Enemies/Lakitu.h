@@ -1,7 +1,6 @@
 ﻿#pragma once
 #include "BaseEnemy.h"
 
-#include <memory>
 #include <SFML/Graphics/Rect.hpp>
 
 namespace superMarioBros
@@ -34,7 +33,6 @@ namespace superMarioBros
 
         const LakituData& m_LakituData = GameData::GetInstance().GetLakituData();
         diji::Collider* m_PlayerColliderCompPtr = nullptr;
-        std::shared_ptr<int> m_SpinyCount = std::make_shared<int>(0);
         LakituState m_State = LakituState::Starting;
         float m_MoveSpeed = 0.0f;
         float m_VerticalSpeed = 0.0f;
@@ -43,6 +41,7 @@ namespace superMarioBros
         float m_LastCameraX = 0.0f;
         float m_CameraSpeed = 0.0f;
         float m_CameraSampleTimer = 0.0f;
+        int m_SpinyCount = 0;
         bool m_IsMovingRight = false;
         bool m_IsDucking = false;
 
@@ -52,7 +51,8 @@ namespace superMarioBros
         void UpdateFleeing(float deltaTime) const;
         void UpdateDead(float deltaTime);
         void UpdateWaitingToRespawn(float deltaTime);
-        void ThrowSpinyEgg() const;
+        void ThrowSpinyEgg();
+        void OnSpinyDestroyed();
         void Respawn();
         void Kill(float verticalSpeed);
         void SetDucking(bool isDucking);

@@ -57,8 +57,7 @@ void superMarioBros::FlyingCheepCheep::OnDestroy()
 {
     BaseEnemy::OnDestroy();
 
-    if (m_SpawnCounter != nullptr)
-        --*m_SpawnCounter;
+    OnDestroyedEvent.Broadcast();
 }
 
 void superMarioBros::FlyingCheepCheep::OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&)

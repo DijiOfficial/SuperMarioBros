@@ -8,6 +8,7 @@
 #include "Engine/Singleton/RandNumber.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimeSingleton.h"
+#include "BulletBill.h"
 #include "../Player/PlayerCharacter.h"
 #include "../../Helpers/WorldBuilder.h"
 
@@ -36,7 +37,7 @@ void superMarioBros::BulletBillCannon::FixedUpdate()
 
 void superMarioBros::BulletBillCannon::RunCannonFrame()
 {
-    const int freeSlots = m_BulletBillData.maxBullets - *s_BulletCount;
+    const int freeSlots = m_BulletBillData.maxBullets - m_BulletCount;
     for (int slot = 0; slot < freeSlots; ++slot)
     {
         if (diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= m_BulletBillData.cannonPickChance)
@@ -54,7 +55,7 @@ void superMarioBros::BulletBillCannon::RunCannonFrame()
     }
 }
 
-void superMarioBros::BulletBillCannon::Fire() const
+void superMarioBros::BulletBillCannon::Fire()
 {
     const sf::Vector2f cannonPosition = m_TransformCompPtr->GetWorldPosition();
     const float playerX = m_PlayerColliderCompPtr->GetPosition().x;
@@ -62,9 +63,15 @@ void superMarioBros::BulletBillCannon::Fire() const
         return;
 
     const float speed = playerX < cannonPosition.x ? -m_BulletBillData.speed : m_BulletBillData.speed;
-    ++*s_BulletCount;
-    WorldBuilder::SpawnBulletBill(cannonPosition, speed, s_BulletCount);
+    BulletBill* bulletBill = WorldBuilder::SpawnBulletBill(cannonPosition, speed);
+    bulletBill->OnDestroyedEvent.AddListener(this, &BulletBillCannon::OnBulletBillDestroyed);
+    ++m_BulletCount;
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_BulletBillData.fireSound, false);
+}
+
+void superMarioBros::BulletBillCannon::OnBulletBillDestroyed()
+{
+    --m_BulletCount;
 }
 
 bool superMarioBros::BulletBillCannon::IsOnScreen() const

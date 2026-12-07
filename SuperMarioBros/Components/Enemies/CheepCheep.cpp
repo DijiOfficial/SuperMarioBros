@@ -21,8 +21,7 @@ void superMarioBros::CheepCheep::OnDestroy()
 {
     SwimmingEnemy::OnDestroy();
 
-    if (m_SpawnCounter != nullptr)
-        --*m_SpawnCounter;
+    OnDestroyedEvent.Broadcast();
 }
 
 void superMarioBros::CheepCheep::Swim(const float deltaTime)

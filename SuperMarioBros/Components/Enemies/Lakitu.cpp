@@ -160,7 +160,7 @@ void superMarioBros::Lakitu::UpdateThrowing(const float deltaTime)
     m_ThrowTimer += m_LakituData.throwInterval;
     SetDucking(false);
 
-    if (*m_SpinyCount >= m_LakituData.maxSpinies || m_PlayerColliderCompPtr == nullptr) return;
+    if (m_SpinyCount >= m_LakituData.maxSpinies || m_PlayerColliderCompPtr == nullptr) return;
     if (diji::PhysicsWorld::Bottom(m_PlayerColliderCompPtr->GetAABB()) < m_LakituData.throwMinPlayerBottom) return;
 
     ThrowSpinyEgg();
@@ -208,15 +208,20 @@ void superMarioBros::Lakitu::UpdateWaitingToRespawn(const float deltaTime)
         Respawn();
 }
 
-void superMarioBros::Lakitu::ThrowSpinyEgg() const
+void superMarioBros::Lakitu::ThrowSpinyEgg()
 {
     const sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
     const float top = position.y - static_cast<float>(m_LakituData.frameSize.y) * 0.5f;
     const float eggHalfHeight = static_cast<float>(GameData::GetInstance().GetSpinyData().frameSize.y) * 0.5f;
 
     Spiny* spiny = WorldBuilder::SpawnSpinyEgg(sf::Vector2f{ position.x, top + m_LakituData.eggOffsetY + eggHalfHeight });
-    spiny->SetSpawnCounter(m_SpinyCount);
-    ++*m_SpinyCount;
+    spiny->OnDestroyedEvent.AddListener(this, &Lakitu::OnSpinyDestroyed);
+    ++m_SpinyCount;
+}
+
+void superMarioBros::Lakitu::OnSpinyDestroyed()
+{
+    --m_SpinyCount;
 }
 
 void superMarioBros::Lakitu::Respawn()

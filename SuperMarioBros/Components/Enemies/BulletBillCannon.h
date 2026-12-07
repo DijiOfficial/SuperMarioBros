@@ -2,8 +2,6 @@
 #include "Engine/Components/Component.h"
 #include "../../Singletons/GameData.h"
 
-#include <memory>
-
 namespace diji
 {
     class Collider;
@@ -32,16 +30,17 @@ namespace superMarioBros
         void OnDestroy() override {}
 
     private:
-        inline static std::shared_ptr<int> s_BulletCount = std::make_shared<int>(0);
         const BulletBillData& m_BulletBillData = GameData::GetInstance().GetBulletBillData();
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
         const diji::Collider* m_PlayerColliderCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         float m_FrameTimer = 0.0f;
         int m_FireTimer = 0;
+        int m_BulletCount = 0;
 
         void RunCannonFrame();
-        void Fire() const;
+        void Fire();
+        void OnBulletBillDestroyed();
         [[nodiscard]] bool IsOnScreen() const;
     };
 }
