@@ -30,7 +30,7 @@ namespace superMarioBros
         void LateUpdate() override {}
 
         void OnDisable() override {}
-        void OnDestroy() override {}
+        void OnDestroy() override;
 
         virtual void HandleStomp(const diji::Collider* other, const std::string& score) = 0;
         [[nodiscard]] virtual int GetStompPoints() const { return 0; }

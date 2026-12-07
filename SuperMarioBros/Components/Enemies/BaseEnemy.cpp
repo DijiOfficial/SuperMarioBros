@@ -30,6 +30,11 @@ void superMarioBros::BaseEnemy::Start()
     player->GetComponent<PlayerCharacter>()->OnPipeTransitionEvent.AddListener(this, &BaseEnemy::SetPauseState);
 }
 
+void superMarioBros::BaseEnemy::OnDestroy()
+{
+    GameManager::GetInstance().RemoveEnemyCollider(m_ColliderCompPtr);
+}
+
 void superMarioBros::BaseEnemy::Update()
 {
     if (m_TransformCompPtr->GetWorldPosition().y > 600.f)
