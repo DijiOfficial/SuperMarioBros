@@ -55,6 +55,10 @@
         {
             "map": "Level 4-2",
             "name": "4-2"
+        },
+        {
+            "map": "Level 4-3",
+            "name": "4-3"
         }
     ],
     "maps": {
@@ -942,6 +946,82 @@
                     },
                     "map": "UndergroundEndLevel"
                 }
+            ]
+        },
+        "Level 4-3": {
+            "background": "backgroundClouds.png",
+            "balanceLifts": [
+                {
+                    "left": [
+                        48,
+                        3
+                    ],
+                    "right": [
+                        55,
+                        6
+                    ]
+                },
+                {
+                    "left": [
+                        80,
+                        3
+                    ],
+                    "right": [
+                        88,
+                        7
+                    ]
+                },
+                {
+                    "left": [
+                        91,
+                        3
+                    ],
+                    "right": [
+                        96,
+                        7
+                    ]
+                },
+                {
+                    "left": [
+                        102,
+                        3
+                    ],
+                    "right": [
+                        108,
+                        7
+                    ]
+                }
+            ],
+            "file": "Level 4-3.txt",
+            "platforms": [
+                {
+                    "cell": [
+                        136,
+                        2
+                    ],
+                    "direction": "Down",
+                    "range": 9
+                },
+                {
+                    "cell": [
+                        58,
+                        3
+                    ],
+                    "direction": "Down",
+                    "range": 9
+                },
+                {
+                    "cell": [
+                        62,
+                        0
+                    ],
+                    "direction": "Down",
+                    "range": 10
+                }
+            ],
+            "start": [
+                2,
+                10
             ]
         },
         "Transition Level": {
