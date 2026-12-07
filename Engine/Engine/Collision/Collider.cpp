@@ -37,7 +37,9 @@ void diji::Collider::Update()
 
 void diji::Collider::SyncTransform()
 {
-    SetNewPosition(m_TransformCompPtr->GetWorldPosition());
+    const sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
+    SetNewPosition(position);
+    m_Shape->SetPosition(position);
 }
 
 void diji::Collider::OnDestroy()
