@@ -84,7 +84,12 @@ void superMarioBros::KoopaTroopa::OnHitEvent(const diji::Collider* other, const 
 {
     if (m_Paused) return;
     if (other->GetTag() == "fireBall")
+    {
+        if (m_IsFireproof)
+            return;
+
         return Kill(other->GetPosition().x > m_TransformCompPtr->GetWorldPosition().x);
+    }
 
     if (diji::Helpers::isZero(hitInfo.normal.x))
         return;
@@ -104,7 +109,12 @@ void superMarioBros::KoopaTroopa::OnTriggerExit(const diji::Collider* other, con
 void superMarioBros::KoopaTroopa::OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&)
 {
     if (other->GetTag() == "fireBall")
+    {
+        if (m_IsFireproof)
+            return;
+
         return Kill(other->GetPosition().x < m_TransformCompPtr->GetWorldPosition().x);
+    }
 
     if (m_KoopaTroopaState != KoopaTroopaState::Bumped) return;
     
@@ -142,7 +152,7 @@ void superMarioBros::KoopaTroopa::Kill(const bool isBumpingLeft, const bool)
     
     diji::TimerManager::GetInstance().ClearTimer(m_TimerHandle);
     m_TransformCompPtr->SetWorldRotation(sf::degrees(180.0f));
-    m_SpriteRenderCompPtr->SetStartingFrame(4, 0);
+    m_SpriteRenderCompPtr->SetStartingFrame(m_ShellFrame, 0);
     m_SpriteRenderCompPtr->SetTotalAnimationFrames(0);
     m_SpriteRenderCompPtr->SetFrameDuration(0.1f);
     m_SpriteRenderCompPtr->SetLooping(false);
@@ -304,8 +314,8 @@ void superMarioBros::KoopaTroopa::SetRespawnTimer()
 {
     m_TimerHandle = diji::TimerManager::GetInstance().SetTimer(this, [&]()
     {
-        m_SpriteRenderCompPtr->SetStartingFrame(4, 0);
-        m_SpriteRenderCompPtr->SetTotalAnimationFrames(2);
+        m_SpriteRenderCompPtr->SetStartingFrame(m_ShellFrame, 0);
+        m_SpriteRenderCompPtr->SetTotalAnimationFrames(m_ShellWakeFrameCount);
         m_SpriteRenderCompPtr->SetFrameDuration(0.135f);
         m_SpriteRenderCompPtr->SetLooping(true);
         m_SpriteRenderCompPtr->Play();
@@ -338,7 +348,7 @@ void superMarioBros::KoopaTroopa::SetRespawnTimer()
 
 void superMarioBros::KoopaTroopa::SetShellAppearance() const
 {
-    m_SpriteRenderCompPtr->SetStartingFrame(4, 0);
+    m_SpriteRenderCompPtr->SetStartingFrame(m_ShellFrame, 0);
     m_SpriteRenderCompPtr->SetTotalAnimationFrames(0);
     m_SpriteRenderCompPtr->SetFrameDuration(0.1f);
     m_SpriteRenderCompPtr->SetLooping(false);

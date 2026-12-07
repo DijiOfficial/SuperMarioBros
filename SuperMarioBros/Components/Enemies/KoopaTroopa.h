@@ -8,7 +8,15 @@ namespace superMarioBros
     class KoopaTroopa final : public BaseEnemy, public IShoveable
     {
     public:
-        explicit KoopaTroopa(diji::GameObject* ownerPtr, const bool isTurningAtLedges, const bool isFlying = false) : BaseEnemy{ ownerPtr }, m_IsTurningAtLedges{ isTurningAtLedges }, m_IsFlying{ isFlying } {}
+        explicit KoopaTroopa(diji::GameObject* ownerPtr, const bool isTurningAtLedges, const bool isFlying = false, const bool isBuzzyBeetle = false)
+            : BaseEnemy{ ownerPtr }
+            , m_IsTurningAtLedges{ isTurningAtLedges }
+            , m_IsFlying{ isFlying }
+            , m_IsFireproof{ isBuzzyBeetle }
+            , m_ShellFrame{ isBuzzyBeetle ? GameData::GetInstance().GetBuzzyBeetleData().shellFrame : m_KoopaData.shellFrame }
+            , m_ShellWakeFrameCount{ isBuzzyBeetle ? GameData::GetInstance().GetBuzzyBeetleData().shellWakeFrameCount : m_KoopaData.shellWakeFrameCount }
+        {
+        }
         ~KoopaTroopa() noexcept override = default;
 
         void Start() override;
@@ -33,6 +41,9 @@ namespace superMarioBros
         int m_CurrentComboIndex = m_KoopaData.baseComboIndex;
         bool m_IsTurningAtLedges = false;
         bool m_IsFlying = false;
+        bool m_IsFireproof = false;
+        int m_ShellFrame = 0;
+        int m_ShellWakeFrameCount = 0;
         sf::Vector2f m_FlightTop{};
         float m_FlightTime = 0.0f;
 

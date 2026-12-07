@@ -48,7 +48,8 @@ namespace
     {
         { "normal", superMarioBros::TileVariant::Normal },
         { "red", superMarioBros::TileVariant::Red },
-        { "big", superMarioBros::TileVariant::Big }
+        { "big", superMarioBros::TileVariant::Big },
+        { "buzzyBeetle", superMarioBros::TileVariant::BuzzyBeetle }
     };
 
     const std::unordered_map<std::string, superMarioBros::BlockItem> BLOCK_ITEM_NAMES =
@@ -370,7 +371,18 @@ void superMarioBros::GameData::LoadEnemyData()
         .flightPeriod = koopaData.at("flightPeriod").get<float>(),
         .hopHeight = koopaData.at("hopHeight").get<float>(),
         .hopGravityScale = koopaData.at("hopGravityScale").get<float>(),
-        .hopMaxFallSpeed = koopaData.at("hopMaxFallSpeed").get<float>()
+        .hopMaxFallSpeed = koopaData.at("hopMaxFallSpeed").get<float>(),
+        .shellFrame = koopaData.at("shellFrame").get<int>(),
+        .shellWakeFrameCount = koopaData.at("shellWakeFrameCount").get<int>()
+    };
+
+    const JSONLoader::json buzzyBeetleData = LoadDataFile("buzzyBeetle.json");
+    m_BuzzyBeetleData = BuzzyBeetleData
+    {
+        .texture = buzzyBeetleData.at("texture").get<std::string>(),
+        .frameSize = ReadVector2i(buzzyBeetleData.at("frameSize")),
+        .shellFrame = buzzyBeetleData.at("shellFrame").get<int>(),
+        .shellWakeFrameCount = buzzyBeetleData.at("shellWakeFrameCount").get<int>()
     };
 
     const JSONLoader::json piranhaPlantData = LoadDataFile("piranhaPlant.json");
@@ -928,6 +940,12 @@ void superMarioBros::GameData::LoadTileData()
 
         if (tileData.contains("fillBelowCell"))
             tile.fillBelowCell = ReadVector2i(tileData.at("fillBelowCell"));
+
+        if (tileData.contains("topCell"))
+        {
+            tile.topCell = ReadVector2i(tileData.at("topCell"));
+            tile.topCellBelow = tileData.at("topCellBelow").get<std::string>().at(0);
+        }
 
         if (m_Tiles.emplace(tile.id, std::move(tile)).second == false)
             throw std::runtime_error("Duplicate tile id '" + id + "' in tiles.json.");

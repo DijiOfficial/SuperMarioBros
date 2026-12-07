@@ -329,7 +329,7 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
 
-    // 7) Koopa (green and red)
+    // 7) Koopa (green, red and Buzzy Beetle)
     m_Handlers[TileBuilder::Koopa] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
     {
         const float left = static_cast<float>(col) * GetWorldData().tileSize;
@@ -339,11 +339,22 @@ void superMarioBros::WorldBuilder::Init()
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
         const bool isRedKoopa = tile.variant == TileVariant::Red;
-        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(isRedKoopa ? "graphics/koopaTroopaRed.png" : "graphics/koopaTroopa.png", m_CurrentTheme), sf::Vector2i{50,75}, 2, 0.15f);
-        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+        const bool isBuzzyBeetle = tile.variant == TileVariant::BuzzyBeetle;
         const KoopaData& koopaData = GameData::GetInstance().GetKoopaData();
-        AddEnemyCollider(go.get(), koopaData.hitbox, 75.0f);
-        go->AddComponent<KoopaTroopa>(isRedKoopa, tile.isFlying);
+        if (isBuzzyBeetle)
+        {
+            const BuzzyBeetleData& buzzyBeetleData = GameData::GetInstance().GetBuzzyBeetleData();
+            go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(buzzyBeetleData.texture, m_CurrentTheme), buzzyBeetleData.frameSize, 2, 0.15f);
+            AddEnemyCollider(go.get(), koopaData.hitbox, static_cast<float>(buzzyBeetleData.frameSize.y));
+        }
+        else
+        {
+            go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(isRedKoopa ? "graphics/koopaTroopaRed.png" : "graphics/koopaTroopa.png", m_CurrentTheme), sf::Vector2i{50,75}, 2, 0.15f);
+            AddEnemyCollider(go.get(), koopaData.hitbox, 75.0f);
+        }
+
+        go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+        go->AddComponent<KoopaTroopa>(isRedKoopa, tile.isFlying, isBuzzyBeetle);
         go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         go->SetActive(false);
 
@@ -363,7 +374,7 @@ void superMarioBros::WorldBuilder::Init()
         }
 
         GameManager::GetInstance().AddEnemyCollider(colComp);
-        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("E_Koopa", std::move(go), center);
+        const auto object = diji::SceneManager::GetInstance().SpawnGameObject(isBuzzyBeetle ? "buzzyBeetle" : "E_Koopa", std::move(go), center);
         AttachToWorldObject(world, object);
         return 1;
     };

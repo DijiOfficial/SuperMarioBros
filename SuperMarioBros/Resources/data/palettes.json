@@ -27,6 +27,10 @@
             "castle": [[[214, 74, 0], [173, 173, 173]], [[255, 198, 181], [255, 255, 255]], [[0, 0, 0], [102, 102, 102]]],
             "water": [[[214, 74, 0], [173, 173, 173]], [[255, 198, 181], [255, 255, 255]]]
         },
+        "buzzyBeetle": {
+            "underground": [[[156, 74, 0], [0, 124, 141]], [[255, 206, 197], [159, 230, 247]], [[0, 0, 0], [0, 64, 77]]],
+            "castle": [[[156, 74, 0], [173, 173, 173]], [[255, 206, 197], [255, 255, 255]], [[0, 0, 0], [102, 102, 102]]]
+        },
         "scenery": {
             "night": [[[140, 214, 0], [255, 255, 255]], [[16, 148, 0], [99, 99, 99]], [[0, 0, 0], [173, 173, 173]]]
         },
@@ -41,6 +45,7 @@
         "graphics/luckyBlock.png": "questionBlock",
         "graphics/staticCoin.png": "coin",
         "graphics/goomba.png": "goomba",
+        "graphics/BuzzyBeetle.png": "buzzyBeetle",
         "graphics/koopaTroopa.png": "greenEnemy",
         "graphics/piranhaPlant.png": "greenEnemy",
         "graphics/rope.png": "rope",
@@ -60,6 +65,7 @@
         },
         "graphics/enemies_sheet_selection.png": {
             "goomba": [[0, 0], [1, 0]],
+            "buzzyBeetle": [[2, 4]],
             "greenEnemy": [[2, 0], [3, 0], [0, 1]]
         }
     },

@@ -51,6 +51,10 @@
         {
             "map": "Level 4-1",
             "name": "4-1"
+        },
+        {
+            "map": "Level 4-2",
+            "name": "4-2"
         }
     ],
     "maps": {
@@ -184,6 +188,42 @@
             },
             "file": "BonusAreaF.txt",
             "theme": "underground",
+            "type": "Bonus"
+        },
+        "BonusAreaG": {
+            "arrival": {
+                "cell": [
+                    12,
+                    1
+                ],
+                "exit": "Drop"
+            },
+            "background": "black",
+            "exit": {
+                "cell": [
+                    24,
+                    9
+                ],
+                "enter": "Right"
+            },
+            "file": "BonusAreaG.txt",
+            "theme": "underground",
+            "type": "Bonus"
+        },
+        "BonusAreaH": {
+            "arrival": {
+                "cell": [
+                    4,
+                    8
+                ],
+                "exit": "Drop"
+            },
+            "background": "backgroundClouds.png",
+            "dropZone": [
+                5,
+                11
+            ],
+            "file": "BonusAreaH.txt",
             "type": "Bonus"
         },
         "Level 1-1": {
@@ -788,6 +828,119 @@
                         ],
                         "exit": "RiseFromPipe"
                     }
+                }
+            ]
+        },
+        "Level 4-2": {
+            "background": "black",
+            "file": "Level 4-2.txt",
+            "platforms": [
+                {
+                    "cell": [
+                        124,
+                        8
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        124,
+                        1
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        156,
+                        3
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        59,
+                        4
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        115,
+                        4
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        156,
+                        10
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        115,
+                        11
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                }
+            ],
+            "start": [
+                2,
+                1
+            ],
+            "theme": "underground",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            64,
+                            3
+                        ],
+                        "enter": "Up"
+                    },
+                    "map": "BonusAreaH",
+                    "return": {
+                        "cell": [
+                            64,
+                            0
+                        ],
+                        "exit": "Drop"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            84,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaG",
+                    "return": {
+                        "cell": [
+                            131,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            187,
+                            6
+                        ],
+                        "enter": "Right"
+                    },
+                    "map": "UndergroundEndLevel"
                 }
             ]
         },

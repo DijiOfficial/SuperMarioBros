@@ -15,5 +15,7 @@
     "flightPeriod": 3.0,
     "hopHeight": 125.0,
     "hopGravityScale": 0.42,
-    "hopMaxFallSpeed": 562.0
+    "hopMaxFallSpeed": 562.0,
+    "shellFrame": 4,
+    "shellWakeFrameCount": 2
 }

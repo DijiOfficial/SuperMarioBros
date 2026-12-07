@@ -1,0 +1,6 @@
+{
+    "texture": "graphics/BuzzyBeetle.png",
+    "frameSize": [50, 50],
+    "shellFrame": 2,
+    "shellWakeFrameCount": 1
+}

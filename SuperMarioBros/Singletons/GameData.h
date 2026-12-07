@@ -73,7 +73,8 @@ namespace superMarioBros
     {
         Normal,
         Red,
-        Big
+        Big,
+        BuzzyBeetle
     };
 
     enum class BlockItem : std::uint8_t
@@ -131,6 +132,8 @@ namespace superMarioBros
         std::vector<sf::Vector2i> editorOverlayCells;
         std::optional<RowEdgeCells> rowEdgeCells;
         std::optional<sf::Vector2i> fillBelowCell;
+        std::optional<sf::Vector2i> topCell;
+        char topCellBelow{};
     };
 
     struct WorldData
@@ -259,6 +262,16 @@ namespace superMarioBros
         float hopHeight{};
         float hopGravityScale{};
         float hopMaxFallSpeed{};
+        int shellFrame{};
+        int shellWakeFrameCount{};
+    };
+
+    struct BuzzyBeetleData
+    {
+        std::string texture{};
+        sf::Vector2i frameSize{};
+        int shellFrame{};
+        int shellWakeFrameCount{};
     };
 
     struct PiranhaPlantData
@@ -692,6 +705,7 @@ namespace superMarioBros
         [[nodiscard]] const PodobooData& GetPodobooData() const { return m_PodobooData; }
         [[nodiscard]] const HammerBroData& GetHammerBroData() const { return m_HammerBroData; }
         [[nodiscard]] const SpinyData& GetSpinyData() const { return m_SpinyData; }
+        [[nodiscard]] const BuzzyBeetleData& GetBuzzyBeetleData() const { return m_BuzzyBeetleData; }
         [[nodiscard]] const LakituData& GetLakituData() const { return m_LakituData; }
         [[nodiscard]] const PowerUpData& GetPowerUpData() const { return m_PowerUpData; }
         [[nodiscard]] const MushroomData& GetMushroomData() const { return m_MushroomData; }
@@ -733,6 +747,7 @@ namespace superMarioBros
         PodobooData m_PodobooData;
         HammerBroData m_HammerBroData;
         SpinyData m_SpinyData;
+        BuzzyBeetleData m_BuzzyBeetleData;
         LakituData m_LakituData;
         PowerUpData m_PowerUpData;
         MushroomData m_MushroomData;

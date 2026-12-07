@@ -417,6 +417,18 @@ void superMarioBros::Selector::UpdateEdgePiecePreview()
             const bool hasSameRight = levelEditorManager.GetLevelInfoAtPos(col + 1, row) == tile->id;
             edgeCell = BackgroundHandler::PickRowEdgeCell(tile->rowEdgeCells.value(), hasSameLeft, hasSameRight);
         }
+        else if (tile != nullptr && tile->topCell.has_value())
+        {
+            const sf::Vector2f cursorPos = m_TransformCompPtr->GetWorldPosition();
+            const int row = static_cast<int>(cursorPos.y - 25.0f) / 50;
+            const int col = static_cast<int>(cursorPos.x - 25.0f) / 50;
+
+            const LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+            const bool isBelowTopTile = levelEditorManager.GetLevelInfoAtPos(col, row - 1) == tile->topCellBelow;
+            const bool isContinuingAbove = levelEditorManager.GetLevelInfoAtPos(col, row - 2) == tile->id;
+            if (isBelowTopTile && isContinuingAbove == false)
+                edgeCell = tile->topCell.value();
+        }
     }
 
     if (edgeCell == m_EdgePreviewCell)
