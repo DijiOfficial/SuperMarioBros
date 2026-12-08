@@ -71,6 +71,13 @@ namespace
         { "balance", superMarioBros::PlatformBehaviour::Balance }
     };
 
+    const std::unordered_map<std::string, superMarioBros::EnemyFrenzy> ENEMY_FRENZY_NAMES =
+    {
+        { "swimmingCheepCheep", superMarioBros::EnemyFrenzy::SwimmingCheepCheep },
+        { "flyingCheepCheep", superMarioBros::EnemyFrenzy::FlyingCheepCheep },
+        { "bulletBill", superMarioBros::EnemyFrenzy::BulletBill }
+    };
+
     const std::unordered_map<std::string, superMarioBros::PaletteSheet> PALETTE_SHEET_NAMES =
     {
         { "tiles", superMarioBros::PaletteSheet::Tiles },
@@ -591,6 +598,10 @@ void superMarioBros::GameData::LoadEnemyData()
         .fireSound = bulletBillData.at("fireSound").get<std::string>(),
         .maxBullets = bulletBillData.at("maxBullets").get<int>(),
         .cannonTickSlots = bulletBillData.at("cannonTickSlots").get<int>(),
+        .frenzyMaxBullets = bulletBillData.at("frenzyMaxBullets").get<int>(),
+        .frenzySpawnDelay = bulletBillData.at("frenzySpawnDelay").get<float>(),
+        .frenzySpawnOffsetX = bulletBillData.at("frenzySpawnOffsetX").get<float>(),
+        .frenzyHeights = bulletBillData.at("frenzyHeights").get<std::vector<float>>(),
         .cannonFrameTime = bulletBillData.at("cannonFrameTime").get<float>(),
         .cannonPickChance = bulletBillData.at("cannonPickChance").get<float>(),
         .cannonTimerReset = bulletBillData.at("cannonTimerReset").get<int>(),
@@ -942,6 +953,7 @@ void superMarioBros::GameData::LoadTileData()
             .waitsForRider = tileData.value("waitsForRider", false),
             .drawsRope = tileData.value("drawsRope", false),
             .isStopMarker = tileData.value("isStopMarker", false),
+            .frenzy = ReadEnum(tileData, "frenzy", ENEMY_FRENZY_NAMES, EnemyFrenzy::None),
             .platformBehaviour = ReadEnum(tileData, "platformBehaviour", PLATFORM_BEHAVIOUR_NAMES, PlatformBehaviour::Moving),
             .platformSkin = tileData.value("platformSkin", 0),
             .platformFrameRow = tileData.value("platformFrameRow", 0),

@@ -15,7 +15,7 @@ namespace superMarioBros
     class CheepCheepSpawner final : public diji::Component
     {
     public:
-        explicit CheepCheepSpawner(diji::GameObject* ownerPtr, bool isStopMarker, bool isFlying);
+        explicit CheepCheepSpawner(diji::GameObject* ownerPtr, bool isStopMarker, EnemyFrenzy frenzy);
         ~CheepCheepSpawner() noexcept override = default;
 
         void Init() override;
@@ -34,6 +34,7 @@ namespace superMarioBros
     private:
         const CheepCheepData& m_CheepCheepData = GameData::GetInstance().GetCheepCheepData();
         const FlyingCheepCheepData& m_FlyingCheepCheepData = GameData::GetInstance().GetFlyingCheepCheepData();
+        const BulletBillData& m_BulletBillData = GameData::GetInstance().GetBulletBillData();
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
         const diji::Collider* m_PlayerColliderCompPtr = nullptr;
         int m_SpawnedCount = 0;
@@ -50,11 +51,13 @@ namespace superMarioBros
         [[nodiscard]] bool HasPlayerReachedMarker() const;
         void UpdateSwimmingSpawns(float deltaTime);
         void UpdateFlyingSpawns(float deltaTime);
+        void UpdateBulletBillSpawns(float deltaTime);
         void SpawnCheepCheep();
         void SpawnFlyingCheepCheep();
-        void OnCheepCheepDestroyed();
+        void SpawnBulletBill();
+        void OnSpawnedEnemyDestroyed();
         [[nodiscard]] float PickFlyingSpeed(float spawnX, float playerX) const;
-        [[nodiscard]] float PickSpawnHeight();
+        [[nodiscard]] float PickSpawnHeight(const std::vector<float>& heights);
         [[nodiscard]] float PickSpawnInterval() const;
     };
 }

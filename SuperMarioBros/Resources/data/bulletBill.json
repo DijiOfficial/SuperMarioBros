@@ -12,8 +12,12 @@
     "fireSound": "sound/smb_fireworks.wav",
     "maxBullets": 9,
     "cannonTickSlots": 3,
+    "frenzyMaxBullets": 3,
+    "frenzySpawnDelay": 1.0,
+    "frenzySpawnOffsetX": 100.0,
+    "frenzyHeights": [175.0, 125.0, 425.0, 225.0, 75.0, 275.0, 475.0, 325.0],
     "cannonFrameTime": 0.01667,
     "cannonPickChance": 0.0625,
-    "cannonTimerReset": 14,
+    "cannonTimerReset": 20,
     "playerTooCloseDistance": 125.0
 }

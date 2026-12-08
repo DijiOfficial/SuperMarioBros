@@ -26,15 +26,6 @@ namespace superMarioBros
         Fire = 2
     };
 
-    enum class EnemyFrenzy : std::uint8_t
-    {
-        None,
-        SwimmingCheepCheep,
-        FlyingCheepCheep,
-        BowserFlame,
-        Lakitu
-    };
-
     struct AreaArrival
     {
         sf::Vector2f position;

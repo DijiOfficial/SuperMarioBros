@@ -54,6 +54,16 @@ namespace superMarioBros
         Night
     };
 
+    enum class EnemyFrenzy : std::uint8_t
+    {
+        None,
+        SwimmingCheepCheep,
+        FlyingCheepCheep,
+        BowserFlame,
+        Lakitu,
+        BulletBill
+    };
+
     enum class WarpExitType : std::uint8_t
     {
         Drop = 0,

@@ -732,7 +732,7 @@ void superMarioBros::WorldBuilder::Init()
         }
         else
         {
-            go->AddComponent<CheepCheepSpawner>(tile.isStopMarker, tile.isFlying);
+            go->AddComponent<CheepCheepSpawner>(tile.isStopMarker, tile.frenzy);
             go->GetComponent<CheepCheepSpawner>()->SetActivationMilestone(col);
         }
 

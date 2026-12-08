@@ -11,7 +11,6 @@
 #include "../../Singletons/GameManager.h"
 
 #include <algorithm>
-#include <cmath>
 #include <string>
 
 superMarioBros::BulletBill::BulletBill(diji::GameObject* ownerPtr, const float horizontalSpeed)
@@ -104,7 +103,11 @@ bool superMarioBros::BulletBill::IsOffScreen() const
     const sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
     const sf::Vector2f halfSize = view.getSize() * 0.5f;
 
-    const bool isPastSide = std::abs(position.x - view.getCenter().x) > halfSize.x + m_BulletBillData.despawnMargin;
+    const float aheadMargin = m_BulletBillData.despawnMargin;
+    const float behindMargin = m_BulletBillData.despawnMargin + m_BulletBillData.frenzySpawnOffsetX;
+    const bool isPastLeft = position.x < view.getCenter().x - halfSize.x - (m_Speed < 0.0f ? aheadMargin : behindMargin);
+    const bool isPastRight = position.x > view.getCenter().x + halfSize.x + (m_Speed > 0.0f ? aheadMargin : behindMargin);
+    const bool isPastSide = isPastLeft || isPastRight;
     const bool isBelowBottom = position.y > view.getCenter().y + halfSize.y + m_BulletBillData.despawnMargin;
     return isPastSide || isBelowBottom;
 }

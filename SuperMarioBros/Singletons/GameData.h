@@ -105,6 +105,7 @@ namespace superMarioBros
         bool waitsForRider{};
         bool drawsRope{};
         bool isStopMarker{};
+        EnemyFrenzy frenzy{};
         PlatformBehaviour platformBehaviour{};
         int platformSkin{};
         int platformFrameRow{};
@@ -452,6 +453,10 @@ namespace superMarioBros
         std::string fireSound{};
         int maxBullets{};
         int cannonTickSlots{};
+        int frenzyMaxBullets{};
+        float frenzySpawnDelay{};
+        float frenzySpawnOffsetX{};
+        std::vector<float> frenzyHeights{};
         float cannonFrameTime{};
         float cannonPickChance{};
         int cannonTimerReset{};

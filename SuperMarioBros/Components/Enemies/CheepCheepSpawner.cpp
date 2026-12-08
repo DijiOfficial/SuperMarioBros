@@ -3,10 +3,12 @@
 #include "Engine/Collision/Collider.h"
 #include "Engine/Components/Camera.h"
 #include "Engine/Core/GameObject.h"
+#include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/RandNumber.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimeSingleton.h"
+#include "BulletBill.h"
 #include "CheepCheep.h"
 #include "FlyingCheepCheep.h"
 #include "../Player/BroadcastPlayerPosition.h"
@@ -15,9 +17,9 @@
 
 #include <cmath>
 
-superMarioBros::CheepCheepSpawner::CheepCheepSpawner(diji::GameObject* ownerPtr, const bool isStopMarker, const bool isFlying)
+superMarioBros::CheepCheepSpawner::CheepCheepSpawner(diji::GameObject* ownerPtr, const bool isStopMarker, const EnemyFrenzy frenzy)
     : Component{ ownerPtr }
-    , m_Frenzy{ isFlying ? EnemyFrenzy::FlyingCheepCheep : EnemyFrenzy::SwimmingCheepCheep }
+    , m_Frenzy{ frenzy }
     , m_IsStopMarker{ isStopMarker }
 {
 }
@@ -54,6 +56,8 @@ void superMarioBros::CheepCheepSpawner::FixedUpdate()
     const float deltaTime = diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
     if (m_Frenzy == EnemyFrenzy::FlyingCheepCheep)
         UpdateFlyingSpawns(deltaTime);
+    else if (m_Frenzy == EnemyFrenzy::BulletBill)
+        UpdateBulletBillSpawns(deltaTime);
     else
         UpdateSwimmingSpawns(deltaTime);
 }
@@ -93,6 +97,18 @@ void superMarioBros::CheepCheepSpawner::UpdateFlyingSpawns(const float deltaTime
     SpawnFlyingCheepCheep();
 }
 
+void superMarioBros::CheepCheepSpawner::UpdateBulletBillSpawns(const float deltaTime)
+{
+    if (m_SpawnTimer > 0.0f)
+        m_SpawnTimer -= deltaTime;
+
+    if (m_SpawnTimer > 0.0f || m_SpawnedCount >= m_BulletBillData.frenzyMaxBullets)
+        return;
+
+    SpawnBulletBill();
+    m_SpawnTimer = m_BulletBillData.frenzySpawnDelay;
+}
+
 void superMarioBros::CheepCheepSpawner::CheckActivation(const int milestone)
 {
     if (m_ActivationMilestone != milestone) return;
@@ -125,11 +141,11 @@ void superMarioBros::CheepCheepSpawner::Activate()
 void superMarioBros::CheepCheepSpawner::SpawnCheepCheep()
 {
     const sf::View& view = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
-    const sf::Vector2f position = { view.getCenter().x + view.getSize().x * 0.5f + m_CheepCheepData.spawnOffsetX, PickSpawnHeight() };
+    const sf::Vector2f position = { view.getCenter().x + view.getSize().x * 0.5f + m_CheepCheepData.spawnOffsetX, PickSpawnHeight(m_CheepCheepData.spawnHeights) };
     const bool isRed = diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) < m_CheepCheepData.spawnRedChance;
 
     auto cheepCheep = WorldBuilder::CreateCheepCheep(position, isRed);
-    cheepCheep->GetComponent<CheepCheep>()->OnDestroyedEvent.AddListener(this, &CheepCheepSpawner::OnCheepCheepDestroyed);
+    cheepCheep->GetComponent<CheepCheep>()->OnDestroyedEvent.AddListener(this, &CheepCheepSpawner::OnSpawnedEnemyDestroyed);
     ++m_SpawnedCount;
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("cheepCheep", std::move(cheepCheep), position);
@@ -147,14 +163,25 @@ void superMarioBros::CheepCheepSpawner::SpawnFlyingCheepCheep()
     const sf::Vector2f position = { spawnX, view.getCenter().y + view.getSize().y * 0.5f + m_FlyingCheepCheepData.spawnBelowScreen };
 
     auto cheepCheep = WorldBuilder::CreateFlyingCheepCheep(position, PickFlyingSpeed(spawnX, playerX));
-    cheepCheep->GetComponent<FlyingCheepCheep>()->OnDestroyedEvent.AddListener(this, &CheepCheepSpawner::OnCheepCheepDestroyed);
+    cheepCheep->GetComponent<FlyingCheepCheep>()->OnDestroyedEvent.AddListener(this, &CheepCheepSpawner::OnSpawnedEnemyDestroyed);
     ++m_SpawnedCount;
 
     const auto object = diji::SceneManager::GetInstance().SpawnGameObject("flyingCheepCheep", std::move(cheepCheep), position);
     GameManager::GetInstance().AttachToWorldObject(object);
 }
 
-void superMarioBros::CheepCheepSpawner::OnCheepCheepDestroyed()
+void superMarioBros::CheepCheepSpawner::SpawnBulletBill()
+{
+    const sf::View& view = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView();
+    const sf::Vector2f position = { view.getCenter().x + view.getSize().x * 0.5f + m_BulletBillData.frenzySpawnOffsetX, PickSpawnHeight(m_BulletBillData.frenzyHeights) };
+
+    BulletBill* bulletBill = WorldBuilder::SpawnBulletBill(position, -m_BulletBillData.speed);
+    bulletBill->OnDestroyedEvent.AddListener(this, &CheepCheepSpawner::OnSpawnedEnemyDestroyed);
+    ++m_SpawnedCount;
+    diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_BulletBillData.fireSound, false);
+}
+
+void superMarioBros::CheepCheepSpawner::OnSpawnedEnemyDestroyed()
 {
     --m_SpawnedCount;
 }
@@ -189,9 +216,9 @@ float superMarioBros::CheepCheepSpawner::PickSpawnInterval() const
     return diji::RandNumber::GetRandomRangeFloat(m_CheepCheepData.spawnIntervalRange.x, m_CheepCheepData.spawnIntervalRange.y);
 }
 
-float superMarioBros::CheepCheepSpawner::PickSpawnHeight()
+float superMarioBros::CheepCheepSpawner::PickSpawnHeight(const std::vector<float>& heights)
 {
-    const int heightCount = static_cast<int>(m_CheepCheepData.spawnHeights.size());
+    const int heightCount = static_cast<int>(heights.size());
     const int allUsedMask = (1 << heightCount) - 1;
     if (m_UsedHeightsMask == allUsedMask)
         m_UsedHeightsMask = 0;
@@ -201,5 +228,5 @@ float superMarioBros::CheepCheepSpawner::PickSpawnHeight()
         index = (index + 1) % heightCount;
 
     m_UsedHeightsMask |= 1 << index;
-    return m_CheepCheepData.spawnHeights[static_cast<size_t>(index)];
+    return heights[static_cast<size_t>(index)];
 }
