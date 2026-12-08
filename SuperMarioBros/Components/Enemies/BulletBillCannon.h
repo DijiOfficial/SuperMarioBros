@@ -15,7 +15,7 @@ namespace superMarioBros
     class BulletBillCannon final : public diji::Component
     {
     public:
-        explicit BulletBillCannon(diji::GameObject* ownerPtr) : Component{ ownerPtr } {}
+        explicit BulletBillCannon(diji::GameObject* ownerPtr, const bool isHardMode) : Component{ ownerPtr }, m_IsHardMode{ isHardMode } {}
         ~BulletBillCannon() noexcept override = default;
 
         void Init() override;
@@ -36,11 +36,10 @@ namespace superMarioBros
         diji::Transform* m_TransformCompPtr = nullptr;
         float m_FrameTimer = 0.0f;
         int m_FireTimer = 0;
-        int m_BulletCount = 0;
+        bool m_IsHardMode = false;
 
         void RunCannonFrame();
         void Fire();
-        void OnBulletBillDestroyed();
         [[nodiscard]] bool IsOnScreen() const;
     };
 }

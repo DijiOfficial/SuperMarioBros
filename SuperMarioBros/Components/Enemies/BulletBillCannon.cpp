@@ -38,11 +38,12 @@ void superMarioBros::BulletBillCannon::FixedUpdate()
 
 void superMarioBros::BulletBillCannon::RunCannonFrame()
 {
-    const int freeSlots = m_BulletBillData.maxBullets - m_BulletCount;
+    const int freeSlots = m_BulletBillData.maxBullets - BulletBill::GetCannonBulletCount();
     const int tickSlots = std::min(freeSlots, m_BulletBillData.cannonTickSlots);
+    const float pickChance = m_IsHardMode ? m_BulletBillData.hardCannonPickChance : m_BulletBillData.cannonPickChance;
     for (int slot = 0; slot < tickSlots; ++slot)
     {
-        if (diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= m_BulletBillData.cannonPickChance)
+        if (diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= pickChance)
             continue;
 
         if (m_FireTimer > 0)
@@ -66,14 +67,8 @@ void superMarioBros::BulletBillCannon::Fire()
 
     const float speed = playerX < cannonPosition.x ? -m_BulletBillData.speed : m_BulletBillData.speed;
     BulletBill* bulletBill = WorldBuilder::SpawnBulletBill(cannonPosition, speed);
-    bulletBill->OnDestroyedEvent.AddListener(this, &BulletBillCannon::OnBulletBillDestroyed);
-    ++m_BulletCount;
+    bulletBill->MarkAsCannonBullet();
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_BulletBillData.fireSound, false);
-}
-
-void superMarioBros::BulletBillCannon::OnBulletBillDestroyed()
-{
-    --m_BulletCount;
 }
 
 bool superMarioBros::BulletBillCannon::IsOnScreen() const

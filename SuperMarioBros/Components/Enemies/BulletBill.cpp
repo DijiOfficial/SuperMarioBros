@@ -57,7 +57,18 @@ void superMarioBros::BulletBill::OnDestroy()
 {
     BaseEnemy::OnDestroy();
 
+    if (m_IsCannonBullet)
+        --m_CannonBulletCount;
+
     OnDestroyedEvent.Broadcast();
+}
+
+void superMarioBros::BulletBill::MarkAsCannonBullet()
+{
+    if (m_IsCannonBullet) return;
+
+    m_IsCannonBullet = true;
+    ++m_CannonBulletCount;
 }
 
 void superMarioBros::BulletBill::HandleStomp(const diji::Collider* other, const std::string& score)

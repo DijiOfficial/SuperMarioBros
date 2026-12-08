@@ -8,8 +8,9 @@
 #include "Engine/Singleton/RandNumber.h"
 #include "Engine/Singleton/SceneManager.h"
 
-superMarioBros::Blooper::Blooper(diji::GameObject* ownerPtr)
+superMarioBros::Blooper::Blooper(diji::GameObject* ownerPtr, const bool isHardMode)
     : SwimmingEnemy{ ownerPtr, GameData::GetInstance().GetBlooperData().points, static_cast<float>(GameData::GetInstance().GetBlooperData().frameSize.x) }
+    , m_IsHardMode{ isHardMode }
 {
 }
 
@@ -101,7 +102,8 @@ void superMarioBros::Blooper::TryTurnTowardsPlayer(const float deltaTime)
 {
     if (m_PlayerColliderCompPtr == nullptr) return;
 
-    if (diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= m_BlooperData.directionChecksPerSecond * deltaTime)
+    const float directionChecksPerSecond = m_IsHardMode ? m_BlooperData.hardDirectionChecksPerSecond : m_BlooperData.directionChecksPerSecond;
+    if (diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= directionChecksPerSecond * deltaTime)
         return;
 
     m_Direction = m_PlayerColliderCompPtr->GetPosition().x < m_TransformCompPtr->GetWorldPosition().x ? -1.0f : 1.0f;

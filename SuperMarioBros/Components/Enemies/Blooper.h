@@ -6,7 +6,7 @@ namespace superMarioBros
     class Blooper final : public SwimmingEnemy
     {
     public:
-        explicit Blooper(diji::GameObject* ownerPtr);
+        explicit Blooper(diji::GameObject* ownerPtr, bool isHardMode);
         ~Blooper() noexcept override = default;
 
         void Start() override;
@@ -29,6 +29,7 @@ namespace superMarioBros
         float m_Direction = -1.0f;
         int m_SpeedStep = 0;
         bool m_IsAccelerating = true;
+        bool m_IsHardMode = false;
 
         void UpdateSwimming(float deltaTime);
         void UpdateFloating(float deltaTime);

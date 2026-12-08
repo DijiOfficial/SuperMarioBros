@@ -27,7 +27,7 @@ void superMarioBros::KoopaTroopa::Start()
     if (m_IsFlying == false)
         return;
 
-    if (m_IsTurningAtLedges)
+    if (m_IsTurningAtLedges || m_IsFlyingHorizontally)
         StartFlying();
     else
         StartHopping();
@@ -201,6 +201,12 @@ void superMarioBros::KoopaTroopa::StartFlying()
 
 void superMarioBros::KoopaTroopa::UpdateFlight()
 {
+    if (m_IsFlyingHorizontally)
+    {
+        UpdateHorizontalFlight();
+        return;
+    }
+
     FacePlayer();
     if (m_Paused)
         return;
@@ -210,6 +216,28 @@ void superMarioBros::KoopaTroopa::UpdateFlight()
     const float drop = m_KoopaData.flightRange * (1.0f - std::cos(phase)) * 0.5f;
 
     m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ m_FlightTop.x, m_FlightTop.y + drop });
+    m_ColliderCompPtr->SyncTransform();
+}
+
+void superMarioBros::KoopaTroopa::UpdateHorizontalFlight()
+{
+    if (m_Paused)
+        return;
+
+    m_FlightTime += diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+    const float phase = m_FlightTime / m_KoopaData.horizontalFlightPeriod * 2.0f * std::numbers::pi_v<float>;
+    const float offsetX = -m_KoopaData.horizontalFlightRange * (1.0f - std::cos(phase)) * 0.5f;
+    const float swayPhase = std::fmod(m_FlightTime / m_KoopaData.flightSwayPeriod, 1.0f);
+    const float offsetY = m_KoopaData.flightSwayRange * (1.0f - std::abs(2.0f * swayPhase - 1.0f));
+
+    const bool isMovingLeft = std::sin(phase) > 0.0f;
+    if (isMovingLeft != std::signbit(m_Speed))
+    {
+        m_Speed = isMovingLeft ? -std::abs(m_Speed) : std::abs(m_Speed);
+        UpdateFacingDirection();
+    }
+
+    m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ m_FlightTop.x + offsetX, m_FlightTop.y + offsetY });
     m_ColliderCompPtr->SyncTransform();
 }
 

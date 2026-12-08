@@ -8,10 +8,11 @@ namespace superMarioBros
     class KoopaTroopa final : public BaseEnemy, public IShoveable
     {
     public:
-        explicit KoopaTroopa(diji::GameObject* ownerPtr, const bool isTurningAtLedges, const bool isFlying = false, const bool isBuzzyBeetle = false)
+        explicit KoopaTroopa(diji::GameObject* ownerPtr, const bool isTurningAtLedges, const bool isFlying = false, const bool isBuzzyBeetle = false, const bool isFlyingHorizontally = false)
             : BaseEnemy{ ownerPtr }
             , m_IsTurningAtLedges{ isTurningAtLedges }
             , m_IsFlying{ isFlying }
+            , m_IsFlyingHorizontally{ isFlyingHorizontally }
             , m_IsFireproof{ isBuzzyBeetle }
             , m_ShellFrame{ isBuzzyBeetle ? GameData::GetInstance().GetBuzzyBeetleData().shellFrame : m_KoopaData.shellFrame }
             , m_ShellWakeFrameCount{ isBuzzyBeetle ? GameData::GetInstance().GetBuzzyBeetleData().shellWakeFrameCount : m_KoopaData.shellWakeFrameCount }
@@ -41,6 +42,7 @@ namespace superMarioBros
         int m_CurrentComboIndex = m_KoopaData.baseComboIndex;
         bool m_IsTurningAtLedges = false;
         bool m_IsFlying = false;
+        bool m_IsFlyingHorizontally = false;
         bool m_IsFireproof = false;
         int m_ShellFrame = 0;
         int m_ShellWakeFrameCount = 0;
@@ -60,6 +62,7 @@ namespace superMarioBros
         void HandleStomp();
         void StartFlying();
         void UpdateFlight();
+        void UpdateHorizontalFlight();
         void StartHopping();
         void UpdateHop() const;
         void IgnoreBlocks() const;
