@@ -138,6 +138,7 @@ namespace superMarioBros
         std::string background = "background.png";
         std::string bowserDisguise;
         bool lockCamera = false;
+        bool hardMode = false;
     };
 
     struct LevelEntry

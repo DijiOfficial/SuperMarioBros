@@ -561,6 +561,7 @@ namespace superMarioBros
         float gravityScale{};
         float firstBreathDelay{};
         std::vector<float> breathDelays;
+        std::vector<float> hardBreathDelays;
         float mouthOpenTime{};
         std::string fireTexture;
         sf::Vector2i fireFrameSize{};
@@ -569,11 +570,13 @@ namespace superMarioBros
         sf::Vector2f fireHitbox{};
         sf::Vector2f fireHitboxOffset{};
         float fireSpeed{};
+        float hardFireSpeed{};
         float fireVerticalSpeed{};
         sf::Vector2f fireSpawnOffset{};
         std::vector<float> fireHeights;
         float offscreenFireMargin{};
         std::vector<float> frenzyDelays;
+        std::vector<float> hardFrenzyDelays;
         std::vector<float> frenzyFireHeights;
         std::string fireSound;
         std::string hitSound;

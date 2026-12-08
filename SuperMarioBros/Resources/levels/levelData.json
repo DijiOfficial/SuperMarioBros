@@ -75,6 +75,10 @@
         {
             "map": "Level 5-3",
             "name": "5-3"
+        },
+        {
+            "map": "Level 5-4",
+            "name": "5-4"
         }
     ],
     "maps": {
@@ -1278,6 +1282,160 @@
                 2,
                 10
             ]
+        },
+        "Level 5-4": {
+            "background": "backgroundCastle.png",
+            "bowserDisguise": "lakitu",
+            "file": "Level 5-4.txt",
+            "fireBars": [
+                {
+                    "cell": [
+                        82,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        61,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        49,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        55,
+                        3
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        92,
+                        8
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        73,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        23,
+                        5
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": true
+                },
+                {
+                    "cell": [
+                        43,
+                        11
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        55,
+                        11
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        67,
+                        11
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        103,
+                        9
+                    ],
+                    "isClockwise": true,
+                    "isFast": true,
+                    "isLong": false
+                }
+            ],
+            "hardMode": true,
+            "platforms": [
+                {
+                    "cell": [
+                        86,
+                        8
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        86,
+                        0
+                    ],
+                    "direction": "Up",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        135,
+                        4
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        89,
+                        4
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        89,
+                        12
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                }
+            ],
+            "start": [
+                2,
+                4
+            ],
+            "theme": "castle"
         },
         "Transition Level": {
             "file": "transitionLevel.txt",

@@ -12,6 +12,7 @@
     "gravityScale": 0.3,
     "firstBreathDelay": 3.72,
     "breathDelays": [3.18, 1.07, 3.18, 3.18, 3.18, 1.07, 1.07, 3.18],
+    "hardBreathDelays": [2.92, 0.8, 2.92, 2.92, 2.92, 0.8, 0.8, 2.92],
     "mouthOpenTime": 0.53,
     "fireTexture": "graphics/bowserFire.png",
     "fireFrameSize": [75, 25],
@@ -20,11 +21,13 @@
     "fireHitbox": [12.5, 12.5],
     "fireHitboxOffset": [-12.5, 6.25],
     "fireSpeed": 234.0,
+    "hardFireSpeed": 351.0,
     "fireVerticalSpeed": 187.5,
     "fireSpawnOffset": [-44.0, -25.0],
     "fireHeights": [0.0, -50.0, -100.0, 0.0],
     "offscreenFireMargin": 100.0,
     "frenzyDelays": [3.72, 1.6, 3.72, 3.72, 3.72, 1.6, 1.6, 3.72],
+    "hardFrenzyDelays": [3.45, 1.33, 3.45, 3.45, 3.45, 1.33, 1.33, 3.45],
     "frenzyFireHeights": [350.0, 300.0, 250.0, 350.0],
     "fireSound": "sound/smb_bowserfire.wav",
     "hitSound": "sound/smb_kick.wav",
@@ -35,7 +38,8 @@
         "goomba": { "texture": "graphics/goomba.png", "frameSize": [50, 50], "frame": [0, 0] },
         "koopa": { "texture": "graphics/koopaTroopa.png", "frameSize": [50, 75], "frame": [4, 0], "theme": "overworld" },
         "buzzyBeetle": { "texture": "graphics/BuzzyBeetle.png", "frameSize": [50, 50], "frame": [0, 0] },
-        "spiny": { "texture": "graphics/spiny.png", "frameSize": [50, 50], "frame": [2, 0] }
+        "spiny": { "texture": "graphics/spiny.png", "frameSize": [50, 50], "frame": [2, 0] },
+        "lakitu": { "texture": "graphics/lakitu.png", "frameSize": [50, 75], "frame": [0, 0] }
     },
     "deathImpulse": [0.0, -300.0]
 }

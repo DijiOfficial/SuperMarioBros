@@ -672,7 +672,7 @@ void superMarioBros::WorldBuilder::Init()
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, bowserData.hitbox);
         go->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, (frameSize.y - bowserData.hitbox.y) * 0.5f });
         const BowserDisguise& disguise = GameData::GetInstance().GetBowserDisguise(m_CurrentBowserDisguise);
-        go->AddComponent<Bowser>(GetThemedTexture(disguise.texture, disguise.theme.value_or(m_CurrentTheme)), disguise.frameSize, disguise.frame);
+        go->AddComponent<Bowser>(GetThemedTexture(disguise.texture, disguise.theme.value_or(m_CurrentTheme)), disguise.frameSize, disguise.frame, m_IsCurrentMapHardMode);
         go->GetComponent<Bowser>()->SetActivationMilestone(col - bowserData.activationDistance);
         go->SetActive(false);
 
@@ -822,7 +822,7 @@ void superMarioBros::WorldBuilder::Init()
         }
         else
         {
-            go->AddComponent<BowserFlameSpawner>();
+            go->AddComponent<BowserFlameSpawner>(m_IsCurrentMapHardMode);
             go->GetComponent<BowserFlameSpawner>()->SetActivationMilestone(col);
         }
 
@@ -1019,11 +1019,12 @@ sf::Vector2f superMarioBros::WorldBuilder::GetWarpArrivalPosition(const sf::Vect
     return sf::Vector2f{ x, static_cast<float>(cell.y) * GetWorldData().tileSize };
 }
 
-diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<TileId>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<BalanceLiftInfo>& balanceLifts, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme, const std::string& bowserDisguise)
+diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<TileId>& levelInfo, const int& rows, const int& cols, const int colOffset, const std::vector<PlatformInfo>& platforms, const std::vector<BalanceLiftInfo>& balanceLifts, const std::vector<FireBarInfo>& fireBars, const AreaTheme theme, const std::string& bowserDisguise, const bool isHardMode)
 {
     Init();
     m_CurrentTheme = theme;
     m_CurrentBowserDisguise = bowserDisguise;
+    m_IsCurrentMapHardMode = isHardMode;
     m_CurrentFireBars = fireBars;
     for (FireBarInfo& fireBar : m_CurrentFireBars)
         fireBar.cell.x += colOffset;
@@ -1181,12 +1182,13 @@ void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* w
     }
 }
 
-std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const TileId tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars, const std::string& bowserDisguise)
+std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const TileId tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars, const std::string& bowserDisguise, const bool isHardMode)
 {
     m_LastGameObjectsCreated.clear();
     m_CurrentTheme = theme;
     m_CurrentFireBars = fireBars;
     m_CurrentBowserDisguise = bowserDisguise;
+    m_IsCurrentMapHardMode = isHardMode;
 
     const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tile);
     const auto it = m_Handlers.find(tileInfo.builder);
@@ -1404,14 +1406,14 @@ std::unique_ptr<diji::GameObject> superMarioBros::WorldBuilder::CreateFlyingChee
     return go;
 }
 
-void superMarioBros::WorldBuilder::SpawnBowserFire(const sf::Vector2f& position, const float targetY)
+void superMarioBros::WorldBuilder::SpawnBowserFire(const sf::Vector2f& position, const float targetY, const float speed)
 {
     const BowserData& bowserData = GameData::GetInstance().GetBowserData();
 
     auto fire = std::make_unique<diji::GameObject>();
     fire->SetObjectPosition(position);
     fire->AddComponent<diji::SpriteRenderComponent>(bowserData.fireTexture, bowserData.fireFrameSize, bowserData.fireFrameCount, bowserData.fireFrameDuration);
-    fire->AddComponent<BowserFire>(targetY);
+    fire->AddComponent<BowserFire>(targetY, speed);
     fire->SetRenderLayer(GetWorldData().enemyRenderLayer);
 
     const diji::GameObject* fireObject = diji::SceneManager::GetInstance().SpawnGameObject("bowserFire", std::move(fire), position);

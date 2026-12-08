@@ -135,8 +135,9 @@ void superMarioBros::Bowser::UpdateFireBreath(const float deltaTime)
 
     BreatheFire();
     SetMouthOpen(false);
-    m_BreathTimer = m_BowserData.breathDelays[m_BreathIndex];
-    m_BreathIndex = (m_BreathIndex + 1) % m_BowserData.breathDelays.size();
+    const std::vector<float>& breathDelays = m_IsHardMode ? m_BowserData.hardBreathDelays : m_BowserData.breathDelays;
+    m_BreathTimer = breathDelays[m_BreathIndex];
+    m_BreathIndex = (m_BreathIndex + 1) % breathDelays.size();
 }
 
 void superMarioBros::Bowser::FacePlayer() const
@@ -168,7 +169,7 @@ void superMarioBros::Bowser::BreatheFire() const
         spawnPosition = sf::Vector2f{ view.getCenter().x + view.getSize().x * 0.5f + m_BowserData.offscreenFireMargin, targetY };
     }
 
-    WorldBuilder::SpawnBowserFire(spawnPosition, targetY);
+    WorldBuilder::SpawnBowserFire(spawnPosition, targetY, m_IsHardMode ? m_BowserData.hardFireSpeed : m_BowserData.fireSpeed);
 }
 
 void superMarioBros::Bowser::TakeFireballHit()

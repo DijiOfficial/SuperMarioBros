@@ -14,7 +14,7 @@ namespace superMarioBros
     class BowserFlameSpawner final : public diji::Component
     {
     public:
-        explicit BowserFlameSpawner(diji::GameObject* ownerPtr) : Component{ ownerPtr } {}
+        explicit BowserFlameSpawner(diji::GameObject* ownerPtr, const bool isHardMode) : Component{ ownerPtr }, m_IsHardMode{ isHardMode } {}
         ~BowserFlameSpawner() noexcept override = default;
 
         void Init() override;
@@ -39,6 +39,7 @@ namespace superMarioBros
         int m_ActivationMilestone = -1;
         bool m_IsSpawning = false;
         bool m_IsWaitingForPlayer = false;
+        bool m_IsHardMode = false;
 
         void CheckActivation(int milestone);
         void Activate();

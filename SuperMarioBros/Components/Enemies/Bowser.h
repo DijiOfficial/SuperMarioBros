@@ -10,7 +10,7 @@ namespace superMarioBros
     class Bowser final : public BaseEnemy
     {
     public:
-        explicit Bowser(diji::GameObject* ownerPtr, std::string deathTexture, const sf::Vector2i& deathFrameSize, const sf::Vector2i& deathFrame) : BaseEnemy{ ownerPtr }, m_DeathTexture{ std::move(deathTexture) }, m_DeathFrameSize{ deathFrameSize }, m_DeathFrame{ deathFrame } {}
+        explicit Bowser(diji::GameObject* ownerPtr, std::string deathTexture, const sf::Vector2i& deathFrameSize, const sf::Vector2i& deathFrame, const bool isHardMode) : BaseEnemy{ ownerPtr }, m_DeathTexture{ std::move(deathTexture) }, m_DeathFrameSize{ deathFrameSize }, m_DeathFrame{ deathFrame }, m_IsHardMode{ isHardMode } {}
         ~Bowser() noexcept override = default;
 
         void Init() override;
@@ -40,6 +40,7 @@ namespace superMarioBros
         bool m_IsMovingLeft = true;
         bool m_IsMouthOpen = false;
         bool m_IsFrozen = false;
+        bool m_IsHardMode = false;
 
         void ApplyGravity(float deltaTime) const;
         void IgnoreMovingPlatforms() const;

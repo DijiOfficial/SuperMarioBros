@@ -30,7 +30,7 @@ void superMarioBros::BowserFire::FixedUpdate()
 
     const float deltaTime = diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
     sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
-    position.x -= m_BowserData.fireSpeed * deltaTime;
+    position.x -= m_Speed * deltaTime;
 
     const float maxStep = m_BowserData.fireVerticalSpeed * deltaTime;
     position.y += std::clamp(m_TargetY - position.y, -maxStep, maxStep);

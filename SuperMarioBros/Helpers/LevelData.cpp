@@ -45,6 +45,7 @@ namespace
         mapInfo.background = mapData.value("background", std::string{ mapInfo.type == superMarioBros::MapType::Bonus ? "black" : "background.png" });
         mapInfo.bowserDisguise = mapData.value("bowserDisguise", std::string{});
         mapInfo.lockCamera = mapData.value("lockCamera", false);
+        mapInfo.hardMode = mapData.value("hardMode", false);
 
         if (mapData.contains("start"))
             mapInfo.start = ParseCell(mapData.at("start"));
@@ -190,6 +191,11 @@ namespace
             mapData["lockCamera"] = true;
         else
             mapData.erase("lockCamera");
+
+        if (mapInfo.hardMode)
+            mapData["hardMode"] = true;
+        else
+            mapData.erase("hardMode");
 
         if (mapInfo.start.has_value())
             mapData["start"] = WriteCell(mapInfo.start.value());

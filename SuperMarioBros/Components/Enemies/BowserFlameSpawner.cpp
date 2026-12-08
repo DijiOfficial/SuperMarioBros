@@ -46,8 +46,9 @@ void superMarioBros::BowserFlameSpawner::FixedUpdate()
         return;
 
     SpawnFlame();
-    m_SpawnTimer = m_BowserData.frenzyDelays[m_DelayIndex];
-    m_DelayIndex = (m_DelayIndex + 1) % m_BowserData.frenzyDelays.size();
+    const std::vector<float>& frenzyDelays = m_IsHardMode ? m_BowserData.hardFrenzyDelays : m_BowserData.frenzyDelays;
+    m_SpawnTimer = frenzyDelays[m_DelayIndex];
+    m_DelayIndex = (m_DelayIndex + 1) % frenzyDelays.size();
 }
 
 void superMarioBros::BowserFlameSpawner::CheckActivation(const int milestone)
@@ -96,5 +97,5 @@ void superMarioBros::BowserFlameSpawner::SpawnFlame() const
     const float targetY = m_BowserData.frenzyFireHeights[static_cast<size_t>(heightIndex)];
     const sf::Vector2f position = { view.getCenter().x + view.getSize().x * 0.5f + m_BowserData.offscreenFireMargin, targetY };
 
-    WorldBuilder::SpawnBowserFire(position, targetY);
+    WorldBuilder::SpawnBowserFire(position, targetY, m_IsHardMode ? m_BowserData.hardFireSpeed : m_BowserData.fireSpeed);
 }
