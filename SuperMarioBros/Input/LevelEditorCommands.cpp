@@ -71,6 +71,9 @@ superMarioBros::SelectNextBlock::SelectNextBlock(diji::GameObject* actor, const 
 
 void superMarioBros::SelectNextBlock::Execute()
 {
+    if (LevelEditorManager::GetInstance().GetPendingMazeLoop().has_value())
+        return;
+
     m_Selector->SelectNextOrPrevious(m_IsNext);
 }
 
@@ -83,6 +86,18 @@ superMarioBros::DeleteHoveredItem::DeleteHoveredItem(diji::GameObject* actor)
 void superMarioBros::DeleteHoveredItem::Execute()
 {
     m_Selector->DeleteHoveredItem();
+}
+
+superMarioBros::ResizeMazeLoopPath::ResizeMazeLoopPath(diji::GameObject* actor, const int delta)
+    : GameActorCommands { actor }
+    , m_Delta { delta }
+{
+    m_Selector = actor->GetComponent<SelectorControls>();
+}
+
+void superMarioBros::ResizeMazeLoopPath::Execute()
+{
+    m_Selector->ResizeMazeLoopPath(m_Delta);
 }
 
 superMarioBros::CopyBlockHoveredPosition::CopyBlockHoveredPosition(diji::GameObject* actor)

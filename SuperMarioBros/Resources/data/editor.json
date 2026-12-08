@@ -17,6 +17,9 @@
     "refusalTextViewportY": 0.2,
     "repeatZoneTextSize": 12,
     "repeatZoneTextRowsAbove": 1,
+    "repeatZoneLabelRow": 2,
+    "repeatZoneHintDuration": 6.0,
     "repeatZoneFromText": "REPEAT\nZONE {}\nFROM HERE",
-    "repeatZoneToText": "REPEAT\nZONE {}\nUP TO HERE"
+    "repeatZoneToText": "REPEAT\nZONE {}\nUP TO HERE",
+    "repeatZonePathText": "ZONE {}\nPATH"
 }

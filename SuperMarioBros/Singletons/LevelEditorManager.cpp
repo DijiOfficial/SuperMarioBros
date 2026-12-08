@@ -144,7 +144,7 @@ std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() cons
         return "Finish the warp (place its return point) before saving";
 
     if (m_PendingMazeLoop.has_value())
-        return "Finish the repeat zone (place where it repeats from) before saving";
+        return "Finish the repeat zone path (place its end) before saving";
 
     return {};
 }
@@ -233,28 +233,17 @@ void superMarioBros::LevelEditorManager::CancelPendingWarp()
     OnMapInfoChangedEvent.Broadcast();
 }
 
-void superMarioBros::LevelEditorManager::BeginMazeLoop(const sf::Vector2i& triggerCell)
+void superMarioBros::LevelEditorManager::SetPendingMazeLoop(const MazeLoopInfo& mazeLoopInfo)
 {
-    m_PendingMazeLoop = MazeLoopInfo{ .triggerColumn = triggerCell.x, .firstPassRow = triggerCell.y, .lastPassRow = triggerCell.y, .repeatColumn = triggerCell.x };
+    m_PendingMazeLoop = mazeLoopInfo;
     OnMapInfoChangedEvent.Broadcast();
 }
 
-void superMarioBros::LevelEditorManager::ExtendPendingMazeLoop(const int row)
+void superMarioBros::LevelEditorManager::CompleteMazeLoop()
 {
     if (m_PendingMazeLoop.has_value() == false)
         return;
 
-    m_PendingMazeLoop->firstPassRow = std::min(m_PendingMazeLoop->firstPassRow, row);
-    m_PendingMazeLoop->lastPassRow = std::max(m_PendingMazeLoop->lastPassRow, row);
-    OnMapInfoChangedEvent.Broadcast();
-}
-
-void superMarioBros::LevelEditorManager::CompleteMazeLoop(const int repeatColumn)
-{
-    if (m_PendingMazeLoop.has_value() == false)
-        return;
-
-    m_PendingMazeLoop->repeatColumn = repeatColumn;
     const auto it = std::ranges::upper_bound(m_CurrentMapInfo.mazeLoops, m_PendingMazeLoop->triggerColumn, {}, &MazeLoopInfo::triggerColumn);
     m_CurrentMapInfo.mazeLoops.insert(it, m_PendingMazeLoop.value());
     m_PendingMazeLoop.reset();
@@ -272,11 +261,15 @@ void superMarioBros::LevelEditorManager::CancelPendingMazeLoop()
 
 bool superMarioBros::LevelEditorManager::IsMazeLoopMarkerCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell)
 {
-    const int labelRow = mazeLoopInfo.firstPassRow - GameData::GetInstance().GetEditorData().repeatZoneTextRowsAbove;
-    if (cell.x == mazeLoopInfo.repeatColumn && cell.y == labelRow)
+    const EditorData& editorData = GameData::GetInstance().GetEditorData();
+    if (cell.y == editorData.repeatZoneLabelRow && (cell.x == mazeLoopInfo.repeatColumn || cell.x == mazeLoopInfo.triggerColumn))
         return true;
 
-    return cell.x == mazeLoopInfo.triggerColumn && cell.y >= labelRow && cell.y <= mazeLoopInfo.lastPassRow;
+    if (mazeLoopInfo.path.empty() == false && cell == sf::Vector2i{ mazeLoopInfo.path.front().column, mazeLoopInfo.path.front().firstRow - editorData.repeatZoneTextRowsAbove })
+        return true;
+
+    const MazeLoopPathColumn* pathColumn = mazeLoopInfo.FindPathColumn(cell.x);
+    return pathColumn != nullptr && cell.y >= pathColumn->firstRow && cell.y <= pathColumn->lastRow;
 }
 
 void superMarioBros::LevelEditorManager::SetBackground(const std::string& background)

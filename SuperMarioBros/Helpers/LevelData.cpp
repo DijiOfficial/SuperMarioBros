@@ -3,6 +3,8 @@
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/JSONLoader.h"
 
+#include <format>
+
 // todo: replace the manual level data parsing with C++26 static reflection once MSVC supports it
 namespace
 {
@@ -119,13 +121,29 @@ namespace
         {
             for (const auto& mazeLoopData : mapData.at("mazeLoops"))
             {
-                mapInfo.mazeLoops.push_back(superMarioBros::MazeLoopInfo
+                superMarioBros::MazeLoopInfo mazeLoop
                 {
                     .triggerColumn = mazeLoopData.at("triggerColumn").get<int>(),
-                    .firstPassRow = mazeLoopData.at("firstPassRow").get<int>(),
-                    .lastPassRow = mazeLoopData.at("lastPassRow").get<int>(),
                     .repeatColumn = mazeLoopData.at("repeatColumn").get<int>()
-                });
+                };
+
+                for (const auto& segmentData : mazeLoopData.at("path"))
+                {
+                    const int firstColumn = segmentData.at("firstColumn").get<int>();
+                    const int lastColumn = segmentData.at("lastColumn").get<int>();
+                    const int firstRow = segmentData.at("firstRow").get<int>();
+                    const int lastRow = segmentData.at("lastRow").get<int>();
+                    for (int column = firstColumn; column <= lastColumn; ++column)
+                        mazeLoop.path.push_back(superMarioBros::MazeLoopPathColumn{ .column = column, .firstRow = firstRow, .lastRow = lastRow });
+                }
+
+                for (size_t index = 1; index < mazeLoop.path.size(); ++index)
+                {
+                    if (mazeLoop.path[index].column != mazeLoop.path[index - 1].column + 1)
+                        throw std::runtime_error(std::format("The path of the repeat zone ending at column {} is not continuous.", mazeLoop.triggerColumn));
+                }
+
+                mapInfo.mazeLoops.push_back(mazeLoop);
             }
         }
 
@@ -279,7 +297,22 @@ namespace
         {
             JSONLoader::json mazeLoopsData = JSONLoader::json::array();
             for (const superMarioBros::MazeLoopInfo& mazeLoop : mapInfo.mazeLoops)
-                mazeLoopsData.push_back(JSONLoader::json{ { "triggerColumn", mazeLoop.triggerColumn }, { "firstPassRow", mazeLoop.firstPassRow }, { "lastPassRow", mazeLoop.lastPassRow }, { "repeatColumn", mazeLoop.repeatColumn } });
+            {
+                JSONLoader::json pathData = JSONLoader::json::array();
+                for (const superMarioBros::MazeLoopPathColumn& pathColumn : mazeLoop.path)
+                {
+                    const bool isContinuingSegment = pathData.empty() == false
+                        && pathData.back().at("firstRow").get<int>() == pathColumn.firstRow
+                        && pathData.back().at("lastRow").get<int>() == pathColumn.lastRow;
+
+                    if (isContinuingSegment)
+                        pathData.back()["lastColumn"] = pathColumn.column;
+                    else
+                        pathData.push_back(JSONLoader::json{ { "firstColumn", pathColumn.column }, { "lastColumn", pathColumn.column }, { "firstRow", pathColumn.firstRow }, { "lastRow", pathColumn.lastRow } });
+                }
+
+                mazeLoopsData.push_back(JSONLoader::json{ { "triggerColumn", mazeLoop.triggerColumn }, { "repeatColumn", mazeLoop.repeatColumn }, { "path", pathData } });
+            }
 
             mapData["mazeLoops"] = mazeLoopsData;
         }

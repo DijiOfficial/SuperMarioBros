@@ -377,6 +377,10 @@ void superMarioBros::GameData::LoadEnemyData()
         .ledgeRayLength = koopaData.at("ledgeRayLength").get<float>(),
         .flightRange = koopaData.at("flightRange").get<float>(),
         .flightPeriod = koopaData.at("flightPeriod").get<float>(),
+        .horizontalFlightRange = koopaData.at("horizontalFlightRange").get<float>(),
+        .horizontalFlightPeriod = koopaData.at("horizontalFlightPeriod").get<float>(),
+        .flightSwayRange = koopaData.at("flightSwayRange").get<float>(),
+        .flightSwayPeriod = koopaData.at("flightSwayPeriod").get<float>(),
         .hopHeight = koopaData.at("hopHeight").get<float>(),
         .hopGravityScale = koopaData.at("hopGravityScale").get<float>(),
         .hopMaxFallSpeed = koopaData.at("hopMaxFallSpeed").get<float>(),
@@ -447,6 +451,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .attackHeightAboveFeet = blooperData.at("attackHeightAboveFeet").get<float>(),
         .minTopY = blooperData.at("minTopY").get<float>(),
         .directionChecksPerSecond = blooperData.at("directionChecksPerSecond").get<float>(),
+        .hardDirectionChecksPerSecond = blooperData.at("hardDirectionChecksPerSecond").get<float>(),
         .points = blooperData.at("points").get<int>()
     };
 
@@ -604,6 +609,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .frenzyHeights = bulletBillData.at("frenzyHeights").get<std::vector<float>>(),
         .cannonFrameTime = bulletBillData.at("cannonFrameTime").get<float>(),
         .cannonPickChance = bulletBillData.at("cannonPickChance").get<float>(),
+        .hardCannonPickChance = bulletBillData.at("hardCannonPickChance").get<float>(),
         .cannonTimerReset = bulletBillData.at("cannonTimerReset").get<int>(),
         .playerTooCloseDistance = bulletBillData.at("playerTooCloseDistance").get<float>()
     };
@@ -930,8 +936,11 @@ void superMarioBros::GameData::LoadEditorData()
         .refusalTextViewportY = data.at("refusalTextViewportY").get<float>(),
         .repeatZoneTextSize = data.at("repeatZoneTextSize").get<unsigned int>(),
         .repeatZoneTextRowsAbove = data.at("repeatZoneTextRowsAbove").get<int>(),
+        .repeatZoneLabelRow = data.at("repeatZoneLabelRow").get<int>(),
+        .repeatZoneHintDuration = data.at("repeatZoneHintDuration").get<float>(),
         .repeatZoneFromText = data.at("repeatZoneFromText").get<std::string>(),
-        .repeatZoneToText = data.at("repeatZoneToText").get<std::string>()
+        .repeatZoneToText = data.at("repeatZoneToText").get<std::string>(),
+        .repeatZonePathText = data.at("repeatZonePathText").get<std::string>()
     };
 }
 
@@ -958,6 +967,7 @@ void superMarioBros::GameData::LoadTileData()
             .acceptsItemTools = tileData.value("acceptsItemTools", false),
             .hasHalfTileOffset = tileData.value("hasHalfTileOffset", false),
             .isFlying = tileData.value("isFlying", false),
+            .isFlyingHorizontally = tileData.value("isFlyingHorizontally", false),
             .waitsForRider = tileData.value("waitsForRider", false),
             .drawsRope = tileData.value("drawsRope", false),
             .isStopMarker = tileData.value("isStopMarker", false),

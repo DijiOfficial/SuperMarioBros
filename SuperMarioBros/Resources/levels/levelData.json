@@ -95,6 +95,22 @@
         {
             "map": "Level 6-4",
             "name": "6-4"
+        },
+        {
+            "map": "Level 7-1",
+            "name": "7-1"
+        },
+        {
+            "map": "Level 7-2",
+            "name": "7-2"
+        },
+        {
+            "map": "Level 7-3",
+            "name": "7-3"
+        },
+        {
+            "map": "Level 7-4",
+            "name": "7-4"
         }
     ],
     "maps": {
@@ -1167,14 +1183,50 @@
             ],
             "mazeLoops": [
                 {
-                    "firstPassRow": 4,
-                    "lastPassRow": 4,
+                    "path": [
+                        {
+                            "firstColumn": 16,
+                            "firstRow": 1,
+                            "lastColumn": 17,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 18,
+                            "firstRow": 1,
+                            "lastColumn": 74,
+                            "lastRow": 3
+                        },
+                        {
+                            "firstColumn": 75,
+                            "firstRow": 1,
+                            "lastColumn": 76,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 77,
+                            "firstRow": 4,
+                            "lastColumn": 79,
+                            "lastRow": 7
+                        }
+                    ],
                     "repeatColumn": 16,
                     "triggerColumn": 80
                 },
                 {
-                    "firstPassRow": 11,
-                    "lastPassRow": 11,
+                    "path": [
+                        {
+                            "firstColumn": 80,
+                            "firstRow": 1,
+                            "lastColumn": 104,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 105,
+                            "firstRow": 9,
+                            "lastColumn": 143,
+                            "lastRow": 10
+                        }
+                    ],
                     "repeatColumn": 80,
                     "triggerColumn": 144
                 }
@@ -1748,6 +1800,222 @@
                     ],
                     "direction": "Right",
                     "range": 3
+                }
+            ],
+            "start": [
+                2,
+                4
+            ],
+            "theme": "castle"
+        },
+        "Level 7-1": {
+            "background": "backgroundTrees.png",
+            "file": "Level 7-1.txt",
+            "hardMode": true,
+            "start": [
+                2,
+                10
+            ],
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            93,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaA",
+                    "return": {
+                        "cell": [
+                            115,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
+            ]
+        },
+        "Level 7-2": {
+            "background": "backgroundWater.png",
+            "file": "Level 7-2.txt",
+            "hardMode": true,
+            "start": [
+                2,
+                0
+            ],
+            "theme": "water",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            188,
+                            5
+                        ],
+                        "enter": "Right"
+                    },
+                    "map": "UndergroundEndLevel"
+                }
+            ]
+        },
+        "Level 7-3": {
+            "background": "backgroundClouds.png",
+            "file": "Level 7-3.txt",
+            "hardMode": true,
+            "start": [
+                2,
+                10
+            ]
+        },
+        "Level 7-4": {
+            "background": "backgroundCastle.png",
+            "bowserAttack": "hammers",
+            "bowserDisguise": "hammerBro",
+            "file": "Level 7-4.txt",
+            "fireBars": [
+                {
+                    "cell": [
+                        103,
+                        5
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                }
+            ],
+            "hardMode": true,
+            "mazeLoops": [
+                {
+                    "path": [
+                        {
+                            "firstColumn": 32,
+                            "firstRow": 1,
+                            "lastColumn": 35,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 36,
+                            "firstRow": 8,
+                            "lastColumn": 49,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 50,
+                            "firstRow": 1,
+                            "lastColumn": 53,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 54,
+                            "firstRow": 1,
+                            "lastColumn": 54,
+                            "lastRow": 7
+                        },
+                        {
+                            "firstColumn": 55,
+                            "firstRow": 5,
+                            "lastColumn": 65,
+                            "lastRow": 7
+                        },
+                        {
+                            "firstColumn": 66,
+                            "firstRow": 1,
+                            "lastColumn": 66,
+                            "lastRow": 7
+                        },
+                        {
+                            "firstColumn": 67,
+                            "firstRow": 1,
+                            "lastColumn": 69,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 70,
+                            "firstRow": 1,
+                            "lastColumn": 91,
+                            "lastRow": 3
+                        },
+                        {
+                            "firstColumn": 92,
+                            "firstRow": 1,
+                            "lastColumn": 93,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 94,
+                            "firstRow": 1,
+                            "lastColumn": 95,
+                            "lastRow": 7
+                        }
+                    ],
+                    "repeatColumn": 32,
+                    "triggerColumn": 96
+                },
+                {
+                    "path": [
+                        {
+                            "firstColumn": 96,
+                            "firstRow": 1,
+                            "lastColumn": 109,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 110,
+                            "firstRow": 1,
+                            "lastColumn": 115,
+                            "lastRow": 3
+                        },
+                        {
+                            "firstColumn": 116,
+                            "firstRow": 1,
+                            "lastColumn": 117,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 118,
+                            "firstRow": 5,
+                            "lastColumn": 118,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 119,
+                            "firstRow": 9,
+                            "lastColumn": 121,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 122,
+                            "firstRow": 4,
+                            "lastColumn": 122,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 123,
+                            "firstRow": 5,
+                            "lastColumn": 123,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 124,
+                            "firstRow": 5,
+                            "lastColumn": 129,
+                            "lastRow": 7
+                        },
+                        {
+                            "firstColumn": 130,
+                            "firstRow": 1,
+                            "lastColumn": 136,
+                            "lastRow": 10
+                        },
+                        {
+                            "firstColumn": 137,
+                            "firstRow": 1,
+                            "lastColumn": 152,
+                            "lastRow": 3
+                        }
+                    ],
+                    "repeatColumn": 96,
+                    "triggerColumn": 153
                 }
             ],
             "start": [

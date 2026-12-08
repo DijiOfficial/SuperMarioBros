@@ -44,7 +44,8 @@
         "buzzyBeetle": { "texture": "graphics/BuzzyBeetle.png", "frameSize": [50, 50], "frame": [0, 0] },
         "spiny": { "texture": "graphics/spiny.png", "frameSize": [50, 50], "frame": [2, 0] },
         "lakitu": { "texture": "graphics/lakitu.png", "frameSize": [50, 75], "frame": [0, 0] },
-        "blooper": { "texture": "graphics/blooper.png", "frameSize": [50, 75], "frame": [0, 0] }
+        "blooper": { "texture": "graphics/blooper.png", "frameSize": [50, 75], "frame": [0, 0] },
+        "hammerBro": { "texture": "graphics/hammerBro.png", "frameSize": [50, 75], "frame": [0, 0] }
     },
     "deathImpulse": [0.0, -300.0]
 }

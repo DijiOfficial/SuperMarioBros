@@ -59,7 +59,10 @@ namespace superMarioBros
         void ConfirmPlatformEdit();
         void CancelPlatformEdit();
         [[nodiscard]] bool IsEditingFireBar() const { return m_EditingFireBar.has_value(); }
-        [[nodiscard]] bool IsEditingLevelObject() const { return IsEditingPlatform() || IsEditingFireBar(); }
+        [[nodiscard]] bool IsDrawingMazeLoopPath() const;
+        [[nodiscard]] bool IsEditingLevelObject() const { return IsEditingPlatform() || IsEditingFireBar() || IsDrawingMazeLoopPath(); }
+        void UndoMazeLoopPathStep();
+        void ResizeMazeLoopPathThickness(int delta);
         void MoveEditedLevelObject(const sf::Vector2f& direction);
         void ConfirmLevelObjectEdit();
         void CancelLevelObjectEdit();
@@ -73,7 +76,11 @@ namespace superMarioBros
         static constexpr sf::Vector2i MAZE_LOOP_TOOL_FRAME{ 6, 2 };
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
         static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
-        static constexpr sf::Vector2i MAZE_LOOP_TRIGGER_MARKER_FRAME{ 0, 0 };
+        static constexpr sf::Vector2i MAZE_LOOP_PATH_FRAME{ 2, 0 };
+        static constexpr sf::Vector2i MAZE_LOOP_SEAM_FRAME{ 3, 0 };
+        static constexpr sf::Vector2i MAZE_LOOP_REPEAT_FRAME{ 4, 0 };
+        static constexpr sf::Vector2i MAZE_LOOP_PATH_START_FRAME{ 4, 1 };
+        inline static const std::string MAZE_LOOP_PATH_HINT = "Draw Mario's path with the arrows\nShift+Up/Down or LB/RB: path thickness\nBackspace or X: undo\nEnter or A: place the end   Escape or B: cancel";
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
         inline static const std::string ENEMIES_SELECTION_SHEET = "graphics/enemies_sheet_selection.png";
         inline static const std::string TILES_SHEET = "graphics/tiles_sheet.png";
@@ -101,6 +108,14 @@ namespace superMarioBros
         std::optional<FireBarInfo> m_EditingFireBar;
         std::optional<FireBarInfo> m_FireBarBeforeEdit;
         std::vector<const diji::GameObject*> m_MarkerObjects;
+
+        struct MazeLoopPathStep
+        {
+            sf::Vector2i cell;
+            int thickness{};
+            diji::Directions direction = diji::Directions::None;
+        };
+        std::vector<MazeLoopPathStep> m_MazeLoopPathSteps;
         diji::GameObject* m_RefusalText = nullptr;
         diji::TimerManager::TimerHandle m_RefusalTimerHandle = 0;
         TileId m_SelectedEnemyTileId = tileIds::NONE;
@@ -115,17 +130,27 @@ namespace superMarioBros
         [[nodiscard]] static bool IsMarkerToolFrame(const sf::Vector2i& frame);
         void CreateRefusalText();
         void ShowRefusal(const std::string& message);
+        void ShowMessage(const std::string& message, float duration);
         void TryPlaceMarker(const sf::Vector2i& cell);
         void TryPlaceWarpEntrance(const sf::Vector2i& cell, TileId tile);
         void PlaceArrival(const sf::Vector2i& cell, TileId tile);
         void TryPlaceMazeLoopMarker(const sf::Vector2i& cell);
-        [[nodiscard]] static std::string GetMazeLoopRepeatRefusal(const MazeLoopInfo& mazeLoopInfo, int repeatColumn);
+        void MoveMazeLoopPath(const sf::Vector2f& direction);
+        void AddMazeLoopPathStep(const MazeLoopPathStep& step);
+        void ApplyMazeLoopPathSteps();
+        void ConfirmMazeLoopPath();
+        void CancelMazeLoopPath();
+        void EndMazeLoopPath();
+        [[nodiscard]] std::vector<MazeLoopPathColumn> BuildMazeLoopPath() const;
+        [[nodiscard]] static int GetEditorLevelWidth();
+        [[nodiscard]] static std::string GetMazeLoopPathStepRefusal(int column);
+        [[nodiscard]] static std::string GetMazeLoopCompleteRefusal(const MazeLoopInfo& mazeLoopInfo);
         void RefreshMarkers();
         void SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame);
         void SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame, const diji::GameObject* markerTemplate);
         void SpawnPlatformMarkers(const PlatformInfo& platformInfo);
         void SpawnMarkerText(const sf::Vector2i& cell, const std::string& text);
-        void SpawnMazeLoopMarkers(const MazeLoopInfo& mazeLoopInfo, int zoneNumber, bool isPending);
+        void SpawnMazeLoopMarkers(const MazeLoopInfo& mazeLoopInfo, int zoneNumber);
         void SelectArrivalTool();
         void OnPlayTestToggled(bool isPlayTesting);
         [[nodiscard]] TileId GetSelectedTileId() const;

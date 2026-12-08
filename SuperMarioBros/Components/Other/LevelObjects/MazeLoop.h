@@ -15,7 +15,7 @@ namespace superMarioBros
     class MazeLoop final : public diji::Component
     {
     public:
-        explicit MazeLoop(diji::GameObject* ownerPtr, const MazeLoopInfo& mazeLoopInfo, int layoutColumn);
+        explicit MazeLoop(diji::GameObject* ownerPtr, const MazeLoopInfo mazeLoopInfo, int layoutColumn);
         ~MazeLoop() noexcept override = default;
 
         void Init() override;
@@ -36,10 +36,9 @@ namespace superMarioBros
         const diji::Collider* m_PlayerColliderCompPtr = nullptr;
         const PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;
         float m_LastCameraRight = 0.0f;
-        int m_LastGroundedRow = -1;
+        bool m_HasLeftPath = false;
 
         [[nodiscard]] float GetCameraRight() const;
-        [[nodiscard]] int GetPlayerStandingRow() const;
-        [[nodiscard]] bool HasPlayerPassed() const;
+        void CheckPlayerOnPath();
     };
 }

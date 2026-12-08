@@ -14,5 +14,6 @@
     "attackHeightAboveFeet": 75.0,
     "minTopY": 50.0,
     "directionChecksPerSecond": 0.94,
+    "hardDirectionChecksPerSecond": 15.0,
     "points": 200
 }

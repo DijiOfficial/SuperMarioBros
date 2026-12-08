@@ -9,10 +9,12 @@
 #include "../../../Singletons/GameManager.h"
 
 #include <cmath>
+#include <format>
+#include <iostream>
 
-superMarioBros::MazeLoop::MazeLoop(diji::GameObject* ownerPtr, const MazeLoopInfo& mazeLoopInfo, const int layoutColumn)
+superMarioBros::MazeLoop::MazeLoop(diji::GameObject* ownerPtr, MazeLoopInfo mazeLoopInfo, const int layoutColumn)
     : Component{ ownerPtr }
-    , m_MazeLoopInfo{ mazeLoopInfo }
+    , m_MazeLoopInfo{std::move(mazeLoopInfo )}
     , m_LayoutColumn{ layoutColumn }
 {
 }
@@ -35,14 +37,17 @@ void superMarioBros::MazeLoop::Start()
 void superMarioBros::MazeLoop::FixedUpdate()
 {
     if (m_PlayerInputManagerCompPtr->IsOnGround())
-        m_LastGroundedRow = GetPlayerStandingRow();
+        CheckPlayerOnPath();
 
     const float cameraRight = GetCameraRight();
-    const float checkX = static_cast<float>(m_LayoutColumn - 1) * GameData::GetInstance().GetWorldData().tileSize;
-    const bool hasReachedCheck = m_LastCameraRight < checkX && cameraRight >= checkX;
+    const float triggerX = static_cast<float>(m_LayoutColumn - 1) * GameData::GetInstance().GetWorldData().tileSize;
+    const bool hasReachedTrigger = m_LastCameraRight < triggerX && cameraRight >= triggerX;
     m_LastCameraRight = cameraRight;
 
-    if (hasReachedCheck == false || HasPlayerPassed())
+    if (hasReachedTrigger)
+        std::cout << std::format("[MazeLoop {}] seam reached, {}\n", m_MazeLoopInfo.triggerColumn, m_HasLeftPath ? "REPEATING" : "passed");
+
+    if (hasReachedTrigger == false || m_HasLeftPath == false)
         return;
 
     GameManager::GetInstance().RepeatMazeLoop(m_LayoutColumn, m_MazeLoopInfo);
@@ -54,13 +59,33 @@ float superMarioBros::MazeLoop::GetCameraRight() const
     return view.getCenter().x + view.getSize().x * 0.5f;
 }
 
-int superMarioBros::MazeLoop::GetPlayerStandingRow() const
+void superMarioBros::MazeLoop::CheckPlayerOnPath()
 {
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
     const sf::FloatRect bounds = m_PlayerColliderCompPtr->GetAABB();
-    return static_cast<int>(std::round((bounds.position.y + bounds.size.y) / GameData::GetInstance().GetWorldData().tileSize));
-}
+    const int playerLayoutColumn = static_cast<int>(std::floor((bounds.position.x + bounds.size.x * 0.5f) / tileSize));
 
-bool superMarioBros::MazeLoop::HasPlayerPassed() const
-{
-    return m_LastGroundedRow >= m_MazeLoopInfo.firstPassRow && m_LastGroundedRow <= m_MazeLoopInfo.lastPassRow;
+    const GameManager& gameManager = GameManager::GetInstance();
+    if (playerLayoutColumn < 0 || playerLayoutColumn >= gameManager.GetCols())
+        return;
+
+    const int pathColumn = m_MazeLoopInfo.triggerColumn - (m_LayoutColumn - playerLayoutColumn);
+    if (gameManager.GetSourceColumn(playerLayoutColumn) != pathColumn)
+        return;
+
+    const MazeLoopPathColumn* pathColumnInfo = m_MazeLoopInfo.FindPathColumn(pathColumn);
+    if (pathColumnInfo == nullptr)
+        return;
+
+    const int feetRow = static_cast<int>(std::round((bounds.position.y + bounds.size.y) / tileSize)) - 1;
+    if (feetRow < pathColumnInfo->firstRow || feetRow > pathColumnInfo->lastRow)
+    {
+        if (m_HasLeftPath == false)
+        {
+            std::cout << std::format("[MazeLoop {}] left the path at column {}: feet row {}, path rows {}-{}\n", m_MazeLoopInfo.triggerColumn, pathColumn, feetRow, pathColumnInfo->firstRow, pathColumnInfo->lastRow);
+            std::cout.flush();
+        }
+
+        m_HasLeftPath = true;
+    }
 }

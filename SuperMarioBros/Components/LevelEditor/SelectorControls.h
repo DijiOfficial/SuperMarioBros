@@ -41,6 +41,7 @@ namespace superMarioBros
         void OpenWarpTargetMenu();
         void SelectCurrentMenuItem();
         void DeleteHoveredItem() const;
+        void ResizeMazeLoopPath(int delta) const;
         void SetMenuTransform(std::vector<MenuItem*> data) { m_MenuItems = std::move(data); }
         void SetMenuYPosition(const float pos) { m_MenuYPosition = pos; }
         void ClearOutOfSpecialMenu();

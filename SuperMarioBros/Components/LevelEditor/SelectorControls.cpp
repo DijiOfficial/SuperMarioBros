@@ -102,6 +102,24 @@ void superMarioBros::SelectorControls::Start()
 
 void superMarioBros::SelectorControls::Move(const sf::Vector2f& direction, const bool isStart)
 {
+    if (m_SelectorRef->IsDrawingMazeLoopPath())
+    {
+        diji::TimerManager::GetInstance().ClearTimer(m_MoveTimerHandle);
+        if (isStart == false)
+            return;
+
+        m_SelectorRef->MoveEditedLevelObject(direction);
+        m_MoveTimerHandle = diji::TimerManager::GetInstance().SetTimer(this,
+            [this, direction]()
+            {
+                if (m_SelectorRef->IsDrawingMazeLoopPath())
+                    m_SelectorRef->MoveEditedLevelObject(direction);
+            },
+            GameData::GetInstance().GetEditorData().selectorRepeatMoveDelay, true, GameData::GetInstance().GetEditorData().selectorInitialMoveDelay
+        );
+        return;
+    }
+
     if (m_SelectorRef->IsEditingLevelObject())
     {
         if (isStart)
@@ -216,10 +234,21 @@ void superMarioBros::SelectorControls::SelectCurrentMenuItem()
 
 void superMarioBros::SelectorControls::DeleteHoveredItem() const
 {
+    if (m_SelectorRef->IsDrawingMazeLoopPath())
+    {
+        m_SelectorRef->UndoMazeLoopPathStep();
+        return;
+    }
+
     if (m_IsInMenu || m_SelectorRef->IsEditingLevelObject())
         return;
 
     m_SelectorRef->DeleteHoveredItem();
+}
+
+void superMarioBros::SelectorControls::ResizeMazeLoopPath(const int delta) const
+{
+    m_SelectorRef->ResizeMazeLoopPathThickness(delta);
 }
 
 void superMarioBros::SelectorControls::ClearOutOfSpecialMenu()

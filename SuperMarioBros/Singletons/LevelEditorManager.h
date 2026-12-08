@@ -49,9 +49,8 @@ namespace superMarioBros
         void CompleteOneWayWarp(const std::string& targetMap);
         void CompleteLevelWarp(const std::string& targetLevel);
         void CancelPendingWarp();
-        void BeginMazeLoop(const sf::Vector2i& triggerCell);
-        void ExtendPendingMazeLoop(int row);
-        void CompleteMazeLoop(int repeatColumn);
+        void SetPendingMazeLoop(const MazeLoopInfo& mazeLoopInfo);
+        void CompleteMazeLoop();
         void CancelPendingMazeLoop();
         void SetBackground(const std::string& background);
         void SetTheme(AreaTheme theme);

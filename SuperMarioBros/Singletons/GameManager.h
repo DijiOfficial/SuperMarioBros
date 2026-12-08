@@ -60,6 +60,7 @@ namespace superMarioBros
         [[nodiscard]] std::string GetCurrentLevelName();
         [[nodiscard]] int GetRows() const { return m_Rows; }
         [[nodiscard]] int GetCols() const { return m_Cols; }
+        [[nodiscard]] int GetSourceColumn(int layoutColumn) const;
         void SetLevelCleared();
         void ResetLevel(bool playerDied = true);
         void SwitchCurrentPlayerState();
@@ -210,7 +211,6 @@ namespace superMarioBros
         void LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo);
         [[nodiscard]] std::vector<int> GetMazeLoopTriggerColumns(int sourceColumn) const;
         [[nodiscard]] std::vector<int> GetLayoutColumns(int sourceColumn) const;
-        [[nodiscard]] int GetSourceColumn(int layoutColumn) const;
         void RebuildLevelFrom(int layoutColumn);
         static void CollectColliders(const diji::GameObject* object, std::vector<diji::Collider*>& colliders);
         void BuildLevelSegment(int firstColumn, int endColumn);

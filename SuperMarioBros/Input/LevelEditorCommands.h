@@ -108,6 +108,19 @@ namespace superMarioBros
         SelectorControls* m_Selector = nullptr;
     };
 
+    class ResizeMazeLoopPath final : public diji::GameActorCommands
+    {
+    public:
+        explicit ResizeMazeLoopPath(diji::GameObject* actor, int delta);
+        ~ResizeMazeLoopPath() noexcept override = default;
+
+        void Execute() override;
+
+    private:
+        SelectorControls* m_Selector = nullptr;
+        int m_Delta;
+    };
+
     class  CopyBlockHoveredPosition final : public diji::GameActorCommands
     {
     public:

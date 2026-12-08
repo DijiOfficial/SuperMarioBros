@@ -120,12 +120,26 @@ namespace superMarioBros
         bool operator==(const FireBarInfo&) const = default;
     };
 
+    struct MazeLoopPathColumn
+    {
+        int column{};
+        int firstRow{};
+        int lastRow{};
+    };
+
     struct MazeLoopInfo
     {
         int triggerColumn{};
-        int firstPassRow{};
-        int lastPassRow{};
         int repeatColumn{};
+        std::vector<MazeLoopPathColumn> path;
+
+        [[nodiscard]] const MazeLoopPathColumn* FindPathColumn(const int column) const
+        {
+            if (path.empty() || column < path.front().column || column > path.back().column)
+                return nullptr;
+
+            return &path[static_cast<size_t>(column - path.front().column)];
+        }
     };
 
     struct MapInfo

@@ -102,6 +102,7 @@ namespace superMarioBros
         bool acceptsItemTools{};
         bool hasHalfTileOffset{};
         bool isFlying{};
+        bool isFlyingHorizontally{};
         bool waitsForRider{};
         bool drawsRope{};
         bool isStopMarker{};
@@ -243,6 +244,10 @@ namespace superMarioBros
         float ledgeRayLength{};
         float flightRange{};
         float flightPeriod{};
+        float horizontalFlightRange{};
+        float horizontalFlightPeriod{};
+        float flightSwayRange{};
+        float flightSwayPeriod{};
         float hopHeight{};
         float hopGravityScale{};
         float hopMaxFallSpeed{};
@@ -308,6 +313,7 @@ namespace superMarioBros
         float attackHeightAboveFeet{};
         float minTopY{};
         float directionChecksPerSecond{};
+        float hardDirectionChecksPerSecond{};
         int points{};
     };
 
@@ -459,6 +465,7 @@ namespace superMarioBros
         std::vector<float> frenzyHeights{};
         float cannonFrameTime{};
         float cannonPickChance{};
+        float hardCannonPickChance{};
         int cannonTimerReset{};
         float playerTooCloseDistance{};
     };
@@ -697,8 +704,11 @@ namespace superMarioBros
         float refusalTextViewportY{};
         unsigned int repeatZoneTextSize{};
         int repeatZoneTextRowsAbove{};
+        int repeatZoneLabelRow{};
+        float repeatZoneHintDuration{};
         std::string repeatZoneFromText{};
         std::string repeatZoneToText{};
+        std::string repeatZonePathText{};
     };
 
     using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;

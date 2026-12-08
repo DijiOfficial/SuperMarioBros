@@ -18,6 +18,7 @@
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../Components/Blocks/SharedBehaviour/VineBlock.h"
 #include "../Components/Enemies/BaseEnemy.h"
+#include "../Components/Enemies/BulletBill.h"
 #include "../Components/Other/HUD/PointsBehaviour.h"
 #include "../Components/Other/LevelObjects/MazeLoop.h"
 #include "../Components/Player/BroadcastPlayerPosition.h"
@@ -36,6 +37,7 @@
 void superMarioBros::GameManager::LoadLevel()
 {
     m_IsLevelAlreadyCleared = false;
+    BulletBill::ResetCannonBulletCount();
     m_CurrentPlayerState = m_LastPlayerState == PlayerHealthState::Small ? PlayerHealthState::Small : PlayerHealthState::Big;
 
     LoadLevelData();
@@ -416,6 +418,7 @@ void superMarioBros::GameManager::BuildEditorWorld(const std::vector<TileId>& le
 void superMarioBros::GameManager::PrepareLevelTest(const sf::Vector2i& startCell)
 {
     ResetPlayerInfo();
+    BulletBill::ResetCannonBulletCount();
     m_CurrentPlayerState = PlayerHealthState::Small;
     m_LastPlayerState = PlayerHealthState::Small;
     m_TotalFireballsInLevel = 0;

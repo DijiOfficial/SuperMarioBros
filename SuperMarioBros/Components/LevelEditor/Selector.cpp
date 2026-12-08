@@ -22,6 +22,7 @@
 #include <cmath>
 #include <format>
 #include <ranges>
+#include <SFML/Window/Keyboard.hpp>
 
 void superMarioBros::Selector::Init()
 {
@@ -856,67 +857,241 @@ void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const Tile
 
 void superMarioBros::Selector::TryPlaceMazeLoopMarker(const sf::Vector2i& cell)
 {
+    const MapInfo& mapInfo = LevelEditorManager::GetInstance().GetCurrentMapInfo();
+    if (mapInfo.type != MapType::Level)
+    {
+        ShowRefusal("Repeat zones can only be placed in levels");
+        return;
+    }
+
+    if (mapInfo.warps.empty() == false)
+    {
+        ShowRefusal("Repeat zones can't be combined with warps yet");
+        return;
+    }
+
+    for (size_t index = 0; index < mapInfo.mazeLoops.size(); ++index)
+    {
+        const std::vector<MazeLoopPathColumn>& path = mapInfo.mazeLoops[index].path;
+        if (path.empty() == false && cell.x >= path.front().column && cell.x < path.back().column)
+        {
+            ShowRefusal(std::format("This column is on the path of repeat zone {}, delete that zone to redraw it", index + 1));
+            return;
+        }
+    }
+
+    m_MazeLoopPathSteps.clear();
+    m_MazeLoopPathSteps.push_back(MazeLoopPathStep{ .cell = cell, .thickness = 1, .direction = diji::Directions::None });
+    ApplyMazeLoopPathSteps();
+    ShowMessage(MAZE_LOOP_PATH_HINT, GameData::GetInstance().GetEditorData().repeatZoneHintDuration);
+}
+
+bool superMarioBros::Selector::IsDrawingMazeLoopPath() const
+{
+    return m_MazeLoopPathSteps.empty() == false && LevelEditorManager::GetInstance().GetPendingMazeLoop().has_value();
+}
+
+void superMarioBros::Selector::MoveMazeLoopPath(const sf::Vector2f& direction)
+{
+    const bool isShiftHeld = sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::RShift);
+    if (isShiftHeld && direction.y != 0.0f)
+    {
+        ResizeMazeLoopPathThickness(direction.y < 0.0f ? 1 : -1);
+        return;
+    }
+
+    if (direction.x < 0.0f)
+    {
+        ShowRefusal("The path can't go left, Mario moves forward through a repeat zone (undo with Backspace or X)");
+        return;
+    }
+
+    const MazeLoopPathStep& lastStep = m_MazeLoopPathSteps.back();
+    const MazeLoopPathStep step
+    {
+        .cell = lastStep.cell + sf::Vector2i{ static_cast<int>(direction.x), static_cast<int>(direction.y) },
+        .thickness = lastStep.thickness,
+        .direction = diji::Helpers::VectorToDirection(direction)
+    };
+
+    if (step.cell.y - step.thickness + 1 < 0 || step.cell.y >= GameData::GetInstance().GetWorldData().maxLevelHeight)
+    {
+        ShowRefusal("The path can't leave the level");
+        return;
+    }
+
+    if (step.cell.x != lastStep.cell.x)
+    {
+        if (step.cell.x >= GetEditorLevelWidth())
+        {
+            ShowRefusal("The path can't go past the level end");
+            return;
+        }
+
+        if (const std::string refusal = GetMazeLoopPathStepRefusal(step.cell.x); refusal.empty() == false)
+        {
+            ShowRefusal(refusal);
+            return;
+        }
+    }
+
+    AddMazeLoopPathStep(step);
+}
+
+void superMarioBros::Selector::ResizeMazeLoopPathThickness(const int delta)
+{
+    if (IsDrawingMazeLoopPath() == false)
+        return;
+
+    MazeLoopPathStep step = m_MazeLoopPathSteps.back();
+    step.thickness += delta;
+
+    const int maxThickness = GameData::GetInstance().GetWorldData().maxLevelHeight;
+    if (step.thickness < 1)
+    {
+        ShowRefusal("The path is already as thin as it gets (1 tile)");
+        return;
+    }
+
+    if (step.thickness > maxThickness)
+    {
+        ShowRefusal(std::format("The path already covers all {} rows", maxThickness));
+        return;
+    }
+
+    if (step.cell.y - step.thickness + 1 < 0)
+    {
+        ShowRefusal("The path grows upward and already reaches the top, move down to make it thicker");
+        return;
+    }
+
+    AddMazeLoopPathStep(step);
+}
+
+void superMarioBros::Selector::UndoMazeLoopPathStep()
+{
+    if (m_MazeLoopPathSteps.size() <= 1)
+    {
+        ShowRefusal("Nothing to undo, press Escape or B to cancel the repeat zone");
+        return;
+    }
+
+    m_MazeLoopPathSteps.pop_back();
+    ApplyMazeLoopPathSteps();
+}
+
+void superMarioBros::Selector::AddMazeLoopPathStep(const MazeLoopPathStep& step)
+{
+    m_MazeLoopPathSteps.push_back(step);
+    ApplyMazeLoopPathSteps();
+}
+
+void superMarioBros::Selector::ApplyMazeLoopPathSteps()
+{
+    std::vector<MazeLoopPathColumn> path = BuildMazeLoopPath();
+    const int repeatColumn = path.front().column;
+    const int triggerColumn = path.back().column + 1;
+    LevelEditorManager::GetInstance().SetPendingMazeLoop(MazeLoopInfo{ .triggerColumn = triggerColumn, .repeatColumn = repeatColumn, .path = std::move(path) });
+
+    const MazeLoopPathStep& lastStep = m_MazeLoopPathSteps.back();
+    const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
+    m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ static_cast<float>(lastStep.cell.x) * tileSize + tileSize * 0.5f, static_cast<float>(lastStep.cell.y) * tileSize + tileSize * 0.5f });
+
+    const sf::Vector2i arrowFrame = lastStep.direction == diji::Directions::None ? MAZE_LOOP_PATH_START_FRAME : GetPlatformArrowFrame(lastStep.direction) + sf::Vector2i{ 0, 1 };
+    m_SpriteRenderComp->SetTexture(MAZE_LOOP_MARKERS_SHEET);
+    m_SpriteRenderComp->SetStartingFrame(arrowFrame.x, arrowFrame.y);
+    m_SpriteRenderComp->UpdateFrame();
+}
+
+void superMarioBros::Selector::ConfirmMazeLoopPath()
+{
     LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
-    const MapInfo& mapInfo = levelEditorManager.GetCurrentMapInfo();
-    const std::optional<MazeLoopInfo>& pendingMazeLoop = levelEditorManager.GetPendingMazeLoop();
-
-    if (pendingMazeLoop.has_value() == false)
-    {
-        if (mapInfo.type != MapType::Level)
-        {
-            ShowRefusal("Repeat zones can only be placed in levels");
-            return;
-        }
-
-        if (mapInfo.warps.empty() == false)
-        {
-            ShowRefusal("Repeat zones can't be combined with warps yet");
-            return;
-        }
-
-        if (std::ranges::any_of(mapInfo.mazeLoops, [&cell](const MazeLoopInfo& mazeLoop) { return mazeLoop.triggerColumn == cell.x; }))
-        {
-            ShowRefusal("This column already ends a repeat zone");
-            return;
-        }
-
-        levelEditorManager.BeginMazeLoop(cell);
-        return;
-    }
-
-    if (cell.x == pendingMazeLoop->triggerColumn)
-    {
-        levelEditorManager.ExtendPendingMazeLoop(cell.y);
-        return;
-    }
-
-    if (const std::string refusal = GetMazeLoopRepeatRefusal(pendingMazeLoop.value(), cell.x); refusal.empty() == false)
+    if (const std::string refusal = GetMazeLoopCompleteRefusal(levelEditorManager.GetPendingMazeLoop().value()); refusal.empty() == false)
     {
         ShowRefusal(refusal);
         return;
     }
 
-    levelEditorManager.CompleteMazeLoop(cell.x);
+    m_MazeLoopPathSteps.clear();
+    levelEditorManager.CompleteMazeLoop();
+    EndMazeLoopPath();
 }
 
-std::string superMarioBros::Selector::GetMazeLoopRepeatRefusal(const MazeLoopInfo& mazeLoopInfo, const int repeatColumn)
+void superMarioBros::Selector::CancelMazeLoopPath()
 {
-    if (repeatColumn > mazeLoopInfo.triggerColumn)
-        return "A repeat zone must start left of where it ends";
+    m_MazeLoopPathSteps.clear();
+    LevelEditorManager::GetInstance().CancelPendingMazeLoop();
+    EndMazeLoopPath();
+}
 
+void superMarioBros::Selector::EndMazeLoopPath()
+{
+    m_EdgePreviewCell.reset();
+    m_SpriteRenderComp->SetTexture(m_TilesSelectionSheet);
+    m_SpriteRenderComp->SetStartingFrame(m_CurrentFramePos.x, m_CurrentFramePos.y);
+    m_SpriteRenderComp->UpdateFrame();
+}
+
+std::vector<superMarioBros::MazeLoopPathColumn> superMarioBros::Selector::BuildMazeLoopPath() const
+{
+    std::vector<MazeLoopPathColumn> path;
+    for (size_t index = 0; index < m_MazeLoopPathSteps.size(); ++index)
+    {
+        if (index + 1 < m_MazeLoopPathSteps.size() && m_MazeLoopPathSteps[index + 1].cell == m_MazeLoopPathSteps[index].cell)
+            continue;
+
+        const MazeLoopPathStep& step = m_MazeLoopPathSteps[index];
+        const int firstRow = step.cell.y - step.thickness + 1;
+        if (path.empty() || path.back().column != step.cell.x)
+        {
+            path.push_back(MazeLoopPathColumn{ .column = step.cell.x, .firstRow = firstRow, .lastRow = step.cell.y });
+            continue;
+        }
+
+        path.back().firstRow = std::min(path.back().firstRow, firstRow);
+        path.back().lastRow = std::max(path.back().lastRow, step.cell.y);
+    }
+
+    return path;
+}
+
+int superMarioBros::Selector::GetEditorLevelWidth()
+{
+    return static_cast<int>(LevelEditorManager::GetInstance().GetLevelInfo().size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
+}
+
+std::string superMarioBros::Selector::GetMazeLoopPathStepRefusal(const int column)
+{
+    const std::vector<MazeLoopInfo>& mazeLoops = LevelEditorManager::GetInstance().GetCurrentMapInfo().mazeLoops;
+    for (size_t index = 0; index < mazeLoops.size(); ++index)
+    {
+        const std::vector<MazeLoopPathColumn>& path = mazeLoops[index].path;
+        if (path.empty() == false && column > path.front().column && column <= path.back().column)
+            return std::format("The path can't cross into the path of repeat zone {}", index + 1);
+    }
+
+    return {};
+}
+
+std::string superMarioBros::Selector::GetMazeLoopCompleteRefusal(const MazeLoopInfo& mazeLoopInfo)
+{
     const float tileSize = GameData::GetInstance().GetWorldData().tileSize;
     const float viewWidth = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView().getSize().x;
     const int minimumColumns = static_cast<int>(std::ceil(viewWidth / tileSize));
-    if (mazeLoopInfo.triggerColumn - repeatColumn < minimumColumns)
-        return std::format("A repeat zone must be at least {} columns wide (one screen)", minimumColumns);
+    const int pathColumns = mazeLoopInfo.triggerColumn - mazeLoopInfo.repeatColumn;
+    if (pathColumns < minimumColumns)
+        return std::format("The path must span at least {} columns (one screen), it spans {}", minimumColumns, pathColumns);
 
-    const auto isInRepeatZone = [&mazeLoopInfo, repeatColumn](const int column) { return column >= repeatColumn && column < mazeLoopInfo.triggerColumn; };
+    if (mazeLoopInfo.triggerColumn >= GetEditorLevelWidth())
+        return "The level must continue at least one column after the path end";
+
+    const auto isInRepeatZone = [&mazeLoopInfo](const int column) { return column >= mazeLoopInfo.repeatColumn && column < mazeLoopInfo.triggerColumn; };
     const bool isSplittingBalanceLift = std::ranges::any_of(LevelEditorManager::GetInstance().GetCurrentMapInfo().balanceLifts, [&isInRepeatZone](const BalanceLiftInfo& balanceLift)
     {
         return isInRepeatZone(balanceLift.left.x) != isInRepeatZone(balanceLift.right.x);
     });
 
-    return isSplittingBalanceLift ? "A repeat zone can't split a balance lift pair" : "";
+    return isSplittingBalanceLift ? "The repeated section can't split a balance lift pair" : "";
 }
 
 void superMarioBros::Selector::CreateRefusalText()
@@ -934,6 +1109,11 @@ void superMarioBros::Selector::CreateRefusalText()
 
 void superMarioBros::Selector::ShowRefusal(const std::string& message)
 {
+    ShowMessage(message, GameData::GetInstance().GetEditorData().errorMessageDuration);
+}
+
+void superMarioBros::Selector::ShowMessage(const std::string& message, const float duration)
+{
     m_RefusalText->GetComponent<diji::TextComp>()->GetText().setString(message);
     m_RefusalText->SetActive(true);
 
@@ -941,7 +1121,7 @@ void superMarioBros::Selector::ShowRefusal(const std::string& message)
     m_RefusalTimerHandle = diji::TimerManager::GetInstance().SetTimer(this, [this]()
     {
         m_RefusalText->SetActive(false);
-    }, GameData::GetInstance().GetEditorData().errorMessageDuration);
+    }, duration);
 }
 
 void superMarioBros::Selector::RefreshMarkers()
@@ -991,10 +1171,10 @@ void superMarioBros::Selector::RefreshMarkers()
         SpawnPlatformMarkers(m_EditingPlatform.value());
 
     for (size_t index = 0; index < mapInfo.mazeLoops.size(); ++index)
-        SpawnMazeLoopMarkers(mapInfo.mazeLoops[index], static_cast<int>(index) + 1, false);
+        SpawnMazeLoopMarkers(mapInfo.mazeLoops[index], static_cast<int>(index) + 1);
 
     if (levelEditorManager.GetPendingMazeLoop().has_value())
-        SpawnMazeLoopMarkers(levelEditorManager.GetPendingMazeLoop().value(), static_cast<int>(mapInfo.mazeLoops.size()) + 1, true);
+        SpawnMazeLoopMarkers(levelEditorManager.GetPendingMazeLoop().value(), static_cast<int>(mapInfo.mazeLoops.size()) + 1);
 }
 
 void superMarioBros::Selector::SpawnMarker(const sf::Vector2i& cell, const sf::Vector2i& frame)
@@ -1081,20 +1261,32 @@ void superMarioBros::Selector::SpawnMarkerText(const sf::Vector2i& cell, const s
     }
 }
 
-void superMarioBros::Selector::SpawnMazeLoopMarkers(const MazeLoopInfo& mazeLoopInfo, const int zoneNumber, const bool isPending)
+void superMarioBros::Selector::SpawnMazeLoopMarkers(const MazeLoopInfo& mazeLoopInfo, const int zoneNumber)
 {
-    const EditorData& editorData = GameData::GetInstance().GetEditorData();
-    const int labelRow = mazeLoopInfo.firstPassRow - editorData.repeatZoneTextRowsAbove;
+    const GameData& gameData = GameData::GetInstance();
+    const EditorData& editorData = gameData.GetEditorData();
+    const diji::GameObject* markerTemplate = m_MazeLoopMarkerTemplateUPtr.get();
 
-    for (int row = mazeLoopInfo.firstPassRow; row <= mazeLoopInfo.lastPassRow; ++row)
-        SpawnMarker(sf::Vector2i{ mazeLoopInfo.triggerColumn, row }, MAZE_LOOP_TRIGGER_MARKER_FRAME, m_MazeLoopMarkerTemplateUPtr.get());
+    for (const auto& [column, firstRow, lastRow] : mazeLoopInfo.path)
+    {
+        for (int row = firstRow; row <= lastRow; ++row)
+            SpawnMarker(sf::Vector2i{ column, row }, MAZE_LOOP_PATH_FRAME, markerTemplate);
+    }
 
-    SpawnMarkerText(sf::Vector2i{ mazeLoopInfo.triggerColumn, labelRow }, std::vformat(editorData.repeatZoneToText, std::make_format_args(zoneNumber)));
+    for (int row = 0; row < gameData.GetWorldData().maxLevelHeight; ++row)
+    {
+        SpawnMarker(sf::Vector2i{ mazeLoopInfo.repeatColumn, row }, MAZE_LOOP_REPEAT_FRAME, markerTemplate);
+        SpawnMarker(sf::Vector2i{ mazeLoopInfo.triggerColumn, row }, MAZE_LOOP_SEAM_FRAME, markerTemplate);
+    }
 
-    if (isPending)
+    SpawnMarkerText(sf::Vector2i{ mazeLoopInfo.repeatColumn, editorData.repeatZoneLabelRow }, std::vformat(editorData.repeatZoneFromText, std::make_format_args(zoneNumber)));
+    SpawnMarkerText(sf::Vector2i{ mazeLoopInfo.triggerColumn, editorData.repeatZoneLabelRow }, std::vformat(editorData.repeatZoneToText, std::make_format_args(zoneNumber)));
+
+    if (mazeLoopInfo.path.empty())
         return;
 
-    SpawnMarkerText(sf::Vector2i{ mazeLoopInfo.repeatColumn, labelRow }, std::vformat(editorData.repeatZoneFromText, std::make_format_args(zoneNumber)));
+    const sf::Vector2i pathLabelCell{ mazeLoopInfo.path.front().column, mazeLoopInfo.path.front().firstRow - editorData.repeatZoneTextRowsAbove };
+    SpawnMarkerText(pathLabelCell, std::vformat(editorData.repeatZonePathText, std::make_format_args(zoneNumber)));
 }
 
 void superMarioBros::Selector::BuildAllPlatforms()
@@ -1281,7 +1473,9 @@ void superMarioBros::Selector::CancelPlatformEdit()
 
 void superMarioBros::Selector::MoveEditedLevelObject(const sf::Vector2f& direction)
 {
-    if (IsEditingPlatform())
+    if (IsDrawingMazeLoopPath())
+        MoveMazeLoopPath(direction);
+    else if (IsEditingPlatform())
         MoveEditingPlatform(direction);
     else if (IsEditingFireBar())
         MoveEditingFireBar(direction);
@@ -1289,6 +1483,12 @@ void superMarioBros::Selector::MoveEditedLevelObject(const sf::Vector2f& directi
 
 void superMarioBros::Selector::ConfirmLevelObjectEdit()
 {
+    if (IsDrawingMazeLoopPath())
+    {
+        ConfirmMazeLoopPath();
+        return;
+    }
+
     if (IsEditingPlatform())
     {
         ConfirmPlatformEdit();
@@ -1301,6 +1501,12 @@ void superMarioBros::Selector::ConfirmLevelObjectEdit()
 
 void superMarioBros::Selector::CancelLevelObjectEdit()
 {
+    if (IsDrawingMazeLoopPath())
+    {
+        CancelMazeLoopPath();
+        return;
+    }
+
     if (IsEditingPlatform())
     {
         CancelPlatformEdit();

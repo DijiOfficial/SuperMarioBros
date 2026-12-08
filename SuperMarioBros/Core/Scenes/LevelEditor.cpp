@@ -279,6 +279,10 @@ void SceneLoader::BindLevelEditorCommands()
     input.BindCommand<superMarioBros::SelectNextBlock>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::LeftTrigger, enemies, false);
 
     input.BindCommand<superMarioBros::DeleteHoveredItem>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::X, selector);
+    input.BindCommand<superMarioBros::DeleteHoveredItem>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Backspace, selector);
+
+    input.BindCommand<superMarioBros::ResizeMazeLoopPath>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::RightShoulder, selector, 1);
+    input.BindCommand<superMarioBros::ResizeMazeLoopPath>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::LeftShoulder, selector, -1);
     input.BindCommand<superMarioBros::CopyBlockHoveredPosition>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Y, items);
 }
 

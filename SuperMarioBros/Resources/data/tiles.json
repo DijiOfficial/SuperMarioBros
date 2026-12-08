@@ -64,6 +64,7 @@
         { "id": 217, "name": "Bowser", "builder": "bowser", "paletteSheet": "enemies", "paletteCells": [[4, 0]] },
         { "id": 206, "name": "GreenParatroopa", "builder": "koopa", "isFlying": true, "paletteSheet": "enemies", "paletteCells": [[4, 1]] },
         { "id": 207, "name": "RedParatroopa", "builder": "koopa", "variant": "red", "isFlying": true, "paletteSheet": "enemies", "paletteCells": [[1, 1]] },
+        { "id": 218, "name": "GreenParatroopaHorizontal", "builder": "koopa", "isFlying": true, "isFlyingHorizontally": true, "paletteSheet": "enemies", "paletteCells": [[5, 1]] },
         { "id": 209, "name": "PiranhaPlant", "builder": "piranhaPlant", "backgroundCell": [1, 0], "paletteSheet": "enemies", "paletteCells": [[0, 1]] },
         { "id": 211, "name": "RedCheepCheep", "builder": "cheepCheep", "variant": "red", "paletteSheet": "enemies", "paletteCells": [[0, 2]] },
         { "id": 210, "name": "GreyCheepCheep", "builder": "cheepCheep", "paletteSheet": "enemies", "paletteCells": [[1, 2]] },

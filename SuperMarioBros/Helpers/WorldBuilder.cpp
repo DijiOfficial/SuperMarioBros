@@ -357,7 +357,7 @@ void superMarioBros::WorldBuilder::Init()
         }
 
         go->SetRenderLayer(GetWorldData().enemyRenderLayer);
-        go->AddComponent<KoopaTroopa>(isRedKoopa, tile.isFlying, isBuzzyBeetle);
+        go->AddComponent<KoopaTroopa>(isRedKoopa, tile.isFlying, isBuzzyBeetle, tile.isFlyingHorizontally);
         go->GetComponent<KoopaTroopa>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         go->SetActive(false);
 
@@ -762,7 +762,7 @@ void superMarioBros::WorldBuilder::Init()
         spr->UpdateFrame();
 
         const auto collider = AddSwimmingEnemyCollider(go.get(), blooperData.hitbox, blooperData.hitboxOffsetY);
-        go->AddComponent<Blooper>();
+        go->AddComponent<Blooper>(m_IsCurrentMapHardMode);
         go->GetComponent<Blooper>()->SetActivationMilestone(col - GetWorldData().enemyActivationDistance);
         go->SetActive(false);
 
@@ -910,7 +910,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<BulletBillCannon>();
+        go->AddComponent<BulletBillCannon>(m_IsCurrentMapHardMode);
 
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("bulletBillCannon", std::move(go), center);
         AttachToWorldObject(world, object);
