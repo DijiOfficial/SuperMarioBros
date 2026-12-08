@@ -47,6 +47,7 @@ namespace
         mapInfo.music = mapData.value("music", std::string{});
         mapInfo.lockCamera = mapData.value("lockCamera", false);
         mapInfo.hardMode = mapData.value("hardMode", false);
+        mapInfo.bowserAttack = superMarioBros::LevelData::StringToBowserAttack(mapData.value("bowserAttack", std::string{ "fire" }));
 
         if (mapData.contains("start"))
             mapInfo.start = ParseCell(mapData.at("start"));
@@ -202,6 +203,11 @@ namespace
             mapData["hardMode"] = true;
         else
             mapData.erase("hardMode");
+
+        if (mapInfo.bowserAttack == superMarioBros::BowserAttack::Fire)
+            mapData.erase("bowserAttack");
+        else
+            mapData["bowserAttack"] = superMarioBros::LevelData::BowserAttackToString(mapInfo.bowserAttack);
 
         if (mapInfo.start.has_value())
             mapData["start"] = WriteCell(mapInfo.start.value());
@@ -362,4 +368,31 @@ std::string superMarioBros::LevelData::AreaThemeToString(const AreaTheme theme)
     }
 
     throw std::runtime_error("Unknown area theme.");
+}
+
+superMarioBros::BowserAttack superMarioBros::LevelData::StringToBowserAttack(const std::string& attack)
+{
+    if (attack == "fire")
+        return BowserAttack::Fire;
+    if (attack == "hammers")
+        return BowserAttack::Hammers;
+    if (attack == "both")
+        return BowserAttack::Both;
+
+    throw std::runtime_error("Unknown bowser attack: " + attack);
+}
+
+std::string superMarioBros::LevelData::BowserAttackToString(const BowserAttack attack)
+{
+    switch (attack)
+    {
+    case BowserAttack::Fire:
+        return "fire";
+    case BowserAttack::Hammers:
+        return "hammers";
+    case BowserAttack::Both:
+        return "both";
+    }
+
+    throw std::runtime_error("Unknown bowser attack.");
 }

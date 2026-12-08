@@ -91,6 +91,10 @@
         {
             "map": "Level 6-3",
             "name": "6-3"
+        },
+        {
+            "map": "Level 6-4",
+            "name": "6-4"
         }
     ],
     "maps": {
@@ -1626,6 +1630,129 @@
             "start": [
                 2,
                 10
+            ],
+            "theme": "castle"
+        },
+        "Level 6-4": {
+            "background": "backgroundCastle.png",
+            "bowserAttack": "hammers",
+            "bowserDisguise": "blooper",
+            "file": "Level 6-4.txt",
+            "fireBars": [
+                {
+                    "cell": [
+                        30,
+                        8
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        49,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        60,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        67,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        76,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        84,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        23,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        37,
+                        4
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        80,
+                        2
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        88,
+                        2
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        92,
+                        7
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                }
+            ],
+            "hardMode": true,
+            "platforms": [
+                {
+                    "cell": [
+                        136,
+                        4
+                    ],
+                    "direction": "Right",
+                    "range": 3
+                }
+            ],
+            "start": [
+                2,
+                4
             ],
             "theme": "castle"
         },

@@ -1,5 +1,6 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
+#include "Engine/Interfaces/EventSystem.h"
 #include "../../Singletons/GameData.h"
 
 namespace diji
@@ -28,10 +29,12 @@ namespace superMarioBros
         void LateUpdate() override {}
 
         void OnDisable() override {}
-        void OnDestroy() override {}
+        void OnDestroy() override;
 
         void SetHeldPosition(const sf::Vector2f& position) const;
         void Throw(bool isThrowingRight);
+
+        diji::Event<> OnDestroyedEvent;
 
     private:
         const HammerBroData& m_HammerBroData = GameData::GetInstance().GetHammerBroData();

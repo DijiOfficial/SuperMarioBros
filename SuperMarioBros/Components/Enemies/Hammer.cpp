@@ -48,6 +48,11 @@ void superMarioBros::Hammer::FixedUpdate()
         CheckPlayerHit();
 }
 
+void superMarioBros::Hammer::OnDestroy()
+{
+    OnDestroyedEvent.Broadcast();
+}
+
 void superMarioBros::Hammer::SetHeldPosition(const sf::Vector2f& position) const
 {
     m_TransformCompPtr->SetWorldPosition(position);

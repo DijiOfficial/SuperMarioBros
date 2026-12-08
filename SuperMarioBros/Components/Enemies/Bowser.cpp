@@ -9,6 +9,7 @@
 #include "Engine/Singleton/RandNumber.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimeSingleton.h"
+#include "Hammer.h"
 #include "../Other/LevelObjects/MovingPlatform.h"
 #include "../Other/LevelObjects/CastleEnding.h"
 #include "../../Helpers/WorldBuilder.h"
@@ -52,7 +53,12 @@ void superMarioBros::Bowser::FixedUpdate()
         FacePlayer();
         UpdatePatrol();
         UpdateJump(deltaTime);
-        UpdateFireBreath(deltaTime);
+
+        if (m_Attack != BowserAttack::Hammers)
+            UpdateFireBreath(deltaTime);
+
+        if (m_Attack != BowserAttack::Fire)
+            UpdateHammers(deltaTime);
     }
 
     ApplyGravity(deltaTime);
@@ -68,6 +74,7 @@ void superMarioBros::Bowser::OnHitEvent(const diji::Collider* other, const diji:
 void superMarioBros::Bowser::FreezeForAxe()
 {
     m_IsFrozen = true;
+    DropHeldHammers();
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, m_ColliderCompPtr->GetVelocity().y });
     m_SpriteRenderCompPtr->Pause();
 }
@@ -140,11 +147,12 @@ void superMarioBros::Bowser::UpdateFireBreath(const float deltaTime)
     m_BreathIndex = (m_BreathIndex + 1) % breathDelays.size();
 }
 
-void superMarioBros::Bowser::FacePlayer() const
+void superMarioBros::Bowser::FacePlayer()
 {
     if (m_PlayerTransformCompPtr == nullptr) return;
 
-    if (m_PlayerTransformCompPtr->GetWorldPosition().x > m_TransformCompPtr->GetWorldPosition().x)
+    m_IsFacingRight = m_PlayerTransformCompPtr->GetWorldPosition().x > m_TransformCompPtr->GetWorldPosition().x;
+    if (m_IsFacingRight)
         m_SpriteRenderCompPtr->SetSpriteLookingLeft();
     else
         m_SpriteRenderCompPtr->SetSpriteLookingRight();
@@ -172,6 +180,68 @@ void superMarioBros::Bowser::BreatheFire() const
     WorldBuilder::SpawnBowserFire(spawnPosition, targetY, m_IsHardMode ? m_BowserData.hardFireSpeed : m_BowserData.fireSpeed);
 }
 
+void superMarioBros::Bowser::UpdateHammers(const float deltaTime)
+{
+    UpdateHeldHammers(deltaTime);
+
+    if (std::abs(m_ColliderCompPtr->GetVelocity().y) <= 1.0f)
+    {
+        m_HammerTimer = 0.0f;
+        return;
+    }
+
+    m_HammerTimer -= deltaTime;
+    if (m_HammerTimer > 0.0f) return;
+
+    m_HammerTimer += m_BowserData.hammerThrowInterval;
+    if (m_HammerCount >= m_BowserData.maxHammers || diji::RandNumber::GetRandomRangeFloat(0.0f, 1.0f) >= m_BowserData.hammerThrowChance)
+        return;
+
+    SpawnHeldHammer();
+}
+
+void superMarioBros::Bowser::UpdateHeldHammers(const float deltaTime)
+{
+    const sf::Vector2f holdPosition = GetHammerHoldPosition();
+    for (HeldHammer& heldHammer : m_HeldHammers)
+    {
+        heldHammer.holdTimer -= deltaTime;
+        if (heldHammer.holdTimer <= 0.0f)
+            heldHammer.hammer->Throw(m_IsFacingRight);
+        else
+            heldHammer.hammer->SetHeldPosition(holdPosition);
+    }
+
+    std::erase_if(m_HeldHammers, [](const HeldHammer& heldHammer) { return heldHammer.holdTimer <= 0.0f; });
+}
+
+void superMarioBros::Bowser::SpawnHeldHammer()
+{
+    Hammer* hammer = WorldBuilder::SpawnHammer(GetHammerHoldPosition());
+    hammer->OnDestroyedEvent.AddListener(this, &Bowser::OnHammerDestroyed);
+    ++m_HammerCount;
+    m_HeldHammers.push_back(HeldHammer{ .hammer = hammer, .holdTimer = GameData::GetInstance().GetHammerBroData().holdTime });
+}
+
+void superMarioBros::Bowser::DropHeldHammers()
+{
+    for (const HeldHammer& heldHammer : m_HeldHammers)
+        heldHammer.hammer->Destroy();
+
+    m_HeldHammers.clear();
+}
+
+void superMarioBros::Bowser::OnHammerDestroyed()
+{
+    --m_HammerCount;
+}
+
+sf::Vector2f superMarioBros::Bowser::GetHammerHoldPosition() const
+{
+    const sf::Vector2f offset{ m_IsFacingRight ? -m_BowserData.hammerHoldOffset.x : m_BowserData.hammerHoldOffset.x, m_BowserData.hammerHoldOffset.y };
+    return m_TransformCompPtr->GetWorldPosition() + offset;
+}
+
 void superMarioBros::Bowser::TakeFireballHit()
 {
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_BowserData.hitSound, false);
@@ -184,6 +254,7 @@ void superMarioBros::Bowser::TakeFireballHit()
 void superMarioBros::Bowser::Kill()
 {
     m_IsDead = true;
+    DropHeldHammers();
 
     m_SpriteRenderCompPtr->SetTexture(m_DeathTexture);
     m_SpriteRenderCompPtr->SetFrameSize(m_DeathFrameSize);

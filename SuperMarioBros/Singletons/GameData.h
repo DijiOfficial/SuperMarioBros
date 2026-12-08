@@ -578,6 +578,10 @@ namespace superMarioBros
         std::vector<float> frenzyDelays;
         std::vector<float> hardFrenzyDelays;
         std::vector<float> frenzyFireHeights;
+        float hammerThrowInterval{};
+        float hammerThrowChance{};
+        int maxHammers{};
+        sf::Vector2f hammerHoldOffset{};
         std::string fireSound;
         std::string hitSound;
         int hitsToKill{};

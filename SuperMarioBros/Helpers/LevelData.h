@@ -54,6 +54,13 @@ namespace superMarioBros
         Night
     };
 
+    enum class BowserAttack : std::uint8_t
+    {
+        Fire,
+        Hammers,
+        Both
+    };
+
     enum class EnemyFrenzy : std::uint8_t
     {
         None,
@@ -140,6 +147,7 @@ namespace superMarioBros
         std::string music;
         bool lockCamera = false;
         bool hardMode = false;
+        BowserAttack bowserAttack = BowserAttack::Fire;
     };
 
     struct LevelEntry
@@ -162,5 +170,7 @@ namespace superMarioBros
         static void SaveMapInfo(const std::string& mapName, const MapInfo& mapInfo);
         [[nodiscard]] static AreaTheme StringToAreaTheme(const std::string& theme);
         [[nodiscard]] static std::string AreaThemeToString(AreaTheme theme);
+        [[nodiscard]] static BowserAttack StringToBowserAttack(const std::string& attack);
+        [[nodiscard]] static std::string BowserAttackToString(BowserAttack attack);
     };
 }

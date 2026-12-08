@@ -29,6 +29,10 @@
     "frenzyDelays": [3.72, 1.6, 3.72, 3.72, 3.72, 1.6, 1.6, 3.72],
     "hardFrenzyDelays": [3.45, 1.33, 3.45, 3.45, 3.45, 1.33, 1.33, 3.45],
     "frenzyFireHeights": [350.0, 300.0, 250.0, 350.0],
+    "hammerThrowInterval": 0.0667,
+    "hammerThrowChance": 0.5,
+    "maxHammers": 8,
+    "hammerHoldOffset": [-37.5, -62.5],
     "fireSound": "sound/smb_bowserfire.wav",
     "hitSound": "sound/smb_kick.wav",
     "hitsToKill": 5,
@@ -39,7 +43,8 @@
         "koopa": { "texture": "graphics/koopaTroopa.png", "frameSize": [50, 75], "frame": [4, 0], "theme": "overworld" },
         "buzzyBeetle": { "texture": "graphics/BuzzyBeetle.png", "frameSize": [50, 50], "frame": [0, 0] },
         "spiny": { "texture": "graphics/spiny.png", "frameSize": [50, 50], "frame": [2, 0] },
-        "lakitu": { "texture": "graphics/lakitu.png", "frameSize": [50, 75], "frame": [0, 0] }
+        "lakitu": { "texture": "graphics/lakitu.png", "frameSize": [50, 75], "frame": [0, 0] },
+        "blooper": { "texture": "graphics/blooper.png", "frameSize": [50, 75], "frame": [0, 0] }
     },
     "deathImpulse": [0.0, -300.0]
 }

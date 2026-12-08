@@ -7,10 +7,12 @@
 
 namespace superMarioBros
 {
+    class Hammer;
+
     class Bowser final : public BaseEnemy
     {
     public:
-        explicit Bowser(diji::GameObject* ownerPtr, std::string deathTexture, const sf::Vector2i& deathFrameSize, const sf::Vector2i& deathFrame, const bool isHardMode) : BaseEnemy{ ownerPtr }, m_DeathTexture{ std::move(deathTexture) }, m_DeathFrameSize{ deathFrameSize }, m_DeathFrame{ deathFrame }, m_IsHardMode{ isHardMode } {}
+        explicit Bowser(diji::GameObject* ownerPtr, std::string deathTexture, const sf::Vector2i& deathFrameSize, const sf::Vector2i& deathFrame, const bool isHardMode, const BowserAttack attack) : BaseEnemy{ ownerPtr }, m_DeathTexture{ std::move(deathTexture) }, m_DeathFrameSize{ deathFrameSize }, m_DeathFrame{ deathFrame }, m_IsHardMode{ isHardMode }, m_Attack{ attack } {}
         ~Bowser() noexcept override = default;
 
         void Init() override;
@@ -26,6 +28,12 @@ namespace superMarioBros
         void FreezeForAxe();
 
     private:
+        struct HeldHammer
+        {
+            Hammer* hammer = nullptr;
+            float holdTimer = 0.0f;
+        };
+
         const BowserData& m_BowserData = GameData::GetInstance().GetBowserData();
         std::string m_DeathTexture;
         sf::Vector2i m_DeathFrameSize{};
@@ -36,20 +44,31 @@ namespace superMarioBros
         float m_JumpTimer = 0.0f;
         float m_BreathTimer = 0.0f;
         size_t m_BreathIndex = 0;
+        std::vector<HeldHammer> m_HeldHammers;
+        float m_HammerTimer = 0.0f;
+        int m_HammerCount = 0;
         int m_HitsTaken = 0;
         bool m_IsMovingLeft = true;
         bool m_IsMouthOpen = false;
         bool m_IsFrozen = false;
         bool m_IsHardMode = false;
+        bool m_IsFacingRight = false;
+        BowserAttack m_Attack = BowserAttack::Fire;
 
         void ApplyGravity(float deltaTime) const;
         void IgnoreMovingPlatforms() const;
         void UpdatePatrol();
         void UpdateJump(float deltaTime);
         void UpdateFireBreath(float deltaTime);
-        void FacePlayer() const;
+        void FacePlayer();
         void SetMouthOpen(bool isMouthOpen);
         void BreatheFire() const;
+        void UpdateHammers(float deltaTime);
+        void UpdateHeldHammers(float deltaTime);
+        void SpawnHeldHammer();
+        void DropHeldHammers();
+        void OnHammerDestroyed();
+        [[nodiscard]] sf::Vector2f GetHammerHoldPosition() const;
         void TakeFireballHit();
         void Kill();
         [[nodiscard]] static float PickRandom(const std::vector<float>& values);
