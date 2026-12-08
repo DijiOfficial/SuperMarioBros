@@ -59,6 +59,7 @@
 
 #include <algorithm>
 #include <functional>
+#include <limits>
 #include <memory>
 
 void superMarioBros::WorldBuilder::Init()
@@ -313,7 +314,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto castle = std::make_unique<diji::GameObject>();
         castle->SetObjectPosition(center);
-        castle->AddComponent<diji::TextureComp>(castleData.texture);
+        castle->AddComponent<diji::TextureComp>(GetThemedTexture(castleData.texture, m_CurrentTheme));
         castle->AddComponent<diji::Render>();
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("D_castle", std::move(castle), center);
         AttachToWorldObject(world, object);
@@ -638,7 +639,7 @@ void superMarioBros::WorldBuilder::Init()
 
         auto go = std::make_unique<diji::GameObject>();
         go->SetObjectPosition(center);
-        go->AddComponent<diji::SpriteRenderComponent>(springboardData.texture, springboardData.frameSize, 1, 0.0f);
+        go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(springboardData.texture, m_CurrentTheme), springboardData.frameSize, 1, 0.0f);
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, frameSize);
         go->AddComponent<Springboard>();
 
@@ -1076,7 +1077,7 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<Ti
         const int width = c - col;
 
         const auto it = std::ranges::find(platforms, sf::Vector2i{ col, row }, &PlatformInfo::cell);
-        createdPlatforms[sf::Vector2i{ col, row }] = CreatePlatform(world, row, col + colOffset, width, it != platforms.end() ? &*it : nullptr, platformId);
+        createdPlatforms[sf::Vector2i{ col, row }] = CreatePlatform(world, row, col + colOffset, width, it != platforms.end() ? &*it : nullptr, platformId, m_IsCurrentMapHardMode);
         return width;
     };
     
@@ -1199,12 +1200,13 @@ std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObj
     return m_LastGameObjectsCreated;
 }
 
-const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji::GameObject* world, const int row, const int col, const int width, const PlatformInfo* platformInfo, const TileId tileId)
+const diji::GameObject* superMarioBros::WorldBuilder::CreatePlatform(const diji::GameObject* world, const int row, const int col, const int width, const PlatformInfo* platformInfo, const TileId tileId, const bool isHardMode)
 {
     const PlatformData& platformData = GameData::GetInstance().GetPlatformData();
     const TileInfo& tileInfo = GameData::GetInstance().GetTileInfo(tileId);
     const float tileSize = GetWorldData().tileSize;
-    const float left = static_cast<float>(col) * tileSize;
+    const bool isShiftedBalanceLift = isHardMode && tileInfo.platformBehaviour == PlatformBehaviour::Balance;
+    const float left = static_cast<float>(col) * tileSize + (isShiftedBalanceLift ? platformData.hardModeBalanceOffsetX : 0.0f);
     const float top = static_cast<float>(row) * tileSize;
     const float widthInTiles = tileInfo.platformWidth > 0.0f ? tileInfo.platformWidth : static_cast<float>(width);
     const sf::Vector2f size = { widthInTiles * tileSize, platformData.height };
@@ -1342,16 +1344,17 @@ std::string superMarioBros::WorldBuilder::GetThemedTexture(const std::string& te
     const GameData& gameData = GameData::GetInstance();
     std::string themedTexturePath = texturePath + "@" + LevelData::AreaThemeToString(theme);
 
-    if (const ColourSwaps* colourSwaps = gameData.FindColourSwaps(texturePath, theme))
-    {
-        diji::ResourceManager::GetInstance().CreateRecolouredTexture(texturePath, themedTexturePath, *colourSwaps);
-        return themedTexturePath;
-    }
-
+    const ColourSwaps* textureColourSwaps = gameData.FindColourSwaps(texturePath, theme);
     const CellColourSwaps* cellColourSwaps = gameData.FindCellColourSwaps(texturePath, theme);
     const std::vector<CellCopy>* cellCopies = gameData.FindCellCopies(texturePath, theme);
     if (cellColourSwaps == nullptr && cellCopies == nullptr)
-        return texturePath;
+    {
+        if (textureColourSwaps == nullptr)
+            return texturePath;
+
+        diji::ResourceManager::GetInstance().CreateRecolouredTexture(texturePath, themedTexturePath, *textureColourSwaps);
+        return themedTexturePath;
+    }
 
     const int cellSize = static_cast<int>(GetWorldData().tileSize);
     const sf::Vector2i cellArea{ cellSize, cellSize };
@@ -1364,6 +1367,9 @@ std::string superMarioBros::WorldBuilder::GetThemedTexture(const std::string& te
     }
 
     std::vector<diji::ColourSwapRegion> regions;
+    if (textureColourSwaps != nullptr)
+        regions.push_back(diji::ColourSwapRegion{ .area = sf::IntRect{ sf::Vector2i{ 0, 0 }, sf::Vector2i{ std::numeric_limits<int>::max(), std::numeric_limits<int>::max() } }, .colourSwaps = *textureColourSwaps });
+
     if (cellColourSwaps != nullptr)
     {
         for (const auto& [cell, colourSwaps] : *cellColourSwaps)
@@ -1427,7 +1433,7 @@ superMarioBros::BulletBill* superMarioBros::WorldBuilder::SpawnBulletBill(const 
 
     auto go = std::make_unique<diji::GameObject>();
     go->SetObjectPosition(position);
-    go->AddComponent<diji::SpriteRenderComponent>(bulletBillData.texture, bulletBillData.frameSize, 1, 0.0f);
+    go->AddComponent<diji::SpriteRenderComponent>(GetThemedTexture(bulletBillData.texture, GameManager::GetInstance().GetCurrentTheme()), bulletBillData.frameSize, 1, 0.0f);
     go->SetRenderLayer(GetWorldData().enemyRenderLayer);
     AddSwimmingEnemyCollider(go.get(), bulletBillData.hitbox, bulletBillData.hitboxOffsetY);
     go->AddComponent<BulletBill>(horizontalSpeed);

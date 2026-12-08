@@ -883,6 +883,7 @@ void superMarioBros::GameData::LoadPlatformData()
         .balanceFallAcceleration = data.at("balanceFallAcceleration").get<float>(),
         .balanceTopLimit = data.at("balanceTopLimit").get<float>(),
         .balanceRopeTop = data.at("balanceRopeTop").get<float>(),
+        .hardModeBalanceOffsetX = data.at("hardModeBalanceOffsetX").get<float>(),
         .balanceBreakPoints = data.at("balanceBreakPoints").get<int>()
     };
 }

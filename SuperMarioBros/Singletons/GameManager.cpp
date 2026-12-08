@@ -622,7 +622,7 @@ std::vector<const diji::GameObject*> superMarioBros::GameManager::PlaceNewItem(c
 
 const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int x, const int y, const int width, const PlatformInfo* platformInfo, const TileId tileId) const
 {
-    return WorldBuilder::CreatePlatform(m_WorldGameObject, y, x, width, platformInfo, tileId);
+    return WorldBuilder::CreatePlatform(m_WorldGameObject, y, x, width, platformInfo, tileId, LevelEditorManager::GetInstance().GetCurrentMapInfo().hardMode);
 }
 
 void superMarioBros::GameManager::AttachToWorldObject(const diji::GameObject* object) const

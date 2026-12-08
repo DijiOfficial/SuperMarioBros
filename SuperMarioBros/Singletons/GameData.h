@@ -660,6 +660,7 @@ namespace superMarioBros
         float balanceFallAcceleration{};
         float balanceTopLimit{};
         float balanceRopeTop{};
+        float hardModeBalanceOffsetX{};
         int balanceBreakPoints{};
     };
 

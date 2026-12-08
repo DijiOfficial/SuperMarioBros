@@ -29,7 +29,7 @@ namespace superMarioBros
     public:
         static void Init();
         static diji::GameObject* CreateWorld(const std::vector<TileId>& levelInfo, const int& rows, const int& cols, int colOffset = 0, const std::vector<PlatformInfo>& platforms = {}, const std::vector<BalanceLiftInfo>& balanceLifts = {}, const std::vector<FireBarInfo>& fireBars = {}, AreaTheme theme = AreaTheme::Overworld, const std::string& bowserDisguise = {}, bool isHardMode = false);
-        static const diji::GameObject* CreatePlatform(const diji::GameObject* world, int row, int col, int width, const PlatformInfo* platformInfo, TileId tileId);
+        static const diji::GameObject* CreatePlatform(const diji::GameObject* world, int row, int col, int width, const PlatformInfo* platformInfo, TileId tileId, bool isHardMode);
         [[nodiscard]] static std::vector<const diji::GameObject*> CreateTileObject(const diji::GameObject* world, int row, int col, TileId tile, AreaTheme theme = AreaTheme::Overworld, const std::vector<FireBarInfo>& fireBars = {}, const std::string& bowserDisguise = {}, bool isHardMode = false);
         static void SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, diji::Directions direction, const std::vector<TileId>& levelInfo, int cols, int colOffset = 0, const std::string& targetMap = {}, const std::string& targetLevel = {});
         static void SpawnWarpZoneTexts(const diji::GameObject* world, const std::vector<WarpInfo>& warps);

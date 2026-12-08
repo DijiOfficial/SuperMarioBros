@@ -3,6 +3,7 @@
     "backgroundClouds.png": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": true, "music": "" },
     "backgroundNight.png": { "texture": "background.png", "clearColor": [0, 0, 0], "offsetY": 0.0, "hasTexture": true, "music": "" },
     "backgroundCloudsNight.png": { "texture": "backgroundClouds.png", "clearColor": [0, 0, 0], "offsetY": 0.0, "hasTexture": true, "music": "" },
+    "backgroundCloudsCastle.png": { "clearColor": [0, 0, 0], "offsetY": 0.0, "hasTexture": true, "music": "" },
     "backgroundCastle.png": { "clearColor": [0, 0, 0], "offsetY": 100.0, "hasTexture": true, "music": "" },
     "backgroundTrees.png": { "clearColor": [92, 148, 252], "offsetY": 0.0, "hasTexture": true, "music": "" },
     "backgroundTreesSnow.png": { "clearColor": [0, 0, 0], "offsetY": 0.0, "hasTexture": true, "music": "" },

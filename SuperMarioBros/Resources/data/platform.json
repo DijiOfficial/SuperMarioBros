@@ -14,5 +14,6 @@
     "balanceFallAcceleration": 1406.25,
     "balanceTopLimit": 40.625,
     "balanceRopeTop": 50.0,
+    "hardModeBalanceOffsetX": 25.0,
     "balanceBreakPoints": 1000
 }

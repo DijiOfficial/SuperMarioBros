@@ -87,6 +87,10 @@
         {
             "map": "Level 6-2",
             "name": "6-2"
+        },
+        {
+            "map": "Level 6-3",
+            "name": "6-3"
         }
     ],
     "maps": {
@@ -1531,6 +1535,99 @@
                     }
                 }
             ]
+        },
+        "Level 6-3": {
+            "background": "backgroundCloudsCastle.png",
+            "balanceLifts": [
+                {
+                    "left": [
+                        70,
+                        3
+                    ],
+                    "right": [
+                        74,
+                        7
+                    ]
+                },
+                {
+                    "left": [
+                        78,
+                        3
+                    ],
+                    "right": [
+                        81,
+                        7
+                    ]
+                },
+                {
+                    "left": [
+                        126,
+                        4
+                    ],
+                    "right": [
+                        129,
+                        7
+                    ]
+                }
+            ],
+            "file": "Level 6-3.txt",
+            "hardMode": true,
+            "music": "sound/LevelMusic.mp3",
+            "platforms": [
+                {
+                    "cell": [
+                        28,
+                        11
+                    ],
+                    "direction": "Up",
+                    "range": 10
+                },
+                {
+                    "cell": [
+                        43,
+                        3
+                    ],
+                    "direction": "Left",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        48,
+                        5
+                    ],
+                    "direction": "Left",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        55,
+                        4
+                    ],
+                    "direction": "Left",
+                    "range": 3
+                },
+                {
+                    "cell": [
+                        60,
+                        10
+                    ],
+                    "direction": "Up",
+                    "range": 8
+                },
+                {
+                    "cell": [
+                        121,
+                        3
+                    ],
+                    "direction": "Left",
+                    "range": 3
+                }
+            ],
+            "start": [
+                2,
+                10
+            ],
+            "theme": "castle"
         },
         "Transition Level": {
             "file": "transitionLevel.txt",
