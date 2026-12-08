@@ -142,6 +142,12 @@ namespace superMarioBros
         }
     };
 
+    struct CastleWallInfo
+    {
+        int firstColumn{};
+        int lastColumn{};
+    };
+
     struct MapInfo
     {
         std::string file;
@@ -156,6 +162,7 @@ namespace superMarioBros
         std::vector<BalanceLiftInfo> balanceLifts;
         std::vector<FireBarInfo> fireBars;
         std::vector<MazeLoopInfo> mazeLoops;
+        std::vector<CastleWallInfo> castleWalls;
         std::string background = "background.png";
         std::string bowserDisguise;
         std::string music;

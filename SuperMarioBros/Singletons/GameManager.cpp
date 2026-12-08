@@ -52,6 +52,7 @@ void superMarioBros::GameManager::LoadLevel()
     
     m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(mapInfo.start.value()) * GameData::GetInstance().GetWorldData().tileSize);
     m_LevelBackground = mapInfo.background;
+    m_CastleWalls = mapInfo.castleWalls;
     m_LevelTheme = mapInfo.theme;
     diji::TimerManager::GetInstance().DelayUntilNextTick([background = m_LevelBackground]
     {
@@ -409,6 +410,7 @@ void superMarioBros::GameManager::UnloadBonusArea()
 
 void superMarioBros::GameManager::BuildEditorWorld(const std::vector<TileId>& levelInfo)
 {
+    m_LevelLayout.clear();
     m_LevelInfo = levelInfo;
     m_Rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
     m_Cols = static_cast<int>(m_LevelInfo.size()) / m_Rows;
@@ -862,6 +864,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_ActiveFrenzy = EnemyFrenzy::None;
 
     m_LevelBackground = exitMapInfo.background;
+    m_CastleWalls = exitMapInfo.castleWalls;
     m_LevelTheme = exitMapInfo.theme;
     m_LevelMusic = GetAreaMusic(exitMapInfo);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
@@ -934,6 +937,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
         throw std::runtime_error(std::format("Warp to bonus map {} does not have a return point defined.", warp.targetMap));
 
     m_BonusAreaBackground = bonusMapInfo.background;
+    m_BonusAreaCastleWalls = bonusMapInfo.castleWalls;
     m_BonusAreaTheme = bonusMapInfo.theme;
     m_BonusAreaMusic = GetAreaMusic(bonusMapInfo);
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
@@ -1027,7 +1031,33 @@ const superMarioBros::LevelEntry& superMarioBros::GameManager::GetCurrentLevelEn
 
 void superMarioBros::GameManager::ReadLevelInfo(const std::string& filepath)
 {
+    m_LevelLayout.clear();
     ReadLevelFile(filepath, m_LevelInfo, m_Rows, m_Cols);
+}
+
+std::vector<bool> superMarioBros::GameManager::GetCastleWallColumns() const
+{
+    if (m_LevelLayout.empty())
+        return BuildCastleWallColumns(m_CastleWalls, m_Cols);
+
+    const std::vector<bool> sourceCastleWallColumns = BuildCastleWallColumns(m_CastleWalls, m_SourceCols);
+    std::vector<bool> castleWallColumns(static_cast<size_t>(std::max(m_Cols, 0)), false);
+    for (int column = 0; column < m_Cols; ++column)
+        castleWallColumns[static_cast<size_t>(column)] = sourceCastleWallColumns[static_cast<size_t>(GetSourceColumn(column))];
+
+    return castleWallColumns;
+}
+
+std::vector<bool> superMarioBros::GameManager::BuildCastleWallColumns(const std::vector<CastleWallInfo>& castleWalls, const int cols)
+{
+    std::vector<bool> castleWallColumns(static_cast<size_t>(std::max(cols, 0)), false);
+    for (const auto& [firstColumn, lastColumn] : castleWalls)
+    {
+        for (int column = std::max(firstColumn, 0); column <= lastColumn && column < cols; ++column)
+            castleWallColumns[static_cast<size_t>(column)] = true;
+    }
+
+    return castleWallColumns;
 }
 
 void superMarioBros::GameManager::ReadLevelFile(const std::string& filepath, std::vector<TileId>& levelInfo, int& rows, int& cols)

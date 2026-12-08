@@ -44,7 +44,8 @@ namespace superMarioBros
         bool m_ShouldLoadFirstLevel = true;
         bool m_IsBonusAreaBackground = false;
         void OnNewLevelLoaded() const;
-        void FillVertexArray(const std::vector<TileId>& levelData, int rows, int cols, int colOffset) const;
+        void FillVertexArray(const std::vector<TileId>& levelData, int rows, int cols, int colOffset, const std::vector<bool>& castleWallColumns) const;
         [[nodiscard]] static sf::Vector2i GetAtlasCell(const std::vector<TileId>& levelData, int cols, int x, int y);
+        [[nodiscard]] static sf::Vector2i GetDrawnAtlasCell(const std::vector<TileId>& levelData, int cols, int x, int y, const std::vector<bool>& castleWallColumns);
     };
 }

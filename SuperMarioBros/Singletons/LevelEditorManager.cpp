@@ -40,14 +40,18 @@ void superMarioBros::LevelEditorManager::Init()
 
 void superMarioBros::LevelEditorManager::LoadLevel(const std::string& levelName)
 {
+    const LevelDataFile levelData = LevelData::Load();
+    const auto it = levelData.maps.find(levelName);
+    const MapInfo loadedMapInfo = it != levelData.maps.end() ? it->second : MapInfo{};
+    GameManager::GetInstance().SetCastleWalls(loadedMapInfo.castleWalls);
+
     GameManager::GetInstance().LoadLevel(m_LevelNameToFileUMap[levelName]);
     m_CurrentLevelName = levelName;
 
-    const LevelDataFile levelData = LevelData::Load();
-    const auto it = levelData.maps.find(levelName);
-    m_CurrentMapInfo = it != levelData.maps.end() ? it->second : MapInfo{};
+    m_CurrentMapInfo = loadedMapInfo;
     m_PendingWarp.reset();
     m_PendingMazeLoop.reset();
+    m_PendingCastleWallColumn.reset();
     GameManager::ApplyBackground(m_CurrentMapInfo.background);
     ApplyEditorTheme(m_CurrentMapInfo.theme);
     OnMapInfoChangedEvent.Broadcast();
@@ -55,6 +59,7 @@ void superMarioBros::LevelEditorManager::LoadLevel(const std::string& levelName)
 
 void superMarioBros::LevelEditorManager::LoadNewLevel()
 {
+    GameManager::GetInstance().SetCastleWalls({});
     GameManager::GetInstance().EmptyLevel();
     m_LevelInfo = std::vector<TileId>();
     m_CurrentLevelName = "New Level";
@@ -62,6 +67,7 @@ void superMarioBros::LevelEditorManager::LoadNewLevel()
     m_CurrentMapInfo = MapInfo{};
     m_PendingWarp.reset();
     m_PendingMazeLoop.reset();
+    m_PendingCastleWallColumn.reset();
     GameManager::ApplyBackground(m_CurrentMapInfo.background);
     ApplyEditorTheme(m_CurrentMapInfo.theme);
     OnLevelLoadedEvent.Broadcast();
@@ -145,6 +151,9 @@ std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() cons
 
     if (m_PendingMazeLoop.has_value())
         return "Finish the repeat zone path (place its end) before saving";
+
+    if (m_PendingCastleWallColumn.has_value())
+        return "Finish the castle wall (click its last column) before saving";
 
     return {};
 }
@@ -259,17 +268,69 @@ void superMarioBros::LevelEditorManager::CancelPendingMazeLoop()
     OnMapInfoChangedEvent.Broadcast();
 }
 
-bool superMarioBros::LevelEditorManager::IsMazeLoopMarkerCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell)
+bool superMarioBros::LevelEditorManager::IsMazeLoopLabelCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell)
 {
     const EditorData& editorData = GameData::GetInstance().GetEditorData();
     if (cell.y == editorData.repeatZoneLabelRow && (cell.x == mazeLoopInfo.repeatColumn || cell.x == mazeLoopInfo.triggerColumn))
         return true;
 
-    if (mazeLoopInfo.path.empty() == false && cell == sf::Vector2i{ mazeLoopInfo.path.front().column, mazeLoopInfo.path.front().firstRow - editorData.repeatZoneTextRowsAbove })
-        return true;
+    return mazeLoopInfo.path.empty() == false && cell == sf::Vector2i{ mazeLoopInfo.path.front().column, mazeLoopInfo.path.front().firstRow - editorData.repeatZoneTextRowsAbove };
+}
 
+bool superMarioBros::LevelEditorManager::IsMazeLoopPathCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell)
+{
     const MazeLoopPathColumn* pathColumn = mazeLoopInfo.FindPathColumn(cell.x);
     return pathColumn != nullptr && cell.y >= pathColumn->firstRow && cell.y <= pathColumn->lastRow;
+}
+
+bool superMarioBros::LevelEditorManager::IsCastleWallColumn(const int column) const
+{
+    return std::ranges::any_of(m_CurrentMapInfo.castleWalls, [column](const CastleWallInfo& castleWall)
+    {
+        return column >= castleWall.firstColumn && column <= castleWall.lastColumn;
+    });
+}
+
+void superMarioBros::LevelEditorManager::BeginCastleWall(const int column)
+{
+    m_PendingCastleWallColumn = column;
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+std::string superMarioBros::LevelEditorManager::TryCompleteCastleWall(const int column)
+{
+    if (m_PendingCastleWallColumn.has_value() == false)
+        return "Click the first column of the castle wall first";
+
+    const CastleWallInfo newCastleWall{ .firstColumn = std::min(m_PendingCastleWallColumn.value(), column), .lastColumn = std::max(m_PendingCastleWallColumn.value(), column) };
+    const bool isOverlapping = std::ranges::any_of(m_CurrentMapInfo.castleWalls, [&newCastleWall](const CastleWallInfo& castleWall)
+    {
+        return newCastleWall.firstColumn <= castleWall.lastColumn && castleWall.firstColumn <= newCastleWall.lastColumn;
+    });
+
+    if (isOverlapping)
+        return std::format("A castle wall from column {} to {} would overlap another castle wall", newCastleWall.firstColumn, newCastleWall.lastColumn);
+
+    const auto it = std::ranges::upper_bound(m_CurrentMapInfo.castleWalls, newCastleWall.firstColumn, {}, &CastleWallInfo::firstColumn);
+    m_CurrentMapInfo.castleWalls.insert(it, newCastleWall);
+    m_PendingCastleWallColumn.reset();
+    SyncCastleWalls();
+    OnMapInfoChangedEvent.Broadcast();
+    return {};
+}
+
+void superMarioBros::LevelEditorManager::CancelPendingCastleWall()
+{
+    if (m_PendingCastleWallColumn.has_value() == false)
+        return;
+
+    m_PendingCastleWallColumn.reset();
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::SyncCastleWalls() const
+{
+    GameManager::GetInstance().SetCastleWalls(m_CurrentMapInfo.castleWalls);
 }
 
 void superMarioBros::LevelEditorManager::SetBackground(const std::string& background)
@@ -427,6 +488,7 @@ void superMarioBros::LevelEditorManager::ReloadWorld()
 
         GameManager::GetInstance().OnBonusAreaTriggeredEvent.ClearAllListeners();
         GameManager::GetInstance().DestroyWorld();
+        SyncCastleWalls();
 
         diji::TimerManager::GetInstance().DelayUntilNextTick([this]
         {
@@ -517,14 +579,20 @@ bool superMarioBros::LevelEditorManager::TryRemoveMarkerAt(const sf::Vector2i& c
         isRemoved = true;
     }
 
-    if (m_PendingMazeLoop.has_value() && IsMazeLoopMarkerCell(m_PendingMazeLoop.value(), cell))
+    if (m_PendingMazeLoop.has_value() && IsMazeLoopLabelCell(m_PendingMazeLoop.value(), cell))
     {
         m_PendingMazeLoop.reset();
         isRemoved = true;
     }
 
-    if (std::erase_if(m_CurrentMapInfo.mazeLoops, [&cell](const MazeLoopInfo& mazeLoop) { return IsMazeLoopMarkerCell(mazeLoop, cell); }) > 0)
+    if (std::erase_if(m_CurrentMapInfo.mazeLoops, [&cell](const MazeLoopInfo& mazeLoop) { return IsMazeLoopLabelCell(mazeLoop, cell); }) > 0)
         isRemoved = true;
+
+    if (m_PendingCastleWallColumn.has_value() && cell == sf::Vector2i{ m_PendingCastleWallColumn.value(), GameData::GetInstance().GetWorldData().castleWallTopRow })
+    {
+        m_PendingCastleWallColumn.reset();
+        isRemoved = true;
+    }
 
     const auto removedWarpCount = std::erase_if(m_CurrentMapInfo.warps, [&cell](const WarpInfo& warp)
     {
@@ -532,6 +600,34 @@ bool superMarioBros::LevelEditorManager::TryRemoveMarkerAt(const sf::Vector2i& c
     });
 
     if (isRemoved == false && removedWarpCount == 0)
+        return false;
+
+    OnMapInfoChangedEvent.Broadcast();
+    return true;
+}
+
+bool superMarioBros::LevelEditorManager::TryRemoveAreaMarkerAt(const sf::Vector2i& cell)
+{
+    bool isRemoved = false;
+
+    if (m_PendingMazeLoop.has_value() && IsMazeLoopPathCell(m_PendingMazeLoop.value(), cell))
+    {
+        m_PendingMazeLoop.reset();
+        isRemoved = true;
+    }
+
+    if (std::erase_if(m_CurrentMapInfo.mazeLoops, [&cell](const MazeLoopInfo& mazeLoop) { return IsMazeLoopPathCell(mazeLoop, cell); }) > 0)
+        isRemoved = true;
+
+    const WorldData& worldData = GameData::GetInstance().GetWorldData();
+    const bool isCastleWallRow = cell.y >= worldData.castleWallTopRow && cell.y <= worldData.castleWallBottomRow;
+    if (isCastleWallRow && std::erase_if(m_CurrentMapInfo.castleWalls, [&cell](const CastleWallInfo& castleWall) { return cell.x >= castleWall.firstColumn && cell.x <= castleWall.lastColumn; }) > 0)
+    {
+        SyncCastleWalls();
+        isRemoved = true;
+    }
+
+    if (isRemoved == false)
         return false;
 
     OnMapInfoChangedEvent.Broadcast();

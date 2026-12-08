@@ -33,6 +33,9 @@ void superMarioBros::SelectorControls::Init()
 {
     m_TransformCompPtr = GetOwner()->GetRootComponent();
 
+    const WorldData& worldData = GameData::GetInstance().GetWorldData();
+    m_ArenaBoundsHorizontal.y = worldData.arenaSize.x - worldData.tileSize * 0.5f;
+
     for (MenuItem* menuItem : m_MenuItems)
         menuItem->SetMenuArrow(m_MenuArrowRef);
 

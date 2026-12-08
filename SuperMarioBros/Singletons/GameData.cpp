@@ -261,7 +261,11 @@ void superMarioBros::GameData::LoadWorldData()
         .waterKillPlaneY = data.at("waterKillPlaneY").get<float>(),
         .firstPlayerMilestone = data.at("firstPlayerMilestone").get<int>(),
         .backgroundScale = data.at("backgroundScale").get<float>(),
-        .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea")
+        .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea"),
+        .castleWallTopRow = data.at("castleWallTopRow").get<int>(),
+        .castleWallBottomRow = data.at("castleWallBottomRow").get<int>(),
+        .castleWallTopCell = ReadVector2i(data.at("castleWallTopCell")),
+        .castleWallBrickCell = ReadVector2i(data.at("castleWallBrickCell"))
     };
 
     m_WorldData.nesPixelSize = m_WorldData.tileSize / m_WorldData.nesPixelsPerTile;

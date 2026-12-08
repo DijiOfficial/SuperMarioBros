@@ -174,6 +174,7 @@ void superMarioBros::Selector::TryHoldPlaceItem()
     {
         LevelEditorManager::GetInstance().CancelPendingWarp();
         LevelEditorManager::GetInstance().CancelPendingMazeLoop();
+        LevelEditorManager::GetInstance().CancelPendingCastleWall();
         return;
     }
 
@@ -615,8 +616,16 @@ void superMarioBros::Selector::TryDeletePlacedItem(const GridPos& gridPos)
 
 void superMarioBros::Selector::DeleteItemAt(const GridPos& gridPos)
 {
-    if (LevelEditorManager::GetInstance().TryRemoveMarkerAt(sf::Vector2i{ gridPos.col, gridPos.row }))
+    LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+    const sf::Vector2i cell{ gridPos.col, gridPos.row };
+    if (levelEditorManager.TryRemoveMarkerAt(cell))
         return;
+
+    if (levelEditorManager.GetLevelInfoAtPos(gridPos.col, gridPos.row) == tileIds::EMPTY && levelEditorManager.TryRemoveAreaMarkerAt(cell))
+    {
+        ReloadBackground();
+        return;
+    }
 
     TryDeletePlacedItem(gridPos);
     CreateItemAtGridPos(tileIds::EMPTY, gridPos);
@@ -744,7 +753,7 @@ bool superMarioBros::Selector::IsMarkerToolSelected() const
 
 bool superMarioBros::Selector::IsMarkerToolFrame(const sf::Vector2i& frame)
 {
-    return frame == START_TOOL_FRAME || frame == WARP_TOOL_FRAME || frame == ARRIVAL_TOOL_FRAME || frame == DROP_ZONE_TOOL_FRAME || frame == MAZE_LOOP_TOOL_FRAME;
+    return frame == START_TOOL_FRAME || frame == WARP_TOOL_FRAME || frame == ARRIVAL_TOOL_FRAME || frame == DROP_ZONE_TOOL_FRAME || frame == MAZE_LOOP_TOOL_FRAME || frame == CASTLE_WALL_TOOL_FRAME;
 }
 
 void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell)
@@ -776,6 +785,12 @@ void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell)
         return;
     }
 
+    if (m_CurrentFramePos == CASTLE_WALL_TOOL_FRAME)
+    {
+        TryPlaceCastleWall(cell.x);
+        return;
+    }
+
     if (m_CurrentFramePos == DROP_ZONE_TOOL_FRAME)
     {
         if (levelEditorManager.GetCurrentMapInfo().type == MapType::Bonus)
@@ -786,6 +801,38 @@ void superMarioBros::Selector::TryPlaceMarker(const sf::Vector2i& cell)
     }
 
     PlaceArrival(cell, tile);
+}
+
+void superMarioBros::Selector::TryPlaceCastleWall(const int column)
+{
+    LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+    if (levelEditorManager.IsCastleWallColumn(column))
+    {
+        ShowRefusal("This column is already part of a castle wall, delete that wall first");
+        return;
+    }
+
+    if (levelEditorManager.GetPendingCastleWallColumn().has_value() == false)
+    {
+        levelEditorManager.BeginCastleWall(column);
+        ShowMessage("Click the last column of the castle wall", GameData::GetInstance().GetEditorData().errorMessageDuration);
+        return;
+    }
+
+    if (const std::string refusal = levelEditorManager.TryCompleteCastleWall(column); refusal.empty() == false)
+    {
+        ShowRefusal(refusal);
+        return;
+    }
+
+    ReloadBackground();
+}
+
+void superMarioBros::Selector::ReloadBackground() const
+{
+    const std::vector<TileId>& levelInfo = LevelEditorManager::GetInstance().GetLevelInfo();
+    const int cols = static_cast<int>(levelInfo.size()) / GameData::GetInstance().GetWorldData().maxLevelHeight;
+    m_BackgroundHandlerRef->TempReload(cols, levelInfo);
 }
 
 void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, const TileId tile)
@@ -1158,6 +1205,9 @@ void superMarioBros::Selector::RefreshMarkers()
 
     if (levelEditorManager.GetPendingWarp().has_value())
         SpawnMarker(levelEditorManager.GetPendingWarp()->entrance.cell, WARP_TOOL_FRAME);
+
+    if (levelEditorManager.GetPendingCastleWallColumn().has_value())
+        SpawnMarker(sf::Vector2i{ levelEditorManager.GetPendingCastleWallColumn().value(), GameData::GetInstance().GetWorldData().castleWallTopRow }, CASTLE_WALL_TOOL_FRAME);
 
     for (const PlatformInfo& platform : mapInfo.platforms)
     {

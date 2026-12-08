@@ -103,6 +103,18 @@ namespace
             }
         }
 
+        if (mapData.contains("castleWalls"))
+        {
+            for (const auto& castleWallData : mapData.at("castleWalls"))
+            {
+                mapInfo.castleWalls.push_back(superMarioBros::CastleWallInfo
+                {
+                    .firstColumn = castleWallData.at("firstColumn").get<int>(),
+                    .lastColumn = castleWallData.at("lastColumn").get<int>()
+                });
+            }
+        }
+
         if (mapData.contains("fireBars"))
         {
             for (const auto& fireBarData : mapData.at("fireBars"))
@@ -274,6 +286,19 @@ namespace
                 balanceLiftsData.push_back(JSONLoader::json{ { "left", WriteCell(balanceLift.left) }, { "right", WriteCell(balanceLift.right) } });
 
             mapData["balanceLifts"] = balanceLiftsData;
+        }
+
+        if (mapInfo.castleWalls.empty())
+        {
+            mapData.erase("castleWalls");
+        }
+        else
+        {
+            JSONLoader::json castleWallsData = JSONLoader::json::array();
+            for (const superMarioBros::CastleWallInfo& castleWall : mapInfo.castleWalls)
+                castleWallsData.push_back(JSONLoader::json{ { "firstColumn", castleWall.firstColumn }, { "lastColumn", castleWall.lastColumn } });
+
+            mapData["castleWalls"] = castleWallsData;
         }
 
         if (mapInfo.fireBars.empty())

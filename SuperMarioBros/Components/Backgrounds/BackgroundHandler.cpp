@@ -33,7 +33,7 @@ void superMarioBros::BackgroundHandler::Start()
 void superMarioBros::BackgroundHandler::LoadBonusAreaTiles() const
 {
     const auto& gameManager = GameManager::GetInstance();
-    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), gameManager.GetBonusAreaColumnOffset());
+    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), gameManager.GetBonusAreaColumnOffset(), gameManager.GetBonusAreaCastleWallColumns());
 }
 
 void superMarioBros::BackgroundHandler::OnNewLevelLoaded() const
@@ -45,10 +45,10 @@ void superMarioBros::BackgroundHandler::ReloadLevelTiles() const
 {
     const auto& gameManager = GameManager::GetInstance();
 
-    FillVertexArray(gameManager.GetLevelInfo(), gameManager.GetRows(), gameManager.GetCols(), 0);
+    FillVertexArray(gameManager.GetLevelInfo(), gameManager.GetRows(), gameManager.GetCols(), 0, gameManager.GetCastleWallColumns());
 }
 
-void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<TileId>& levelData, const int rows, const int cols, const int colOffset) const
+void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<TileId>& levelData, const int rows, const int cols, const int colOffset, const std::vector<bool>& castleWallColumns) const
 {
     const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
 
@@ -81,7 +81,7 @@ void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<TileId
             quad[5].position = { right, bottom };
 
             // Lookup tile position in texture atlas
-            const sf::Vector2i atlasPos = GetAtlasCell(levelData, cols, x, y);
+            const sf::Vector2i atlasPos = GetDrawnAtlasCell(levelData, cols, x, y, castleWallColumns);
 
             const float texLeft   = static_cast<float>(atlasPos.x * tileSize);
             const float texTop    = static_cast<float>(atlasPos.y * tileSize);
@@ -99,6 +99,22 @@ void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<TileId
             quad[5].texCoords = { texRight, texBottom };
         }
     }
+}
+
+sf::Vector2i superMarioBros::BackgroundHandler::GetDrawnAtlasCell(const std::vector<TileId>& levelData, const int cols, const int x, const int y, const std::vector<bool>& castleWallColumns)
+{
+    const sf::Vector2i atlasCell = GetAtlasCell(levelData, cols, x, y);
+    if (x >= static_cast<int>(castleWallColumns.size()) || castleWallColumns[static_cast<size_t>(x)] == false)
+        return atlasCell;
+
+    const WorldData& worldData = GameData::GetInstance().GetWorldData();
+    if (y < worldData.castleWallTopRow || y > worldData.castleWallBottomRow)
+        return atlasCell;
+
+    if (atlasCell != GameData::GetInstance().GetTileInfo(tileIds::EMPTY).backgroundCell)
+        return atlasCell;
+
+    return y == worldData.castleWallTopRow ? worldData.castleWallTopCell : worldData.castleWallBrickCell;
 }
 
 sf::Vector2i superMarioBros::BackgroundHandler::GetAtlasCell(const std::vector<TileId>& levelData, const int cols, const int x, const int y)
@@ -200,6 +216,7 @@ void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::ve
     m_BackgroundSprite->ResizeVertexArray();
 
     auto& tempVertexArray = m_BackgroundSprite->GetVertexArray();
+    const std::vector<bool> castleWallColumns = GameManager::GetInstance().GetEditorCastleWallColumns(cols);
 
     for (int y = 0; y < GameData::GetInstance().GetWorldData().maxLevelHeight; ++y)
     {
@@ -224,7 +241,7 @@ void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::ve
             quad[5].position = { right, bottom };
 
             // Lookup tile position in texture atlas
-            const sf::Vector2i atlasPos = GetAtlasCell(levelData, cols, x, y);
+            const sf::Vector2i atlasPos = GetDrawnAtlasCell(levelData, cols, x, y, castleWallColumns);
 
             const float texLeft   = static_cast<float>(atlasPos.x * tileSize);
             const float texTop    = static_cast<float>(atlasPos.y * tileSize);

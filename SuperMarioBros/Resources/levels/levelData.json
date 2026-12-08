@@ -111,6 +111,18 @@
         {
             "map": "Level 7-4",
             "name": "7-4"
+        },
+        {
+            "map": "Level 8-1",
+            "name": "8-1"
+        },
+        {
+            "map": "Level 8-2",
+            "name": "8-2"
+        },
+        {
+            "map": "Level 8-3",
+            "name": "8-3"
         }
     ],
     "maps": {
@@ -2023,6 +2035,101 @@
                 4
             ],
             "theme": "castle"
+        },
+        "Level 8-1": {
+            "background": "backgroundTrees.png",
+            "file": "Level 8-1.txt",
+            "hardMode": true,
+            "start": [
+                2,
+                10
+            ],
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            104,
+                            7
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaB",
+                    "return": {
+                        "cell": [
+                            115,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
+            ]
+        },
+        "Level 8-2": {
+            "background": "backgroundTrees.png",
+            "file": "Level 8-2.txt",
+            "hardMode": true,
+            "start": [
+                2,
+                10
+            ],
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            156,
+                            7
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaG",
+                    "return": {
+                        "cell": [
+                            163,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
+            ]
+        },
+        "Level 8-3": {
+            "background": "backgroundTrees.png",
+            "castleWalls": [
+                {
+                    "firstColumn": 24,
+                    "lastColumn": 31
+                },
+                {
+                    "firstColumn": 37,
+                    "lastColumn": 50
+                },
+                {
+                    "firstColumn": 79,
+                    "lastColumn": 84
+                },
+                {
+                    "firstColumn": 88,
+                    "lastColumn": 93
+                },
+                {
+                    "firstColumn": 97,
+                    "lastColumn": 106
+                },
+                {
+                    "firstColumn": 132,
+                    "lastColumn": 165
+                },
+                {
+                    "firstColumn": 172,
+                    "lastColumn": 191
+                }
+            ],
+            "file": "Level 8-3.txt",
+            "hardMode": true,
+            "start": [
+                2,
+                10
+            ]
         },
         "Transition Level": {
             "file": "transitionLevel.txt",

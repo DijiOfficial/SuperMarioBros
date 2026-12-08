@@ -9,8 +9,6 @@
 #include "../../../Singletons/GameManager.h"
 
 #include <cmath>
-#include <format>
-#include <iostream>
 
 superMarioBros::MazeLoop::MazeLoop(diji::GameObject* ownerPtr, MazeLoopInfo mazeLoopInfo, const int layoutColumn)
     : Component{ ownerPtr }
@@ -44,9 +42,6 @@ void superMarioBros::MazeLoop::FixedUpdate()
     const bool hasReachedTrigger = m_LastCameraRight < triggerX && cameraRight >= triggerX;
     m_LastCameraRight = cameraRight;
 
-    if (hasReachedTrigger)
-        std::cout << std::format("[MazeLoop {}] seam reached, {}\n", m_MazeLoopInfo.triggerColumn, m_HasLeftPath ? "REPEATING" : "passed");
-
     if (hasReachedTrigger == false || m_HasLeftPath == false)
         return;
 
@@ -79,13 +74,5 @@ void superMarioBros::MazeLoop::CheckPlayerOnPath()
 
     const int feetRow = static_cast<int>(std::round((bounds.position.y + bounds.size.y) / tileSize)) - 1;
     if (feetRow < pathColumnInfo->firstRow || feetRow > pathColumnInfo->lastRow)
-    {
-        if (m_HasLeftPath == false)
-        {
-            std::cout << std::format("[MazeLoop {}] left the path at column {}: feet row {}, path rows {}-{}\n", m_MazeLoopInfo.triggerColumn, pathColumn, feetRow, pathColumnInfo->firstRow, pathColumnInfo->lastRow);
-            std::cout.flush();
-        }
-
         m_HasLeftPath = true;
-    }
 }

@@ -126,6 +126,11 @@ namespace superMarioBros
         [[nodiscard]] int GetBonusAreaRows() const { return m_BonusAreaRows; }
         [[nodiscard]] int GetBonusAreaCols() const { return m_BonusAreaCols; }
         [[nodiscard]] int GetBonusAreaColumnOffset() const { return m_BonusAreaColumnOffset; }
+        void SetCastleWalls(const std::vector<CastleWallInfo>& castleWalls) { m_CastleWalls = castleWalls; }
+        [[nodiscard]] std::vector<bool> GetCastleWallColumns() const;
+        [[nodiscard]] std::vector<bool> GetEditorCastleWallColumns(int cols) const { return BuildCastleWallColumns(m_CastleWalls, cols); }
+        [[nodiscard]] std::vector<bool> GetBonusAreaCastleWallColumns() const { return BuildCastleWallColumns(m_BonusAreaCastleWalls, m_BonusAreaCols); }
+        [[nodiscard]] static std::vector<bool> BuildCastleWallColumns(const std::vector<CastleWallInfo>& castleWalls, int cols);
 
     private:
         diji::GameObject* m_WorldGameObject = nullptr;
@@ -157,6 +162,8 @@ namespace superMarioBros
         AreaArrival m_BonusAreaReturn;
         std::string m_LevelBackground;
         std::string m_BonusAreaBackground;
+        std::vector<CastleWallInfo> m_CastleWalls;
+        std::vector<CastleWallInfo> m_BonusAreaCastleWalls;
         std::string m_LevelMusic;
         std::string m_BonusAreaMusic;
         AreaTheme m_LevelTheme = AreaTheme::Overworld;

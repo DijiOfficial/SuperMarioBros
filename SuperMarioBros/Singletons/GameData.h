@@ -143,6 +143,10 @@ namespace superMarioBros
         int firstPlayerMilestone{};
         float backgroundScale{};
         sf::Vector2f fireworksSpawnArea{};
+        int castleWallTopRow{};
+        int castleWallBottomRow{};
+        sf::Vector2i castleWallTopCell{};
+        sf::Vector2i castleWallBrickCell{};
         float nesPixelSize{};
         sf::FloatRect arenaBounds{};
     };

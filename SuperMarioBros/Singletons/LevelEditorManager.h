@@ -38,6 +38,8 @@ namespace superMarioBros
         [[nodiscard]] bool IsWaitingForWarpTarget() const { return m_PendingWarp.has_value() && m_PendingWarp->targetMap.empty(); }
         [[nodiscard]] bool IsWaitingForWarpReturn() const { return m_PendingWarp.has_value() && m_PendingWarp->targetMap.empty() == false; }
         [[nodiscard]] const std::optional<MazeLoopInfo>& GetPendingMazeLoop() const { return m_PendingMazeLoop; }
+        [[nodiscard]] const std::optional<int>& GetPendingCastleWallColumn() const { return m_PendingCastleWallColumn; }
+        [[nodiscard]] bool IsCastleWallColumn(int column) const;
         [[nodiscard]] std::string GetMissingSaveRequirement() const;
         void SetStartCell(const sf::Vector2i& cell);
         void SetBonusAreaArrival(const WarpArrival& arrival);
@@ -52,6 +54,9 @@ namespace superMarioBros
         void SetPendingMazeLoop(const MazeLoopInfo& mazeLoopInfo);
         void CompleteMazeLoop();
         void CancelPendingMazeLoop();
+        void BeginCastleWall(int column);
+        [[nodiscard]] std::string TryCompleteCastleWall(int column);
+        void CancelPendingCastleWall();
         void SetBackground(const std::string& background);
         void SetTheme(AreaTheme theme);
         static void ApplyEditorTheme(AreaTheme theme);
@@ -69,6 +74,7 @@ namespace superMarioBros
         void StopPlayTest();
         void RestartPlayTest();
         [[nodiscard]] bool TryRemoveMarkerAt(const sf::Vector2i& cell);
+        [[nodiscard]] bool TryRemoveAreaMarkerAt(const sf::Vector2i& cell);
         [[nodiscard]] std::string CreateBonusMap();
         [[nodiscard]] std::string GetExitMap();
 
@@ -86,6 +92,7 @@ namespace superMarioBros
         MapInfo m_CurrentMapInfo;
         std::optional<WarpInfo> m_PendingWarp;
         std::optional<MazeLoopInfo> m_PendingMazeLoop;
+        std::optional<int> m_PendingCastleWallColumn;
         sf::Vector2f m_PlayTestExitPosition{ 0.0f, 0.0f };
         bool m_IsPlayTesting = false;
         bool m_IsReloadingWorld = false;
@@ -96,6 +103,8 @@ namespace superMarioBros
         void RecalculateLevelWidth();
         void TrimEmptyEndColumns();
         void CreateMap(const std::string& mapName, const MapInfo& mapInfo);
-        [[nodiscard]] static bool IsMazeLoopMarkerCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell);
+        void SyncCastleWalls() const;
+        [[nodiscard]] static bool IsMazeLoopLabelCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell);
+        [[nodiscard]] static bool IsMazeLoopPathCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell);
     };
 }

@@ -55,7 +55,7 @@ namespace superMarioBros
         diji::Render* m_RenderCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         diji::TimerManager::TimerHandle m_MoveTimerHandle = 0;
-        sf::Vector2f m_ArenaBoundsHorizontal{ 25.0f, 12000.0f };
+        sf::Vector2f m_ArenaBoundsHorizontal{ 25.0f, 0.0f };
         sf::Vector2f m_ArenaBoundsVertical{ 25.0f, 625.0f };
 
         float m_MenuYPosition = -25.0f;

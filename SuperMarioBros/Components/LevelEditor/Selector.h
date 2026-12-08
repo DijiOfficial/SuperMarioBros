@@ -74,6 +74,7 @@ namespace superMarioBros
         static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 1, 4 };
         static constexpr sf::Vector2i DROP_ZONE_TOOL_FRAME{ 2, 4 };
         static constexpr sf::Vector2i MAZE_LOOP_TOOL_FRAME{ 6, 2 };
+        static constexpr sf::Vector2i CASTLE_WALL_TOOL_FRAME{ 6, 6 };
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
         static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
         static constexpr sf::Vector2i MAZE_LOOP_PATH_FRAME{ 2, 0 };
@@ -135,6 +136,8 @@ namespace superMarioBros
         void TryPlaceWarpEntrance(const sf::Vector2i& cell, TileId tile);
         void PlaceArrival(const sf::Vector2i& cell, TileId tile);
         void TryPlaceMazeLoopMarker(const sf::Vector2i& cell);
+        void TryPlaceCastleWall(int column);
+        void ReloadBackground() const;
         void MoveMazeLoopPath(const sf::Vector2f& direction);
         void AddMazeLoopPathStep(const MazeLoopPathStep& step);
         void ApplyMazeLoopPathSteps();
