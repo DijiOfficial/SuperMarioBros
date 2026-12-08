@@ -201,6 +201,7 @@ namespace superMarioBros
         bool m_IsBonusAreaCameraLocked = false;
         sf::FloatRect m_SavedLevelCameraArena;
         float m_SavedLevelCameraProgress = 0.0f;
+        int m_SavedLevelMilestone = 0;
 
         void LoadLevelData();
         [[nodiscard]] const MapInfo& GetMapInfo(const std::string& mapName) const;

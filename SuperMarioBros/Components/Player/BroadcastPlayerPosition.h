@@ -25,7 +25,9 @@ namespace superMarioBros
         void OnDisable() override {}
         void OnDestroy() override {}
 
-        void ResetMilestones() { m_LastBroadcastedMileStone = 0; m_IsFirstUpdate = true; }
+        void ResetMilestones(const int originMilestone = 0) { m_LastBroadcastedMileStone = originMilestone; m_IsFirstUpdate = true; }
+        void RestoreMilestone(const int milestone) { m_LastBroadcastedMileStone = milestone; m_IsFirstUpdate = false; }
+        [[nodiscard]] int GetLastMilestone() const { return m_LastBroadcastedMileStone; }
 
         diji::Event<int> OnPositionMileStoneReachedEvent;
 

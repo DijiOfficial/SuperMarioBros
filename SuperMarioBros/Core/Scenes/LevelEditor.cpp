@@ -43,7 +43,7 @@ void SceneLoader::LevelEditor()
     const auto staticBackground = scene->CreateGameObject("A_StaticBackground");
     staticBackground->SetObjectPosition({ 0, 228 });
     staticBackground->AddComponent<TextureComp>("graphics/background.png");
-    staticBackground->AddComponent<superMarioBros::CustomBackgroundRenderer>(selector->GetRootComponent());
+    staticBackground->AddComponent<superMarioBros::CustomBackgroundRenderer>();
     staticBackground->SetRenderLayer(-10);
     scene->SetToAlwaysRender(staticBackground, true);
     

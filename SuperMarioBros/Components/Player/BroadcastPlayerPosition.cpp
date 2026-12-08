@@ -11,7 +11,7 @@ void superMarioBros::BroadcastPlayerPosition::Init()
 
 void superMarioBros::BroadcastPlayerPosition::LateUpdate()
 {
-    const int currentXMilestone = m_IsFirstUpdate ? GameData::GetInstance().GetWorldData().firstPlayerMilestone : static_cast<int>(std::floor(m_TransformCompPtr->GetWorldPosition().x / GameData::GetInstance().GetWorldData().tileSize));
+    const int currentXMilestone = m_IsFirstUpdate ? m_LastBroadcastedMileStone + GameData::GetInstance().GetWorldData().firstPlayerMilestone : static_cast<int>(std::floor(m_TransformCompPtr->GetWorldPosition().x / GameData::GetInstance().GetWorldData().tileSize));
     m_IsFirstUpdate = false;
     
     if (currentXMilestone >= m_LastBroadcastedMileStone)

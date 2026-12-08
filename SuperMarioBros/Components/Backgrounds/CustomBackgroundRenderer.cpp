@@ -1,9 +1,11 @@
 ﻿#include "CustomBackgroundRenderer.h"
 
+#include "Engine/Components/Camera.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Core/Renderer.h"
+#include "Engine/Singleton/SceneManager.h"
 #include "../../Singletons/GameData.h"
 
 #include <cmath>
@@ -18,7 +20,6 @@ void superMarioBros::CustomBackgroundRenderer::Init()
     m_TextureCompPtr->SetOriginToCenter();
     m_TransformCompPtr = m_OwnerPtr->GetRootComponent();
 
-    // m_PlayerTransformPtr = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar")->GetRootComponent();
     m_TextureHandle = m_TextureCompPtr->GetTexture();
     m_Width = static_cast<float>(m_TextureHandle.GetSize().x) * scale;
     m_WidthCenter = m_Width * 0.5f;
@@ -41,7 +42,8 @@ void superMarioBros::CustomBackgroundRenderer::RenderFrame() const
 
     // not very efficient but works for now
     const float posY = m_TransformCompPtr->GetWorldPosition().y + m_VerticalOffset;
-    const int chunk = static_cast<int>(std::floor((m_PlayerTransformPtr->GetWorldPosition().x - m_WidthCenter) / m_Width));
+    const float cameraCenterX = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView().getCenter().x;
+    const int chunk = static_cast<int>(std::floor((cameraCenterX - m_WidthCenter) / m_Width));
 
     const float posX = m_Width * chunk + m_WidthCenter;
     const float posX2 = m_Width * (chunk + 1) + m_WidthCenter;

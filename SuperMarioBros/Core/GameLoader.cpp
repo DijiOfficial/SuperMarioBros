@@ -475,7 +475,7 @@ void SceneLoader::TransitionToNextLevel()
     const auto staticBackground = scene->CreateGameObject("A_StaticBackground");
     staticBackground->SetObjectPosition({ 0, 228 });
     staticBackground->AddComponent<TextureComp>("graphics/background.png");
-    staticBackground->AddComponent<superMarioBros::CustomBackgroundRenderer>(player->GetRootComponent());
+    staticBackground->AddComponent<superMarioBros::CustomBackgroundRenderer>();
     staticBackground->SetRenderLayer(-10);
     scene->SetToAlwaysRender(staticBackground, true);
 
@@ -594,7 +594,7 @@ void SceneLoader::Level()
     const auto staticBackground = scene->CreateGameObject("A_StaticBackground");
     staticBackground->SetObjectPosition({ 0, 228 });
     staticBackground->AddComponent<TextureComp>("graphics/background.png");
-    staticBackground->AddComponent<superMarioBros::CustomBackgroundRenderer>(player->GetRootComponent());
+    staticBackground->AddComponent<superMarioBros::CustomBackgroundRenderer>();
     staticBackground->SetRenderLayer(-10);
     scene->SetToAlwaysRender(staticBackground, true);
 

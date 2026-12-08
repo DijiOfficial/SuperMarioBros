@@ -6,7 +6,7 @@ namespace superMarioBros
     class CustomBackgroundRenderer final : public diji::Render
     {
     public:
-        explicit CustomBackgroundRenderer(diji::GameObject* ownerPtr, diji::Transform* playerTransform) : Render(ownerPtr), m_PlayerTransformPtr{ playerTransform } {}
+        explicit CustomBackgroundRenderer(diji::GameObject* ownerPtr) : Render(ownerPtr) {}
         ~CustomBackgroundRenderer() noexcept override = default;
         
         CustomBackgroundRenderer(const CustomBackgroundRenderer& other) = delete;
@@ -27,13 +27,11 @@ namespace superMarioBros
         
         void RenderFrame() const override;
         void SetBackgroundTexture(const std::string& filename);
-        void SetFollowTransform(diji::Transform* followTransform) { m_PlayerTransformPtr = followTransform; }
         void SetVerticalOffset(const float verticalOffset) { m_VerticalOffset = verticalOffset; }
 
     private:
         const diji::GameObject* m_OwnerPtr = nullptr;
         diji::TextureComp* m_TextureCompPtr = nullptr;
-        diji::Transform* m_PlayerTransformPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         diji::TextureHandle m_TextureHandle;
 

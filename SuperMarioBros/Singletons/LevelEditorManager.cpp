@@ -11,7 +11,6 @@
 #include "Engine/Singleton/TimerManager.h"
 #include "GameData.h"
 #include "GameManager.h"
-#include "../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../Components/LevelEditor/Selector.h"
 #include "../Components/Player/PlayerCharacter.h"
 #include "../Core/GameLoader.h"
@@ -465,15 +464,12 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
         GameManager::GetInstance().BuildEditorWorld(m_LevelInfo);
     }
 
-    auto* backgroundRendererComp = sceneManager.GetGameObject("A_StaticBackground")->GetComponent<CustomBackgroundRenderer>();
-
     if (m_IsPlayTesting == false)
     {
         player->SetActive(false);
 
         const diji::GameObject* selector = sceneManager.GetGameObject("X_SelectorPlayer");
         cameraComp->SetFollow(selector);
-        backgroundRendererComp->SetFollowTransform(selector->GetRootComponent());
         SceneLoader::BindLevelEditorCommands();
         return;
     }
@@ -488,7 +484,6 @@ void superMarioBros::LevelEditorManager::SpawnPlayer() const
         GetInstance().StopPlayTest();
     });
 
-    backgroundRendererComp->SetFollowTransform(player->GetRootComponent());
     sceneManager.GetPhysicsWorld()->EnablePhysics();
     sceneManager.GetPhysicsWorld()->SetGravity(GameData::GetInstance().GetWorldData().gravity);
     SceneLoader::BindPlayerCommands(player);

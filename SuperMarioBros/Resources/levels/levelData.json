@@ -67,6 +67,10 @@
         {
             "map": "Level 5-1",
             "name": "5-1"
+        },
+        {
+            "map": "Level 5-2",
+            "name": "5-2"
         }
     ],
     "maps": {
@@ -241,6 +245,44 @@
                 11
             ],
             "file": "BonusAreaH.txt",
+            "type": "Bonus"
+        },
+        "BonusAreaI": {
+            "arrival": {
+                "cell": [
+                    2,
+                    0
+                ],
+                "exit": "Drop"
+            },
+            "background": "backgroundWater.png",
+            "exit": {
+                "cell": [
+                    62,
+                    5
+                ],
+                "enter": "Right"
+            },
+            "file": "BonusAreaI.txt",
+            "platforms": [
+                {
+                    "cell": [
+                        22,
+                        4
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                },
+                {
+                    "cell": [
+                        28,
+                        10
+                    ],
+                    "direction": "Down",
+                    "range": 0
+                }
+            ],
+            "theme": "water",
             "type": "Bonus"
         },
         "Level 1-1": {
@@ -1142,6 +1184,51 @@
                             9
                         ],
                         "exit": "RiseFromPipe"
+                    }
+                }
+            ]
+        },
+        "Level 5-2": {
+            "background": "backgroundTreesSnowDay.png",
+            "file": "Level 5-2.txt",
+            "start": [
+                2,
+                10
+            ],
+            "theme": "night",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            55,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaI",
+                    "return": {
+                        "cell": [
+                            115,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            85,
+                            3
+                        ],
+                        "enter": "Up"
+                    },
+                    "map": "BonusAreaC",
+                    "return": {
+                        "cell": [
+                            130,
+                            0
+                        ],
+                        "exit": "Drop"
                     }
                 }
             ]

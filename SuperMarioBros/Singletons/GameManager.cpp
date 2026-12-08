@@ -773,6 +773,13 @@ superMarioBros::AreaArrival superMarioBros::GameManager::ShowNextArea()
         PlayAreaMusic();
         EnterBonusAreaCamera();
 
+        if (const diji::GameObject* player = sceneManager.GetGameObject("X_PlayerChar"))
+        {
+            auto* broadcastPlayerPosition = player->GetComponent<BroadcastPlayerPosition>();
+            m_SavedLevelMilestone = broadcastPlayerPosition->GetLastMilestone();
+            broadcastPlayerPosition->ResetMilestones(m_BonusAreaColumnOffset - GameData::GetInstance().GetWorldData().enemyActivationDistance);
+        }
+
         AreaArrival arrival = m_BonusAreaArrival;
         arrival.isClimbingVine = m_IsVineWarp;
         return arrival;
@@ -782,6 +789,9 @@ superMarioBros::AreaArrival superMarioBros::GameManager::ShowNextArea()
 
     sceneManager.GetMainCamera()->GetComponent<diji::Camera>()->ReleaseForcedCameraPosition();
     RestoreLevelCamera();
+
+    if (const diji::GameObject* player = sceneManager.GetGameObject("X_PlayerChar"))
+        player->GetComponent<BroadcastPlayerPosition>()->RestoreMilestone(m_SavedLevelMilestone);
 
     ApplyBackground(m_LevelBackground);
     sceneManager.GetGameObject("B_Background")->GetComponent<diji::Render>()->EnableRender();
