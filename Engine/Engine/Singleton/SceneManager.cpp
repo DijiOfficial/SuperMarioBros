@@ -7,6 +7,7 @@
 
 #include <ranges>
 #include <stdexcept>
+#include <utility>
 
 diji::Scene* diji::SceneManager::CreateScene(const int id)
 {
@@ -136,19 +137,22 @@ void diji::SceneManager::EndFrameUpdate()
     
     // todo: Instead of iterating through all of them and removing them, pass it to the scene so I can use swap method to destroy all of them without having to iterate over all of the game objects multiple time.
     std::unordered_set<const Collider*> destroyedColliders;
-    for (const auto gameObject : m_PendingDestroyVec)
+    while (m_PendingDestroyVec.empty() == false)
     {
-        if (const Collider* collider = gameObject->GetCollider(); collider != nullptr)
-            destroyedColliders.insert(collider);
+        const std::unordered_set<const GameObject*> pendingDestroy = std::exchange(m_PendingDestroyVec, std::unordered_set<const GameObject*>{});
+        for (const auto gameObject : pendingDestroy)
+        {
+            if (const Collider* collider = gameObject->GetCollider(); collider != nullptr)
+                destroyedColliders.insert(collider);
+        }
+
+        for (const auto gameObject : pendingDestroy)
+        {
+            m_ScenesUPtrMap.at(m_ActiveSceneId)->Remove(gameObject);
+            m_TimelineManagerUPtr->ClearGameObjectTimelines(gameObject);
+        }
     }
 
-    for (const auto gameObject : m_PendingDestroyVec)
-    {
-        m_ScenesUPtrMap.at(m_ActiveSceneId)->Remove(gameObject);
-        m_TimelineManagerUPtr->ClearGameObjectTimelines(gameObject);
-    }
-
-    m_PendingDestroyVec = std::unordered_set<const GameObject*>();
     m_HasPendingDestroy = false;
 
     m_ScenesUPtrMap.at(m_ActiveSceneId)->ValidateCollidersAfterDestroy(destroyedColliders);
