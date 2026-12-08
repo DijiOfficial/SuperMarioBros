@@ -649,6 +649,9 @@ void superMarioBros::GameManager::ApplyLevelCameraBounds(const int cols)
 
 std::string superMarioBros::GameManager::GetAreaMusic(const MapInfo& mapInfo)
 {
+    if (mapInfo.music.empty() == false)
+        return mapInfo.music;
+
     const GameData& gameData = GameData::GetInstance();
     const std::string& backgroundMusic = gameData.GetBackgroundData(mapInfo.background).music;
     return backgroundMusic.empty() ? gameData.GetThemeMusic(mapInfo.theme) : backgroundMusic;

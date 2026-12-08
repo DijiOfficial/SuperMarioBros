@@ -137,6 +137,7 @@ namespace superMarioBros
         std::vector<MazeLoopInfo> mazeLoops;
         std::string background = "background.png";
         std::string bowserDisguise;
+        std::string music;
         bool lockCamera = false;
         bool hardMode = false;
     };

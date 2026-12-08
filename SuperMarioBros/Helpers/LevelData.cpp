@@ -44,6 +44,7 @@ namespace
         mapInfo.theme = superMarioBros::LevelData::StringToAreaTheme(mapData.value("theme", std::string{ "overworld" }));
         mapInfo.background = mapData.value("background", std::string{ mapInfo.type == superMarioBros::MapType::Bonus ? "black" : "background.png" });
         mapInfo.bowserDisguise = mapData.value("bowserDisguise", std::string{});
+        mapInfo.music = mapData.value("music", std::string{});
         mapInfo.lockCamera = mapData.value("lockCamera", false);
         mapInfo.hardMode = mapData.value("hardMode", false);
 
@@ -186,6 +187,11 @@ namespace
             mapData.erase("bowserDisguise");
         else
             mapData["bowserDisguise"] = mapInfo.bowserDisguise;
+
+        if (mapInfo.music.empty())
+            mapData.erase("music");
+        else
+            mapData["music"] = mapInfo.music;
 
         if (mapInfo.lockCamera)
             mapData["lockCamera"] = true;

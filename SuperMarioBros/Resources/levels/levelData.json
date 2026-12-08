@@ -83,6 +83,10 @@
         {
             "map": "Level 6-1",
             "name": "6-1"
+        },
+        {
+            "map": "Level 6-2",
+            "name": "6-2"
         }
     ],
     "maps": {
@@ -188,6 +192,7 @@
                 11
             ],
             "file": "BonusAreaE.txt",
+            "music": "sound/InvincibilityNew.mp3",
             "platforms": [
                 {
                     "cell": [
@@ -1447,6 +1452,84 @@
             "start": [
                 2,
                 10
+            ]
+        },
+        "Level 6-2": {
+            "background": "backgroundNight.png",
+            "file": "Level 6-2.txt",
+            "start": [
+                2,
+                10
+            ],
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            19,
+                            7
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaG",
+                    "return": {
+                        "cell": [
+                            35,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            56,
+                            6
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaI",
+                    "return": {
+                        "cell": [
+                            115,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            81,
+                            3
+                        ],
+                        "enter": "Up"
+                    },
+                    "map": "BonusAreaE",
+                    "return": {
+                        "cell": [
+                            162,
+                            0
+                        ],
+                        "exit": "Drop"
+                    }
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            153,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "BonusAreaF",
+                    "return": {
+                        "cell": [
+                            179,
+                            9
+                        ],
+                        "exit": "RiseFromPipe"
+                    }
+                }
             ]
         },
         "Transition Level": {
