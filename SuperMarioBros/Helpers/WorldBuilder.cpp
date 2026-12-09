@@ -508,40 +508,6 @@ void superMarioBros::WorldBuilder::Init()
         return 1;
     };
 
-    // 13) Fire bar
-    m_Handlers[TileBuilder::FireBar] = [](const diji::GameObject* world, const int row, const int col, const TileInfo& tile) -> int
-    {
-        (void)m_Handlers[TileBuilder::UsedBlock](world, row, col, tile);
-
-        const float left = static_cast<float>(col) * GetWorldData().tileSize;
-        const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
-        const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
-
-        const auto it = std::ranges::find(m_CurrentFireBars, sf::Vector2i{ col, row }, &FireBarInfo::cell);
-        const FireBarInfo fireBarInfo = it != m_CurrentFireBars.end() ? *it : FireBarInfo{ .cell = sf::Vector2i{ col, row } };
-        const FireBarData& fireBarData = GameData::GetInstance().GetFireBarData();
-
-        auto fireBar = std::make_unique<diji::GameObject>();
-        fireBar->SetObjectPosition(center);
-        auto* fireBarComp = fireBar->AddComponent<FireBar>(fireBarInfo.isClockwise, fireBarInfo.isFast);
-        const auto fireBarObject = diji::SceneManager::GetInstance().SpawnGameObject("FireBar", std::move(fireBar), center);
-        AttachToWorldObject(world, fireBarObject);
-
-        const int segmentCount = fireBarInfo.isLong ? fireBarData.longSegmentCount : fireBarData.segmentCount;
-        for (int index = 0; index < segmentCount; ++index)
-        {
-            auto segment = std::make_unique<diji::GameObject>();
-            segment->SetObjectPosition(center);
-            segment->AddComponent<diji::SpriteRenderComponent>(fireBarData.spritePath, fireBarData.frameSize, fireBarData.frameCount, fireBarData.frameDuration);
-            segment->SetRenderLayer(GetWorldData().fireBarRenderLayer);
-            const auto segmentObject = diji::SceneManager::GetInstance().SpawnGameObject("FireBarSegment", std::move(segment), center);
-            segmentObject->AttachToObject(fireBarObject, true);
-            fireBarComp->AddSegment(segmentObject->GetRootComponent());
-        }
-
-        return 1;
-    };
-
     // 14) Bridge
     m_Handlers[TileBuilder::Bridge] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
@@ -1022,9 +988,6 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<Ti
     m_CurrentBowserDisguise = bowserDisguise;
     m_IsCurrentMapHardMode = isHardMode;
     m_CurrentBowserAttack = bowserAttack;
-    m_CurrentFireBars = fireBars;
-    for (FireBarInfo& fireBar : m_CurrentFireBars)
-        fireBar.cell.x += colOffset;
     const auto world = diji::SceneManager::GetInstance().SpawnGameObject("WorldLevel", std::make_unique<diji::GameObject>(), sf::Vector2f{ 0.0f, 0.0f });
     const GameData& gameData = GameData::GetInstance();
 
@@ -1120,11 +1083,45 @@ diji::GameObject* superMarioBros::WorldBuilder::CreateWorld(const std::vector<Ti
             leftLift->LinkPartner(rightLift);
     }
 
+    for (const FireBarInfo& fireBar : fireBars)
+        (void)SpawnFireBar(world, fireBar, colOffset);
+
     if (theme == AreaTheme::Water)
         CreateWaterCurrents(world, levelInfo, rows, cols, colOffset);
     
     m_LastGameObjectsCreated.clear();
     return world;
+}
+
+const diji::GameObject* superMarioBros::WorldBuilder::SpawnFireBar(const diji::GameObject* world, const FireBarInfo& fireBarInfo, const int colOffset)
+{
+    const int col = fireBarInfo.cell.x + colOffset;
+    const int row = fireBarInfo.cell.y;
+    const float left = static_cast<float>(col) * GetWorldData().tileSize;
+    const float bottom = static_cast<float>(row) * GetWorldData().tileSize;
+    const sf::Vector2f center = { left + 25.0f, bottom + 25.0f };
+
+    const FireBarData& fireBarData = GameData::GetInstance().GetFireBarData();
+
+    auto fireBar = std::make_unique<diji::GameObject>();
+    fireBar->SetObjectPosition(center);
+    auto* fireBarComp = fireBar->AddComponent<FireBar>(fireBarInfo.isClockwise, fireBarInfo.isFast);
+    const auto fireBarObject = diji::SceneManager::GetInstance().SpawnGameObject("FireBar", std::move(fireBar), center);
+    AttachToWorldObject(world, fireBarObject);
+
+    const int segmentCount = fireBarInfo.isLong ? fireBarData.longSegmentCount : fireBarData.segmentCount;
+    for (int index = 0; index < segmentCount; ++index)
+    {
+        auto segment = std::make_unique<diji::GameObject>();
+        segment->SetObjectPosition(center);
+        segment->AddComponent<diji::SpriteRenderComponent>(fireBarData.spritePath, fireBarData.frameSize, fireBarData.frameCount, fireBarData.frameDuration);
+        segment->SetRenderLayer(GetWorldData().fireBarRenderLayer);
+        const auto segmentObject = diji::SceneManager::GetInstance().SpawnGameObject("FireBarSegment", std::move(segment), center);
+        segmentObject->AttachToObject(fireBarObject, true);
+        fireBarComp->AddSegment(segmentObject->GetRootComponent());
+    }
+
+    return fireBarObject;
 }
 
 void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* world, const std::vector<TileId>& levelInfo, const int rows, const int cols, const int colOffset)
@@ -1179,11 +1176,10 @@ void superMarioBros::WorldBuilder::CreateWaterCurrents(const diji::GameObject* w
     }
 }
 
-std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const TileId tile, const AreaTheme theme, const std::vector<FireBarInfo>& fireBars, const std::string& bowserDisguise, const bool isHardMode, const BowserAttack bowserAttack)
+std::vector<const diji::GameObject*> superMarioBros::WorldBuilder::CreateTileObject(const diji::GameObject* world, const int row, const int col, const TileId tile, const AreaTheme theme, const std::string& bowserDisguise, const bool isHardMode, const BowserAttack bowserAttack)
 {
     m_LastGameObjectsCreated.clear();
     m_CurrentTheme = theme;
-    m_CurrentFireBars = fireBars;
     m_CurrentBowserDisguise = bowserDisguise;
     m_IsCurrentMapHardMode = isHardMode;
     m_CurrentBowserAttack = bowserAttack;

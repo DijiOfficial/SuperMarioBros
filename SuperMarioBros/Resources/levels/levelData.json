@@ -2574,6 +2574,15 @@
                     "isClockwise": false,
                     "isFast": false,
                     "isLong": false
+                },
+                {
+                    "cell": [
+                        88,
+                        2
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
                 }
             ],
             "platforms": [

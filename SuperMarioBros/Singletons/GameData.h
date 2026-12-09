@@ -25,7 +25,6 @@ namespace superMarioBros
         HiddenBlock,
         LuckyBlock,
         UsedBlock,
-        FireBar,
         Bridge,
         BridgeChain,
         Axe,

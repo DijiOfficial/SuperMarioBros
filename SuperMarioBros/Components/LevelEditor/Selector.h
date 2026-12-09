@@ -181,6 +181,7 @@ namespace superMarioBros
         };
         std::unordered_map<GridPos, diji::GameObject*, GridPosHasher> m_PreviewItemsMap;
         std::unordered_map<GridPos, std::unordered_set<const diji::GameObject*>, GridPosHasher> m_PlacedItemsMap;
+        std::unordered_map<GridPos, const diji::GameObject*, GridPosHasher> m_PlacedFireBarsMap;
         bool HandleSpecialItems(TileId item, const GridPos& gridPos, bool isSinglePlacement = true);
         void CreateItemAtGridPos(TileId itemTileId, const GridPos& gridPos);
         void CreateAllSpecialBlocks();
@@ -196,6 +197,9 @@ namespace superMarioBros
         void BeginFireBarEdit(const GridPos& gridPos);
         void MoveEditingFireBar(const sf::Vector2f& direction);
         void ApplyFireBarInfo(const FireBarInfo& fireBarInfo);
+        void PlaceFireBarAt(TileId fireBarTool, const GridPos& gridPos);
+        void RespawnFireBar(const GridPos& gridPos);
+        void RemoveFireBarAt(const GridPos& gridPos);
 
         std::unordered_map<sf::Vector2i, TileId, Vector2iHash> m_EnemyGridToTileIdMap;
         std::unordered_map<sf::Vector2i, TileId, Vector2iHash> m_GridToTileIdMap;

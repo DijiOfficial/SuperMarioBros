@@ -100,6 +100,7 @@ namespace superMarioBros
         [[nodiscard]] EnemyFrenzy GetActiveFrenzy() const { return m_ActiveFrenzy; }
         void CreateEmptyWorld();
         [[nodiscard]] std::vector<const diji::GameObject*> PlaceNewItem(int x, int y, TileId itemID) const;
+        [[nodiscard]] const diji::GameObject* PlaceFireBar(const FireBarInfo& fireBarInfo) const;
         [[nodiscard]] const diji::GameObject* PlaceNewPlatform(int x, int y, int width, const PlatformInfo* platformInfo, TileId tileId) const;
         void AttachToWorldObject(const diji::GameObject* object) const;
         void BuildLevelSegments(const std::vector<TileId>& levelInfo, const MapInfo& mapInfo);

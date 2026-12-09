@@ -638,7 +638,12 @@ void superMarioBros::GameManager::CreateEmptyWorld()
 std::vector<const diji::GameObject*> superMarioBros::GameManager::PlaceNewItem(const int x, const int y, const TileId itemID) const
 {
     const MapInfo& mapInfo = LevelEditorManager::GetInstance().GetCurrentMapInfo();
-    return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID, mapInfo.theme, mapInfo.fireBars, mapInfo.bowserDisguise, mapInfo.hardMode, mapInfo.bowserAttack);
+    return WorldBuilder::CreateTileObject(m_WorldGameObject, y, x, itemID, mapInfo.theme, mapInfo.bowserDisguise, mapInfo.hardMode, mapInfo.bowserAttack);
+}
+
+const diji::GameObject* superMarioBros::GameManager::PlaceFireBar(const FireBarInfo& fireBarInfo) const
+{
+    return WorldBuilder::SpawnFireBar(m_WorldGameObject, fireBarInfo);
 }
 
 const diji::GameObject* superMarioBros::GameManager::PlaceNewPlatform(const int x, const int y, const int width, const PlatformInfo* platformInfo, const TileId tileId) const

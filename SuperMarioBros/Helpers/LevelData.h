@@ -32,10 +32,14 @@ namespace superMarioBros
         inline constexpr TileId PIRANHA_PLANT = 209;
         inline constexpr TileId CHECK_POINT = 301;
         inline constexpr TileId PLATFORM = 310;
-        inline constexpr TileId FIRE_BAR = 320;
+        inline constexpr TileId USED_BLOCK = 130;
+        inline constexpr TileId FIRE_BAR_TOOL = 904;
+        inline constexpr TileId FIRE_BAR_BLOCK_TOOL = 905;
         inline constexpr TileId AXE = 323;
         inline constexpr TileId BRICK_VINE = 105;
         inline constexpr TileId LUCKY_BLOCK_VINE = 115;
+
+        [[nodiscard]] constexpr bool IsFireBarTool(const TileId tileId) { return tileId == FIRE_BAR_TOOL || tileId == FIRE_BAR_BLOCK_TOOL; }
     }
 
     enum class MapType : std::uint8_t

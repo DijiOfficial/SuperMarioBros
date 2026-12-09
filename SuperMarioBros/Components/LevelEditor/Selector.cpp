@@ -138,14 +138,9 @@ void superMarioBros::Selector::TryPlaceItem()
         return;
     }
 
-    if (itemTileId == tileIds::FIRE_BAR)
+    if (tileIds::IsFireBarTool(itemTileId))
     {
-        if (LevelEditorManager::GetInstance().GetLevelInfoAtPos(col, row) != tileIds::FIRE_BAR)
-        {
-            TryDeletePlacedItem(gridPos);
-            CreateItemAtGridPos(itemTileId, gridPos);
-        }
-
+        PlaceFireBarAt(itemTileId, gridPos);
         BeginFireBarEdit(gridPos);
         return;
     }
@@ -503,6 +498,12 @@ void superMarioBros::Selector::CreateBackgroundTexture()
 
 bool superMarioBros::Selector::HandleSpecialItems(const TileId item, const GridPos& gridPos, const bool isSinglePlacement)
 {
+    if (tileIds::IsFireBarTool(item))
+    {
+        PlaceFireBarAt(item, gridPos);
+        return true;
+    }
+
     const GameData& gameData = GameData::GetInstance();
     const TileInfo& itemInfo = gameData.GetTileInfo(item);
 
@@ -572,6 +573,7 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
 {
     const auto& levelInfo = LevelEditorManager::GetInstance().GetLevelInfo();
     m_PlacedItemsMap = std::unordered_map<GridPos, std::unordered_set<const diji::GameObject*>, GridPosHasher>();
+    m_PlacedFireBarsMap.clear();
     m_PlatformRunsMap.clear();
     m_EditingPlatform.reset();
     m_EditingFireBar.reset();
@@ -599,6 +601,9 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
     }
 
     BuildAllPlatforms();
+
+    for (const FireBarInfo& fireBar : LevelEditorManager::GetInstance().GetCurrentMapInfo().fireBars)
+        m_PlacedFireBarsMap[GridPos{ .row = fireBar.cell.y, .col = fireBar.cell.x }] = GameManager::GetInstance().PlaceFireBar(fireBar);
 
     if (isPlayTesting)
         return;
@@ -629,6 +634,12 @@ void superMarioBros::Selector::DeleteItemAt(const GridPos& gridPos)
     const sf::Vector2i cell{ gridPos.col, gridPos.row };
     if (levelEditorManager.TryRemoveMarkerAt(cell))
         return;
+
+    if (levelEditorManager.FindFireBarInfo(cell) != nullptr)
+    {
+        RemoveFireBarAt(gridPos);
+        return;
+    }
 
     if (levelEditorManager.GetLevelInfoAtPos(gridPos.col, gridPos.row) == tileIds::EMPTY && levelEditorManager.TryRemoveAreaMarkerAt(cell))
     {
@@ -1626,9 +1637,42 @@ void superMarioBros::Selector::ApplyFireBarInfo(const FireBarInfo& fireBarInfo)
 {
     LevelEditorManager::GetInstance().SetFireBarInfo(fireBarInfo);
 
-    const GridPos gridPos{ .row = fireBarInfo.cell.y, .col = fireBarInfo.cell.x };
-    TryDeletePlacedItem(gridPos);
-    CreateItemAtGridPos(tileIds::FIRE_BAR, gridPos);
+    RespawnFireBar(GridPos{ .row = fireBarInfo.cell.y, .col = fireBarInfo.cell.x });
+}
+
+void superMarioBros::Selector::PlaceFireBarAt(const TileId fireBarTool, const GridPos& gridPos)
+{
+    LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+    if (fireBarTool == tileIds::FIRE_BAR_BLOCK_TOOL && levelEditorManager.GetLevelInfoAtPos(gridPos.col, gridPos.row) != tileIds::USED_BLOCK)
+    {
+        TryDeletePlacedItem(gridPos);
+        CreateItemAtGridPos(tileIds::USED_BLOCK, gridPos);
+    }
+
+    const sf::Vector2i cell{ gridPos.col, gridPos.row };
+    if (levelEditorManager.FindFireBarInfo(cell) == nullptr)
+        levelEditorManager.SetFireBarInfo(FireBarInfo{ .cell = cell });
+
+    RespawnFireBar(gridPos);
+}
+
+void superMarioBros::Selector::RespawnFireBar(const GridPos& gridPos)
+{
+    if (const auto it = m_PlacedFireBarsMap.find(gridPos); it != m_PlacedFireBarsMap.end())
+    {
+        it->second->Destroy();
+        m_PlacedFireBarsMap.erase(it);
+    }
+
+    const FireBarInfo* fireBarInfo = LevelEditorManager::GetInstance().FindFireBarInfo(sf::Vector2i{ gridPos.col, gridPos.row });
+    if (fireBarInfo != nullptr)
+        m_PlacedFireBarsMap[gridPos] = GameManager::GetInstance().PlaceFireBar(*fireBarInfo);
+}
+
+void superMarioBros::Selector::RemoveFireBarAt(const GridPos& gridPos)
+{
+    LevelEditorManager::GetInstance().RemoveFireBarInfo(sf::Vector2i{ gridPos.col, gridPos.row });
+    RespawnFireBar(gridPos);
 }
 
 bool superMarioBros::Selector::IsPlatformEndInsideLevel(const PlatformInfo& platformInfo) const

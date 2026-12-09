@@ -7,7 +7,6 @@
         { "id": 2, "name": "Stair", "builder": "ground", "backgroundCell": [0, 1], "paletteCells": [[5, 0]] },
         { "id": 3, "name": "CastleBlock", "builder": "ground", "backgroundCell": [4, 5], "paletteCells": [[6, 0]] },
         { "id": 130, "name": "UsedBlock", "builder": "usedBlock", "paletteCells": [[1, 1]] },
-        { "id": 320, "name": "FireBar", "builder": "fireBar", "paletteCells": [[0, 8]] },
         { "id": 321, "name": "Bridge", "builder": "bridge", "paletteCells": [[1, 8]] },
         { "id": 322, "name": "BridgeChain", "builder": "bridgeChain", "paletteCells": [[2, 8]] },
         { "id": 323, "name": "Axe", "builder": "axe", "paletteCells": [[3, 8]] },
@@ -110,6 +109,8 @@
         { "id": 900, "name": "PowerUpTool", "builder": "editorTool", "toolItem": "powerUp", "paletteCells": [[2, 1]] },
         { "id": 902, "name": "OneUpTool", "builder": "editorTool", "toolItem": "oneUp", "paletteCells": [[4, 1]] },
         { "id": 903, "name": "VineTool", "builder": "editorTool", "toolItem": "vine", "paletteCells": [[5, 1]] },
-        { "id": 901, "name": "StarTool", "builder": "editorTool", "toolItem": "star", "paletteCells": [[3, 1]] }
+        { "id": 901, "name": "StarTool", "builder": "editorTool", "toolItem": "star", "paletteCells": [[3, 1]] },
+        { "id": 904, "name": "FireBarTool", "builder": "editorTool", "paletteCells": [[6, 8]] },
+        { "id": 905, "name": "FireBarBlockTool", "builder": "editorTool", "paletteCells": [[0, 8]] }
     ]
 }

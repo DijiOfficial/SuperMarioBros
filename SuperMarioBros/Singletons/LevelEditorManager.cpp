@@ -716,9 +716,6 @@ int superMarioBros::LevelEditorManager::SetTileAtPosition(const int x, const int
     const TileId previousValue = m_LevelInfo[y * m_LevelWidth + x];
     m_LevelInfo[y * m_LevelWidth + x] = value;
 
-    if (previousValue == tileIds::FIRE_BAR && value != tileIds::FIRE_BAR)
-        RemoveFireBarInfo(sf::Vector2i{ x, y });
-
     const bool wasVineBlock = previousValue == tileIds::BRICK_VINE || previousValue == tileIds::LUCKY_BLOCK_VINE;
     if (wasVineBlock && value != previousValue)
     {

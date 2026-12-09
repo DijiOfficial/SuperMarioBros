@@ -18,7 +18,6 @@ namespace
         { "hiddenBlock", superMarioBros::TileBuilder::HiddenBlock },
         { "luckyBlock", superMarioBros::TileBuilder::LuckyBlock },
         { "usedBlock", superMarioBros::TileBuilder::UsedBlock },
-        { "fireBar", superMarioBros::TileBuilder::FireBar },
         { "bridge", superMarioBros::TileBuilder::Bridge },
         { "bridgeChain", superMarioBros::TileBuilder::BridgeChain },
         { "axe", superMarioBros::TileBuilder::Axe },
