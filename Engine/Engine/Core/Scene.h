@@ -6,6 +6,7 @@
 #include <map>
 #include <memory>
 #include <string>
+#include <vector>
 #include <SFML/Graphics/View.hpp>
 
 namespace diji 
@@ -96,6 +97,7 @@ namespace diji
                 return false;
 
             DestroyFromChunks(it);
+            RemoveFromAlwaysRender(object, object->GetRenderLayer());
             auto localUp = std::move(it->second);
             container.erase(it);
 
@@ -131,6 +133,13 @@ namespace diji
         
         static constexpr float CHUNK_SIZE = 512.0f; // tune later
         std::unordered_map<GameObject::ChunkCoord, RenderChunk, ChunkCoordHasher> m_RenderChunks;
+        mutable std::vector<const RenderChunk*> m_VisibleRenderChunks;
+        mutable std::vector<GameObject::RenderLayer> m_VisibleRenderLayers;
+        mutable std::vector<const std::unordered_set<const GameObject*>*> m_CachedDrawSets;
+        mutable GameObject::ChunkCoord m_CachedDrawMin{};
+        mutable GameObject::ChunkCoord m_CachedDrawMax{};
+        mutable bool m_IsDrawCacheDirty = true;
+        void RebuildDrawCache(const GameObject::ChunkCoord& min, const GameObject::ChunkCoord& max) const;
         GameObject::ChunkCoord WorldToChunk(const sf::Vector2f& pos) const { return GameObject::ChunkCoord{.x= static_cast<int>(std::floor(pos.x / CHUNK_SIZE)), .y= static_cast<int>(std::floor(pos.y / CHUNK_SIZE))};}
         void RegisterToChunk(const GameObject* object);
         std::pair<GameObject::ChunkCoord, GameObject::ChunkCoord> GetVisibleChunkRange(const sf::View& view) const;

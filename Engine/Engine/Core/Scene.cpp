@@ -5,6 +5,7 @@
 #include "../Collision/Collider.h"
 #include "../Components/Camera.h"
 
+#include <algorithm>
 #include <format>
 #include <ranges>
 #include <stdexcept>
@@ -162,6 +163,8 @@ void diji::Scene::OnDestroy()
     m_CanvasRenderMap = std::map<int, std::unordered_set<const GameObject*>>();
     m_RenderChunks = std::unordered_map<GameObject::ChunkCoord, RenderChunk, ChunkCoordHasher>();
     m_RenderChunkModifications = std::vector<RenderChunkModification>();
+    m_AlwaysRender = std::map<GameObject::RenderLayer, std::unordered_set<const GameObject*>>();
+    m_IsDrawCacheDirty = true;
 }
 
 diji::GameObject* diji::Scene::CreateCameraObject(const std::string& name)
@@ -235,8 +238,12 @@ diji::GameObject* diji::Scene::AddObjectToCanvas(std::unique_ptr<GameObject> obj
 
 diji::GameObject* diji::Scene::OverwriteGameObjectFromTemplate(const std::string& name, const GameObject* original)
 {
-    if (m_ObjectsUPtrMap.contains(name))
-        m_ObjectsUPtrMap[name]->OnDestroy();
+    if (const auto it = m_ObjectsUPtrMap.find(name); it != m_ObjectsUPtrMap.end() && it->second != nullptr)
+    {
+        DestroyFromChunks(it);
+        RemoveFromAlwaysRender(it->second.get(), it->second->GetRenderLayer());
+        it->second->OnDestroy();
+    }
     
     m_ObjectsUPtrMap[name] = std::make_unique<GameObject>();
     original->CreateDuplicate(m_ObjectsUPtrMap[name].get());
@@ -263,8 +270,12 @@ diji::GameObject* diji::Scene::OverwriteCanvasObjectFromTemplate(const std::stri
 
 diji::GameObject* diji::Scene::OverwriteObjectInScene(std::unique_ptr<GameObject> object, const std::string& name)
 {
-    if (m_ObjectsUPtrMap.contains(name))
-        m_ObjectsUPtrMap[name]->OnDestroy();
+    if (const auto it = m_ObjectsUPtrMap.find(name); it != m_ObjectsUPtrMap.end() && it->second != nullptr)
+    {
+        DestroyFromChunks(it);
+        RemoveFromAlwaysRender(it->second.get(), it->second->GetRenderLayer());
+        it->second->OnDestroy();
+    }
 
     m_ObjectsUPtrMap[name] = std::move(object);
     m_ObjectsUPtrMap[name]->SetName(name);
@@ -301,6 +312,8 @@ void diji::Scene::RemoveAll()
     m_ObjectsUPtrMap = std::unordered_map<std::string, std::unique_ptr<GameObject>>();
     m_RenderChunks = std::unordered_map<GameObject::ChunkCoord, RenderChunk, ChunkCoordHasher>();
     m_RenderChunkModifications = std::vector<RenderChunkModification>();
+    m_AlwaysRender = std::map<GameObject::RenderLayer, std::unordered_set<const GameObject*>>();
+    m_IsDrawCacheDirty = true;
     m_CanvasObjectsUPtrMap = std::unordered_map<std::string, std::unique_ptr<GameObject>>();
     m_CanvasRenderMap = std::map<int, std::unordered_set<const GameObject*>>();
 }
@@ -525,6 +538,24 @@ void diji::Scene::DrawGameObjects() const
             gameObject->Render();
     }
 
+    if (m_IsDrawCacheDirty || (min == m_CachedDrawMin) == false || (max == m_CachedDrawMax) == false)
+        RebuildDrawCache(min, max);
+
+    for (const std::unordered_set<const GameObject*>* objects : m_CachedDrawSets)
+    {
+        for (const GameObject* obj : *objects)
+            obj->Render();
+    }
+}
+
+void diji::Scene::RebuildDrawCache(const GameObject::ChunkCoord& min, const GameObject::ChunkCoord& max) const
+{
+    m_CachedDrawMin = min;
+    m_CachedDrawMax = max;
+    m_IsDrawCacheDirty = false;
+
+    m_VisibleRenderChunks.clear();
+    m_VisibleRenderLayers.clear();
     for (int y = min.y; y <= max.y; ++y)
     {
         for (int x = min.x; x <= max.x; ++x)
@@ -534,12 +565,24 @@ void diji::Scene::DrawGameObjects() const
             auto it = m_RenderChunks.find(coord);
             if (it == m_RenderChunks.end())
                 continue;
-            
-            for (const auto& objects : it->second.objects | std::views::values)
-            {
-                for (const GameObject* obj : objects)
-                    obj->Render();
-            }
+
+            m_VisibleRenderChunks.push_back(&it->second);
+            for (const GameObject::RenderLayer layer : it->second.objects | std::views::keys)
+                m_VisibleRenderLayers.push_back(layer);
+        }
+    }
+
+    std::ranges::sort(m_VisibleRenderLayers);
+    const auto [firstDuplicate, lastDuplicate] = std::ranges::unique(m_VisibleRenderLayers);
+    m_VisibleRenderLayers.erase(firstDuplicate, lastDuplicate);
+
+    m_CachedDrawSets.clear();
+    for (const GameObject::RenderLayer layer : m_VisibleRenderLayers)
+    {
+        for (const RenderChunk* chunk : m_VisibleRenderChunks)
+        {
+            if (const auto it = chunk->objects.find(layer); it != chunk->objects.end())
+                m_CachedDrawSets.push_back(&it->second);
         }
     }
 }
@@ -657,10 +700,18 @@ void diji::Scene::DestroyFromChunks(const std::unordered_map<std::string, std::u
         if (const auto layerIt = chunkIt->second.objects.find(layer); layerIt != chunkIt->second.objects.end())
         {
             layerIt->second.erase(object);
-            if (layerIt->second.empty()) chunkIt->second.objects.erase(layerIt);
+            if (layerIt->second.empty())
+            {
+                chunkIt->second.objects.erase(layerIt);
+                m_IsDrawCacheDirty = true;
+            }
         }
 
-        if (chunkIt->second.objects.empty()) m_RenderChunks.erase(chunkIt);
+        if (chunkIt->second.objects.empty())
+        {
+            m_RenderChunks.erase(chunkIt);
+            m_IsDrawCacheDirty = true;
+        }
     }
 }
 
@@ -720,18 +771,29 @@ void diji::Scene::ProcessRenderChunkModifications()
 
         if (shouldAdd)
         {
+            if (it == m_RenderChunks.end() || it->second.objects.contains(layer) == false)
+                m_IsDrawCacheDirty = true;
+
             m_RenderChunks[chunk].objects[layer].insert(object);
             object->SetChunkCoord(chunk, layer);
         }
         else if (it != m_RenderChunks.end())
         {
-            it->second.objects[layer].erase(object);
-
-            if (it->second.objects[layer].empty())
-                it->second.objects.erase(layer);
+            if (const auto layerIt = it->second.objects.find(layer); layerIt != it->second.objects.end())
+            {
+                layerIt->second.erase(object);
+                if (layerIt->second.empty())
+                {
+                    it->second.objects.erase(layerIt);
+                    m_IsDrawCacheDirty = true;
+                }
+            }
 
             if (it->second.objects.empty())
+            {
                 m_RenderChunks.erase(it);
+                m_IsDrawCacheDirty = true;
+            }
         }
     }
 
