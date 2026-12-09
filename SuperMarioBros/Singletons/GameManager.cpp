@@ -479,7 +479,8 @@ void superMarioBros::GameManager::SetLevelCleared()
     SavePlayerState();
     ++m_PlayerInfo.currentLevel;
     m_PlayerInfo.checkPointActivated = false;
-    m_ShouldPlayTransition = true;
+    const int nextLevelIndex = m_PlayerInfo.currentLevel - 1;
+    m_ShouldPlayTransition = nextLevelIndex < static_cast<int>(m_Levels.size()) && m_Levels[nextLevelIndex].hasTransition;
 
     OnLevelClearedEvent.Broadcast();
     ResetLevel(false);

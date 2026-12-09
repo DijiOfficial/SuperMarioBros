@@ -175,6 +175,7 @@ namespace superMarioBros
     {
         std::string name;
         std::string map;
+        bool hasTransition = false;
     };
 
     struct LevelDataFile

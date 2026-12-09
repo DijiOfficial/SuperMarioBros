@@ -377,7 +377,7 @@ superMarioBros::LevelDataFile superMarioBros::LevelData::Load()
     levelData.transitionMap = data.at("transitionMap").get<std::string>();
 
     for (const auto& levelEntryData : data.at("levels"))
-        levelData.levels.push_back(LevelEntry{ .name = levelEntryData.at("name").get<std::string>(), .map = levelEntryData.at("map").get<std::string>() });
+        levelData.levels.push_back(LevelEntry{ .name = levelEntryData.at("name").get<std::string>(), .map = levelEntryData.at("map").get<std::string>(), .hasTransition = levelEntryData.value("transition", false) });
 
     for (const auto& mapItem : data.at("maps").items())
         levelData.maps[mapItem.key()] = ParseMapInfo(mapItem.value());

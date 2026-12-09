@@ -6,7 +6,8 @@
         },
         {
             "map": "Level 1-2",
-            "name": "1-2"
+            "name": "1-2",
+            "transition": true
         },
         {
             "map": "Level 1-3",
@@ -22,7 +23,8 @@
         },
         {
             "map": "Level 2-2",
-            "name": "2-2"
+            "name": "2-2",
+            "transition": true
         },
         {
             "map": "Level 2-3",
@@ -54,7 +56,8 @@
         },
         {
             "map": "Level 4-2",
-            "name": "4-2"
+            "name": "4-2",
+            "transition": true
         },
         {
             "map": "Level 4-3",
@@ -102,7 +105,8 @@
         },
         {
             "map": "Level 7-2",
-            "name": "7-2"
+            "name": "7-2",
+            "transition": true
         },
         {
             "map": "Level 7-3",

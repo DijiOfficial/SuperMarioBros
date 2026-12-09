@@ -116,8 +116,8 @@ std::vector<std::string> superMarioBros::LevelEditorManager::GetMapNames(const M
 std::vector<std::string> superMarioBros::LevelEditorManager::GetLevelOrderNames()
 {
     std::vector<std::string> levelNames;
-    for (const auto& [name, map] : LevelData::Load().levels)
-        levelNames.push_back(name);
+    for (const LevelEntry& level : LevelData::Load().levels)
+        levelNames.push_back(level.name);
 
     return levelNames;
 }
