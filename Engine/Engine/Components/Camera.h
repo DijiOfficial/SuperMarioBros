@@ -64,5 +64,6 @@ namespace diji
         bool m_IsPositionForced = false;
 
         void Clamp(sf::Vector2f& pos) const;
+        void ApplyPixelSnappedView(const sf::Vector2f& center);
     };
 }

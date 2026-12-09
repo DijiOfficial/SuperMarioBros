@@ -5,6 +5,8 @@
 #include "../Core/GameObject.h"
 #include "../Singleton/SceneManager.h"
 
+#include <cmath>
+
 diji::Camera::Camera(GameObject* ownerPtr, const float width, const float height)
     : Component(ownerPtr)
     , m_LevelBoundaries{ sf::Vector2f{ 0, 0 }, sf::Vector2f{ width, height } } 
@@ -46,8 +48,7 @@ void diji::Camera::LateUpdate()
 
     if (m_IsPositionForced)
     {
-        m_CameraView.setCenter(m_ForcedPosition);
-        window::g_window_ptr->setView(m_CameraView);
+        ApplyPixelSnappedView(m_ForcedPosition);
         return;
     }
 
@@ -56,7 +57,20 @@ void diji::Camera::LateUpdate()
     if (m_IsClamped)
         Clamp(cameraPos);
     
-    m_CameraView.setCenter(cameraPos);
+    ApplyPixelSnappedView(cameraPos);
+}
+
+void diji::Camera::ApplyPixelSnappedView(const sf::Vector2f& center)
+{
+    const sf::Vector2f windowSize = static_cast<sf::Vector2f>(window::g_window_ptr->getSize());
+    const sf::FloatRect& viewport = m_CameraView.getViewport();
+    const sf::Vector2f viewSize = m_CameraView.getSize();
+    const sf::Vector2f pixelsPerUnit{ windowSize.x * viewport.size.x / viewSize.x, windowSize.y * viewport.size.y / viewSize.y };
+
+    const sf::Vector2f topLeft = center - viewSize * 0.5f;
+    const sf::Vector2f snappedTopLeft{ std::round(topLeft.x * pixelsPerUnit.x) / pixelsPerUnit.x, std::round(topLeft.y * pixelsPerUnit.y) / pixelsPerUnit.y };
+
+    m_CameraView.setCenter(snappedTopLeft + viewSize * 0.5f);
     window::g_window_ptr->setView(m_CameraView); // big L from SFML imo
 }
 
