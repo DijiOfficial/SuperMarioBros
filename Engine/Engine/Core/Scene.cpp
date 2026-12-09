@@ -644,7 +644,7 @@ void diji::Scene::RegisterToChunk(const GameObject* object)
     const GameObject::ChunkCoord newCoord = WorldToChunk(pos);
     const GameObject::ChunkCoord oldCoord = object->GetChunkCoord();
 
-    if (oldCoord == newCoord)
+    if (object->IsInRenderChunk() && oldCoord == newCoord)
         return;
 
     if (IsAlwaysRendered(object, object->GetRenderLayer()))
@@ -781,7 +781,9 @@ void diji::Scene::ProcessRenderChunkModifications()
         {
             if (const auto layerIt = it->second.objects.find(layer); layerIt != it->second.objects.end())
             {
-                layerIt->second.erase(object);
+                if (layerIt->second.erase(object) > 0)
+                    object->ClearChunkCoord();
+
                 if (layerIt->second.empty())
                 {
                     it->second.objects.erase(layerIt);

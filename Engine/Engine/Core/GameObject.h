@@ -212,7 +212,10 @@ namespace diji
 		};
 		mutable ChunkCoord m_ChunkCoord;
 		mutable RenderLayer m_ChunkRenderLayer = 0;
-		void SetChunkCoord(const ChunkCoord& coord, const RenderLayer layer) const { m_ChunkCoord = coord; m_ChunkRenderLayer = layer; }
+		mutable bool m_IsInRenderChunk = false;
+		void SetChunkCoord(const ChunkCoord& coord, const RenderLayer layer) const { m_ChunkCoord = coord; m_ChunkRenderLayer = layer; m_IsInRenderChunk = true; }
+		void ClearChunkCoord() const { m_IsInRenderChunk = false; }
+		[[nodiscard]] bool IsInRenderChunk() const { return m_IsInRenderChunk; }
 		[[nodiscard]] const ChunkCoord& GetChunkCoord() const { return m_ChunkCoord; }
 		[[nodiscard]] RenderLayer GetChunkRenderLayer() const { return m_ChunkRenderLayer; }
 
