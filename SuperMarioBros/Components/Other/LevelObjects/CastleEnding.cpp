@@ -96,7 +96,10 @@ void superMarioBros::CastleEnding::WalkToToad()
 
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_CastleEndingData.worldClearSound, false);
 
-    const diji::GameObject* toad = diji::SceneManager::GetInstance().GetGameObject("D_toad");
+    const diji::SceneManager& sceneManager = diji::SceneManager::GetInstance();
+    const diji::GameObject* princess = sceneManager.GetGameObject("D_princess");
+    m_IsPrincessEnding = princess != nullptr;
+    const diji::GameObject* toad = m_IsPrincessEnding ? princess : sceneManager.GetGameObject("D_toad");
     if (toad == nullptr)
     {
         m_ToadPosition = GetOwner()->GetRootComponent()->GetWorldPosition();
@@ -117,7 +120,7 @@ void superMarioBros::CastleEnding::ShowEndText() const
 
     (void)diji::TimerManager::GetInstance().SetTimer(this, [this]
     {
-        SpawnEndText(m_CastleEndingData.secondLine, m_CastleEndingData.secondLineOffset);
+        SpawnEndText(m_IsPrincessEnding ? m_CastleEndingData.princessSecondLine : m_CastleEndingData.secondLine, m_CastleEndingData.secondLineOffset);
     }, m_CastleEndingData.secondLineDelay, false);
 
     (void)diji::TimerManager::GetInstance().SetTimer(this, []

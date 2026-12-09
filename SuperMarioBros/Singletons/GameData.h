@@ -30,6 +30,7 @@ namespace superMarioBros
         BridgeChain,
         Axe,
         Toad,
+        Princess,
         Bowser,
         Springboard,
         Goomba,
@@ -611,6 +612,7 @@ namespace superMarioBros
         float axeFrameDuration{};
         sf::Vector2f axeHitbox{};
         std::string toadTexture;
+        std::string princessTexture;
         float collapseInterval{};
         std::string collapseSound;
         float collapseEndDelay{};
@@ -621,6 +623,7 @@ namespace superMarioBros
         float cameraPanSpeed{};
         std::string firstLine;
         std::string secondLine;
+        std::string princessSecondLine;
         sf::Vector2f firstLineOffset{};
         sf::Vector2f secondLineOffset{};
         int textSize{};

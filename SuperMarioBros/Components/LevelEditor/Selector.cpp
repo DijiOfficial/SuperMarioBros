@@ -874,6 +874,12 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
         return;
     }
 
+    if (entrance.direction == diji::Directions::Up && levelEditorManager.GetCurrentMapInfo().mazeLoops.empty() == false)
+    {
+        ShowRefusal("Vine warps can't be combined with repeat zones yet");
+        return;
+    }
+
     levelEditorManager.BeginWarp(entrance);
     m_SelectorControlsRef->OpenWarpTargetMenu();
 }
@@ -899,21 +905,27 @@ void superMarioBros::Selector::PlaceArrival(const sf::Vector2i& cell, const Tile
         return;
     }
 
+    if (levelEditorManager.GetCurrentMapInfo().mazeLoops.empty() == false)
+    {
+        ShowRefusal("Warps with a return point can't be combined with repeat zones yet");
+        return;
+    }
+
     levelEditorManager.CompleteWarp(arrival);
 }
 
 void superMarioBros::Selector::TryPlaceMazeLoopMarker(const sf::Vector2i& cell)
 {
     const MapInfo& mapInfo = LevelEditorManager::GetInstance().GetCurrentMapInfo();
-    if (mapInfo.type != MapType::Level)
+    if (mapInfo.type == MapType::Bonus)
     {
-        ShowRefusal("Repeat zones can only be placed in levels");
+        ShowRefusal("Repeat zones can't be placed in bonus areas");
         return;
     }
 
-    if (mapInfo.warps.empty() == false)
+    if (LevelData::HasReturningWarp(mapInfo))
     {
-        ShowRefusal("Repeat zones can't be combined with warps yet");
+        ShowRefusal("Repeat zones can't be combined with warps that return (bonus areas or vines) yet");
         return;
     }
 

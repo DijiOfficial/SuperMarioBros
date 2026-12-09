@@ -422,8 +422,8 @@ std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() cons
     if (m_CurrentMapInfo.start.has_value() == false)
         return "Place the start position before playing";
 
-    if (m_CurrentMapInfo.mazeLoops.empty() == false && m_CurrentMapInfo.warps.empty() == false)
-        return "Repeat zones and warps can't be combined yet";
+    if (m_CurrentMapInfo.mazeLoops.empty() == false && LevelData::HasReturningWarp(m_CurrentMapInfo))
+        return "Repeat zones can't be combined with warps that return (bonus areas or vines) yet";
 
     const LevelDataFile levelData = LevelData::Load();
     for (const WarpInfo& warp : m_CurrentMapInfo.warps)

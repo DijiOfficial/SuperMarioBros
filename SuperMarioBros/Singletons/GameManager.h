@@ -222,7 +222,7 @@ namespace superMarioBros
         static void CollectColliders(const diji::GameObject* object, std::vector<diji::Collider*>& colliders);
         void BuildLevelSegment(int firstColumn, int endColumn);
         [[nodiscard]] AreaArrival LoadExitArea(const std::string& mapName);
-        void RevealExitArea() const;
+        void RevealExitArea(bool isCameraLocked) const;
         void UnloadBonusArea();
         void ClearListeners();
         void SavePlayerState();

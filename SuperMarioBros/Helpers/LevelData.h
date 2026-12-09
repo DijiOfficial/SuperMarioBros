@@ -193,5 +193,6 @@ namespace superMarioBros
         [[nodiscard]] static std::string AreaThemeToString(AreaTheme theme);
         [[nodiscard]] static BowserAttack StringToBowserAttack(const std::string& attack);
         [[nodiscard]] static std::string BowserAttackToString(BowserAttack attack);
+        [[nodiscard]] static bool HasReturningWarp(const MapInfo& mapInfo);
     };
 }

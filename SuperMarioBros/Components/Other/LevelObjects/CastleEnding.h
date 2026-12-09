@@ -41,6 +41,7 @@ namespace superMarioBros
         sf::Vector2f m_ToadPosition{};
         bool m_IsTriggered = false;
         bool m_IsBowserDefeated = false;
+        bool m_IsPrincessEnding = false;
 
         void CollectBridgePieces();
         void CollapseNextBridgePiece();

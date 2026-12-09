@@ -3,6 +3,7 @@
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/JSONLoader.h"
 
+#include <algorithm>
 #include <format>
 
 // todo: replace the manual level data parsing with C++26 static reflection once MSVC supports it
@@ -453,4 +454,12 @@ std::string superMarioBros::LevelData::BowserAttackToString(const BowserAttack a
     }
 
     throw std::runtime_error("Unknown bowser attack.");
+}
+
+bool superMarioBros::LevelData::HasReturningWarp(const MapInfo& mapInfo)
+{
+    return std::ranges::any_of(mapInfo.warps, [](const WarpInfo& warp)
+    {
+        return warp.returnPoint.has_value() || warp.entrance.direction == diji::Directions::Up;
+    });
 }

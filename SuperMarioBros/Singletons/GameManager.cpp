@@ -92,11 +92,12 @@ void superMarioBros::GameManager::LoadPlayTestWarps(const MapInfo& mapInfo)
 
 void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const MapInfo& mapInfo)
 {
+    const bool isSegmented = mapInfo.mazeLoops.empty() == false;
     for (const auto& [entrance, targetMap, targetLevel, returnPoint] : mapInfo.warps)
     {
         if (entrance.direction == diji::Directions::Up)
             LinkVineWarp(world, entrance.cell, targetMap);
-        else
+        else if (isSegmented == false)
             WorldBuilder::SpawnWarpEntrance(world, entrance.cell, entrance.direction, m_LevelInfo, m_Cols, 0, targetMap, targetLevel);
         if (returnPoint.has_value())
             WorldBuilder::SpawnWarpArrival(world, returnPoint->cell, returnPoint->exitType);
@@ -109,8 +110,8 @@ void superMarioBros::GameManager::LoadWarps(const diji::GameObject* world, const
 
 void superMarioBros::GameManager::BuildLevelSegments(const std::vector<TileId>& levelInfo, const MapInfo& mapInfo)
 {
-    if (mapInfo.warps.empty() == false)
-        throw std::runtime_error(std::format("Level {} has maze loops and warps, which is not supported yet.", mapInfo.file));
+    if (LevelData::HasReturningWarp(mapInfo))
+        throw std::runtime_error(std::format("Level {} combines maze loops with a warp that returns (bonus area or vine), which is not supported yet.", mapInfo.file));
 
     m_SourceLevelInfo = levelInfo;
     m_Rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
@@ -335,6 +336,17 @@ void superMarioBros::GameManager::BuildLevelSegment(const int firstColumn, const
     }
 
     const diji::GameObject* segmentWorld = WorldBuilder::CreateWorld(segmentInfo, m_Rows, columns, firstColumn, platforms, balanceLifts, fireBars, m_SegmentedMapInfo.theme, m_SegmentedMapInfo.bowserDisguise, m_SegmentedMapInfo.hardMode, m_SegmentedMapInfo.bowserAttack);
+    for (const WarpInfo& warp : m_SegmentedMapInfo.warps)
+    {
+        for (const int layoutColumn : GetLayoutColumns(warp.entrance.cell.x))
+        {
+            if (isInSegment(layoutColumn) == false)
+                continue;
+
+            const sf::Vector2i segmentCell{ layoutColumn - firstColumn, warp.entrance.cell.y };
+            WorldBuilder::SpawnWarpEntrance(segmentWorld, segmentCell, warp.entrance.direction, segmentInfo, columns, firstColumn, warp.targetMap, warp.targetLevel);
+        }
+    }
 
     LevelSegment segment{ .firstColumn = firstColumn };
     const std::vector<diji::Transform*> segmentChildren = segmentWorld->GetRootComponent()->GetChildren();
@@ -505,6 +517,9 @@ void superMarioBros::GameManager::ResetLevel(const bool playerDied)
 
         diji::SceneManager::GetInstance().SetNextSceneToActivate(static_cast<int>(superMarioBrosState::StartMenu));
         ResetPlayerInfo();
+        m_ShouldPlayTransition = false;
+        m_CurrentPlayerState = PlayerHealthState::Small;
+        m_LastPlayerState = PlayerHealthState::Small;
     }
     
     m_TotalFireballsInLevel = 0;
@@ -869,7 +884,11 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_LevelMusic = GetAreaMusic(exitMapInfo);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
-    m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.balanceLifts, exitMapInfo.fireBars, exitMapInfo.theme, exitMapInfo.bowserDisguise, exitMapInfo.hardMode, exitMapInfo.bowserAttack);
+    if (exitMapInfo.mazeLoops.empty())
+        m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.balanceLifts, exitMapInfo.fireBars, exitMapInfo.theme, exitMapInfo.bowserDisguise, exitMapInfo.hardMode, exitMapInfo.bowserAttack);
+    else
+        BuildLevelSegments(m_LevelInfo, exitMapInfo);
+    LoadWarps(m_WorldGameObject, exitMapInfo);
     ApplyTileTheme("B_Background", exitMapInfo.theme);
     m_WorldGameObject->SetActive(false);
     OnNewLevelLoadedEvent.Broadcast();
@@ -880,18 +899,20 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     auto* camera = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>();
     camera->ForceCameraPosition(sf::Vector2f{ camera->GetCameraView().getSize().x * 0.5f, camera->GetCameraView().getCenter().y });
 
-    diji::TimerManager::GetInstance().DelayUntilNextTick([this]
+    diji::TimerManager::GetInstance().DelayUntilNextTick([this, isCameraLocked = exitMapInfo.lockCamera]
     {
-        RevealExitArea();
+        RevealExitArea(isCameraLocked);
     });
     
     const auto& [cell, exitType] = exitMapInfo.arrival.value();
     return AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(cell, exitType), .exitType = exitType };
 }
 
-void superMarioBros::GameManager::RevealExitArea() const
+void superMarioBros::GameManager::RevealExitArea(const bool isCameraLocked) const
 {
     const auto& sceneManager = diji::SceneManager::GetInstance();
+    if (isCameraLocked == false)
+        sceneManager.GetMainCamera()->GetComponent<diji::Camera>()->ReleaseForcedCameraPosition();
 
     m_WorldGameObject->SetActive(true);
     for (const diji::Transform* childTransform : m_WorldGameObject->GetRootComponent()->GetChildren())

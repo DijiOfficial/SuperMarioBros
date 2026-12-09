@@ -123,6 +123,10 @@
         {
             "map": "Level 8-3",
             "name": "8-3"
+        },
+        {
+            "map": "Level 8-4",
+            "name": "8-4"
         }
     ],
     "maps": {
@@ -2131,6 +2135,322 @@
                 10
             ]
         },
+        "Level 8-4": {
+            "background": "backgroundCastle.png",
+            "file": "Level 8-4.txt",
+            "hardMode": true,
+            "mazeLoops": [
+                {
+                    "path": [
+                        {
+                            "firstColumn": 32,
+                            "firstRow": 0,
+                            "lastColumn": 95,
+                            "lastRow": 0
+                        }
+                    ],
+                    "repeatColumn": 32,
+                    "triggerColumn": 96
+                }
+            ],
+            "platforms": [
+                {
+                    "cell": [
+                        70,
+                        11
+                    ],
+                    "direction": "Left",
+                    "range": 3
+                }
+            ],
+            "start": [
+                2,
+                4
+            ],
+            "theme": "castle",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            51,
+                            9
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 Start"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            81,
+                            6
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 B"
+                }
+            ]
+        },
+        "Level 8-4 B": {
+            "arrival": {
+                "cell": [
+                    3,
+                    9
+                ],
+                "exit": "RiseFromPipe"
+            },
+            "background": "backgroundCastle.png",
+            "file": "Level 8-4 B.txt",
+            "hardMode": true,
+            "mazeLoops": [
+                {
+                    "path": [
+                        {
+                            "firstColumn": 0,
+                            "firstRow": 0,
+                            "lastColumn": 63,
+                            "lastRow": 0
+                        }
+                    ],
+                    "repeatColumn": 0,
+                    "triggerColumn": 64
+                }
+            ],
+            "theme": "castle",
+            "type": "Exit",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            20,
+                            9
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 Start"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            40,
+                            4
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 C"
+                }
+            ]
+        },
+        "Level 8-4 C": {
+            "arrival": {
+                "cell": [
+                    3,
+                    9
+                ],
+                "exit": "RiseFromPipe"
+            },
+            "background": "backgroundCastle.png",
+            "file": "Level 8-4 C.txt",
+            "hardMode": true,
+            "mazeLoops": [
+                {
+                    "path": [
+                        {
+                            "firstColumn": 0,
+                            "firstRow": 0,
+                            "lastColumn": 63,
+                            "lastRow": 0
+                        }
+                    ],
+                    "repeatColumn": 0,
+                    "triggerColumn": 64
+                }
+            ],
+            "theme": "castle",
+            "type": "Exit",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            20,
+                            5
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 Start"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            36,
+                            6
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 Water"
+                }
+            ]
+        },
+        "Level 8-4 D": {
+            "arrival": {
+                "cell": [
+                    3,
+                    9
+                ],
+                "exit": "RiseFromPipe"
+            },
+            "background": "backgroundCastle.png",
+            "bowserAttack": "both",
+            "file": "Level 8-4 D.txt",
+            "hardMode": true,
+            "theme": "castle",
+            "type": "Exit",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            10,
+                            9
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 Start"
+                }
+            ]
+        },
+        "Level 8-4 Start": {
+            "arrival": {
+                "cell": [
+                    19,
+                    9
+                ],
+                "exit": "RiseFromPipe"
+            },
+            "background": "backgroundCastle.png",
+            "file": "Level 8-4.txt",
+            "hardMode": true,
+            "mazeLoops": [
+                {
+                    "path": [
+                        {
+                            "firstColumn": 32,
+                            "firstRow": 0,
+                            "lastColumn": 95,
+                            "lastRow": 0
+                        }
+                    ],
+                    "repeatColumn": 32,
+                    "triggerColumn": 96
+                }
+            ],
+            "platforms": [
+                {
+                    "cell": [
+                        70,
+                        11
+                    ],
+                    "direction": "Left",
+                    "range": 3
+                }
+            ],
+            "theme": "castle",
+            "type": "Exit",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            51,
+                            9
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 Start"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            81,
+                            6
+                        ],
+                        "enter": "Down"
+                    },
+                    "map": "Level 8-4 B"
+                }
+            ]
+        },
+        "Level 8-4 Water": {
+            "arrival": {
+                "cell": [
+                    3,
+                    9
+                ],
+                "exit": "RiseFromPipe"
+            },
+            "background": "backgroundWater.png",
+            "file": "Level 8-4 Water.txt",
+            "fireBars": [
+                {
+                    "cell": [
+                        20,
+                        5
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        31,
+                        8
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        40,
+                        4
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        56,
+                        6
+                    ],
+                    "isClockwise": true,
+                    "isFast": false,
+                    "isLong": false
+                },
+                {
+                    "cell": [
+                        64,
+                        5
+                    ],
+                    "isClockwise": false,
+                    "isFast": false,
+                    "isLong": false
+                }
+            ],
+            "hardMode": true,
+            "theme": "water",
+            "type": "Exit",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            68,
+                            5
+                        ],
+                        "enter": "Right"
+                    },
+                    "map": "Level 8-4 D"
+                }
+            ]
+        },
         "Transition Level": {
             "file": "transitionLevel.txt",
             "start": [
@@ -2148,6 +2468,7 @@
             },
             "background": "background.png",
             "file": "UndergroundEndLevel.txt",
+            "lockCamera": true,
             "type": "Exit"
         },
         "level 1-4": {

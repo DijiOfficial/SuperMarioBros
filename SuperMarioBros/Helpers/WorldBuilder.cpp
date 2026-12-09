@@ -614,18 +614,13 @@ void superMarioBros::WorldBuilder::Init()
     // 17) Toad
     m_Handlers[TileBuilder::Toad] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
     {
-        const std::string& toadTexture = GameData::GetInstance().GetCastleEndingData().toadTexture;
-        const float tileSize = GetWorldData().tileSize;
-        const float toadHeight = static_cast<float>(diji::ResourceManager::GetInstance().LoadTexture(toadTexture).GetSize().y);
-        const sf::Vector2f center = { static_cast<float>(col) * tileSize + tileSize * 0.5f, static_cast<float>(row + 1) * tileSize - toadHeight * 0.5f };
+        SpawnCastleEndingCharacter(world, row, col, GameData::GetInstance().GetCastleEndingData().toadTexture, "D_toad");
+        return 1;
+    };
 
-        auto go = std::make_unique<diji::GameObject>();
-        go->SetObjectPosition(center);
-        go->AddComponent<diji::TextureComp>(toadTexture);
-        go->AddComponent<diji::Render>();
-
-        const auto object = diji::SceneManager::GetInstance().SpawnGameObject("D_toad", std::move(go), center);
-        AttachToWorldObject(world, object);
+    m_Handlers[TileBuilder::Princess] = [](const diji::GameObject* world, const int row, const int col, const TileInfo&) -> int
+    {
+        SpawnCastleEndingCharacter(world, row, col, GameData::GetInstance().GetCastleEndingData().princessTexture, "D_princess");
         return 1;
     };
 
@@ -1566,6 +1561,21 @@ void superMarioBros::WorldBuilder::SpawnVerticalPipeOverlay(const diji::GameObje
     SpawnForegroundTile(world, row, col + 1, sf::Vector2i{ 2, 0 });
     SpawnForegroundTile(world, row + 1, col, sf::Vector2i{ 1, 1 });
     SpawnForegroundTile(world, row + 1, col + 1, sf::Vector2i{ 2, 1 });
+}
+
+void superMarioBros::WorldBuilder::SpawnCastleEndingCharacter(const diji::GameObject* world, const int row, const int col, const std::string& texture, const std::string& objectName)
+{
+    const float tileSize = GetWorldData().tileSize;
+    const float height = static_cast<float>(diji::ResourceManager::GetInstance().LoadTexture(texture).GetSize().y);
+    const sf::Vector2f center = { static_cast<float>(col) * tileSize + tileSize * 0.5f, static_cast<float>(row + 1) * tileSize - height * 0.5f };
+
+    auto go = std::make_unique<diji::GameObject>();
+    go->SetObjectPosition(center);
+    go->AddComponent<diji::TextureComp>(texture);
+    go->AddComponent<diji::Render>();
+
+    const auto object = diji::SceneManager::GetInstance().SpawnGameObject(objectName, std::move(go), center);
+    AttachToWorldObject(world, object);
 }
 
 void superMarioBros::WorldBuilder::SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<TileId>& levelInfo, const int cols, const int colOffset)
