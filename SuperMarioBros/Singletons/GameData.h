@@ -209,6 +209,9 @@ namespace superMarioBros
         float groundRayInset{};
         float stompRayInset{};
         float headRayInset{};
+        int jumpStartHeadCheckFrames{};
+        float jumpStartHeadReach{};
+        float jumpStartHeadProbeWidth{};
         float gapBridgeDistance{};
         float gapBridgeMinSpeed{};
         float deathBumpStrength{};

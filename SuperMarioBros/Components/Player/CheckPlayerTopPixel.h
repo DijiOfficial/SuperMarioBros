@@ -1,8 +1,11 @@
 ﻿#pragma once
 #include "Engine/Components/Component.h"
 
+#include <SFML/Graphics/Rect.hpp>
+
 namespace diji
 {
+    class Collider;
     class Transform;
 }
 
@@ -30,11 +33,16 @@ namespace superMarioBros
         void OnDestroy() override {}
 
     private:
+        void HandleHeadHit(const diji::Collider* other);
+        [[nodiscard]] const diji::Collider* FindBlockAboveHead(const sf::FloatRect& aabb) const;
+
         PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;
         PlayerSwimming* m_PlayerSwimmingCompPtr = nullptr;
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
         diji::Transform* m_TransformCompPtr = nullptr;
         diji::Collider* m_ColliderCompPtr = nullptr;
         bool m_WasRising = false;
+        bool m_WasJumping = false;
+        int m_JumpStartChecksLeft = 0;
     };
 }

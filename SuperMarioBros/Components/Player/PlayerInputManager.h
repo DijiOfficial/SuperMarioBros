@@ -52,6 +52,7 @@ namespace superMarioBros
         [[nodiscard]] bool IsLookingRight() const { return m_LookDirection == MovementDirection::Right; }
         [[nodiscard]] bool IsClimbing() const { return m_ClimbingVinePtr != nullptr; }
         [[nodiscard]] bool IsCollisionOffForAutoClimb() const { return m_IsCollisionOffForAutoClimb; }
+        [[nodiscard]] bool IsJumping() const { return m_IsJumping; }
 
         void OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&) override;
         void OnTriggerExit(const diji::Collider* other, const diji::CollisionInfo&) override;
