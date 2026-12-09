@@ -60,6 +60,8 @@ namespace superMarioBros
         void CancelPendingCastleWall();
         void SetBackground(const std::string& background);
         void SetTheme(AreaTheme theme);
+        void SetMusic(const std::string& music);
+        void SetCameraLocked(bool isLocked);
         static void ApplyEditorTheme(AreaTheme theme);
         [[nodiscard]] const PlatformInfo* FindPlatformInfo(const sf::Vector2i& cell) const;
         void SetPlatformInfo(const PlatformInfo& platformInfo);

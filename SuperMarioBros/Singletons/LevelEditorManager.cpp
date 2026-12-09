@@ -352,6 +352,18 @@ void superMarioBros::LevelEditorManager::SetBackground(const std::string& backgr
     GameManager::ApplyBackground(background);
 }
 
+void superMarioBros::LevelEditorManager::SetMusic(const std::string& music)
+{
+    m_CurrentMapInfo.music = music;
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::SetCameraLocked(const bool isLocked)
+{
+    m_CurrentMapInfo.lockCamera = isLocked;
+    OnMapInfoChangedEvent.Broadcast();
+}
+
 void superMarioBros::LevelEditorManager::SetTheme(const AreaTheme theme)
 {
     if (m_CurrentMapInfo.theme == theme)

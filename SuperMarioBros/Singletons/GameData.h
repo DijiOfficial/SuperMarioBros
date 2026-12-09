@@ -630,6 +630,12 @@ namespace superMarioBros
         float finishDelay{};
     };
 
+    struct MusicTrack
+    {
+        std::string name;
+        std::string file;
+    };
+
     struct BackgroundData
     {
         std::string texture;
@@ -715,6 +721,8 @@ namespace superMarioBros
         std::string repeatZoneFromText{};
         std::string repeatZoneToText{};
         std::string repeatZonePathText{};
+        std::string cameraUnlockedIcon{};
+        std::string cameraLockedIcon{};
     };
 
     using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;
@@ -771,6 +779,8 @@ namespace superMarioBros
         [[nodiscard]] const ColourSwaps* FindColourSwaps(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] int GetThemeFrameRow(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] const std::string& GetThemeMusic(AreaTheme theme) const;
+        [[nodiscard]] const std::vector<MusicTrack>& GetMusicTracks() const { return m_MusicTracks; }
+        [[nodiscard]] const std::string& GetAutomaticMusicName() const { return m_AutomaticMusicName; }
         [[nodiscard]] const BackgroundData& GetBackgroundData(const std::string& background) const;
         [[nodiscard]] const CellColourSwaps* FindCellColourSwaps(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] const std::vector<CellCopy>* FindCellCopies(const std::string& texturePath, AreaTheme theme) const;
@@ -813,6 +823,8 @@ namespace superMarioBros
         std::unordered_map<std::string, std::unordered_map<AreaTheme, CellColourSwaps>> m_TextureCellColourSwaps;
         std::unordered_map<std::string, std::unordered_map<AreaTheme, std::vector<CellCopy>>> m_TextureCellCopies;
         std::unordered_map<AreaTheme, std::string> m_ThemeMusic;
+        std::vector<MusicTrack> m_MusicTracks;
+        std::string m_AutomaticMusicName;
         std::unordered_map<std::string, BackgroundData> m_Backgrounds;
 
         void LoadWorldData();

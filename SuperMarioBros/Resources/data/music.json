@@ -5,5 +5,13 @@
         "castle": "sound/CastleMusic.mp3",
         "water": "sound/UnderwaterMusic.mp3",
         "night": "sound/LevelMusic.mp3"
-    }
+    },
+    "automaticTrackName": "Automatic",
+    "tracks": [
+        { "name": "Overworld", "file": "sound/LevelMusic.mp3" },
+        { "name": "Underground", "file": "sound/UndergroundMusic.mp3" },
+        { "name": "Castle", "file": "sound/CastleMusic.mp3" },
+        { "name": "Underwater", "file": "sound/UnderwaterMusic.mp3" },
+        { "name": "Star", "file": "sound/InvincibilityNew.mp3" }
+    ]
 }

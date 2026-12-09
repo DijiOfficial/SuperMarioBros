@@ -946,7 +946,9 @@ void superMarioBros::GameData::LoadEditorData()
         .repeatZoneHintDuration = data.at("repeatZoneHintDuration").get<float>(),
         .repeatZoneFromText = data.at("repeatZoneFromText").get<std::string>(),
         .repeatZoneToText = data.at("repeatZoneToText").get<std::string>(),
-        .repeatZonePathText = data.at("repeatZonePathText").get<std::string>()
+        .repeatZonePathText = data.at("repeatZonePathText").get<std::string>(),
+        .cameraUnlockedIcon = data.at("cameraUnlockedIcon").get<std::string>(),
+        .cameraLockedIcon = data.at("cameraLockedIcon").get<std::string>()
     };
 }
 
@@ -1082,4 +1084,9 @@ void superMarioBros::GameData::LoadMusicData()
     m_ThemeMusic.clear();
     for (const auto& [themeName, musicPath] : data.at("themeMusic").items())
         m_ThemeMusic[LevelData::StringToAreaTheme(themeName)] = musicPath.get<std::string>();
+
+    m_AutomaticMusicName = data.at("automaticTrackName").get<std::string>();
+    m_MusicTracks.clear();
+    for (const JSONLoader::json& trackData : data.at("tracks"))
+        m_MusicTracks.push_back(MusicTrack{ .name = trackData.at("name").get<std::string>(), .file = trackData.at("file").get<std::string>() });
 }

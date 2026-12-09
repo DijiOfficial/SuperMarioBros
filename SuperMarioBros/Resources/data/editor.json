@@ -21,5 +21,7 @@
     "repeatZoneHintDuration": 6.0,
     "repeatZoneFromText": "REPEAT\nZONE {}\nFROM HERE",
     "repeatZoneToText": "REPEAT\nZONE {}\nUP TO HERE",
-    "repeatZonePathText": "ZONE {}\nPATH"
+    "repeatZonePathText": "ZONE {}\nPATH",
+    "cameraUnlockedIcon": "graphics/level_editor_camera_unlocked.png",
+    "cameraLockedIcon": "graphics/level_editor_camera_locked.png"
 }

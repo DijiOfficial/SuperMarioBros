@@ -212,6 +212,8 @@
     <ClCompile Include="Components\LevelEditor\MenuItems\EnemySelector.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\GridMenuItem.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\PlayMenu.cpp" />
+    <ClCompile Include="Components\LevelEditor\MenuItems\MusicMenu.cpp" />
+    <ClCompile Include="Components\LevelEditor\MenuItems\CameraLockMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\LoadMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\SaveMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\OnScreenKeyboard\OnScreenKey.cpp" />
@@ -302,6 +304,8 @@
     <ClInclude Include="Components\LevelEditor\MenuItems\EnemySelector.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\GridMenuItem.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\PlayMenu.h" />
+    <ClInclude Include="Components\LevelEditor\MenuItems\MusicMenu.h" />
+    <ClInclude Include="Components\LevelEditor\MenuItems\CameraLockMenu.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\LoadMenu.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\MenuItem.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\MenuStructs.h" />

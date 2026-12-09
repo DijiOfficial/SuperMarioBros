@@ -15,8 +15,10 @@
 #include "../../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../../Components/LevelEditor/MenuItems/BackgroundSelector.h"
 #include "../../Components/LevelEditor/MenuItems/BlockSelector.h"
+#include "../../Components/LevelEditor/MenuItems/CameraLockMenu.h"
 #include "../../Components/LevelEditor/MenuItems/EnemySelector.h"
 #include "../../Components/LevelEditor/MenuItems/LoadMenu.h"
+#include "../../Components/LevelEditor/MenuItems/MusicMenu.h"
 #include "../../Components/LevelEditor/MenuItems/PlayMenu.h"
 #include "../../Components/LevelEditor/MenuItems/SaveMenu.h"
 #include "../../Components/LevelEditor/MenuItems/ThemeSelector.h"
@@ -175,6 +177,20 @@ void SceneLoader::LevelEditor()
     scene->SetGameObjectAsCanvasObject(themeChoices);
     themeChoices->AttachToObject(themeMenu, true);
 
+    const auto musicMenu = scene->CreateGameObject("UI_Music");
+    musicMenu->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.275f, menuYPosition });
+    musicMenu->AddComponent<TextureComp>("graphics/level_editor_music.png");
+    musicMenu->AddComponent<Render>(renderRatio);
+    musicMenu->AddComponent<superMarioBros::MusicMenu>();
+    scene->SetGameObjectAsCanvasObject(musicMenu);
+
+    const auto cameraLockMenu = scene->CreateGameObject("UI_CameraLock");
+    cameraLockMenu->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.300f, menuYPosition });
+    cameraLockMenu->AddComponent<TextureComp>(superMarioBros::GameData::GetInstance().GetEditorData().cameraUnlockedIcon);
+    cameraLockMenu->AddComponent<Render>(renderRatio);
+    cameraLockMenu->AddComponent<superMarioBros::CameraLockMenu>();
+    scene->SetGameObjectAsCanvasObject(cameraLockMenu);
+
     const auto play = scene->CreateGameObject("UI_Play");
     play->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.150f, menuYPosition });
     play->AddComponent<TextureComp>("graphics/level_editor_play.png");
@@ -195,6 +211,8 @@ void SceneLoader::LevelEditor()
     menuTransforms.push_back(enemies->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(backgroundMenu->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(themeMenu->GetComponent<superMarioBros::MenuItem>());
+    menuTransforms.push_back(musicMenu->GetComponent<superMarioBros::MenuItem>());
+    menuTransforms.push_back(cameraLockMenu->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(play->GetComponent<superMarioBros::MenuItem>());
     // menuTransforms.push_back(secondItem->GetComponent<superMarioBros::MenuItem>());
     selector->GetComponent<superMarioBros::SelectorControls>()->SetMenuTransform(menuTransforms);
