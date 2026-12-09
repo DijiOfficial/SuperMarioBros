@@ -185,6 +185,7 @@ namespace superMarioBros
         float spriteFrameTime{};
         float spriteScale{};
         float width{};
+        float height{};
         float mass{};
         float staticFriction{};
         float kineticFriction{};
@@ -202,7 +203,10 @@ namespace superMarioBros
         float fireballCooldown{};
         float ceilingPushSpeed{};
         float stompThreshold{};
-        float stompRayOffset{};
+        float rayEdgeInset{};
+        float groundRayInset{};
+        float stompRayInset{};
+        float headRayInset{};
         float deathBumpStrength{};
         float pipeTransitionDuration{};
         float pipeBlackScreenDuration{};

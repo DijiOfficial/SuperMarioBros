@@ -34,11 +34,9 @@ void superMarioBros::CheckPlayerTopPixel::Update()
         return;
 
     const bool isSwimming = m_PlayerSwimmingCompPtr->IsSwimming();
-    const float standingOffset = m_PlayerCharacterCompPtr->IsSmallMario() ? 22.0f : 46.0f;
-    const float offset = m_PlayerCharacterCompPtr->HasCrouchHitbox() ? -2.0f : standingOffset;
-    const sf::Vector2f origin = m_TransformCompPtr->GetWorldPosition();
+    const sf::FloatRect aabb = m_ColliderCompPtr->GetAABB();
     constexpr sf::Vector2f dir = { 0, -1 };
-    const sf::Vector2f top = { origin.x, origin.y - offset };
+    const sf::Vector2f top = { aabb.getCenter().x, aabb.position.y + GameData::GetInstance().GetPlayerData().headRayInset };
 
     if (const auto hit =  diji::SceneManager::GetInstance().GetPhysicsWorld()->Raycast(top, dir, 4.0f, m_ColliderCompPtr))
     {

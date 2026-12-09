@@ -667,11 +667,11 @@ void superMarioBros::PlayerInputManager::CheckIfPlayerIsGrounded()
         return;
     }
 
-    const float offset = m_PlayerCharacterCompPtr->IsSmallMario() ? 22.0f : 44.0f;
-    const sf::Vector2f origin = m_TransformCompPtr->GetWorldPosition();
+    const sf::FloatRect aabb = m_ColliderCompPtr->GetAABB();
     constexpr sf::Vector2f dir = { 0, 1 };
-    const sf::Vector2f bottomLeft = { origin.x - 23, origin.y + offset };
-    const sf::Vector2f bottomRight = { origin.x + 23, origin.y + offset };
+    const float rayY = aabb.position.y + aabb.size.y - m_PlayerData.groundRayInset;
+    const sf::Vector2f bottomLeft = { aabb.position.x + m_PlayerData.rayEdgeInset, rayY };
+    const sf::Vector2f bottomRight = { aabb.position.x + aabb.size.x - m_PlayerData.rayEdgeInset, rayY };
     
     if (const auto hit =  diji::SceneManager::GetInstance().GetPhysicsWorld()->Raycast(bottomLeft, dir, 10.0f, m_ColliderCompPtr, true))
     {

@@ -305,12 +305,12 @@ void superMarioBros::PlayerCharacter::SetCrouchHitbox(const bool isCrouched)
 
     if (isCrouched)
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width });
-        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, m_PlayerData.width * 0.5f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height });
+        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, m_PlayerData.height * 0.5f });
     }
     else
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width * 2.0f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height * 2.0f });
         m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, 0.0f });
     }
 }
@@ -336,8 +336,8 @@ void superMarioBros::PlayerCharacter::PlayGrowthAnimation()
     m_CurrentStateUPtr = std::move(newState);
     m_CurrentStateUPtr->OnEnter(GetOwner());
 
-    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width * 2.0f });
-    m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.width * 0.5f });
+    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height * 2.0f });
+    m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.height * 0.5f });
 
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
     {
@@ -379,7 +379,7 @@ void superMarioBros::PlayerCharacter::PlayShrinkAnimation()
         m_ColliderCompPtr->SetAffectedByGravity(true);
         m_HasCrouchHitbox = false;
         m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, 0.0f });
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height });
 
         std::unique_ptr<PlayerStates> newBigState = std::make_unique<IdleState>();
         m_CurrentStateUPtr = std::move(newBigState);
@@ -443,11 +443,11 @@ void superMarioBros::PlayerCharacter::InvisibilityFlash()
 
 void superMarioBros::PlayerCharacter::CheckEnemyStomp()
 {
-    const sf::Vector2f origin = m_ColliderCompPtr->GetPosition();
+    const sf::FloatRect aabb = m_ColliderCompPtr->GetAABB();
     constexpr sf::Vector2f dir = { 0, 1 };
-    const float offset = m_PlayerData.stompRayOffset;
-    const sf::Vector2f TopLeft = { origin.x - offset, origin.y + offset };
-    const sf::Vector2f TopRight = { origin.x + offset, origin.y + offset };
+    const float rayY = aabb.position.y + aabb.size.y - m_PlayerData.stompRayInset;
+    const sf::Vector2f TopLeft = { aabb.position.x + m_PlayerData.rayEdgeInset, rayY };
+    const sf::Vector2f TopRight = { aabb.position.x + aabb.size.x - m_PlayerData.rayEdgeInset, rayY };
     
     auto ValidateEnemyStomp = [&](const diji::Collider* other) -> void
     {
@@ -546,7 +546,7 @@ void superMarioBros::PlayerCharacter::PlayPipeTransitionAnimation(const diji::Di
     m_ColliderCompPtr->SetAffectedByGravity(false);
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
 
-    const float playerSize = direction.y != 0.0f ? GetPlayerHeight() : m_PlayerData.width;
+    const float playerSize = direction.y != 0.0f ? GetPlayerHeight() : m_PlayerData.height;
 
     MoveThroughPipe(direction, playerSize * m_PlayerData.pipeTravelDistanceMultiplier, playerSize, false, [this]()
     {
@@ -682,7 +682,7 @@ void superMarioBros::PlayerCharacter::ReturnFromDropZone()
 
 float superMarioBros::PlayerCharacter::GetPlayerHeight() const
 {
-    return m_PowerUpState == PowerUpState::Small ? m_PlayerData.width : m_PlayerData.width * 2.0f;
+    return m_PowerUpState == PowerUpState::Small ? m_PlayerData.height : m_PlayerData.height * 2.0f;
 }
 
 void superMarioBros::PlayerCharacter::HandleStarPickup()
@@ -842,8 +842,8 @@ void superMarioBros::PlayerCharacter::CheckForSavedState()
 
     if (m_PowerUpState != PowerUpState::Small)
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.width * 2.0f });
-        m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.width * 0.5f });
+        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height * 2.0f });
+        m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.height * 0.5f });
 
         std::unique_ptr<PlayerStates> newState;
         if (m_PowerUpState == PowerUpState::Fire)

@@ -787,7 +787,7 @@ void SceneLoader::AddPlayerComponents(GameObject* player)
 
     player->AddComponent<SpriteRenderComponent>("graphics/player.png", sf::Vector2i{ 16, 16 }, 3, playerData.spriteFrameTime);
     player->GetComponent<SpriteRenderComponent>()->SetScale(playerData.spriteScale);
-    player->AddComponent<Collider>(CollisionShape::ShapeType::RECT, sf::Vector2f{ playerData.width, playerData.width });
+    player->AddComponent<Collider>(CollisionShape::ShapeType::RECT, sf::Vector2f{ playerData.width, playerData.height });
     player->GetComponent<Collider>()->SetRestitution(0.0f);
     player->GetComponent<Collider>()->SetMass(playerData.mass);
     player->GetComponent<Collider>()->SetStaticFriction(playerData.staticFriction);
