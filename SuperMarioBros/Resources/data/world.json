@@ -18,7 +18,7 @@
     "vineAreaKillPlaneY": 1400.0,
     "waterKillPlaneY": 800.0,
     "firstPlayerMilestone": 20,
-    "backgroundScale": 3.1,
+    "backgroundBottomRow": 11,
     "fireworksSpawnArea": [400.0, 400.0],
     "castleWallTopRow": 5,
     "castleWallBottomRow": 10,

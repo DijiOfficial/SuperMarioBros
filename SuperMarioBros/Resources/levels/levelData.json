@@ -381,14 +381,14 @@
         "Level 1-1": {
             "file": "level 1-1.txt",
             "start": [
-                2,
+                3,
                 10
             ],
             "warps": [
                 {
                     "entrance": {
                         "cell": [
-                            56,
+                            57,
                             7
                         ],
                         "enter": "Down"
@@ -396,7 +396,7 @@
                     "map": "BonusAreaA",
                     "return": {
                         "cell": [
-                            161,
+                            163,
                             9
                         ],
                         "exit": "RiseFromPipe"

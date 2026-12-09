@@ -142,7 +142,7 @@ namespace superMarioBros
         float vineAreaKillPlaneY{};
         float waterKillPlaneY{};
         int firstPlayerMilestone{};
-        float backgroundScale{};
+        int backgroundBottomRow{};
         sf::Vector2f fireworksSpawnArea{};
         int castleWallTopRow{};
         int castleWallBottomRow{};

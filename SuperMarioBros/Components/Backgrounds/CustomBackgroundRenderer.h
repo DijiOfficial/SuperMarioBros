@@ -37,6 +37,7 @@ namespace superMarioBros
 
         float m_Width = 0.0f;
         float m_WidthCenter = 0.0f;
+        float m_Height = 0.0f;
         float m_VerticalOffset = 0.0f;
     };
 }

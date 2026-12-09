@@ -261,7 +261,7 @@ void superMarioBros::GameData::LoadWorldData()
         .vineAreaKillPlaneY = data.at("vineAreaKillPlaneY").get<float>(),
         .waterKillPlaneY = data.at("waterKillPlaneY").get<float>(),
         .firstPlayerMilestone = data.at("firstPlayerMilestone").get<int>(),
-        .backgroundScale = data.at("backgroundScale").get<float>(),
+        .backgroundBottomRow = data.at("backgroundBottomRow").get<int>(),
         .fireworksSpawnArea = ReadVector2f(data, "fireworksSpawnArea"),
         .castleWallTopRow = data.at("castleWallTopRow").get<int>(),
         .castleWallBottomRow = data.at("castleWallBottomRow").get<int>(),

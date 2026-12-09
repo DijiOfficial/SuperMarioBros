@@ -12,7 +12,7 @@
 
 void superMarioBros::CustomBackgroundRenderer::Init()
 {
-    const float scale = GameData::GetInstance().GetWorldData().backgroundScale;
+    const float scale = GameData::GetInstance().GetWorldData().nesPixelSize;
     m_OwnerPtr = GetOwner();
     m_OwnerPtr->SetObjectScale2D(sf::Vector2f{ scale, scale });
 
@@ -23,6 +23,7 @@ void superMarioBros::CustomBackgroundRenderer::Init()
     m_TextureHandle = m_TextureCompPtr->GetTexture();
     m_Width = static_cast<float>(m_TextureHandle.GetSize().x) * scale;
     m_WidthCenter = m_Width * 0.5f;
+    m_Height = static_cast<float>(m_TextureHandle.GetSize().y) * scale;
 }
 
 void superMarioBros::CustomBackgroundRenderer::SetBackgroundTexture(const std::string& filename)
@@ -33,6 +34,7 @@ void superMarioBros::CustomBackgroundRenderer::SetBackgroundTexture(const std::s
     m_TextureHandle = m_TextureCompPtr->GetTexture();
     m_Width = static_cast<float>(m_TextureHandle.GetSize().x) * m_OwnerPtr->GetObjectScale2D().x;
     m_WidthCenter = m_Width * 0.5f;
+    m_Height = static_cast<float>(m_TextureHandle.GetSize().y) * m_OwnerPtr->GetObjectScale2D().y;
 }
 
 void superMarioBros::CustomBackgroundRenderer::RenderFrame() const
@@ -41,7 +43,9 @@ void superMarioBros::CustomBackgroundRenderer::RenderFrame() const
         return;
 
     // not very efficient but works for now
-    const float posY = m_TransformCompPtr->GetWorldPosition().y + m_VerticalOffset;
+    const WorldData& worldData = GameData::GetInstance().GetWorldData();
+    const float bottomY = static_cast<float>(worldData.backgroundBottomRow) * worldData.tileSize;
+    const float posY = bottomY - m_Height * 0.5f + m_VerticalOffset;
     const float cameraCenterX = diji::SceneManager::GetInstance().GetMainCamera()->GetComponent<diji::Camera>()->GetCameraView().getCenter().x;
     const int chunk = static_cast<int>(std::floor((cameraCenterX - m_WidthCenter) / m_Width));
 
