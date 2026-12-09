@@ -218,18 +218,18 @@ void superMarioBros::LevelEditorManager::CompleteWarp(const WarpArrival& returnP
 
 void superMarioBros::LevelEditorManager::CompleteOneWayWarp(const std::string& targetMap)
 {
-    if (IsWaitingForWarpTarget() == false)
+    if (IsWaitingForWarpTarget() == false || m_PendingWarp.has_value() == false)
         return;
 
-    m_PendingWarp->targetMap = targetMap;  // NOLINT(bugprone-unchecked-optional-access, bugprone-unchecked-optional-access), it's checked in the method above
-    m_CurrentMapInfo.warps.push_back(m_PendingWarp.value());  // NOLINT(bugprone-unchecked-optional-access)
+    m_PendingWarp->targetMap = targetMap;
+    m_CurrentMapInfo.warps.push_back(m_PendingWarp.value());
     m_PendingWarp.reset();
     OnMapInfoChangedEvent.Broadcast();
 }
 
 void superMarioBros::LevelEditorManager::CompleteLevelWarp(const std::string& targetLevel)
 {
-    if (IsWaitingForWarpTarget() == false)
+    if (IsWaitingForWarpTarget() == false || m_PendingWarp.has_value() == false)
         return;
 
     m_PendingWarp->targetLevel = targetLevel;
@@ -240,7 +240,7 @@ void superMarioBros::LevelEditorManager::CompleteLevelWarp(const std::string& ta
 
 void superMarioBros::LevelEditorManager::CompleteBonusAreaExit()
 {
-    if (IsWaitingForWarpTarget() == false)
+    if (IsWaitingForWarpTarget() == false || m_PendingWarp.has_value() == false)
         return;
 
     m_CurrentMapInfo.exit = m_PendingWarp->entrance;
@@ -529,11 +529,11 @@ std::string superMarioBros::LevelEditorManager::GetMissingPlayRequirement() cons
 
 void superMarioBros::LevelEditorManager::StartPlayTest()
 {
-    if (m_IsPlayTesting || GetMissingPlayRequirement().empty() == false)
+    if (m_IsPlayTesting || GetMissingPlayRequirement().empty() == false || m_CurrentMapInfo.start.has_value() == false)
         return;
 
     m_IsPlayTesting = true;
-    GameManager::GetInstance().PrepareLevelTest(m_CurrentMapInfo.start.value());  // NOLINT(bugprone-unchecked-optional-access), again it's checked above
+    GameManager::GetInstance().PrepareLevelTest(m_CurrentMapInfo.start.value());
     OnPlayTestToggledEvent.Broadcast(true);
     ReloadWorld();
 }

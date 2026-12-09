@@ -1176,7 +1176,11 @@ void superMarioBros::Selector::ApplyMazeLoopPathSteps() const
 void superMarioBros::Selector::ConfirmMazeLoopPath()
 {
     LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
-    if (const std::string refusal = GetMazeLoopCompleteRefusal(levelEditorManager.GetPendingMazeLoop().value()); refusal.empty() == false)
+    const std::optional<MazeLoopInfo>& pendingMazeLoop = levelEditorManager.GetPendingMazeLoop();
+    if (pendingMazeLoop.has_value() == false)
+        return;
+
+    if (const std::string refusal = GetMazeLoopCompleteRefusal(pendingMazeLoop.value()); refusal.empty() == false)
     {
         ShowRefusal(refusal);
         return;
@@ -1599,6 +1603,9 @@ void superMarioBros::Selector::BeginPlatformEdit(const int row, const int col)
 
 void superMarioBros::Selector::MoveEditingPlatform(const sf::Vector2f& direction)
 {
+    if (m_EditingPlatform.has_value() == false)
+        return;
+
     const diji::Directions pressedDirection = diji::Helpers::VectorToDirection(direction);
     PlatformInfo editedPlatform = m_EditingPlatform.value();
 
@@ -1636,6 +1643,9 @@ void superMarioBros::Selector::MoveEditingPlatform(const sf::Vector2f& direction
 
 void superMarioBros::Selector::ConfirmPlatformEdit()
 {
+    if (m_EditingPlatform.has_value() == false)
+        return;
+
     const PlatformInfo editedPlatform = m_EditingPlatform.value();
     m_EditingPlatform.reset();
     LevelEditorManager::GetInstance().SetPlatformInfo(editedPlatform);
@@ -1689,7 +1699,7 @@ void superMarioBros::Selector::CancelLevelObjectEdit()
         return;
     }
 
-    if (IsEditingFireBar() == false)
+    if (IsEditingFireBar() == false || m_FireBarBeforeEdit.has_value() == false)
         return;
 
     const FireBarInfo fireBarBeforeEdit = m_FireBarBeforeEdit.value();
@@ -1708,6 +1718,9 @@ void superMarioBros::Selector::BeginFireBarEdit(const GridPos& gridPos)
 
 void superMarioBros::Selector::MoveEditingFireBar(const sf::Vector2f& direction)
 {
+    if (m_EditingFireBar.has_value() == false)
+        return;
+
     FireBarInfo editedFireBar = m_EditingFireBar.value();
 
     if (direction.x != 0.0f)
