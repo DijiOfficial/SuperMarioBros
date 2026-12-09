@@ -3,6 +3,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <XInput.h>
+#include <chrono>
 #include <iostream>
 
 class diji::Controller::XInput final
@@ -15,6 +16,8 @@ public:
 		XINPUT_STATE state;
 		ZeroMemory(&state, sizeof(XINPUT_STATE));
 		const DWORD dwResult = XInputGetState(controllerIdx, &state);
+		m_IsConnected = dwResult == ERROR_SUCCESS;
+		m_NextConnectionCheckTime = std::chrono::steady_clock::now() + CONNECTION_CHECK_INTERVAL_SECONDS;
 
 		if (dwResult != ERROR_SUCCESS)
 		{
@@ -43,7 +46,15 @@ public:
 	{
 		CopyMemory(&m_PreviousState, &m_CurrentState, sizeof(XINPUT_STATE));
 		ZeroMemory(&m_CurrentState, sizeof(XINPUT_STATE));
-		XInputGetState(m_ControllerIdx, &m_CurrentState);
+		if (m_IsConnected || std::chrono::steady_clock::now() >= m_NextConnectionCheckTime)
+		{
+			m_IsConnected = XInputGetState(m_ControllerIdx, &m_CurrentState) == ERROR_SUCCESS;
+			if (m_IsConnected == false)
+			{
+				ZeroMemory(&m_CurrentState, sizeof(XINPUT_STATE));
+				m_NextConnectionCheckTime = std::chrono::steady_clock::now() + CONNECTION_CHECK_INTERVAL_SECONDS;
+			}
+		}
 
 		m_PreviousButtons = m_CurrentButtons;
 		m_CurrentButtons = m_CurrentState.Gamepad.wButtons;
@@ -64,7 +75,11 @@ public:
 	bool IsPressed(const unsigned int button) const { return m_CurrentButtons & button; }
 
 private:
+	static constexpr std::chrono::seconds CONNECTION_CHECK_INTERVAL_SECONDS{ 1 };
+
 	int m_ControllerIdx{};
+	bool m_IsConnected{};
+	std::chrono::steady_clock::time_point m_NextConnectionCheckTime{};
 	XINPUT_STATE m_PreviousState{};
 	XINPUT_STATE m_CurrentState{};
 	unsigned int m_PreviousButtons{};
