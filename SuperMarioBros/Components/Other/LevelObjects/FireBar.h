@@ -6,6 +6,7 @@
 
 namespace diji
 {
+    class Camera;
     class Collider;
     class Transform;
 }
@@ -37,12 +38,15 @@ namespace superMarioBros
         const FireBarData& m_FireBarData = GameData::GetInstance().GetFireBarData();
         diji::Transform* m_TransformCompPtr = nullptr;
         PlayerCharacter* m_PlayerCharacterCompPtr = nullptr;
+        const diji::Camera* m_CameraCompPtr = nullptr;
         const diji::Collider* m_PlayerColliderCompPtr = nullptr;
         std::vector<diji::Transform*> m_SegmentTransformCompPtrs;
         float m_AngularSpeed = 0.0f;
         float m_Angle = 0.0f;
+        bool m_IsActivated = false;
 
         void UpdateSegmentPositions() const;
         void CheckPlayerHit() const;
+        [[nodiscard]] bool IsNearScreen() const;
     };
 }

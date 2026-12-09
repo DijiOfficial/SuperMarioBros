@@ -252,6 +252,7 @@ void superMarioBros::GameData::LoadWorldData()
         .bonusAreaColumnOffset = data.at("bonusAreaColumnOffset").get<int>(),
         .bonusAreaGapColumns = data.at("bonusAreaGapColumns").get<int>(),
         .enemyActivationDistance = data.at("enemyActivationDistance").get<int>(),
+        .objectActivationDistance = data.at("objectActivationDistance").get<float>(),
         .coinRenderLayer = data.at("coinRenderLayer").get<int>(),
         .enemyRenderLayer = data.at("enemyRenderLayer").get<int>(),
         .playerRenderLayer = data.at("playerRenderLayer").get<int>(),

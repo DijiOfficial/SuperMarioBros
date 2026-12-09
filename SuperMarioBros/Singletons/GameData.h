@@ -133,6 +133,7 @@ namespace superMarioBros
         int bonusAreaColumnOffset{};
         int bonusAreaGapColumns{};
         int enemyActivationDistance{};
+        float objectActivationDistance{};
         int coinRenderLayer{};
         int enemyRenderLayer{};
         int playerRenderLayer{};

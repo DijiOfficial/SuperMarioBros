@@ -9,6 +9,7 @@
     "bonusAreaColumnOffset": -80,
     "bonusAreaGapColumns": 2,
     "enemyActivationDistance": 20,
+    "objectActivationDistance": 2.0,
     "coinRenderLayer": 1,
     "enemyRenderLayer": 2,
     "playerRenderLayer": 3,

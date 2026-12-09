@@ -6,6 +6,7 @@
 
 namespace diji
 {
+    class Camera;
     class Collider;
     enum class Directions;
 }
@@ -20,7 +21,7 @@ namespace superMarioBros
 
         void Init() override;
         void OnEnable() override {}
-        void Start() override {}
+        void Start() override;
         
         void Update() override {}
         void FixedUpdate() override;
@@ -33,6 +34,7 @@ namespace superMarioBros
 
     private:
         diji::Collider* m_ColliderCompPtr = nullptr;
+        const diji::Camera* m_CameraCompPtr = nullptr;
         const diji::GameObject* m_RopePtr = nullptr;
         sf::Vector2f m_MoveDirection{};
         PlatformRiders m_Riders;
@@ -40,8 +42,10 @@ namespace superMarioBros
         int m_Range = 0;
         bool m_WaitsForRider = false;
         bool m_IsWaitingForRider = false;
+        bool m_IsActivated = false;
 
         [[nodiscard]] sf::Vector2f ComputeMoveDelta();
         [[nodiscard]] bool TryWrapAroundLevel(sf::Vector2f& position) const;
+        [[nodiscard]] bool IsNearScreen() const;
     };
 }

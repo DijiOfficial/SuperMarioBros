@@ -1,6 +1,7 @@
 ﻿#include "FireBar.h"
 
 #include "Engine/Collision/Collider.h"
+#include "Engine/Components/Camera.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/SceneManager.h"
@@ -25,6 +26,9 @@ void superMarioBros::FireBar::Init()
 
 void superMarioBros::FireBar::Start()
 {
+    if (const diji::GameObject* camera = diji::SceneManager::GetInstance().GetMainCamera())
+        m_CameraCompPtr = camera->GetComponent<diji::Camera>();
+
     if (const diji::GameObject* player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar"))
     {
         m_PlayerCharacterCompPtr = player->GetComponent<PlayerCharacter>();
@@ -44,11 +48,28 @@ void superMarioBros::FireBar::FixedUpdate()
     if (canHurtPlayer && m_PlayerCharacterCompPtr->IsDeadOrPaused())
         return;
 
-    m_Angle = std::fmod(m_Angle + m_AngularSpeed * diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime(), 2.0f * std::numbers::pi_v<float>);
-    UpdateSegmentPositions();
+    if (canHurtPlayer && m_IsActivated == false)
+        m_IsActivated = IsNearScreen();
+
+    if (canHurtPlayer == false || m_IsActivated)
+    {
+        m_Angle = std::fmod(m_Angle + m_AngularSpeed * diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime(), 2.0f * std::numbers::pi_v<float>);
+        UpdateSegmentPositions();
+    }
 
     if (canHurtPlayer)
         CheckPlayerHit();
+}
+
+bool superMarioBros::FireBar::IsNearScreen() const
+{
+    if (m_CameraCompPtr == nullptr)
+        return true;
+
+    const sf::View& view = m_CameraCompPtr->GetCameraView();
+    const WorldData& worldData = GameData::GetInstance().GetWorldData();
+    const float activationX = view.getCenter().x + view.getSize().x * 0.5f + worldData.objectActivationDistance * worldData.tileSize;
+    return m_TransformCompPtr->GetWorldPosition().x <= activationX;
 }
 
 void superMarioBros::FireBar::UpdateSegmentPositions() const

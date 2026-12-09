@@ -2,6 +2,7 @@
 
 #include "Engine/Collision/Collider.h"
 #include "Engine/Collision/PhysicsWorld.h"
+#include "Engine/Components/Camera.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
@@ -25,6 +26,12 @@ void superMarioBros::MovingPlatform::Init()
     m_ColliderCompPtr = GetOwner()->GetComponent<diji::Collider>();
 }
 
+void superMarioBros::MovingPlatform::Start()
+{
+    if (const diji::GameObject* camera = diji::SceneManager::GetInstance().GetMainCamera())
+        m_CameraCompPtr = camera->GetComponent<diji::Camera>();
+}
+
 void superMarioBros::MovingPlatform::OnDestroy()
 {
     if (m_RopePtr != nullptr)
@@ -36,6 +43,14 @@ void superMarioBros::MovingPlatform::FixedUpdate()
     const diji::PhysicsWorld* physicsWorld = diji::SceneManager::GetInstance().GetPhysicsWorld();
     if (physicsWorld->IsPhysicsEnabled() == false)
         return;
+
+    if (m_IsActivated == false)
+    {
+        if (IsNearScreen() == false)
+            return;
+
+        m_IsActivated = true;
+    }
 
     m_Riders.Gather(m_ColliderCompPtr);
 
@@ -79,6 +94,17 @@ sf::Vector2f superMarioBros::MovingPlatform::ComputeMoveDelta()
     const float offset = maxDistance * (1.0f - std::cos(m_Phase)) * 0.5f;
 
     return m_MoveDirection * (offset - previousOffset);
+}
+
+bool superMarioBros::MovingPlatform::IsNearScreen() const
+{
+    if (m_CameraCompPtr == nullptr)
+        return true;
+
+    const sf::View& view = m_CameraCompPtr->GetCameraView();
+    const WorldData& worldData = GameData::GetInstance().GetWorldData();
+    const float activationX = view.getCenter().x + view.getSize().x * 0.5f + worldData.objectActivationDistance * worldData.tileSize;
+    return m_ColliderCompPtr->GetAABB().position.x <= activationX;
 }
 
 bool superMarioBros::MovingPlatform::TryWrapAroundLevel(sf::Vector2f& position) const
