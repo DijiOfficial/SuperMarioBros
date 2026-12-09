@@ -207,6 +207,8 @@ namespace superMarioBros
         float groundRayInset{};
         float stompRayInset{};
         float headRayInset{};
+        float gapBridgeDistance{};
+        float gapBridgeMinSpeed{};
         float deathBumpStrength{};
         float pipeTransitionDuration{};
         float pipeBlackScreenDuration{};

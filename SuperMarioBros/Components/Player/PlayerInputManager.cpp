@@ -1,6 +1,7 @@
 ﻿#include "PlayerInputManager.h"
 
 #include "Engine/Collision/Collider.h"
+#include "Engine/Collision/PhysicsWorld.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Interfaces/ISoundSystem.h"
@@ -54,7 +55,13 @@ void superMarioBros::PlayerInputManager::Update()
 
 void superMarioBros::PlayerInputManager::FixedUpdate()
 {
-    if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_PlayerCharacterCompPtr->IsOnSpring()) return;
+    if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_PlayerCharacterCompPtr->IsOnSpring())
+    {
+        m_IsBridgingGap = false;
+        return;
+    }
+
+    CheckIfPlayerIsGrounded();
 
     m_PlayerSwimmingCompPtr->UpdateSwimmingMode();
 
@@ -63,6 +70,7 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
 
     if (IsClimbing())
     {
+        m_IsBridgingGap = false;
         UpdateClimbing();
         return;
     }
@@ -88,6 +96,7 @@ void superMarioBros::PlayerInputManager::FixedUpdate()
 
     if (m_PlayerSwimmingCompPtr->IsSwimming())
     {
+        m_IsBridgingGap = false;
         m_PlayerSwimmingCompPtr->ApplySwimPhysics(m_IsOnGround);
         return;
     }
@@ -324,6 +333,7 @@ void superMarioBros::PlayerInputManager::Jump()
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
     m_ColliderCompPtr->ApplyImpulse({ 0.0f, -m_PlayerData.jumpForce * 0.9f});
     m_IsOnGround = false;
+    StopGapBridge();
     m_IsJumping = true;
     m_CanJump = false;
     m_JumpBufferTimer = 0.0f;
@@ -657,13 +667,71 @@ void superMarioBros::PlayerInputManager::MarkFirstMove()
 
 void superMarioBros::PlayerInputManager::CheckIfPlayerIsGrounded()
 {
+    const bool hadGroundBelow = m_HasGroundBelow;
+    DetectGroundBelow();
+
+    if (m_HasGroundBelow)
+        m_LastGroundedBottom = diji::PhysicsWorld::Bottom(m_ColliderCompPtr->GetAABB());
+
+    if (m_IsBridgingGap)
+    {
+        const float bridgedDistance = std::abs(m_TransformCompPtr->GetWorldPosition().x - m_GapBridgeStartX);
+        const bool isTooSlow = std::abs(m_ColliderCompPtr->GetVelocity().x) < m_PlayerData.gapBridgeMinSpeed;
+        if (m_HasGroundBelow || m_IsJumping || isTooSlow || bridgedDistance > m_PlayerData.gapBridgeDistance)
+            StopGapBridge();
+    }
+    else if (hadGroundBelow && m_HasGroundBelow == false && CanBridgeGap())
+    {
+        StartGapBridge();
+    }
+
+    m_IsOnGround = m_HasGroundBelow || m_IsBridgingGap;
+}
+
+bool superMarioBros::PlayerInputManager::CanBridgeGap() const
+{
+    if (m_IsJumping || IsClimbing() || m_PlayerSwimmingCompPtr->IsSwimming()) return false;
+    if (m_PlayerCharacterCompPtr->IsDeadOrPaused() || m_PlayerCharacterCompPtr->IsOnSpring()) return false;
+
+    return std::abs(m_ColliderCompPtr->GetVelocity().x) >= m_PlayerData.gapBridgeMinSpeed;
+}
+
+void superMarioBros::PlayerInputManager::StartGapBridge()
+{
+    m_IsBridgingGap = true;
+
+    const sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
+    m_GapBridgeStartX = position.x;
+
+    const float sink = diji::PhysicsWorld::Bottom(m_ColliderCompPtr->GetAABB()) - m_LastGroundedBottom;
+    if (sink > 0.0f)
+    {
+        m_TransformCompPtr->SetWorldPosition(position - sf::Vector2f{ 0.0f, sink });
+        m_ColliderCompPtr->SyncTransform();
+    }
+
+    m_ColliderCompPtr->SetAffectedByGravity(false);
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_ColliderCompPtr->GetVelocity().x, 0.0f });
+}
+
+void superMarioBros::PlayerInputManager::StopGapBridge()
+{
+    if (m_IsBridgingGap == false) return;
+
+    m_IsBridgingGap = false;
+    m_ColliderCompPtr->SetAffectedByGravity(true);
+    m_IsOnGround = m_HasGroundBelow;
+}
+
+void superMarioBros::PlayerInputManager::DetectGroundBelow()
+{
     m_CurrSpeed = m_ColliderCompPtr->GetVelocity();
     
     // if(!diji::Helpers::isZero(m_CurrSpeed.y)) return;
 
     if (m_PlayerCharacterCompPtr->IsOnSpring())
     {
-        m_IsOnGround = true;
+        m_HasGroundBelow = true;
         return;
     }
 
@@ -677,7 +745,7 @@ void superMarioBros::PlayerInputManager::CheckIfPlayerIsGrounded()
     {
         if (hit->info.hasCollision && GROUND_TAGS.contains(hit->collider->GetTag()))
         {
-            m_IsOnGround = true;
+            m_HasGroundBelow = true;
             return;
         }
     }
@@ -686,10 +754,10 @@ void superMarioBros::PlayerInputManager::CheckIfPlayerIsGrounded()
     {
         if (hit->info.hasCollision && GROUND_TAGS.contains(hit->collider->GetTag()))
         {
-            m_IsOnGround = true;
+            m_HasGroundBelow = true;
             return;
         }
     }
         
-    m_IsOnGround = false;
+    m_HasGroundBelow = false;
 }

@@ -86,6 +86,10 @@ namespace superMarioBros
         bool m_IsAgainstCameraEdge = false;
         bool m_IsPushedOutOfCeiling = false;
         bool m_HasMadeFirstMove = false;
+        bool m_HasGroundBelow = false;
+        bool m_IsBridgingGap = false;
+        float m_GapBridgeStartX = 0.0f;
+        float m_LastGroundedBottom = 0.0f;
 
         float m_Acceleration = m_PlayerData.baseAcceleration;
         float m_JumpTime = 0.0f;
@@ -114,6 +118,10 @@ namespace superMarioBros
         void TriggerVineWarp();
         void RestoreAutoClimbCollision();
         void CheckIfPlayerIsGrounded();
+        void DetectGroundBelow();
+        void StartGapBridge();
+        void StopGapBridge();
+        [[nodiscard]] bool CanBridgeGap() const;
         void MarkFirstMove();
         void UpdateCrouchHitbox();
         [[nodiscard]] float FindCeilingPushDirection() const;

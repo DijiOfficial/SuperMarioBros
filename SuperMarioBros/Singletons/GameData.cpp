@@ -306,6 +306,8 @@ void superMarioBros::GameData::LoadPlayerData()
         .groundRayInset = data.at("groundRayInset").get<float>(),
         .stompRayInset = data.at("stompRayInset").get<float>(),
         .headRayInset = data.at("headRayInset").get<float>(),
+        .gapBridgeDistance = data.at("gapBridgeDistance").get<float>(),
+        .gapBridgeMinSpeed = data.at("gapBridgeMinSpeed").get<float>(),
         .deathBumpStrength = data.at("deathBumpStrength").get<float>(),
         .pipeTransitionDuration = data.at("pipeTransitionDuration").get<float>(),
         .pipeBlackScreenDuration = data.at("pipeBlackScreenDuration").get<float>(),
