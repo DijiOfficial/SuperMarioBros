@@ -15,6 +15,8 @@ namespace diji
 
 namespace superMarioBros
 {
+    class PlayerInputManager;
+
     class BaseEnemy : public diji::Component, public IBumpable, public IKillable
     {
     public:
@@ -50,7 +52,13 @@ namespace superMarioBros
         bool m_IsDead = false;
 
         void SetPauseState(bool isPause);
-        void CheckActivation(int milestone) const;
+        void CheckActivation(int milestone);
         void SpawnPointsText(const std::string& score) const;
+
+    private:
+        const PlayerInputManager* m_PlayerInputManagerCompPtr = nullptr;
+        bool m_IsWaitingForFirstMove = false;
+
+        void ReleaseFirstMoveHold();
     };
 }

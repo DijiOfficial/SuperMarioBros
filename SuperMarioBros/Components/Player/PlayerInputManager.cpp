@@ -255,6 +255,9 @@ void superMarioBros::PlayerInputManager::Move(const sf::Vector2f& direction)
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
 
+    if (diji::Helpers::isZero(direction.x) == false)
+        MarkFirstMove();
+
     if (IsClimbing())
     {
         const MovementDirection pressedDirection = direction.x > 0.0f ? MovementDirection::Right : (direction.x < 0.0f ? MovementDirection::Left : MovementDirection::None);
@@ -296,6 +299,7 @@ void superMarioBros::PlayerInputManager::StopMove()
 void superMarioBros::PlayerInputManager::Jump()
 {
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
+    MarkFirstMove();
     if (IsClimbing()) return;
     if (m_PlayerCharacterCompPtr->IsOnSpring())
     {
@@ -509,6 +513,7 @@ void superMarioBros::PlayerInputManager::Attack()
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
     if (m_PlayerCharacterCompPtr->IsFireMario() == false) return;
     if (GameManager::GetInstance().CanSpawnFireball() == false) return;
+    MarkFirstMove();
 
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_fireball.wav", false);
 
@@ -639,6 +644,15 @@ void superMarioBros::PlayerInputManager::DecelerateAfterSprint()
         m_StoppedSprinting = false;
         m_ColliderCompPtr->SetMaxVelocity(m_PlayerData.baseMaxVelocity);
     }
+}
+
+void superMarioBros::PlayerInputManager::MarkFirstMove()
+{
+    if (m_HasMadeFirstMove)
+        return;
+
+    m_HasMadeFirstMove = true;
+    OnFirstMoveEvent.Broadcast();
 }
 
 void superMarioBros::PlayerInputManager::CheckIfPlayerIsGrounded()

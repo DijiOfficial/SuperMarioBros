@@ -7,6 +7,7 @@
 #include "Engine/Singleton/SceneManager.h"
 #include "../Player/BroadcastPlayerPosition.h"
 #include "../Player/PlayerCharacter.h"
+#include "../Player/PlayerInputManager.h"
 #include "../../Helpers/MarioHelpers.h"
 #include "../../Singletons/GameManager.h"
 
@@ -18,6 +19,10 @@ void superMarioBros::BaseEnemy::Init()
 
     const auto player = diji::SceneManager::GetInstance().GetGameObject("X_PlayerChar");
     player->GetComponent<BroadcastPlayerPosition>()->OnPositionMileStoneReachedEvent.AddListener(this, &BaseEnemy::CheckActivation);
+
+    const auto playerInputManager = player->GetComponent<PlayerInputManager>();
+    playerInputManager->OnFirstMoveEvent.AddListener(this, &BaseEnemy::ReleaseFirstMoveHold);
+    m_PlayerInputManagerCompPtr = playerInputManager;
 }
 
 void superMarioBros::BaseEnemy::Start()
@@ -48,11 +53,27 @@ void superMarioBros::BaseEnemy::FixedUpdate()
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_Speed, m_ColliderCompPtr->GetVelocity().y });
 }
 
-void superMarioBros::BaseEnemy::CheckActivation(const int milestone) const
+void superMarioBros::BaseEnemy::CheckActivation(const int milestone)
 {
     if (m_ActivationMilestone != milestone) return;
 
     SetActive(true);
+
+    if (m_PlayerInputManagerCompPtr->HasMadeFirstMove())
+        return;
+
+    m_IsWaitingForFirstMove = true;
+    m_Paused = true;
+}
+
+void superMarioBros::BaseEnemy::ReleaseFirstMoveHold()
+{
+    if (m_IsWaitingForFirstMove == false)
+        return;
+
+    m_IsWaitingForFirstMove = false;
+    if (m_IsDead == false)
+        m_Paused = false;
 }
 
 void superMarioBros::BaseEnemy::SpawnPointsText(const std::string& score) const

@@ -47,12 +47,15 @@ namespace superMarioBros
         void SetClimbInput(float direction, bool isStart);
         void StartVineArrival(const Vine* vine, float targetY);
         [[nodiscard]] bool IsOnGround() const { return m_IsOnGround; }
+        [[nodiscard]] bool HasMadeFirstMove() const { return m_HasMadeFirstMove; }
         [[nodiscard]] bool IsLookingRight() const { return m_LookDirection == MovementDirection::Right; }
         [[nodiscard]] bool IsClimbing() const { return m_ClimbingVinePtr != nullptr; }
         [[nodiscard]] bool IsCollisionOffForAutoClimb() const { return m_IsCollisionOffForAutoClimb; }
 
         void OnTriggerEnter(const diji::Collider* other, const diji::CollisionInfo&) override;
         void OnTriggerExit(const diji::Collider* other, const diji::CollisionInfo&) override;
+
+        diji::Event<> OnFirstMoveEvent;
 
     private:
         const diji::TimeSingleton& m_TimeSingletonInstance = diji::TimeSingleton::GetInstance();
@@ -82,6 +85,7 @@ namespace superMarioBros
         bool m_CanAttack = true;
         bool m_IsAgainstCameraEdge = false;
         bool m_IsPushedOutOfCeiling = false;
+        bool m_HasMadeFirstMove = false;
 
         float m_Acceleration = m_PlayerData.baseAcceleration;
         float m_JumpTime = 0.0f;
@@ -110,6 +114,7 @@ namespace superMarioBros
         void TriggerVineWarp();
         void RestoreAutoClimbCollision();
         void CheckIfPlayerIsGrounded();
+        void MarkFirstMove();
         void UpdateCrouchHitbox();
         [[nodiscard]] float FindCeilingPushDirection() const;
     };
