@@ -2,6 +2,8 @@
 
 #include "../Singleton/ResourceManager.h"
 
+#include <optional>
+#include <SFML/Audio/Music.hpp>
 #include <SFML/Audio/Sound.hpp>
 #include <iostream>
 
@@ -18,16 +20,33 @@ namespace diji
 		{
 			if (!m_LastMusicPlayed.empty() && m_LastMusicPlayed != audio)
 			{
-				auto& soundEffect = ResourceManager::GetInstance().LoadSoundEffect(m_LastMusicPlayed);
-					soundEffect.pause();
+				auto& lastMusic = ResourceManager::GetInstance().LoadMusic(m_LastMusicPlayed);
+				lastMusic.pause();
 			}
 
-			auto& soundEffect = ResourceManager::GetInstance().LoadSoundEffect(audio);
+			auto& music = ResourceManager::GetInstance().LoadMusic(audio);
 			m_LastMusicPlayed = audio;
 
-			soundEffect.setLooping(true);
-			soundEffect.setVolume(static_cast<float>(volume));
-			soundEffect.play();
+			std::optional<MusicLoop> musicLoop;
+			{
+				std::lock_guard<std::mutex> lock(soundMutex_);
+				if (const auto it = m_MusicLoops.find(audio); it != m_MusicLoops.end())
+					musicLoop = it->second;
+			}
+
+			music.setLooping(true);
+			if (musicLoop.has_value())
+			{
+				const double microsecondsPerSample = 1'000'000.0 / static_cast<double>(music.getSampleRate());
+				music.setLoopPoints(sf::Music::TimeSpan
+				{
+					sf::microseconds(static_cast<std::int64_t>(static_cast<double>(musicLoop->startSample) * microsecondsPerSample)),
+					sf::microseconds(static_cast<std::int64_t>(static_cast<double>(musicLoop->lengthSample) * microsecondsPerSample))
+				});
+			}
+
+			music.setVolume(static_cast<float>(volume));
+			music.play();
 			return;
 		}
 
@@ -79,8 +98,8 @@ namespace diji
 
 		if (!m_LastMusicPlayed.empty())
 		{
-			auto& soundEffect = ResourceManager::GetInstance().LoadSoundEffect(m_LastMusicPlayed);
-			soundEffect.pause();
+			auto& music = ResourceManager::GetInstance().LoadMusic(m_LastMusicPlayed);
+			music.pause();
 		}
 	}
 
@@ -90,8 +109,8 @@ namespace diji
 
 		if (!m_LastMusicPlayed.empty())
 		{
-			auto& soundEffect = ResourceManager::GetInstance().LoadSoundEffect(m_LastMusicPlayed);
-			soundEffect.play();
+			auto& music = ResourceManager::GetInstance().LoadMusic(m_LastMusicPlayed);
+			music.play();
 		}
 	}
 
@@ -99,9 +118,15 @@ namespace diji
 	{
 		if (!m_LastMusicPlayed.empty())
 		{
-			auto& soundEffect = ResourceManager::GetInstance().LoadSoundEffect(m_LastMusicPlayed);
-			soundEffect.stop();
+			auto& music = ResourceManager::GetInstance().LoadMusic(m_LastMusicPlayed);
+			music.stop();
 		}
+	}
+
+	void ISFMLSoundSystem::SetMusicLoop(const std::string& audio, const std::uint64_t loopStartSample, const std::uint64_t loopLengthSample)
+	{
+		std::lock_guard<std::mutex> lock(soundMutex_);
+		m_MusicLoops[audio] = MusicLoop{ .startSample = loopStartSample, .lengthSample = loopLengthSample };
 	}
 
 	std::pair<std::pair<bool, int>, std::string> ISFMLSoundSystem::GetNextSoundRequest()
@@ -155,5 +180,11 @@ namespace diji
 	{
 		_real_ss->StopMusic();
 		std::cout << "Stopped Music\n";
+	}
+
+	void LoggingSoundSystem::SetMusicLoop(const std::string& audio, const std::uint64_t loopStartSample, const std::uint64_t loopLengthSample)
+	{
+		_real_ss->SetMusicLoop(audio, loopStartSample, loopLengthSample);
+		std::cout << "Set music loop " << audio << " start " << loopStartSample << " length " << loopLengthSample << "\n";
 	}
 }

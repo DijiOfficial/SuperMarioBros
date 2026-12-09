@@ -157,6 +157,19 @@ sf::Sound& diji::ResourceManager::LoadSoundEffect(const std::string& file)
 	return m_SoundEffectsUMap.emplace(fullPath, std::move(sound)).first->second;
 }
 
+sf::Music& diji::ResourceManager::LoadMusic(const std::string& file)
+{
+	const auto fullPath = m_DataPath + file;
+	if (const auto it = m_MusicUMap.find(fullPath); it != m_MusicUMap.end())
+		return *it->second;
+
+	auto music = std::make_unique<sf::Music>();
+	if (music->openFromFile(fullPath) == false)
+		throw std::runtime_error("Failed to load music: " + fullPath);
+
+	return *m_MusicUMap.emplace(fullPath, std::move(music)).first->second;
+}
+
 sf::Shader& diji::ResourceManager::LoadShader(const std::string& vertexFile, const std::string& shaderFile)
 {
 	const auto key = std::make_pair(vertexFile, shaderFile);

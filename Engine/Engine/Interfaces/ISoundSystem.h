@@ -1,7 +1,10 @@
 ﻿#pragma once
+#include <cstdint>
 #include <memory>
 #include <queue>
 #include <mutex>
+#include <string>
+#include <unordered_map>
 
 namespace diji 
 {
@@ -14,6 +17,7 @@ namespace diji
 		virtual void Pause() = 0;
 		virtual void Resume() = 0;
 		virtual void StopMusic() = 0;
+		virtual void SetMusicLoop(const std::string& audio, std::uint64_t loopStartSample, std::uint64_t loopLengthSample) = 0;
 	};
 
 	class NullSoundSystem final : public ISoundSystem
@@ -23,6 +27,7 @@ namespace diji
 		void Pause() override {}
 		void Resume() override {}
 		void StopMusic() override {}
+		void SetMusicLoop(const std::string&, std::uint64_t, std::uint64_t) override {}
 	};
 
 	class ServiceLocator final
@@ -46,14 +51,22 @@ namespace diji
 		void Pause() override;
 		void Resume() override;
 		void StopMusic() override;
+		void SetMusicLoop(const std::string& audio, std::uint64_t loopStartSample, std::uint64_t loopLengthSample) override;
 		
 	private:
+		struct MusicLoop
+		{
+			std::uint64_t startSample{};
+			std::uint64_t lengthSample{};
+		};
+
 		void PlayAudio(const std::string& audio, bool isMusic, int volume);
 		std::pair<std::pair<bool, int>, std::string>  GetNextSoundRequest();
 	
 		void ProcessSounds();
 	
 		std::string m_LastMusicPlayed;
+		std::unordered_map<std::string, MusicLoop> m_MusicLoops;
 		std::jthread m_SoundThread;
 		std::queue<std::pair<std::pair<bool, int>, std::string>> m_SoundQueue;
 		std::mutex soundMutex_;
@@ -74,6 +87,7 @@ namespace diji
 		void Pause() override;
 		void Resume() override;
 		void StopMusic() override;
+		void SetMusicLoop(const std::string& audio, std::uint64_t loopStartSample, std::uint64_t loopLengthSample) override;
 	private:
 		std::unique_ptr<ISoundSystem> _real_ss;
 	};
