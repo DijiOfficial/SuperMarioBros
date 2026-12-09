@@ -970,6 +970,14 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     ApplyTileTheme("B_BonusAreaBackground", bonusMapInfo.theme);
     if (bonusMapInfo.exit.has_value())
         WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusMapInfo.exit.value().cell, bonusMapInfo.exit.value().direction, m_BonusAreaInfo, m_BonusAreaCols, m_BonusAreaColumnOffset);
+    for (const WarpInfo& bonusWarp : bonusMapInfo.warps)
+    {
+        if (bonusWarp.targetLevel.empty())
+            throw std::runtime_error(std::format("Bonus map {} has a warp that is not a warp zone pipe, only warp zone pipes are supported in bonus areas.", bonusMapInfo.file));
+
+        WorldBuilder::SpawnWarpEntrance(m_BonusAreaWorldGameObject, bonusWarp.entrance.cell, bonusWarp.entrance.direction, m_BonusAreaInfo, m_BonusAreaCols, m_BonusAreaColumnOffset, {}, bonusWarp.targetLevel);
+    }
+    WorldBuilder::SpawnWarpZoneTexts(m_BonusAreaWorldGameObject, bonusMapInfo.warps, m_BonusAreaColumnOffset, true);
     m_BonusAreaWorldGameObject->SetActive(false);
 
     m_BonusAreaArrival = AreaArrival{ .position = WorldBuilder::GetWarpArrivalPosition(bonusMapInfo.arrival.value().cell, bonusMapInfo.arrival.value().exitType, m_BonusAreaColumnOffset), .exitType = bonusMapInfo.arrival.value().exitType };

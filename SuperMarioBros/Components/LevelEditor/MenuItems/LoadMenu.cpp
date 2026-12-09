@@ -94,6 +94,19 @@ bool superMarioBros::LoadMenu::Select()
 
     case MenuStage::WarpType:
     {
+        if (IsBonusAreaWarp())
+        {
+            if (m_SpecialMenuIndex == 1)
+            {
+                OpenStage(MenuStage::WarpLevel);
+                return true;
+            }
+
+            m_MenuStage = MenuStage::Root;
+            levelEditorManager.CompleteBonusAreaExit();
+            return false;
+        }
+
         if (m_SpecialMenuIndex == 0 || m_SpecialMenuIndex == 2)
         {
             OpenStage(m_SpecialMenuIndex == 0 ? MenuStage::WarpMap : MenuStage::WarpLevel);
@@ -160,7 +173,7 @@ bool superMarioBros::LoadMenu::GoBack()
         return true;
 
     case MenuStage::WarpLevel:
-        OpenStage(MenuStage::WarpType, 2);
+        OpenStage(MenuStage::WarpType, IsBonusAreaWarp() ? 1 : 2);
         return true;
 
     case MenuStage::WarpType:
@@ -214,7 +227,7 @@ std::vector<std::string> superMarioBros::LoadMenu::GetMenuEntries() const
         break;
 
     case MenuStage::WarpType:
-        entries = { "Bonus Area", "Exit Area", "Warp Zone" };
+        entries = IsBonusAreaWarp() ? std::vector<std::string>{ "Bonus Area Exit", "Warp Zone" } : std::vector<std::string>{ "Bonus Area", "Exit Area", "Warp Zone" };
         break;
 
     case MenuStage::WarpMap:
@@ -233,6 +246,11 @@ std::vector<std::string> superMarioBros::LoadMenu::GetMenuEntries() const
 
     entries.push_back(RETURN_ENTRY);
     return entries;
+}
+
+bool superMarioBros::LoadMenu::IsBonusAreaWarp()
+{
+    return LevelEditorManager::GetInstance().GetCurrentMapInfo().type == MapType::Bonus;
 }
 
 std::map<int, std::vector<std::string>> superMarioBros::LoadMenu::GetLevelsByWorld()

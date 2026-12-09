@@ -32,7 +32,7 @@ namespace superMarioBros
         static const diji::GameObject* CreatePlatform(const diji::GameObject* world, int row, int col, int width, const PlatformInfo* platformInfo, TileId tileId, bool isHardMode);
         [[nodiscard]] static std::vector<const diji::GameObject*> CreateTileObject(const diji::GameObject* world, int row, int col, TileId tile, AreaTheme theme = AreaTheme::Overworld, const std::vector<FireBarInfo>& fireBars = {}, const std::string& bowserDisguise = {}, bool isHardMode = false, BowserAttack bowserAttack = BowserAttack::Fire);
         static void SpawnWarpEntrance(const diji::GameObject* world, const sf::Vector2i& cell, diji::Directions direction, const std::vector<TileId>& levelInfo, int cols, int colOffset = 0, const std::string& targetMap = {}, const std::string& targetLevel = {});
-        static void SpawnWarpZoneTexts(const diji::GameObject* world, const std::vector<WarpInfo>& warps);
+        static void SpawnWarpZoneTexts(const diji::GameObject* world, const std::vector<WarpInfo>& warps, int colOffset = 0, bool isVisibleOnSpawn = false);
         static void SpawnWarpArrival(const diji::GameObject* world, const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
         [[nodiscard]] static sf::Vector2f GetWarpArrivalPosition(const sf::Vector2i& cell, WarpExitType exitType, int colOffset = 0);
         [[nodiscard]] static std::string GetThemedTexture(const std::string& texturePath, AreaTheme theme);
@@ -65,7 +65,7 @@ namespace superMarioBros
         static void SpawnCastleEndingCharacter(const diji::GameObject* world, int row, int col, const std::string& texture, const std::string& objectName);
         static void SpawnSidePipeOverlay(const diji::GameObject* world, const sf::Vector2i& cell, const std::vector<TileId>& levelInfo, int cols, int colOffset);
         static void SpawnBonusAreaTrigger(const diji::GameObject* world, const sf::Vector2f& center, const sf::Vector2f& size, diji::Directions entranceDirection, const std::string& targetMap, const std::string& targetLevel);
-        static void SpawnWarpZoneText(const diji::GameObject* world, const std::string& text, const sf::Vector2f& position, int activationMilestone);
+        static void SpawnWarpZoneText(const diji::GameObject* world, const std::string& text, const sf::Vector2f& position, int activationMilestone, bool isVisibleOnSpawn);
         inline static std::vector<const diji::GameObject*> m_LastGameObjectsCreated;
     };
 }

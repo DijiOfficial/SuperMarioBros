@@ -50,6 +50,7 @@ namespace superMarioBros
         void CompleteWarp(const WarpArrival& returnPoint);
         void CompleteOneWayWarp(const std::string& targetMap);
         void CompleteLevelWarp(const std::string& targetLevel);
+        void CompleteBonusAreaExit();
         void CancelPendingWarp();
         void SetPendingMazeLoop(const MazeLoopInfo& mazeLoopInfo);
         void CompleteMazeLoop();

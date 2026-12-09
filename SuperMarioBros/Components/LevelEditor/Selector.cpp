@@ -866,12 +866,9 @@ void superMarioBros::Selector::TryPlaceWarpEntrance(const sf::Vector2i& cell, co
     {
         if (entrance.direction == diji::Directions::Up)
         {
-            ShowRefusal("Vine blocks can't be bonus area exits");
+            ShowRefusal("Vine blocks can't be bonus area exits or warp zone pipes");
             return;
         }
-
-        levelEditorManager.SetBonusAreaExit(entrance);
-        return;
     }
 
     if (entrance.direction == diji::Directions::Up && levelEditorManager.GetCurrentMapInfo().mazeLoops.empty() == false)

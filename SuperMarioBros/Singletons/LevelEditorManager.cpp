@@ -140,6 +140,9 @@ std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() cons
         if (m_CurrentMapInfo.exit.has_value() == false && m_CurrentMapInfo.dropZoneMarker.has_value() == false)
             return "Place the bonus area exit or the drop zone marker before saving";
 
+        if (m_PendingWarp.has_value())
+            return "Finish the warp (choose its target) before saving";
+
         return {};
     }
 
@@ -229,6 +232,16 @@ void superMarioBros::LevelEditorManager::CompleteLevelWarp(const std::string& ta
 
     m_PendingWarp->targetLevel = targetLevel;
     m_CurrentMapInfo.warps.push_back(m_PendingWarp.value());
+    m_PendingWarp.reset();
+    OnMapInfoChangedEvent.Broadcast();
+}
+
+void superMarioBros::LevelEditorManager::CompleteBonusAreaExit()
+{
+    if (IsWaitingForWarpTarget() == false)
+        return;
+
+    m_CurrentMapInfo.exit = m_PendingWarp->entrance;
     m_PendingWarp.reset();
     OnMapInfoChangedEvent.Broadcast();
 }

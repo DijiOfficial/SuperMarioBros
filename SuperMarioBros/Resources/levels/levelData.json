@@ -306,7 +306,39 @@
                 11
             ],
             "file": "BonusAreaH.txt",
-            "type": "Bonus"
+            "type": "Bonus",
+            "warps": [
+                {
+                    "entrance": {
+                        "cell": [
+                            50,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "level": "8-1"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            54,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "level": "7-1"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            58,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "level": "6-1"
+                }
+            ]
         },
         "BonusAreaI": {
             "arrival": {
@@ -461,6 +493,16 @@
                         "enter": "Down"
                     },
                     "level": "3-1"
+                },
+                {
+                    "entrance": {
+                        "cell": [
+                            179,
+                            8
+                        ],
+                        "enter": "Down"
+                    },
+                    "level": "4-1"
                 }
             ]
         },

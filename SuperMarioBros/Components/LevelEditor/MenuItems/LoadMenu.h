@@ -57,6 +57,7 @@ namespace superMarioBros
         [[nodiscard]] std::vector<std::string> GetMenuEntries() const;
         [[nodiscard]] static std::map<int, std::vector<std::string>> GetLevelsByWorld();
         [[nodiscard]] static std::vector<std::string> GetSpecialAreas();
+        [[nodiscard]] static bool IsBonusAreaWarp();
         static void SortAlphabetically(std::vector<std::string>& names);
         void ShowEntries(const std::vector<std::string>& entries, int selectedIndex);
         void CreateMenuItem(const std::string& levelName, float xPos, float yPos);
