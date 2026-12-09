@@ -2347,6 +2347,7 @@
             },
             "background": "backgroundCastle.png",
             "bowserAttack": "both",
+            "bowserDisguise": "bowser",
             "file": "Level 8-4 D.txt",
             "hardMode": true,
             "theme": "castle",
