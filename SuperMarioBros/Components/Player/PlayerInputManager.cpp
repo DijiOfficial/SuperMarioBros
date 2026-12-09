@@ -36,6 +36,10 @@ void superMarioBros::PlayerInputManager::Init()
 
 void superMarioBros::PlayerInputManager::Update()
 {
+    if (m_IsJumpReleaseQueued && m_IsJumpHeldThisFrame == false)
+        ClearJump();
+    m_IsJumpReleaseQueued = false;
+
     CheckIfPlayerIsGrounded();
     UpdateCrouchHitbox();
 
@@ -51,6 +55,8 @@ void superMarioBros::PlayerInputManager::Update()
 
     if (m_StoppedSprinting && m_PlayerSwimmingCompPtr->IsSwimming() == false)
         DecelerateAfterSprint();
+
+    m_IsJumpHeldThisFrame = false;
 }
 
 void superMarioBros::PlayerInputManager::FixedUpdate()
@@ -307,6 +313,7 @@ void superMarioBros::PlayerInputManager::StopMove()
 
 void superMarioBros::PlayerInputManager::Jump()
 {
+    m_IsJumpHeldThisFrame = true;
     if (m_PlayerCharacterCompPtr->IsDeadOrPaused()) return;
     MarkFirstMove();
     if (IsClimbing()) return;
@@ -336,6 +343,7 @@ void superMarioBros::PlayerInputManager::Jump()
     StopGapBridge();
     m_IsJumping = true;
     m_CanJump = false;
+    m_JumpTime = 0.0f;
     m_JumpBufferTimer = 0.0f;
     m_MinJumpTime = m_PlayerData.maxJumpTime * 0.15f;
     
@@ -487,6 +495,11 @@ void superMarioBros::PlayerInputManager::StopClimbing()
 
     m_ColliderCompPtr->SetAffectedByGravity(true);
     m_SpriteRenderCompPtr->Play();
+}
+
+void superMarioBros::PlayerInputManager::ReleaseJump()
+{
+    m_IsJumpReleaseQueued = true;
 }
 
 void superMarioBros::PlayerInputManager::ClearJump()

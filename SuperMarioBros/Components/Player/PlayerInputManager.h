@@ -38,6 +38,7 @@ namespace superMarioBros
         void Move(const sf::Vector2f& direction);
         void StopMove();
         void Jump();
+        void ReleaseJump();
         void ClearJump();
         void Sprint();
         void StopSprint();
@@ -82,6 +83,8 @@ namespace superMarioBros
         bool m_IsCrouched = false;
         bool m_StoppedSprinting = false;
         bool m_CanJump = true;
+        bool m_IsJumpReleaseQueued = false;
+        bool m_IsJumpHeldThisFrame = false;
         bool m_CanAttack = true;
         bool m_IsAgainstCameraEdge = false;
         bool m_IsPushedOutOfCeiling = false;

@@ -52,7 +52,7 @@ void superMarioBros::CharacterJump::Execute()
     if (m_IsJumping)
         m_CharacterInput->Jump();
     else
-        m_CharacterInput->ClearJump();
+        m_CharacterInput->ReleaseJump();
 }
 
 superMarioBros::TempAddImpulse::TempAddImpulse(diji::GameObject* actor)
