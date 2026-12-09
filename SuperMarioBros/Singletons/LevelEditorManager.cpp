@@ -23,6 +23,20 @@
 
 void superMarioBros::LevelEditorManager::Init()
 {
+    m_CurrentLevelName = "New Level";
+    m_LevelWidth = -1;
+    m_LevelInfo.clear();
+    m_CurrentMapInfo = MapInfo{};
+    m_PendingWarp.reset();
+    m_PendingMazeLoop.reset();
+    m_PendingCastleWallColumn.reset();
+    m_PlayTestExitPosition = sf::Vector2f{ 0.0f, 0.0f };
+    m_CoverMode = CoverMode::Everything;
+    m_IsPlayTesting = false;
+    m_IsReloadingWorld = false;
+    GameManager::GetInstance().SetCastleWalls({});
+    GameManager::GetInstance().SetBackgroundCovers({});
+
     const LevelDataFile levelData = LevelData::Load();
 
     m_LevelNameToFileUMap.clear();

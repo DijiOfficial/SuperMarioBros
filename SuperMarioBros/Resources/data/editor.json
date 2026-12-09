@@ -2,6 +2,7 @@
     "loadMenuItemSpacing": 60,
     "loadMenuInitialSpacing": 150,
     "menuSelectorSpacing": 20,
+    "menuRowSpacing": 60.0,
     "errorMessageDuration": 2.0,
     "saveMenuItemSpacing": 60.0,
     "keyboardKeySize": [64.0, 64.0],
@@ -28,5 +29,7 @@
     "hardModeOnIcon": "graphics/level_editor_hard_on.png",
     "coverEverythingIcon": "graphics/level_editor_cover_everything.png",
     "coverBackgroundIcon": "graphics/level_editor_cover_background.png",
-    "coverModeBadgeSheet": "graphics/editor_cover_mode_badges.png"
+    "coverModeBadgeSheet": "graphics/editor_cover_mode_badges.png",
+    "exitIcon": "graphics/level_editor_exit.png",
+    "exitConfirmText": "PRESS AGAIN TO EXIT, UNSAVED CHANGES WILL BE LOST"
 }

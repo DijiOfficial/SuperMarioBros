@@ -88,6 +88,7 @@ namespace superMarioBros
         void SaveScore(const int score) { m_PlayerInfo.totalScore = score; }
         void SaveCoins(const int coins) { m_PlayerInfo.totalCoins = coins; }
         void ResetPlayerInfo();
+        void ReturnToMainMenu();
         [[nodiscard]] std::unordered_set<diji::Collider*> GetEnemyColliders() const { return m_EnemyColliders; }
         [[nodiscard]] bool IsCheckPointActivated() const { return m_PlayerInfo.checkPointActivated; }
         [[nodiscard]] const sf::Vector2f& GetCheckPointPosition() const { return m_PlayerInfo.checkPointPosition; }

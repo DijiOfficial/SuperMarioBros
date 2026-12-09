@@ -20,6 +20,8 @@
 #include "../Components/Backgrounds/BackgroundHandler.h"
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
 #include "../Components/Other/HUD/HudManager.h"
+#include "../Components/Other/HUD/MainMenuSelection.h"
+#include "../Components/Other/HUD/PauseMenu.h"
 #include "../Components/Other/HUD/TimerScript.h"
 #include "../Components/Other/SceneLoader.h"
 #include "../Components/Player/AirBubbleSpawner.h"
@@ -58,9 +60,9 @@ void SceneLoader::GameStartUp()
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel), TransitionToNextLevel);
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor), LevelEditor);
 
-    // StartMenu();
+    StartMenu();
     // Level();
-    LevelEditor();
+    // LevelEditor();
 }
 
 #pragma region Menus
@@ -89,13 +91,28 @@ void SceneLoader::StartMenu()
     player->GetComponent<SpriteRenderComponent>()->Pause();
     
      // Create the HUD
-    const auto playerOneText = scene->CreateGameObject("Z_PlayerOneText");
-    playerOneText->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * 0.65f });
-    playerOneText->AddComponent<TextComp>("PUSH START BUTTON", "fonts/PressStart2P-vaV7.ttf", sf::Color::White, true);
-    playerOneText->GetComponent<TextComp>()->GetText().setCharacterSize(25);
-    playerOneText->GetComponent<TextComp>()->SetCentered(true);
-    playerOneText->AddComponent<Render>();
-    scene->SetGameObjectAsCanvasObject(playerOneText);
+    const superMarioBros::HudData& hudData = superMarioBros::GameData::GetInstance().GetHudData();
+    const auto gameOptionText = scene->CreateGameObject("Z_MenuGameOption");
+    gameOptionText->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * hudData.mainMenuFirstOptionViewportY });
+    gameOptionText->AddComponent<TextComp>(hudData.mainMenuGameText, "fonts/PressStart2P-vaV7.ttf", sf::Color::White, true);
+    gameOptionText->GetComponent<TextComp>()->GetText().setCharacterSize(25);
+    gameOptionText->GetComponent<TextComp>()->SetCentered(true);
+    gameOptionText->AddComponent<Render>();
+    scene->SetGameObjectAsCanvasObject(gameOptionText);
+
+    const auto editorOptionText = scene->CreateGameObject("Z_MenuEditorOption");
+    editorOptionText->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * (hudData.mainMenuFirstOptionViewportY + hudData.mainMenuOptionSpacingViewportY) });
+    editorOptionText->AddComponent<TextComp>(hudData.mainMenuEditorText, "fonts/PressStart2P-vaV7.ttf", sf::Color::White, true);
+    editorOptionText->GetComponent<TextComp>()->GetText().setCharacterSize(25);
+    editorOptionText->GetComponent<TextComp>()->SetCentered(true);
+    editorOptionText->AddComponent<Render>();
+    scene->SetGameObjectAsCanvasObject(editorOptionText);
+
+    const auto menuCursor = scene->CreateGameObject("Z_MenuCursor");
+    menuCursor->AddComponent<TextureComp>(hudData.mainMenuCursorTexture, hudData.mainMenuCursorScale);
+    menuCursor->AddComponent<Render>();
+    menuCursor->AddComponent<superMarioBros::MainMenuSelection>(std::vector<GameObject*>{ gameOptionText, editorOptionText });
+    scene->SetGameObjectAsCanvasObject(menuCursor);
 
     const auto highScore = scene->CreateGameObject("Z_HighScore");
     highScore->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * 0.70f });
@@ -197,9 +214,18 @@ void SceneLoader::StartMenu()
 #pragma region Commands
     auto& input = InputManager::GetInstance();
 
-    input.BindCommand<superMarioBros::StartGame>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Enter, nullptr);
-    input.BindCommand<superMarioBros::StartGame>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Back, nullptr);
-    input.BindCommand<superMarioBros::StartGame>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Start, nullptr);
+    input.BindCommand<superMarioBros::MoveMainMenuSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::W, menuCursor, -1);
+    input.BindCommand<superMarioBros::MoveMainMenuSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Up, menuCursor, -1);
+    input.BindCommand<superMarioBros::MoveMainMenuSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::S, menuCursor, 1);
+    input.BindCommand<superMarioBros::MoveMainMenuSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Down, menuCursor, 1);
+    input.BindCommand<superMarioBros::ConfirmMainMenuSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Enter, menuCursor);
+    input.BindCommand<superMarioBros::ConfirmMainMenuSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Space, menuCursor);
+
+    input.BindCommand<superMarioBros::MoveMainMenuSelection>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::DPadUp, menuCursor, -1);
+    input.BindCommand<superMarioBros::MoveMainMenuSelection>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::DPadDown, menuCursor, 1);
+    input.BindCommand<superMarioBros::MoveMainMenuSelection>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Back, menuCursor, 1);
+    input.BindCommand<superMarioBros::ConfirmMainMenuSelection>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Start, menuCursor);
+    input.BindCommand<superMarioBros::ConfirmMainMenuSelection>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::A, menuCursor);
 #pragma endregion
 }
 
@@ -623,6 +649,7 @@ void SceneLoader::Level()
     player->SetObjectPosition({ 200, 0 });
     AddPlayerComponents(player);
 
+    SceneManager::GetInstance().GetPhysicsWorld()->EnablePhysics();
     SceneManager::GetInstance().GetPhysicsWorld()->SetGravity(superMarioBros::GameData::GetInstance().GetWorldData().gravity);
 
     // const auto testObject = scene->CreateGameObject("Y_testObject");
@@ -762,6 +789,31 @@ void SceneLoader::Level()
     fpsCounter->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x - 100), 40 });
     fpsCounter->AddComponent<Render>();
     scene->SetGameObjectAsCanvasObject(fpsCounter);
+
+    const superMarioBros::HudData& hudData = superMarioBros::GameData::GetInstance().GetHudData();
+    const auto pauseContinueText = scene->CreateGameObject("Z_PauseContinueOption");
+    pauseContinueText->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * hudData.pauseMenuFirstOptionViewportY });
+    pauseContinueText->AddComponent<TextComp>(hudData.pauseMenuContinueText, "fonts/PressStart2P-vaV7.ttf", sf::Color::White, true);
+    pauseContinueText->GetComponent<TextComp>()->GetText().setCharacterSize(25);
+    pauseContinueText->GetComponent<TextComp>()->SetCentered(true);
+    pauseContinueText->AddComponent<Render>();
+    scene->SetGameObjectAsCanvasObject(pauseContinueText);
+
+    const auto pauseReturnText = scene->CreateGameObject("Z_PauseReturnOption");
+    pauseReturnText->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * (hudData.pauseMenuFirstOptionViewportY + hudData.pauseMenuOptionSpacingViewportY) });
+    pauseReturnText->AddComponent<TextComp>(hudData.pauseMenuReturnText, "fonts/PressStart2P-vaV7.ttf", sf::Color::White, true);
+    pauseReturnText->GetComponent<TextComp>()->GetText().setCharacterSize(25);
+    pauseReturnText->GetComponent<TextComp>()->SetCentered(true);
+    pauseReturnText->AddComponent<Render>();
+    scene->SetGameObjectAsCanvasObject(pauseReturnText);
+
+    const auto pauseCursor = scene->CreateGameObject("Z_PauseCursor");
+    pauseCursor->AddComponent<TextureComp>(hudData.mainMenuCursorTexture, hudData.mainMenuCursorScale);
+    pauseCursor->AddComponent<Render>();
+    scene->SetGameObjectAsCanvasObject(pauseCursor);
+
+    const auto pauseMenu = scene->CreateGameObject("Z_PauseMenu");
+    pauseMenu->AddComponent<superMarioBros::PauseMenu>(std::vector<GameObject*>{ pauseContinueText, pauseReturnText }, pauseCursor);
 #pragma endregion
     
 #pragma region Commands
@@ -769,10 +821,19 @@ void SceneLoader::Level()
 
     BindPlayerCommands(player);
 
-    input.BindCommand<superMarioBros::Pause>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Enter, nullptr);
-    input.BindCommand<superMarioBros::Pause>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Escape, nullptr);
-    input.BindCommand<superMarioBros::Pause>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Start, nullptr);
-    input.BindCommand<superMarioBros::Pause>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Back, nullptr);
+    input.BindCommand<superMarioBros::Pause>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Enter, pauseMenu, true);
+    input.BindCommand<superMarioBros::Pause>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Escape, pauseMenu, false);
+    input.BindCommand<superMarioBros::Pause>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Start, pauseMenu, true);
+    input.BindCommand<superMarioBros::Pause>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::Back, pauseMenu, false);
+
+    input.BindCommand<superMarioBros::MovePauseSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::W, pauseMenu, -1);
+    input.BindCommand<superMarioBros::MovePauseSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Up, pauseMenu, -1);
+    input.BindCommand<superMarioBros::MovePauseSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::S, pauseMenu, 1);
+    input.BindCommand<superMarioBros::MovePauseSelection>(PlayerIdx::KEYBOARD, KeyState::PRESSED, sf::Keyboard::Scancode::Down, pauseMenu, 1);
+    input.BindCommand<superMarioBros::MovePauseSelection>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::DPadUp, pauseMenu, -1);
+    input.BindCommand<superMarioBros::MovePauseSelection>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::DPadDown, pauseMenu, 1);
+    input.BindCommand<superMarioBros::PauseConfirmButton>(PlayerIdx::PLAYER1, KeyState::PRESSED, Controller::Button::A, pauseMenu, true);
+    input.BindCommand<superMarioBros::PauseConfirmButton>(PlayerIdx::PLAYER1, KeyState::RELEASED, Controller::Button::A, pauseMenu, false);
 #pragma endregion
 
 #pragma region Events

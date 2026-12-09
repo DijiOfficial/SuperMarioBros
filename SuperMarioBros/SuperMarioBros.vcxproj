@@ -217,6 +217,7 @@
     <ClCompile Include="Components\LevelEditor\MenuItems\CameraLockMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\HardModeMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\CoverModeMenu.cpp" />
+    <ClCompile Include="Components\LevelEditor\MenuItems\ExitMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\LoadMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\MenuItems\SaveMenu.cpp" />
     <ClCompile Include="Components\LevelEditor\OnScreenKeyboard\OnScreenKey.cpp" />
@@ -226,6 +227,8 @@
     <ClCompile Include="Components\Other\Coins\SmallCoinScript.cpp" />
     <ClCompile Include="Components\Other\Coins\StaticCoin.cpp" />
     <ClCompile Include="Components\Other\HUD\HudManager.cpp" />
+    <ClCompile Include="Components\Other\HUD\MainMenuSelection.cpp" />
+    <ClCompile Include="Components\Other\HUD\PauseMenu.cpp" />
     <ClCompile Include="Components\Other\HUD\PointsBehaviour.cpp" />
     <ClCompile Include="Components\Other\HUD\TimerScript.cpp" />
     <ClCompile Include="Components\Other\LevelObjects\BonusArea.cpp" />
@@ -312,6 +315,7 @@
     <ClInclude Include="Components\LevelEditor\MenuItems\CameraLockMenu.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\HardModeMenu.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\CoverModeMenu.h" />
+    <ClInclude Include="Components\LevelEditor\MenuItems\ExitMenu.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\LoadMenu.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\MenuItem.h" />
     <ClInclude Include="Components\LevelEditor\MenuItems\MenuStructs.h" />
@@ -323,6 +327,8 @@
     <ClInclude Include="Components\Other\Coins\SmallCoinScript.h" />
     <ClInclude Include="Components\Other\Coins\StaticCoin.h" />
     <ClInclude Include="Components\Other\HUD\HudManager.h" />
+    <ClInclude Include="Components\Other\HUD\MainMenuSelection.h" />
+    <ClInclude Include="Components\Other\HUD\PauseMenu.h" />
     <ClInclude Include="Components\Other\HUD\PointsBehaviour.h" />
     <ClInclude Include="Components\Other\HUD\TimerScript.h" />
     <ClInclude Include="Components\Other\LevelObjects\BonusArea.h" />

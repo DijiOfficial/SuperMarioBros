@@ -43,7 +43,6 @@ namespace superMarioBros
         void DeleteHoveredItem() const;
         void ResizeMazeLoopPath(int delta) const;
         void SetMenuTransform(std::vector<MenuItem*> data) { m_MenuItems = std::move(data); }
-        void SetMenuYPosition(const float pos) { m_MenuYPosition = pos; }
         void ClearOutOfSpecialMenu();
         void SetMenuRenderRatio(const float ratio) { m_MenuRenderRatio = ratio; }
         void TrySetCanvasSelector(const sf::Vector2f& pos) const;
@@ -58,7 +57,6 @@ namespace superMarioBros
         sf::Vector2f m_ArenaBoundsHorizontal{ 25.0f, 0.0f };
         sf::Vector2f m_ArenaBoundsVertical{ 25.0f, 625.0f };
 
-        float m_MenuYPosition = -25.0f;
         float m_MenuRenderRatio = 1.0f;
         int m_CurrentMenuIndex = 0;
         bool m_IsInMenu = false;
@@ -68,10 +66,12 @@ namespace superMarioBros
         struct MenuEntry
         {
             int xPosition{};
+            int yPosition{};
             MenuItem* menuItemPtr{};
         };
 
         std::vector<MenuEntry> m_MenuEntries;
+        std::vector<int> m_MenuRowYPositions;
         std::vector<MenuItem*> m_MenuItems;
 
         template<typename T>
@@ -83,7 +83,8 @@ namespace superMarioBros
         [[nodiscard]] bool CanMove(const sf::Vector2f& dir);
         [[nodiscard]] bool CheckForMenuMovementX(const sf::Vector2f& dir);
         [[nodiscard]] bool CheckForMenuMovementY(const sf::Vector2f& dir);
-        [[nodiscard]] int ClosestMenuItemPosition(int x);
+        [[nodiscard]] int FindClosestMenuEntryInRow(int rowYPosition, int x) const;
+        [[nodiscard]] int GetCurrentMenuRow() const;
         void EnterMenu();
         void ResetSpecialMenu();
         void ChooseMenuItem(int index);

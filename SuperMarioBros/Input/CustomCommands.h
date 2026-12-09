@@ -10,6 +10,8 @@ namespace superMarioBros
 {
     class PlayerInputManager;
     class BonusArea;
+    class MainMenuSelection;
+    class PauseMenu;
 
     class MoveCharacter final : public diji::GameActorCommands
     {
@@ -89,6 +91,31 @@ namespace superMarioBros
         PlayerInputManager* m_CharacterInput = nullptr;
     };
 
+    class MoveMainMenuSelection final : public diji::GameActorCommands
+    {
+    public:
+        explicit MoveMainMenuSelection(diji::GameObject* actor, int direction);
+        ~MoveMainMenuSelection() noexcept override = default;
+
+        void Execute() override;
+
+    private:
+        MainMenuSelection* m_MainMenuSelection = nullptr;
+        int m_Direction = 0;
+    };
+
+    class ConfirmMainMenuSelection final : public diji::GameActorCommands
+    {
+    public:
+        explicit ConfirmMainMenuSelection(diji::GameObject* actor);
+        ~ConfirmMainMenuSelection() noexcept override = default;
+
+        void Execute() override;
+
+    private:
+        MainMenuSelection* m_MainMenuSelection = nullptr;
+    };
+
     class StartGame final : public diji::GameActorCommands
     {
     public:
@@ -101,10 +128,40 @@ namespace superMarioBros
     class Pause final : public diji::GameActorCommands
     {
     public:
-        explicit Pause(diji::GameObject* actor) : GameActorCommands{ actor } {}
+        explicit Pause(diji::GameObject* actor, bool isConfirmKey);
         ~Pause() noexcept override = default;
 
         void Execute() override;
+
+    private:
+        PauseMenu* m_PauseMenu = nullptr;
+        bool m_IsConfirmKey = false;
+    };
+
+    class PauseConfirmButton final : public diji::GameActorCommands
+    {
+    public:
+        explicit PauseConfirmButton(diji::GameObject* actor, bool isPressed);
+        ~PauseConfirmButton() noexcept override = default;
+
+        void Execute() override;
+
+    private:
+        PauseMenu* m_PauseMenu = nullptr;
+        bool m_IsPressed = false;
+    };
+
+    class MovePauseSelection final : public diji::GameActorCommands
+    {
+    public:
+        explicit MovePauseSelection(diji::GameObject* actor, int direction);
+        ~MovePauseSelection() noexcept override = default;
+
+        void Execute() override;
+
+    private:
+        PauseMenu* m_PauseMenu = nullptr;
+        int m_Direction = 0;
     };
 
     class Crouch final : public diji::GameActorCommands

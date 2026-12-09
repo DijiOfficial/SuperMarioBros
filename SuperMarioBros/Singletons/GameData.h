@@ -719,6 +719,17 @@ namespace superMarioBros
         std::string warpZoneText;
         unsigned int warpZoneTextSize{};
         int warpZoneTextRowsAbovePipe{};
+        std::string mainMenuGameText;
+        std::string mainMenuEditorText;
+        float mainMenuFirstOptionViewportY{};
+        float mainMenuOptionSpacingViewportY{};
+        std::string mainMenuCursorTexture;
+        float mainMenuCursorScale{};
+        float mainMenuCursorGap{};
+        std::string pauseMenuContinueText;
+        std::string pauseMenuReturnText;
+        float pauseMenuFirstOptionViewportY{};
+        float pauseMenuOptionSpacingViewportY{};
     };
 
     struct EditorData
@@ -726,6 +737,7 @@ namespace superMarioBros
         int loadMenuItemSpacing{};
         int loadMenuInitialSpacing{};
         int menuSelectorSpacing{};
+        float menuRowSpacing{};
         float errorMessageDuration{};
         float saveMenuItemSpacing{};
         sf::Vector2f keyboardKeySize{};
@@ -753,6 +765,8 @@ namespace superMarioBros
         std::string coverEverythingIcon{};
         std::string coverBackgroundIcon{};
         std::string coverModeBadgeSheet{};
+        std::string exitIcon{};
+        std::string exitConfirmText{};
     };
 
     using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;

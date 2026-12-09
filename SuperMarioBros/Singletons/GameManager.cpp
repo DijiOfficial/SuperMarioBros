@@ -10,6 +10,7 @@
 #include "Engine/Core/Renderer.h"
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/PauseSingleton.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "Engine/Singleton/TimerManager.h"
 #include "GameData.h"
@@ -590,6 +591,20 @@ void superMarioBros::GameManager::AddLife()
 {
     ++m_PlayerInfo.totalLives;
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_1-up.wav", false);
+}
+
+void superMarioBros::GameManager::ReturnToMainMenu()
+{
+    diji::PauseSingleton::GetInstance().SetIsPaused(false);
+    diji::ServiceLocator::GetSoundSystem().StopMusic();
+    SaveHighScoreToFile();
+    ClearListeners();
+    ResetPlayerInfo();
+    m_ShouldPlayTransition = false;
+    m_CurrentPlayerState = PlayerHealthState::Small;
+    m_LastPlayerState = PlayerHealthState::Small;
+    m_TotalFireballsInLevel = 0;
+    diji::SceneManager::GetInstance().SetNextSceneToActivate(static_cast<int>(superMarioBrosState::StartMenu));
 }
 
 void superMarioBros::GameManager::ResetPlayerInfo()

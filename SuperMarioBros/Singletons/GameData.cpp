@@ -931,7 +931,18 @@ void superMarioBros::GameData::LoadHudData()
         .timerTickTime = data.at("timerTickTime").get<float>(),
         .warpZoneText = data.at("warpZoneText").get<std::string>(),
         .warpZoneTextSize = data.at("warpZoneTextSize").get<unsigned int>(),
-        .warpZoneTextRowsAbovePipe = data.at("warpZoneTextRowsAbovePipe").get<int>()
+        .warpZoneTextRowsAbovePipe = data.at("warpZoneTextRowsAbovePipe").get<int>(),
+        .mainMenuGameText = data.at("mainMenuGameText").get<std::string>(),
+        .mainMenuEditorText = data.at("mainMenuEditorText").get<std::string>(),
+        .mainMenuFirstOptionViewportY = data.at("mainMenuFirstOptionViewportY").get<float>(),
+        .mainMenuOptionSpacingViewportY = data.at("mainMenuOptionSpacingViewportY").get<float>(),
+        .mainMenuCursorTexture = data.at("mainMenuCursorTexture").get<std::string>(),
+        .mainMenuCursorScale = data.at("mainMenuCursorScale").get<float>(),
+        .mainMenuCursorGap = data.at("mainMenuCursorGap").get<float>(),
+        .pauseMenuContinueText = data.at("pauseMenuContinueText").get<std::string>(),
+        .pauseMenuReturnText = data.at("pauseMenuReturnText").get<std::string>(),
+        .pauseMenuFirstOptionViewportY = data.at("pauseMenuFirstOptionViewportY").get<float>(),
+        .pauseMenuOptionSpacingViewportY = data.at("pauseMenuOptionSpacingViewportY").get<float>()
     };
 }
 
@@ -944,6 +955,7 @@ void superMarioBros::GameData::LoadEditorData()
         .loadMenuItemSpacing = data.at("loadMenuItemSpacing").get<int>(),
         .loadMenuInitialSpacing = data.at("loadMenuInitialSpacing").get<int>(),
         .menuSelectorSpacing = data.at("menuSelectorSpacing").get<int>(),
+        .menuRowSpacing = data.at("menuRowSpacing").get<float>(),
         .errorMessageDuration = data.at("errorMessageDuration").get<float>(),
         .saveMenuItemSpacing = data.at("saveMenuItemSpacing").get<float>(),
         .keyboardKeySize = ReadVector2f(data, "keyboardKeySize"),
@@ -970,7 +982,9 @@ void superMarioBros::GameData::LoadEditorData()
         .hardModeOnIcon = data.at("hardModeOnIcon").get<std::string>(),
         .coverEverythingIcon = data.at("coverEverythingIcon").get<std::string>(),
         .coverBackgroundIcon = data.at("coverBackgroundIcon").get<std::string>(),
-        .coverModeBadgeSheet = data.at("coverModeBadgeSheet").get<std::string>()
+        .coverModeBadgeSheet = data.at("coverModeBadgeSheet").get<std::string>(),
+        .exitIcon = data.at("exitIcon").get<std::string>(),
+        .exitConfirmText = data.at("exitConfirmText").get<std::string>()
     };
 }
 

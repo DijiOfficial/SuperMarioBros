@@ -3,5 +3,16 @@
     "timerTickTime": 0.4,
     "warpZoneText": "WELCOME TO WARP ZONE!",
     "warpZoneTextSize": 25,
-    "warpZoneTextRowsAbovePipe": 4
+    "warpZoneTextRowsAbovePipe": 4,
+    "mainMenuGameText": "1 PLAYER GAME",
+    "mainMenuEditorText": "LEVEL EDITOR",
+    "mainMenuFirstOptionViewportY": 0.60,
+    "mainMenuOptionSpacingViewportY": 0.05,
+    "mainMenuCursorTexture": "graphics/mushroom.png",
+    "mainMenuCursorScale": 0.5,
+    "mainMenuCursorGap": 30.0,
+    "pauseMenuContinueText": "CONTINUE",
+    "pauseMenuReturnText": "RETURN TO MENU",
+    "pauseMenuFirstOptionViewportY": 0.45,
+    "pauseMenuOptionSpacingViewportY": 0.05
 }

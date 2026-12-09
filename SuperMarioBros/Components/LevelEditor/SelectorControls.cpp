@@ -13,7 +13,10 @@
 #include "../../Singletons/GameData.h"
 #include "../../Singletons/LevelEditorManager.h"
 
+#include <algorithm>
 #include <cmath>
+#include <cstdlib>
+#include <limits>
 
 template<typename T>
 void superMarioBros::SelectorControls::ChooseMenuItem()
@@ -86,20 +89,25 @@ void superMarioBros::SelectorControls::Start()
     
     diji::TimerManager::GetInstance().DelayUntilNextTick([&]
     {
-        m_MenuYPosition = m_MenuItems[0]->GetOwner()->GetObjectPosition().y;
         m_MenuEntries.clear();
+        m_MenuRowYPositions.clear();
 
         for (MenuItem* menuItem : m_MenuItems)
         {
-            const int xPos = static_cast<int>(menuItem->GetOwner()->GetObjectPosition().x);
-            m_MenuEntries.push_back({ .xPosition= xPos, .menuItemPtr= menuItem });
+            const sf::Vector2f position = menuItem->GetOwner()->GetObjectPosition();
+            m_MenuEntries.push_back({ .xPosition= static_cast<int>(position.x), .yPosition= static_cast<int>(position.y), .menuItemPtr= menuItem });
+            m_MenuRowYPositions.push_back(static_cast<int>(position.y));
         }
 
         std::ranges::sort(m_MenuEntries,
             [](const MenuEntry& a, const MenuEntry& b)
             {
-                return a.xPosition < b.xPosition;
+                return a.yPosition != b.yPosition ? a.yPosition < b.yPosition : a.xPosition < b.xPosition;
             });
+
+        std::ranges::sort(m_MenuRowYPositions);
+        const auto [firstDuplicate, lastDuplicate] = std::ranges::unique(m_MenuRowYPositions);
+        m_MenuRowYPositions.erase(firstDuplicate, lastDuplicate);
     });
 }
 
@@ -305,19 +313,40 @@ bool superMarioBros::SelectorControls::CheckForMenuMovementX(const sf::Vector2f&
     if (m_IsInMenu == false || m_MenuEntries.empty())
         return false;
     
-    const int count = static_cast<int>(m_MenuEntries.size());
+    const int rowYPosition = m_MenuEntries[m_CurrentMenuIndex].yPosition;
+    const auto rowBegin = std::ranges::find(m_MenuEntries, rowYPosition, &MenuEntry::yPosition);
+    const auto rowEnd = std::find_if(rowBegin, m_MenuEntries.end(), [rowYPosition](const MenuEntry& entry) { return entry.yPosition != rowYPosition; });
+
+    const int rowStart = static_cast<int>(rowBegin - m_MenuEntries.begin());
+    const int rowCount = static_cast<int>(rowEnd - rowBegin);
     const int delta = dir.x > 0.0f ? 1 : -1;
 
-    m_CurrentMenuIndex = (m_CurrentMenuIndex + delta + count) % count;
-    
-    m_CanvasSelector->SetObjectPosition(sf::Vector2f{ static_cast<float>(m_MenuEntries[m_CurrentMenuIndex].xPosition), m_MenuYPosition });
-
+    ChooseMenuItem(rowStart + (m_CurrentMenuIndex - rowStart + delta + rowCount) % rowCount);
     return true;
 }
 
 bool superMarioBros::SelectorControls::CheckForMenuMovementY(const sf::Vector2f& dir)
 {
     const sf::Vector2f pos = m_TransformCompPtr->GetWorldPosition();
+    if (m_IsInMenu && m_MenuEntries.empty() == false)
+    {
+        const int currentRow = GetCurrentMenuRow();
+        const int currentX = m_MenuEntries[m_CurrentMenuIndex].xPosition;
+        const int lastRow = static_cast<int>(m_MenuRowYPositions.size()) - 1;
+
+        if (dir.y < 0 && currentRow > 0)
+        {
+            ChooseMenuItem(FindClosestMenuEntryInRow(m_MenuRowYPositions[currentRow - 1], currentX));
+            return true;
+        }
+
+        if (dir.y > 0 && currentRow < lastRow)
+        {
+            ChooseMenuItem(FindClosestMenuEntryInRow(m_MenuRowYPositions[currentRow + 1], currentX));
+            return true;
+        }
+    }
+
     if (m_IsInMenu && dir.y > 0) // Exit Menu
     {
         m_CanvasSelector->SetActive(false);
@@ -342,9 +371,9 @@ bool superMarioBros::SelectorControls::CheckForMenuMovementY(const sf::Vector2f&
 void superMarioBros::SelectorControls::EnterMenu()
 {
     const sf::Vector2f pos = m_TransformCompPtr->GetWorldPosition();
-    const float menuXPos = static_cast<float>(ClosestMenuItemPosition(static_cast<int>(pos.x)));
+    if (m_MenuRowYPositions.empty() == false)
+        ChooseMenuItem(FindClosestMenuEntryInRow(m_MenuRowYPositions.back(), static_cast<int>(pos.x)));
 
-    m_CanvasSelector->SetObjectPosition(sf::Vector2f{ menuXPos, m_MenuYPosition });
     m_CanvasSelector->SetActive(true);
     m_RenderCompPtr->DisableRender();
     m_SelectorRef->DisablePreview();
@@ -364,47 +393,30 @@ void superMarioBros::SelectorControls::ResetSpecialMenu()
     }
 }
 
-int superMarioBros::SelectorControls::ClosestMenuItemPosition(const int x)
+int superMarioBros::SelectorControls::FindClosestMenuEntryInRow(const int rowYPosition, const int x) const
 {
-    if (m_MenuEntries.empty())
-        return x;
-
-    const auto it = std::ranges::lower_bound(m_MenuEntries,x,{},&MenuEntry::xPosition);
-
-    if (it != m_MenuEntries.end() && it->xPosition == x)
+    int closestIndex = 0;
+    int closestDistance = std::numeric_limits<int>::max();
+    for (int index = 0; index < static_cast<int>(m_MenuEntries.size()); ++index)
     {
-        m_CurrentMenuIndex = static_cast<int>(it - m_MenuEntries.begin());
-        return it->xPosition;
+        if (m_MenuEntries[index].yPosition != rowYPosition)
+            continue;
+
+        const int distance = std::abs(m_MenuEntries[index].xPosition - x);
+        if (distance < closestDistance)
+        {
+            closestDistance = distance;
+            closestIndex = index;
+        }
     }
 
-    if (it == m_MenuEntries.begin())
-    {
-        m_CurrentMenuIndex = 0;
-        return m_MenuEntries[0].xPosition;
-    }
+    return closestIndex;
+}
 
-    if (it == m_MenuEntries.end())
-    {
-        m_CurrentMenuIndex = static_cast<int>(m_MenuEntries.size() - 1);
-        return m_MenuEntries.back().xPosition;
-    }
-
-    const int idx = static_cast<int>(it - m_MenuEntries.begin());
-
-    const MenuEntry& higherEntry = *it;
-    const MenuEntry& lowerEntry = *(it - 1);
-
-    const int distanceA = x - lowerEntry.xPosition;
-    const int distanceB = higherEntry.xPosition - x;
-
-    if (distanceA <= distanceB)
-    {
-        m_CurrentMenuIndex = idx - 1;
-        return lowerEntry.xPosition;
-    }
-
-    m_CurrentMenuIndex = idx;
-    return higherEntry.xPosition;
+int superMarioBros::SelectorControls::GetCurrentMenuRow() const
+{
+    const auto it = std::ranges::find(m_MenuRowYPositions, m_MenuEntries[m_CurrentMenuIndex].yPosition);
+    return static_cast<int>(it - m_MenuRowYPositions.begin());
 }
 
 void superMarioBros::SelectorControls::ChooseMenuItem(int index)
@@ -414,5 +426,5 @@ void superMarioBros::SelectorControls::ChooseMenuItem(int index)
 
     index = std::clamp(index, 0, static_cast<int>(m_MenuEntries.size()) - 1);
     m_CurrentMenuIndex = index;
-    m_CanvasSelector->SetObjectPosition(sf::Vector2f{static_cast<float>(m_MenuEntries[index].xPosition),m_MenuYPosition});
+    m_CanvasSelector->SetObjectPosition(sf::Vector2f{ static_cast<float>(m_MenuEntries[index].xPosition), static_cast<float>(m_MenuEntries[index].yPosition) });
 }
