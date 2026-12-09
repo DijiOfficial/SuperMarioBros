@@ -153,6 +153,12 @@ namespace superMarioBros
         int lastColumn{};
     };
 
+    struct BackgroundCoverInfo
+    {
+        sf::Vector2i cell{};
+        TileId tile = tileIds::EMPTY;
+    };
+
     struct MapInfo
     {
         std::string file;
@@ -168,6 +174,7 @@ namespace superMarioBros
         std::vector<FireBarInfo> fireBars;
         std::vector<MazeLoopInfo> mazeLoops;
         std::vector<CastleWallInfo> castleWalls;
+        std::vector<BackgroundCoverInfo> backgroundCovers;
         std::vector<sf::Vector2i> hardEnemies;
         std::string background = "background.png";
         std::string bowserDisguise;

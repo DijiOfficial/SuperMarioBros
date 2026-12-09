@@ -285,6 +285,7 @@ void superMarioBros::GameData::LoadPlayerData()
         .spriteScale = data.at("spriteScale").get<float>(),
         .width = data.at("width").get<float>(),
         .height = data.at("height").get<float>(),
+        .bigHeight = data.at("bigHeight").get<float>(),
         .mass = data.at("mass").get<float>(),
         .staticFriction = data.at("staticFriction").get<float>(),
         .kineticFriction = data.at("kineticFriction").get<float>(),
@@ -963,7 +964,10 @@ void superMarioBros::GameData::LoadEditorData()
         .cameraUnlockedIcon = data.at("cameraUnlockedIcon").get<std::string>(),
         .cameraLockedIcon = data.at("cameraLockedIcon").get<std::string>(),
         .hardModeOffIcon = data.at("hardModeOffIcon").get<std::string>(),
-        .hardModeOnIcon = data.at("hardModeOnIcon").get<std::string>()
+        .hardModeOnIcon = data.at("hardModeOnIcon").get<std::string>(),
+        .coverEverythingIcon = data.at("coverEverythingIcon").get<std::string>(),
+        .coverBackgroundIcon = data.at("coverBackgroundIcon").get<std::string>(),
+        .coverModeBadgeSheet = data.at("coverModeBadgeSheet").get<std::string>()
     };
 }
 
@@ -994,6 +998,7 @@ void superMarioBros::GameData::LoadTileData()
             .waitsForRider = tileData.value("waitsForRider", false),
             .drawsRope = tileData.value("drawsRope", false),
             .isStopMarker = tileData.value("isStopMarker", false),
+            .isCover = tileData.value("isCover", false),
             .frenzy = ReadEnum(tileData, "frenzy", ENEMY_FRENZY_NAMES, EnemyFrenzy::None),
             .platformBehaviour = ReadEnum(tileData, "platformBehaviour", PLATFORM_BEHAVIOUR_NAMES, PlatformBehaviour::Moving),
             .platformSkin = tileData.value("platformSkin", 0),

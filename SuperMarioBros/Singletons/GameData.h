@@ -106,6 +106,7 @@ namespace superMarioBros
         bool waitsForRider{};
         bool drawsRope{};
         bool isStopMarker{};
+        bool isCover{};
         EnemyFrenzy frenzy{};
         PlatformBehaviour platformBehaviour{};
         int platformSkin{};
@@ -186,6 +187,7 @@ namespace superMarioBros
         float spriteScale{};
         float width{};
         float height{};
+        float bigHeight{};
         float mass{};
         float staticFriction{};
         float kineticFriction{};
@@ -738,6 +740,9 @@ namespace superMarioBros
         std::string cameraLockedIcon{};
         std::string hardModeOffIcon{};
         std::string hardModeOnIcon{};
+        std::string coverEverythingIcon{};
+        std::string coverBackgroundIcon{};
+        std::string coverModeBadgeSheet{};
     };
 
     using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;

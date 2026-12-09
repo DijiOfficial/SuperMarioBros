@@ -310,9 +310,14 @@ void superMarioBros::PlayerCharacter::SetCrouchHitbox(const bool isCrouched)
     }
     else
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height * 2.0f });
-        m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, 0.0f });
+        ApplyBigCollider();
     }
+}
+
+void superMarioBros::PlayerCharacter::ApplyBigCollider() const
+{
+    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.bigHeight });
+    m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ 0.0f, m_PlayerData.height - m_PlayerData.bigHeight * 0.5f });
 }
 
 void superMarioBros::PlayerCharacter::LoadPosition() const
@@ -336,7 +341,7 @@ void superMarioBros::PlayerCharacter::PlayGrowthAnimation()
     m_CurrentStateUPtr = std::move(newState);
     m_CurrentStateUPtr->OnEnter(GetOwner());
 
-    m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height * 2.0f });
+    ApplyBigCollider();
     m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.height * 0.5f });
 
     (void)diji::TimerManager::GetInstance().SetTimer(this, [&]()
@@ -842,7 +847,7 @@ void superMarioBros::PlayerCharacter::CheckForSavedState()
 
     if (m_PowerUpState != PowerUpState::Small)
     {
-        m_ColliderCompPtr->ResizeCollider(sf::Vector2f{ m_PlayerData.width, m_PlayerData.height * 2.0f });
+        ApplyBigCollider();
         m_TransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + sf::Vector2f{ 0.0f, -m_PlayerData.height * 0.5f });
 
         std::unique_ptr<PlayerStates> newState;

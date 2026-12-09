@@ -25,5 +25,8 @@
     "cameraUnlockedIcon": "graphics/level_editor_camera_unlocked.png",
     "cameraLockedIcon": "graphics/level_editor_camera_locked.png",
     "hardModeOffIcon": "graphics/level_editor_hard_off.png",
-    "hardModeOnIcon": "graphics/level_editor_hard_on.png"
+    "hardModeOnIcon": "graphics/level_editor_hard_on.png",
+    "coverEverythingIcon": "graphics/level_editor_cover_everything.png",
+    "coverBackgroundIcon": "graphics/level_editor_cover_background.png",
+    "coverModeBadgeSheet": "graphics/editor_cover_mode_badges.png"
 }

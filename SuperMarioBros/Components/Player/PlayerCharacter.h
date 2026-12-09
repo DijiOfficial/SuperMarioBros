@@ -51,6 +51,7 @@ namespace superMarioBros
         void OnPowerUpCollected(PowerUpType power) override;
         void LinkLevelObjects();
         void SetCrouchHitbox(bool isCrouched);
+        void ApplyBigCollider() const;
         void HitByHazard();
         void OnSpringLanded(const diji::Collider* springCollider) override;
         void OnSpringMoved(float offsetY, bool isSuperJumpWindow) override;

@@ -81,6 +81,9 @@ namespace superMarioBros
         static constexpr sf::Vector2i MAZE_LOOP_SEAM_FRAME{ 3, 0 };
         static constexpr sf::Vector2i MAZE_LOOP_REPEAT_FRAME{ 4, 0 };
         static constexpr sf::Vector2i MAZE_LOOP_PATH_START_FRAME{ 4, 1 };
+        static constexpr sf::Vector2i NO_COVER_BADGE_FRAME{ 0, 0 };
+        static constexpr sf::Vector2i COVER_EVERYTHING_BADGE_FRAME{ 1, 0 };
+        static constexpr sf::Vector2i COVER_BACKGROUND_BADGE_FRAME{ 2, 0 };
         inline static const std::string MAZE_LOOP_PATH_HINT = "Draw Mario's path with the arrows\nShift+Up/Down or LB/RB: path thickness\nBackspace or X: undo\nEnter or A: place the end   Escape or B: cancel";
         inline static const std::string TILES_SELECTION_SHEET = "graphics/tiles_sheet_selection.png";
         inline static const std::string ENEMIES_SELECTION_SHEET = "graphics/enemies_sheet_selection.png";
@@ -100,6 +103,7 @@ namespace superMarioBros
         diji::SpriteRenderComponent* m_SpriteRenderComp = nullptr;
         diji::SpriteRenderComponent* m_TemplateSpriteRenderComp = nullptr;
         diji::SpriteRenderComponent* m_EnemyTemplateSpriteRenderComp = nullptr;
+        diji::SpriteRenderComponent* m_CoverModeBadgeSpriteComp = nullptr;
         BackgroundHandler* m_BackgroundHandlerRef = nullptr;
         SelectorControls* m_SelectorControlsRef = nullptr;
         std::unique_ptr<diji::GameObject> m_ItemTemplateUPtr = nullptr;
@@ -129,6 +133,9 @@ namespace superMarioBros
         sf::Vector2f m_StartingPos{ 0.0f, 0.0f };
 
         void CreateBackgroundTexture();
+        void CreateCoverModeBadge();
+        void RefreshCoverModeBadge() const;
+        [[nodiscard]] bool IsBackgroundCoverSelected() const;
         [[nodiscard]] bool IsMarkerToolSelected() const;
         [[nodiscard]] static bool IsMarkerToolFrame(const sf::Vector2i& frame);
         void CreateRefusalText();
@@ -142,7 +149,7 @@ namespace superMarioBros
         void ReloadBackground() const;
         void MoveMazeLoopPath(const sf::Vector2f& direction);
         void AddMazeLoopPathStep(const MazeLoopPathStep& step);
-        void ApplyMazeLoopPathSteps();
+        void ApplyMazeLoopPathSteps() const;
         void ConfirmMazeLoopPath();
         void CancelMazeLoopPath();
         void EndMazeLoopPath();

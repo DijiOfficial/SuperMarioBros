@@ -33,7 +33,7 @@ void superMarioBros::BackgroundHandler::Start()
 void superMarioBros::BackgroundHandler::LoadBonusAreaTiles() const
 {
     const auto& gameManager = GameManager::GetInstance();
-    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), gameManager.GetBonusAreaColumnOffset(), gameManager.GetBonusAreaCastleWallColumns());
+    FillVertexArray(gameManager.GetBonusAreaInfo(), gameManager.GetBonusAreaRows(), gameManager.GetBonusAreaCols(), gameManager.GetBonusAreaColumnOffset(), gameManager.GetBonusAreaCastleWallColumns(), gameManager.GetBonusAreaBackgroundCoverTiles());
 }
 
 void superMarioBros::BackgroundHandler::OnNewLevelLoaded() const
@@ -45,60 +45,60 @@ void superMarioBros::BackgroundHandler::ReloadLevelTiles() const
 {
     const auto& gameManager = GameManager::GetInstance();
 
-    FillVertexArray(gameManager.GetLevelInfo(), gameManager.GetRows(), gameManager.GetCols(), 0, gameManager.GetCastleWallColumns());
+    FillVertexArray(gameManager.GetLevelInfo(), gameManager.GetRows(), gameManager.GetCols(), 0, gameManager.GetCastleWallColumns(), gameManager.GetBackgroundCoverTiles());
 }
 
-void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<TileId>& levelData, const int rows, const int cols, const int colOffset, const std::vector<bool>& castleWallColumns) const
+void superMarioBros::BackgroundHandler::FillVertexArray(const std::vector<TileId>& levelData, const int rows, const int cols, const int colOffset, const std::vector<bool>& castleWallColumns, const std::vector<TileId>& coverTiles) const
 {
-    const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
+    const GameData& gameData = GameData::GetInstance();
+    const int tileSize = static_cast<int>(gameData.GetWorldData().tileSize);
 
     m_BackgroundSprite->SetTileSize(tileSize);
-    m_BackgroundSprite->SetTileCount(rows, cols);
+    m_BackgroundSprite->SetTileCount(cols, rows * LAYER_COUNT);
     m_BackgroundSprite->ResizeVertexArray();
 
     auto& tempVertexArray = m_BackgroundSprite->GetVertexArray();
+    const size_t tileLayerStart = static_cast<size_t>(rows * cols) * QUAD_VERTICES;
 
     for (int y = 0; y < rows; ++y)
     {
         for (int x = 0; x < cols; ++x)
         {
-            const int vertexIndex = (y * cols + x) * 6;
-            sf::Vertex* quad = &tempVertexArray[vertexIndex];
+            const size_t cellIndex = static_cast<size_t>(y * cols + x);
+            const float left = static_cast<float>((x + colOffset) * tileSize);
+            const float top = static_cast<float>(y * tileSize);
 
-            const float left   = static_cast<float>((x + colOffset) * tileSize);
-            const float top    = static_cast<float>(y * tileSize);
-            const float right  = left + tileSize;
-            const float bottom = top + tileSize;
-
-            // Triangle A
-            quad[0].position = { left,  top };
-            quad[1].position = { right, bottom };
-            quad[2].position = { left,  bottom };
-
-            // Triangle B
-            quad[3].position = { left,  top };
-            quad[4].position = { right, top };
-            quad[5].position = { right, bottom };
-
-            // Lookup tile position in texture atlas
-            const sf::Vector2i atlasPos = GetDrawnAtlasCell(levelData, cols, x, y, castleWallColumns);
-
-            const float texLeft   = static_cast<float>(atlasPos.x * tileSize);
-            const float texTop    = static_cast<float>(atlasPos.y * tileSize);
-            const float texRight  = texLeft + tileSize;
-            const float texBottom = texTop + tileSize;
-
-            // Triangle A texCoords
-            quad[0].texCoords = { texLeft, texTop };
-            quad[1].texCoords = { texRight, texBottom };
-            quad[2].texCoords = { texLeft, texBottom };
-
-            // Triangle B texCoords
-            quad[3].texCoords = { texLeft, texTop };
-            quad[4].texCoords = { texRight, texTop };
-            quad[5].texCoords = { texRight, texBottom };
+            const TileId coverTile = cellIndex < coverTiles.size() ? coverTiles[cellIndex] : tileIds::EMPTY;
+            WriteQuad(&tempVertexArray[cellIndex * QUAD_VERTICES], left, top, tileSize, gameData.GetTileInfo(coverTile).backgroundCell);
+            WriteQuad(&tempVertexArray[tileLayerStart + cellIndex * QUAD_VERTICES], left, top, tileSize, GetDrawnAtlasCell(levelData, cols, x, y, castleWallColumns));
         }
     }
+}
+
+void superMarioBros::BackgroundHandler::WriteQuad(sf::Vertex* quad, const float left, const float top, const int tileSize, const sf::Vector2i& atlasPos)
+{
+    const float size = static_cast<float>(tileSize);
+    const float right = left + size;
+    const float bottom = top + size;
+
+    quad[0].position = { left,  top };
+    quad[1].position = { right, bottom };
+    quad[2].position = { left,  bottom };
+    quad[3].position = { left,  top };
+    quad[4].position = { right, top };
+    quad[5].position = { right, bottom };
+
+    const float texLeft = static_cast<float>(atlasPos.x) * size;
+    const float texTop = static_cast<float>(atlasPos.y) * size;
+    const float texRight = texLeft + size;
+    const float texBottom = texTop + size;
+
+    quad[0].texCoords = { texLeft, texTop };
+    quad[1].texCoords = { texRight, texBottom };
+    quad[2].texCoords = { texLeft, texBottom };
+    quad[3].texCoords = { texLeft, texTop };
+    quad[4].texCoords = { texRight, texTop };
+    quad[5].texCoords = { texRight, texBottom };
 }
 
 sf::Vector2i superMarioBros::BackgroundHandler::GetDrawnAtlasCell(const std::vector<TileId>& levelData, const int cols, const int x, const int y, const std::vector<bool>& castleWallColumns)
@@ -169,94 +169,14 @@ void superMarioBros::BackgroundHandler::ApplyTile(const int x, const int y, cons
     if (cols == -1 || x < 0 || y < 0 || x >= cols || y >= GameData::GetInstance().GetWorldData().maxLevelHeight)
         return;
 
-    const int vertexIndex = (y * cols + x) * 6;
-    sf::Vertex* quad = &vertices[vertexIndex];
-
-    // world position
-    const float left   = static_cast<float>(x * tileSize);
-    const float top    = static_cast<float>(y * tileSize);
-    const float right  = left + tileSize;
-    const float bottom = top + tileSize;
-
-    // triangle A
-    quad[0].position = { left,  top };
-    quad[1].position = { right, bottom };
-    quad[2].position = { left,  bottom };
-
-    // triangle B
-    quad[3].position = { left,  top };
-    quad[4].position = { right, top };
-    quad[5].position = { right, bottom };
-
-    // atlas lookup
-    const sf::Vector2i& atlasPos = GameData::GetInstance().GetTileInfo(tileID).backgroundCell;
-
-    const float texLeft   = static_cast<float>(atlasPos.x * tileSize);
-    const float texTop    = static_cast<float>(atlasPos.y * tileSize);
-    const float texRight  = texLeft + tileSize;
-    const float texBottom = texTop + tileSize;
-
-    // triangle A texcoords
-    quad[0].texCoords = { texLeft,  texTop };
-    quad[1].texCoords = { texRight, texBottom };
-    quad[2].texCoords = { texLeft,  texBottom };
-
-    // triangle B texcoords
-    quad[3].texCoords = { texLeft,  texTop };
-    quad[4].texCoords = { texRight, texTop };
-    quad[5].texCoords = { texRight, texBottom };
+    const size_t tileLayerStart = vertices.getVertexCount() / LAYER_COUNT;
+    const size_t vertexIndex = tileLayerStart + static_cast<size_t>(y * cols + x) * QUAD_VERTICES;
+    WriteQuad(&vertices[vertexIndex], static_cast<float>(x * tileSize), static_cast<float>(y * tileSize), tileSize, GameData::GetInstance().GetTileInfo(tileID).backgroundCell);
 }
 
 void superMarioBros::BackgroundHandler::TempReload(const int cols, const std::vector<TileId>& levelData) const
 {
-    const int tileSize = static_cast<int>(GameData::GetInstance().GetWorldData().tileSize);
-
-    m_BackgroundSprite->SetTileSize(tileSize);
-    m_BackgroundSprite->SetTileCount(cols, GameData::GetInstance().GetWorldData().maxLevelHeight);
-    m_BackgroundSprite->ResizeVertexArray();
-
-    auto& tempVertexArray = m_BackgroundSprite->GetVertexArray();
-    const std::vector<bool> castleWallColumns = GameManager::GetInstance().GetEditorCastleWallColumns(cols);
-
-    for (int y = 0; y < GameData::GetInstance().GetWorldData().maxLevelHeight; ++y)
-    {
-        for (int x = 0; x < cols; ++x)
-        {
-            const int vertexIndex = (y * cols + x) * 6;
-            sf::Vertex* quad = &tempVertexArray[vertexIndex];
-
-            const float left   = static_cast<float>(x * tileSize);
-            const float top    = static_cast<float>(y * tileSize);
-            const float right  = left + tileSize;
-            const float bottom = top + tileSize;
-
-            // Triangle A
-            quad[0].position = { left,  top };
-            quad[1].position = { right, bottom };
-            quad[2].position = { left,  bottom };
-
-            // Triangle B
-            quad[3].position = { left,  top };
-            quad[4].position = { right, top };
-            quad[5].position = { right, bottom };
-
-            // Lookup tile position in texture atlas
-            const sf::Vector2i atlasPos = GetDrawnAtlasCell(levelData, cols, x, y, castleWallColumns);
-
-            const float texLeft   = static_cast<float>(atlasPos.x * tileSize);
-            const float texTop    = static_cast<float>(atlasPos.y * tileSize);
-            const float texRight  = texLeft + tileSize;
-            const float texBottom = texTop + tileSize;
-
-            // Triangle A texCoords
-            quad[0].texCoords = { texLeft, texTop };
-            quad[1].texCoords = { texRight, texBottom };
-            quad[2].texCoords = { texLeft, texBottom };
-
-            // Triangle B texCoords
-            quad[3].texCoords = { texLeft, texTop };
-            quad[4].texCoords = { texRight, texTop };
-            quad[5].texCoords = { texRight, texBottom };
-        }
-    }
+    const int rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
+    const GameManager& gameManager = GameManager::GetInstance();
+    FillVertexArray(levelData, rows, cols, 0, gameManager.GetEditorCastleWallColumns(cols), gameManager.GetEditorBackgroundCoverTiles(rows, cols));
 }

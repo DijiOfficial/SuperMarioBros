@@ -44,6 +44,7 @@ void superMarioBros::LevelEditorManager::LoadLevel(const std::string& levelName)
     const auto it = levelData.maps.find(levelName);
     const MapInfo loadedMapInfo = it != levelData.maps.end() ? it->second : MapInfo{};
     GameManager::GetInstance().SetCastleWalls(loadedMapInfo.castleWalls);
+    GameManager::GetInstance().SetBackgroundCovers(loadedMapInfo.backgroundCovers);
 
     GameManager::GetInstance().LoadLevel(m_LevelNameToFileUMap[levelName]);
     m_CurrentLevelName = levelName;
@@ -60,6 +61,7 @@ void superMarioBros::LevelEditorManager::LoadLevel(const std::string& levelName)
 void superMarioBros::LevelEditorManager::LoadNewLevel()
 {
     GameManager::GetInstance().SetCastleWalls({});
+    GameManager::GetInstance().SetBackgroundCovers({});
     GameManager::GetInstance().EmptyLevel();
     m_LevelInfo = std::vector<TileId>();
     m_CurrentLevelName = "New Level";
@@ -327,7 +329,7 @@ std::string superMarioBros::LevelEditorManager::TryCompleteCastleWall(const int 
     const auto it = std::ranges::upper_bound(m_CurrentMapInfo.castleWalls, newCastleWall.firstColumn, {}, &CastleWallInfo::firstColumn);
     m_CurrentMapInfo.castleWalls.insert(it, newCastleWall);
     m_PendingCastleWallColumn.reset();
-    SyncCastleWalls();
+    SyncBackgroundLayers();
     OnMapInfoChangedEvent.Broadcast();
     return {};
 }
@@ -341,9 +343,42 @@ void superMarioBros::LevelEditorManager::CancelPendingCastleWall()
     OnMapInfoChangedEvent.Broadcast();
 }
 
-void superMarioBros::LevelEditorManager::SyncCastleWalls() const
+void superMarioBros::LevelEditorManager::SyncBackgroundLayers() const
 {
     GameManager::GetInstance().SetCastleWalls(m_CurrentMapInfo.castleWalls);
+    GameManager::GetInstance().SetBackgroundCovers(m_CurrentMapInfo.backgroundCovers);
+}
+
+void superMarioBros::LevelEditorManager::ToggleCoverMode()
+{
+    m_CoverMode = m_CoverMode == CoverMode::Everything ? CoverMode::BackgroundOnly : CoverMode::Everything;
+    OnCoverModeChangedEvent.Broadcast();
+}
+
+superMarioBros::TileId superMarioBros::LevelEditorManager::GetBackgroundCoverAt(const sf::Vector2i& cell) const
+{
+    const auto it = std::ranges::find(m_CurrentMapInfo.backgroundCovers, cell, &BackgroundCoverInfo::cell);
+    return it != m_CurrentMapInfo.backgroundCovers.end() ? it->tile : tileIds::EMPTY;
+}
+
+void superMarioBros::LevelEditorManager::SetBackgroundCover(const sf::Vector2i& cell, const TileId tile)
+{
+    const auto it = std::ranges::find(m_CurrentMapInfo.backgroundCovers, cell, &BackgroundCoverInfo::cell);
+    if (it != m_CurrentMapInfo.backgroundCovers.end())
+        it->tile = tile;
+    else
+        m_CurrentMapInfo.backgroundCovers.push_back(BackgroundCoverInfo{ .cell = cell, .tile = tile });
+
+    SyncBackgroundLayers();
+}
+
+bool superMarioBros::LevelEditorManager::RemoveBackgroundCover(const sf::Vector2i& cell)
+{
+    if (std::erase_if(m_CurrentMapInfo.backgroundCovers, [&cell](const BackgroundCoverInfo& backgroundCover) { return backgroundCover.cell == cell; }) == 0)
+        return false;
+
+    SyncBackgroundLayers();
+    return true;
 }
 
 void superMarioBros::LevelEditorManager::SetBackground(const std::string& background)
@@ -538,7 +573,7 @@ void superMarioBros::LevelEditorManager::ReloadWorld()
 
         GameManager::GetInstance().OnBonusAreaTriggeredEvent.ClearAllListeners();
         GameManager::GetInstance().DestroyWorld();
-        SyncCastleWalls();
+        SyncBackgroundLayers();
 
         diji::TimerManager::GetInstance().DelayUntilNextTick([this]
         {
@@ -673,7 +708,7 @@ bool superMarioBros::LevelEditorManager::TryRemoveAreaMarkerAt(const sf::Vector2
     const bool isCastleWallRow = cell.y >= worldData.castleWallTopRow && cell.y <= worldData.castleWallBottomRow;
     if (isCastleWallRow && std::erase_if(m_CurrentMapInfo.castleWalls, [&cell](const CastleWallInfo& castleWall) { return cell.x >= castleWall.firstColumn && cell.x <= castleWall.lastColumn; }) > 0)
     {
-        SyncCastleWalls();
+        SyncBackgroundLayers();
         isRemoved = true;
     }
 

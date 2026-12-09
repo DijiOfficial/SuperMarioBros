@@ -508,6 +508,12 @@
         },
         "Level 1-3": {
             "background": "backgroundClouds.png",
+            "castleWalls": [
+                {
+                    "firstColumn": 164,
+                    "lastColumn": 164
+                }
+            ],
             "file": "Level 1-3.txt",
             "platforms": [
                 {
@@ -615,6 +621,12 @@
         },
         "Level 2-3": {
             "background": "backgroundClouds.png",
+            "castleWalls": [
+                {
+                    "firstColumn": 237,
+                    "lastColumn": 237
+                }
+            ],
             "file": "Level 2-3.txt",
             "start": [
                 2,
@@ -731,6 +743,43 @@
         },
         "Level 3-1": {
             "background": "backgroundTreesSnow.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        38,
+                        10
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        39,
+                        10
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        86,
+                        10
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        87,
+                        10
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        0,
+                        1
+                    ],
+                    "tile": 4
+                }
+            ],
             "file": "Level 3-1.txt",
             "start": [
                 2,
@@ -776,6 +825,15 @@
         },
         "Level 3-2": {
             "background": "backgroundTreesSnow.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        213,
+                        8
+                    ],
+                    "tile": 4
+                }
+            ],
             "file": "Level 3-2.txt",
             "start": [
                 2,
@@ -805,6 +863,12 @@
                         140,
                         6
                     ]
+                }
+            ],
+            "castleWalls": [
+                {
+                    "firstColumn": 163,
+                    "lastColumn": 163
                 }
             ],
             "file": "Level 3-3.txt",
@@ -968,6 +1032,7 @@
             "theme": "castle"
         },
         "Level 4-1": {
+            "background": "background.png",
             "file": "Level 4-1.txt",
             "start": [
                 2,
@@ -1158,6 +1223,12 @@
                         108,
                         7
                     ]
+                }
+            ],
+            "castleWalls": [
+                {
+                    "firstColumn": 159,
+                    "lastColumn": 159
                 }
             ],
             "file": "Level 4-3.txt",
@@ -1374,6 +1445,12 @@
         },
         "Level 5-3": {
             "background": "backgroundClouds.png",
+            "castleWalls": [
+                {
+                    "firstColumn": 164,
+                    "lastColumn": 164
+                }
+            ],
             "file": "Level 5-3.txt",
             "platforms": [
                 {
@@ -1706,6 +1783,12 @@
                     ]
                 }
             ],
+            "castleWalls": [
+                {
+                    "firstColumn": 179,
+                    "lastColumn": 179
+                }
+            ],
             "file": "Level 6-3.txt",
             "hardMode": true,
             "music": "sound/LevelMusic.mp3",
@@ -1903,7 +1986,30 @@
             "theme": "castle"
         },
         "Level 7-1": {
-            "background": "backgroundTrees.png",
+            "background": "backgroundTreesSnowDay.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        0,
+                        1
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        0,
+                        2
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        187,
+                        8
+                    ],
+                    "tile": 15
+                }
+            ],
             "file": "Level 7-1.txt",
             "hardEnemies": [
                 [
@@ -1928,6 +2034,7 @@
                 2,
                 10
             ],
+            "theme": "night",
             "warps": [
                 {
                     "entrance": {
@@ -2002,6 +2109,12 @@
         },
         "Level 7-3": {
             "background": "backgroundClouds.png",
+            "castleWalls": [
+                {
+                    "firstColumn": 237,
+                    "lastColumn": 237
+                }
+            ],
             "file": "Level 7-3.txt",
             "hardEnemies": [
                 [
@@ -2198,6 +2311,15 @@
         },
         "Level 8-1": {
             "background": "backgroundTrees.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        376,
+                        9
+                    ],
+                    "tile": 15
+                }
+            ],
             "file": "Level 8-1.txt",
             "hardMode": true,
             "start": [
@@ -2226,6 +2348,85 @@
         },
         "Level 8-2": {
             "background": "backgroundTrees.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        21,
+                        8
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        21,
+                        9
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        21,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        15,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        63,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        157,
+                        8
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        157,
+                        9
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        205,
+                        8
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        205,
+                        9
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        205,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        216,
+                        9
+                    ],
+                    "tile": 15
+                }
+            ],
             "file": "Level 8-2.txt",
             "hardMode": true,
             "start": [
@@ -2254,6 +2455,92 @@
         },
         "Level 8-3": {
             "background": "backgroundTrees.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        69,
+                        8
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        69,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        69,
+                        9
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        86,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        168,
+                        9
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        203,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        203,
+                        9
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        205,
+                        8
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        205,
+                        9
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        205,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        206,
+                        10
+                    ],
+                    "tile": 15
+                },
+                {
+                    "cell": [
+                        207,
+                        10
+                    ],
+                    "tile": 15
+                }
+            ],
             "castleWalls": [
                 {
                     "firstColumn": 24,
@@ -2282,6 +2569,10 @@
                 {
                     "firstColumn": 172,
                     "lastColumn": 191
+                },
+                {
+                    "firstColumn": 229,
+                    "lastColumn": 229
                 }
             ],
             "file": "Level 8-3.txt",
@@ -2293,6 +2584,64 @@
         },
         "Level 8-4": {
             "background": "backgroundCastle.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        19,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        20,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        51,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        52,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        81,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        82,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        90,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        91,
+                        11
+                    ],
+                    "tile": 4
+                }
+            ],
             "file": "Level 8-4.txt",
             "hardMode": true,
             "mazeLoops": [
@@ -2356,6 +2705,57 @@
                 "exit": "RiseFromPipe"
             },
             "background": "backgroundCastle.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        30,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        21,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        20,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        11,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        10,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        4,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        3,
+                        11
+                    ],
+                    "tile": 4
+                }
+            ],
             "file": "Level 8-4 B.txt",
             "hardMode": true,
             "mazeLoops": [
@@ -2406,6 +2806,92 @@
                 "exit": "RiseFromPipe"
             },
             "background": "backgroundCastle.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        67,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        68,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        76,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        77,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        36,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        37,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        21,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        20,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        13,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        12,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        4,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        3,
+                        11
+                    ],
+                    "tile": 4
+                }
+            ],
             "file": "Level 8-4 C.txt",
             "hardMode": true,
             "mazeLoops": [
@@ -2456,6 +2942,36 @@
                 "exit": "RiseFromPipe"
             },
             "background": "backgroundCastle.png",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        3,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        4,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        10,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        11,
+                        11
+                    ],
+                    "tile": 4
+                }
+            ],
             "bowserAttack": "both",
             "bowserDisguise": "bowser",
             "file": "Level 8-4 D.txt",
@@ -2484,7 +3000,65 @@
                 "exit": "RiseFromPipe"
             },
             "background": "backgroundCastle.png",
-            "file": "Level 8-4.txt",
+            "backgroundCovers": [
+                {
+                    "cell": [
+                        19,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        20,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        51,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        52,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        81,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        82,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        90,
+                        11
+                    ],
+                    "tile": 4
+                },
+                {
+                    "cell": [
+                        91,
+                        11
+                    ],
+                    "tile": 4
+                }
+            ],
+            "file": "Level 8-4 Start.txt",
             "hardMode": true,
             "mazeLoops": [
                 {

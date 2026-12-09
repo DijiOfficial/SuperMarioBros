@@ -36,6 +36,7 @@ void superMarioBros::Selector::Init()
     }
 
     CreateBackgroundTexture();
+    CreateCoverModeBadge();
     CreateRefusalText();
     
     m_ItemTemplateUPtr = std::make_unique<diji::GameObject>();
@@ -55,6 +56,7 @@ void superMarioBros::Selector::Init()
     LevelEditorManager::GetInstance().OnMapInfoChangedEvent.AddListener(this, &Selector::RefreshMarkers);
     LevelEditorManager::GetInstance().OnWarpTargetChosenEvent.AddListener(this, &Selector::SelectArrivalTool);
     LevelEditorManager::GetInstance().OnPlayTestToggledEvent.AddListener(this, &Selector::OnPlayTestToggled);
+    LevelEditorManager::GetInstance().OnCoverModeChangedEvent.AddListener(this, &Selector::RefreshCoverModeBadge);
     SetRenderLayer(3);
 }
 
@@ -84,6 +86,7 @@ void superMarioBros::Selector::SetFramePosition(const int frameX, const int fram
 
     m_TemplateSpriteRenderComp->SetStartingFrame(frameX, frameY);
     m_TemplateSpriteRenderComp->UpdateFrame();
+    RefreshCoverModeBadge();
 }
 
 void superMarioBros::Selector::ActivateBackgroundTexture() const
@@ -158,6 +161,13 @@ void superMarioBros::Selector::TryPlaceItem()
         DeleteItemAt(gridPos);
         return;
     }
+
+    if (IsBackgroundCoverSelected())
+    {
+        LevelEditorManager::GetInstance().SetBackgroundCover(sf::Vector2i{ col, row }, itemTileId);
+        ReloadBackground();
+        return;
+    }
     
     if (HandleSpecialItems(itemTileId, gridPos))
         return;
@@ -209,6 +219,7 @@ void superMarioBros::Selector::TryHoldPlaceItem()
     const TileId itemTileId = GetSelectedTileId();
     const TileInfo* itemInfo = GameData::GetInstance().FindTileInfo(itemTileId);
     const bool isEditorTool = itemInfo != nullptr && itemInfo->builder == TileBuilder::EditorTool;
+    const bool isBackgroundCover = IsBackgroundCoverSelected();
     int cols = 0;
     std::vector<GridPos> piranhaPlantCells;
     std::unordered_set<int> platformRows;
@@ -226,6 +237,12 @@ void superMarioBros::Selector::TryHoldPlaceItem()
         if (isEditorTool)
         {
             HandleSpecialItems(itemTileId, gridPos, false);
+            continue;
+        }
+
+        if (isBackgroundCover)
+        {
+            LevelEditorManager::GetInstance().SetBackgroundCover(sf::Vector2i{ gridPos.col, gridPos.row }, itemTileId);
             continue;
         }
 
@@ -253,6 +270,12 @@ void superMarioBros::Selector::TryHoldPlaceItem()
 
     if (isEditorTool)
         return;
+
+    if (isBackgroundCover)
+    {
+        ReloadBackground();
+        return;
+    }
 
     for (const int row : platformRows)
         RebuildPlatformRow(row);
@@ -415,6 +438,8 @@ void superMarioBros::Selector::SetSelectedSheet(const bool isEnemySheet)
 
     if (isEnemySheet == false)
         m_TextureGO->GetRootComponent()->SetWorldPosition(m_TransformCompPtr->GetWorldPosition());
+
+    RefreshCoverModeBadge();
 }
 
 void superMarioBros::Selector::ApplyTheme(const AreaTheme theme)
@@ -502,6 +527,43 @@ void superMarioBros::Selector::CreateBackgroundTexture()
     m_SpriteRenderComp = m_TextureGO->GetComponent<diji::SpriteRenderComponent>();
     m_TextureGO->SetActive(false);
     m_TextureGO->SetRenderLayer(2);
+}
+
+void superMarioBros::Selector::CreateCoverModeBadge()
+{
+    auto badge = std::make_unique<diji::GameObject>();
+    const auto& sprite = badge->AddComponent<diji::SpriteRenderComponent>(GameData::GetInstance().GetEditorData().coverModeBadgeSheet);
+    sprite->SetFrameSize(sf::Vector2i{ 50, 50 });
+    sprite->SetTotalAnimationFrames(1);
+    sprite->Pause();
+
+    diji::GameObject* badgeObject = diji::SceneManager::GetInstance().SpawnGameObject("X_SelectorCoverModeBadge", std::move(badge), sf::Vector2f{ 0.0f, 0.0f });
+    badgeObject->AttachToObject(m_TextureGO, false);
+    badgeObject->SetRenderLayer(3);
+    m_CoverModeBadgeSpriteComp = badgeObject->GetComponent<diji::SpriteRenderComponent>();
+    RefreshCoverModeBadge();
+}
+
+void superMarioBros::Selector::RefreshCoverModeBadge() const
+{
+    if (m_CoverModeBadgeSpriteComp == nullptr)
+        return;
+
+    const TileInfo* tile = GameData::GetInstance().FindTileInfo(GetSelectedTileId());
+    const bool isCoverSelected = m_IsEnemySelected == false && tile != nullptr && tile->isCover;
+    const bool isBackgroundOnly = LevelEditorManager::GetInstance().GetCoverMode() == CoverMode::BackgroundOnly;
+    const sf::Vector2i frame = isCoverSelected == false ? NO_COVER_BADGE_FRAME : isBackgroundOnly ? COVER_BACKGROUND_BADGE_FRAME : COVER_EVERYTHING_BADGE_FRAME;
+    m_CoverModeBadgeSpriteComp->SetStartingFrame(frame.x, frame.y);
+    m_CoverModeBadgeSpriteComp->UpdateFrame();
+}
+
+bool superMarioBros::Selector::IsBackgroundCoverSelected() const
+{
+    if (m_IsEnemySelected || LevelEditorManager::GetInstance().GetCoverMode() != CoverMode::BackgroundOnly)
+        return false;
+
+    const TileInfo* tile = GameData::GetInstance().FindTileInfo(GetSelectedTileId());
+    return tile != nullptr && tile->isCover;
 }
 
 bool superMarioBros::Selector::HandleSpecialItems(const TileId item, const GridPos& gridPos, const bool isSinglePlacement)
@@ -662,6 +724,14 @@ void superMarioBros::Selector::DeleteItemAt(const GridPos& gridPos)
     if (levelEditorManager.IsHardEnemy(cell))
     {
         levelEditorManager.SetHardEnemy(cell, false);
+        return;
+    }
+
+    const bool isEmptyCell = levelEditorManager.GetLevelInfoAtPos(gridPos.col, gridPos.row) == tileIds::EMPTY;
+    const bool isBackgroundOnly = levelEditorManager.GetCoverMode() == CoverMode::BackgroundOnly;
+    if ((isEmptyCell || isBackgroundOnly) && levelEditorManager.RemoveBackgroundCover(cell))
+    {
+        ReloadBackground();
         return;
     }
 
@@ -1086,7 +1156,7 @@ void superMarioBros::Selector::AddMazeLoopPathStep(const MazeLoopPathStep& step)
     ApplyMazeLoopPathSteps();
 }
 
-void superMarioBros::Selector::ApplyMazeLoopPathSteps()
+void superMarioBros::Selector::ApplyMazeLoopPathSteps() const
 {
     std::vector<MazeLoopPathColumn> path = BuildMazeLoopPath();
     const int repeatColumn = path.front().column;

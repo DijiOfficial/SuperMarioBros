@@ -2,6 +2,7 @@
 #include "Engine/Components/Component.h"
 #include "../../Helpers/LevelData.h"
 
+#include <SFML/Graphics/Vertex.hpp>
 #include <SFML/System/Vector2.hpp>
 
 namespace diji
@@ -39,12 +40,16 @@ namespace superMarioBros
         [[nodiscard]] static sf::Vector2i PickRowEdgeCell(const RowEdgeCells& cells, bool hasSameLeft, bool hasSameRight);
 
     private:
+        static constexpr size_t QUAD_VERTICES = 6;
+        static constexpr int LAYER_COUNT = 2;
+
         diji::Sprite* m_BackgroundSprite = nullptr;
 
         bool m_ShouldLoadFirstLevel = true;
         bool m_IsBonusAreaBackground = false;
         void OnNewLevelLoaded() const;
-        void FillVertexArray(const std::vector<TileId>& levelData, int rows, int cols, int colOffset, const std::vector<bool>& castleWallColumns) const;
+        void FillVertexArray(const std::vector<TileId>& levelData, int rows, int cols, int colOffset, const std::vector<bool>& castleWallColumns, const std::vector<TileId>& coverTiles) const;
+        static void WriteQuad(sf::Vertex* quad, float left, float top, int tileSize, const sf::Vector2i& atlasPos);
         [[nodiscard]] static sf::Vector2i GetAtlasCell(const std::vector<TileId>& levelData, int cols, int x, int y);
         [[nodiscard]] static sf::Vector2i GetDrawnAtlasCell(const std::vector<TileId>& levelData, int cols, int x, int y, const std::vector<bool>& castleWallColumns);
     };

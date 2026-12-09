@@ -617,7 +617,8 @@ void superMarioBros::PlayerInputManager::UpdateCrouchHitbox()
 float superMarioBros::PlayerInputManager::FindCeilingPushDirection() const
 {
     const sf::FloatRect crouchAABB = m_ColliderCompPtr->GetAABB();
-    const sf::FloatRect ceilingArea{ sf::Vector2f{ crouchAABB.position.x + 1.0f, crouchAABB.position.y - crouchAABB.size.y }, sf::Vector2f{ crouchAABB.size.x - 2.0f, crouchAABB.size.y } };
+    const float standingExtraHeight = m_PlayerData.bigHeight - crouchAABB.size.y;
+    const sf::FloatRect ceilingArea{ sf::Vector2f{ crouchAABB.position.x + 1.0f, crouchAABB.position.y - standingExtraHeight }, sf::Vector2f{ crouchAABB.size.x - 2.0f, standingExtraHeight } };
 
     std::vector<const diji::Collider*> hits;
     diji::SceneManager::GetInstance().GetPhysicsWorld()->OverlapAABB(ceilingArea, hits, m_ColliderCompPtr);

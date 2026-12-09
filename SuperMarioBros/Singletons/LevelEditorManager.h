@@ -11,6 +11,11 @@
 
 namespace superMarioBros
 {
+    enum class CoverMode
+    {
+        Everything,
+        BackgroundOnly
+    };
 
     class LevelEditorManager final : public diji::Singleton<LevelEditorManager>
     {
@@ -72,6 +77,11 @@ namespace superMarioBros
         [[nodiscard]] bool IsHardEnemy(const sf::Vector2i& cell) const;
         void SetHardEnemy(const sf::Vector2i& cell, bool isHard);
         void RemoveFireBarInfo(const sf::Vector2i& cell);
+        [[nodiscard]] CoverMode GetCoverMode() const { return m_CoverMode; }
+        void ToggleCoverMode();
+        [[nodiscard]] TileId GetBackgroundCoverAt(const sf::Vector2i& cell) const;
+        void SetBackgroundCover(const sf::Vector2i& cell, TileId tile);
+        [[nodiscard]] bool RemoveBackgroundCover(const sf::Vector2i& cell);
 
         [[nodiscard]] bool IsPlayTesting() const { return m_IsPlayTesting; }
         [[nodiscard]] const sf::Vector2f& GetPlayTestExitPosition() const { return m_PlayTestExitPosition; }
@@ -88,6 +98,7 @@ namespace superMarioBros
         diji::Event<> OnMapInfoChangedEvent;
         diji::Event<> OnWarpTargetChosenEvent;
         diji::Event<bool> OnPlayTestToggledEvent;
+        diji::Event<> OnCoverModeChangedEvent;
 
     private:
         std::string m_CurrentLevelName = "New Level";
@@ -100,6 +111,7 @@ namespace superMarioBros
         std::optional<MazeLoopInfo> m_PendingMazeLoop;
         std::optional<int> m_PendingCastleWallColumn;
         sf::Vector2f m_PlayTestExitPosition{ 0.0f, 0.0f };
+        CoverMode m_CoverMode = CoverMode::Everything;
         bool m_IsPlayTesting = false;
         bool m_IsReloadingWorld = false;
 
@@ -109,7 +121,7 @@ namespace superMarioBros
         void RecalculateLevelWidth();
         void TrimEmptyEndColumns();
         void CreateMap(const std::string& mapName, const MapInfo& mapInfo);
-        void SyncCastleWalls() const;
+        void SyncBackgroundLayers() const;
         [[nodiscard]] static bool IsMazeLoopLabelCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell);
         [[nodiscard]] static bool IsMazeLoopPathCell(const MazeLoopInfo& mazeLoopInfo, const sf::Vector2i& cell);
     };

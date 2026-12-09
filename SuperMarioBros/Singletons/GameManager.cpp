@@ -53,6 +53,7 @@ void superMarioBros::GameManager::LoadLevel()
     m_StartPosition = static_cast<sf::Vector2u>(static_cast<sf::Vector2f>(mapInfo.start.value()) * GameData::GetInstance().GetWorldData().tileSize);
     m_LevelBackground = mapInfo.background;
     m_CastleWalls = mapInfo.castleWalls;
+    m_BackgroundCovers = mapInfo.backgroundCovers;
     m_LevelTheme = mapInfo.theme;
     diji::TimerManager::GetInstance().DelayUntilNextTick([background = m_LevelBackground]
     {
@@ -887,6 +888,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
 
     m_LevelBackground = exitMapInfo.background;
     m_CastleWalls = exitMapInfo.castleWalls;
+    m_BackgroundCovers = exitMapInfo.backgroundCovers;
     m_LevelTheme = exitMapInfo.theme;
     m_LevelMusic = GetAreaMusic(exitMapInfo);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
@@ -967,6 +969,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
 
     m_BonusAreaBackground = bonusMapInfo.background;
     m_BonusAreaCastleWalls = bonusMapInfo.castleWalls;
+    m_BonusAreaBackgroundCovers = bonusMapInfo.backgroundCovers;
     m_BonusAreaTheme = bonusMapInfo.theme;
     m_BonusAreaMusic = GetAreaMusic(bonusMapInfo);
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
@@ -1084,6 +1087,34 @@ std::vector<bool> superMarioBros::GameManager::GetCastleWallColumns() const
         castleWallColumns[static_cast<size_t>(column)] = sourceCastleWallColumns[static_cast<size_t>(GetSourceColumn(column))];
 
     return castleWallColumns;
+}
+
+std::vector<superMarioBros::TileId> superMarioBros::GameManager::GetBackgroundCoverTiles() const
+{
+    if (m_LevelLayout.empty())
+        return BuildBackgroundCoverTiles(m_BackgroundCovers, m_Rows, m_Cols);
+
+    const std::vector<TileId> sourceCoverTiles = BuildBackgroundCoverTiles(m_BackgroundCovers, m_Rows, m_SourceCols);
+    std::vector<TileId> coverTiles(static_cast<size_t>(std::max(m_Rows * m_Cols, 0)), tileIds::EMPTY);
+    for (int row = 0; row < m_Rows; ++row)
+    {
+        for (int column = 0; column < m_Cols; ++column)
+            coverTiles[static_cast<size_t>(row * m_Cols + column)] = sourceCoverTiles[static_cast<size_t>(row * m_SourceCols + GetSourceColumn(column))];
+    }
+
+    return coverTiles;
+}
+
+std::vector<superMarioBros::TileId> superMarioBros::GameManager::BuildBackgroundCoverTiles(const std::vector<BackgroundCoverInfo>& backgroundCovers, const int rows, const int cols)
+{
+    std::vector<TileId> coverTiles(static_cast<size_t>(std::max(rows * cols, 0)), tileIds::EMPTY);
+    for (const auto& [cell, tile] : backgroundCovers)
+    {
+        if (cell.x >= 0 && cell.x < cols && cell.y >= 0 && cell.y < rows)
+            coverTiles[static_cast<size_t>(cell.y * cols + cell.x)] = tile;
+    }
+
+    return coverTiles;
 }
 
 std::vector<bool> superMarioBros::GameManager::BuildCastleWallColumns(const std::vector<CastleWallInfo>& castleWalls, const int cols)

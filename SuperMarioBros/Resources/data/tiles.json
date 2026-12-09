@@ -12,7 +12,8 @@
         { "id": 323, "name": "Axe", "builder": "axe", "paletteCells": [[3, 8]] },
         { "id": 324, "name": "Toad", "builder": "toad", "paletteCells": [[4, 8]] },
         { "id": 325, "name": "Princess", "builder": "princess", "paletteCells": [[5, 8]] },
-        { "id": 4, "name": "BlackBlock", "builder": "none", "backgroundCell": [5, 2], "paletteCells": [[6, 1]] },
+        { "id": 4, "name": "BlackBlock", "builder": "none", "isCover": true, "backgroundCell": [5, 2], "paletteCells": [[6, 1]] },
+        { "id": 15, "name": "SkyBlock", "builder": "none", "isCover": true, "backgroundCell": [3, 6], "paletteCells": [[6, 7]] },
         { "id": 306, "name": "Springboard", "builder": "springboard", "paletteCells": [[0, 6]] },
 
         { "id": 20, "name": "PipeTopLeft", "builder": "ground", "backgroundCell": [1, 0], "paletteCells": [[0, 2]] },
@@ -87,7 +88,7 @@
         { "id": 304, "name": "SmallCastle", "builder": "castle", "paletteCells": [[0, 5]] },
         { "id": 305, "name": "BigCastle", "builder": "castle", "variant": "big", "paletteCells": [[1, 5]] },
         { "id": 300, "name": "StaticCoin", "builder": "staticCoin", "toolItem": "multiCoin", "paletteCells": [[4, 0]] },
-        { "id": 301, "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[6, 3]], "editorOverlayCells": [[5, 3]] },
+        { "id": 301, "name": "CheckPoint", "builder": "checkPoint", "paletteCells": [[6, 3]], "editorOverlayCells": [[6, 3]] },
 
         { "id": 310, "name": "Platform", "builder": "platform", "paletteCells": [[5, 6]] },
         { "id": 311, "name": "CloudPlatform", "builder": "platform", "platformSkin": 1, "waitsForRider": true, "paletteCells": [[4, 6]] },

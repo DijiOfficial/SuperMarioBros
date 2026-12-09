@@ -3,6 +3,7 @@
     "spriteScale": 3.0,
     "width": 36.0,
     "height": 48.0,
+    "bigHeight": 75.0,
     "mass": 0.89,
     "staticFriction": 0.25,
     "kineticFriction": 0.15,

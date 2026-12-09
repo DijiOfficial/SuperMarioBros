@@ -5,6 +5,11 @@
             "castle": [[[255, 206, 197], [255, 255, 255]], [[156, 74, 0], [173, 173, 173]]],
             "water": [[[255, 206, 197], [173, 240, 175]], [[156, 74, 0], [12, 147, 0]]]
         },
+        "brick": {
+            "underground": [[[255, 206, 197], [181, 239, 239]], [[156, 74, 0], [0, 123, 140]]],
+            "castle": [[[255, 206, 197], [255, 255, 255]], [[156, 74, 0], [173, 173, 173]], [[0, 0, 0], [102, 102, 102]]],
+            "water": [[[255, 206, 197], [173, 240, 175]], [[156, 74, 0], [12, 147, 0]]]
+        },
         "questionBlock": {
             "underground": [[[0, 0, 0], [0, 123, 140]]],
             "castle": [[[0, 0, 0], [102, 102, 102]]],
@@ -50,8 +55,8 @@
     },
     "textures": {
         "graphics/tiles_sheet.png": "terrain",
-        "graphics/breakableBlock.png": "terrain",
-        "graphics/blockDebris.png": "terrain",
+        "graphics/breakableBlock.png": "brick",
+        "graphics/blockDebris.png": "brick",
         "graphics/luckyBlock.png": "questionBlock",
         "graphics/staticCoin.png": "coin",
         "graphics/goomba.png": "goomba",
@@ -66,7 +71,7 @@
         "graphics/springboard.png": "springboard"
     },
     "frameRows": {
-        "graphics/breakableBlock.png": { "underground": 1 }
+        "graphics/breakableBlock.png": { "underground": 1, "castle": 1 }
     },
     "regions": {
         "graphics/tiles_sheet.png": {

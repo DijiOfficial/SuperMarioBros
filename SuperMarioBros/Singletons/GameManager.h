@@ -132,6 +132,11 @@ namespace superMarioBros
         [[nodiscard]] std::vector<bool> GetEditorCastleWallColumns(int cols) const { return BuildCastleWallColumns(m_CastleWalls, cols); }
         [[nodiscard]] std::vector<bool> GetBonusAreaCastleWallColumns() const { return BuildCastleWallColumns(m_BonusAreaCastleWalls, m_BonusAreaCols); }
         [[nodiscard]] static std::vector<bool> BuildCastleWallColumns(const std::vector<CastleWallInfo>& castleWalls, int cols);
+        void SetBackgroundCovers(const std::vector<BackgroundCoverInfo>& backgroundCovers) { m_BackgroundCovers = backgroundCovers; }
+        [[nodiscard]] std::vector<TileId> GetBackgroundCoverTiles() const;
+        [[nodiscard]] std::vector<TileId> GetEditorBackgroundCoverTiles(int rows, int cols) const { return BuildBackgroundCoverTiles(m_BackgroundCovers, rows, cols); }
+        [[nodiscard]] std::vector<TileId> GetBonusAreaBackgroundCoverTiles() const { return BuildBackgroundCoverTiles(m_BonusAreaBackgroundCovers, m_BonusAreaRows, m_BonusAreaCols); }
+        [[nodiscard]] static std::vector<TileId> BuildBackgroundCoverTiles(const std::vector<BackgroundCoverInfo>& backgroundCovers, int rows, int cols);
 
     private:
         diji::GameObject* m_WorldGameObject = nullptr;
@@ -165,6 +170,8 @@ namespace superMarioBros
         std::string m_BonusAreaBackground;
         std::vector<CastleWallInfo> m_CastleWalls;
         std::vector<CastleWallInfo> m_BonusAreaCastleWalls;
+        std::vector<BackgroundCoverInfo> m_BackgroundCovers;
+        std::vector<BackgroundCoverInfo> m_BonusAreaBackgroundCovers;
         std::string m_LevelMusic;
         std::string m_BonusAreaMusic;
         AreaTheme m_LevelTheme = AreaTheme::Overworld;
