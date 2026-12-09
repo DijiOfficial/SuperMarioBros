@@ -69,12 +69,12 @@ namespace superMarioBros
         void ApplyTheme(AreaTheme theme);
 
     private:
-        static constexpr sf::Vector2i START_TOOL_FRAME{ 5, 2 };
+        static constexpr sf::Vector2i START_TOOL_FRAME{ 6, 2 };
         static constexpr sf::Vector2i WARP_TOOL_FRAME{ 0, 4 };
         static constexpr sf::Vector2i ARRIVAL_TOOL_FRAME{ 1, 4 };
         static constexpr sf::Vector2i DROP_ZONE_TOOL_FRAME{ 2, 4 };
-        static constexpr sf::Vector2i MAZE_LOOP_TOOL_FRAME{ 6, 2 };
-        static constexpr sf::Vector2i CASTLE_WALL_TOOL_FRAME{ 6, 6 };
+        static constexpr sf::Vector2i MAZE_LOOP_TOOL_FRAME{ 3, 4 };
+        static constexpr sf::Vector2i CASTLE_WALL_TOOL_FRAME{ 4, 4 };
         static constexpr sf::Vector2f ENEMY_OFFSET{ 25.0f, 0.0f };
         static constexpr sf::Vector2i PLATFORM_END_MARKER_FRAME{ 4, 0 };
         static constexpr sf::Vector2i MAZE_LOOP_PATH_FRAME{ 2, 0 };
