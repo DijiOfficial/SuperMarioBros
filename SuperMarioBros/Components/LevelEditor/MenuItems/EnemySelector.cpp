@@ -5,6 +5,9 @@
 
 bool superMarioBros::EnemySelector::Select()
 {
+    if (IsCellSelectable(m_CurrentIndex) == false)
+        return true;
+
     m_Selector->ActivateBackgroundTexture();
     m_Selector->SelectEnemy(GetCurrentGridPos());
 

@@ -6,6 +6,9 @@
 
 bool superMarioBros::BlockSelector::Select()
 {
+    if (IsCellSelectable(m_CurrentIndex) == false)
+        return true;
+
     m_Selector->ActivateBackgroundTexture();
     const sf::Vector2i gridPos = GetCurrentGridPos();
     m_Selector->SetFramePosition(gridPos.x, gridPos.y);

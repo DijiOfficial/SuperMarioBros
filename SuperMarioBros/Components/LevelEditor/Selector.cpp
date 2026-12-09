@@ -108,7 +108,10 @@ void superMarioBros::Selector::TryPlaceItem()
 
     const TileId itemTileId = GetSelectedTileId();
     if (itemTileId == tileIds::NONE)
+    {
+        ShowRefusal("Pick something from the Blocks or Enemies menu first");
         return;
+    }
 
     const GridPos gridPos{ .row= row, .col= col };
     if (itemTileId == tileIds::CHECK_POINT)
@@ -175,6 +178,12 @@ void superMarioBros::Selector::TryHoldPlaceItem()
         LevelEditorManager::GetInstance().CancelPendingWarp();
         LevelEditorManager::GetInstance().CancelPendingMazeLoop();
         LevelEditorManager::GetInstance().CancelPendingCastleWall();
+        return;
+    }
+
+    if (m_IsHolding == false && GetSelectedTileId() == tileIds::NONE)
+    {
+        ShowRefusal("Pick something from the Blocks or Enemies menu first");
         return;
     }
 
