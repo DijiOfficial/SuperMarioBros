@@ -3,6 +3,7 @@
 #include "Engine/Collision/Collider.h"
 #include "Engine/Components/Camera.h"
 #include "Engine/Components/FPSCounter.h"
+#include "Engine/Components/Panel.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/ScoreCounter.h"
 #include "Engine/Components/ShapeRender.h"
@@ -811,6 +812,14 @@ void SceneLoader::Level()
     pauseCursor->AddComponent<TextureComp>(hudData.mainMenuCursorTexture, hudData.mainMenuCursorScale);
     pauseCursor->AddComponent<Render>();
     scene->SetGameObjectAsCanvasObject(pauseCursor);
+
+    const auto pausePanel = scene->CreateGameObject("Z_PausePanel");
+    const auto& pausePanelComp = pausePanel->AddComponent<Panel>(superMarioBros::GameData::GetInstance().GetPanelStyle());
+    pausePanelComp->AddTarget(pauseContinueText);
+    pausePanelComp->AddTarget(pauseReturnText);
+    pausePanelComp->AddTarget(pauseCursor);
+    pausePanel->SetRenderLayer(hudData.panelCanvasRenderLayer);
+    scene->SetGameObjectAsCanvasObject(pausePanel);
 
     const auto pauseMenu = scene->CreateGameObject("Z_PauseMenu");
     pauseMenu->AddComponent<superMarioBros::PauseMenu>(std::vector<GameObject*>{ pauseContinueText, pauseReturnText }, pauseCursor);

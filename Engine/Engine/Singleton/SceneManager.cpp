@@ -111,6 +111,8 @@ void diji::SceneManager::EndFrameUpdate()
         // Destroy current scene
         OnDestroy();
         m_ScenesUPtrMap.erase(m_ActiveSceneId);
+        m_PendingDestroyVec.clear();
+        m_HasPendingDestroy = false;
         
         m_ActiveSceneId = m_NextScene;
 

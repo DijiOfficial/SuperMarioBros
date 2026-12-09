@@ -7,6 +7,7 @@
 namespace diji
 {
     class Collider;
+    class Panel;
 }
 
 namespace superMarioBros
@@ -20,5 +21,8 @@ namespace superMarioBros
         [[nodiscard]] static std::string GetStompPointsAsString(const int bounceMultiplier);
         
         static void SpawnCoinAboveBlock(const sf::Vector2f& colliderCenterPos);
+
+        static diji::Panel* SpawnCanvasPanel(const std::string& name);
+        static diji::Panel* SpawnWorldPanel(const std::string& name, const sf::Vector2f& position, int renderLayer);
     };
 }

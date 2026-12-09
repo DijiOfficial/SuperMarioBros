@@ -14,5 +14,11 @@
     "pauseMenuContinueText": "CONTINUE",
     "pauseMenuReturnText": "RETURN TO MENU",
     "pauseMenuFirstOptionViewportY": 0.45,
-    "pauseMenuOptionSpacingViewportY": 0.05
+    "pauseMenuOptionSpacingViewportY": 0.05,
+    "panelFillColor": [42, 93, 188],
+    "panelFillAlpha": 255,
+    "panelOutlineColor": [252, 252, 252],
+    "panelOutlineThickness": 3.0,
+    "panelPaddingRatio": 0.6,
+    "panelCanvasRenderLayer": -1
 }

@@ -32,6 +32,7 @@ namespace onScreenKeyboard
 
         // void Backspace();
         void Toggle() const;
+        [[nodiscard]] const diji::GameObject* GetKeyboardObject() const { return m_KeyboardRef; }
 
         static constexpr char KEY_BACKSPACE = '\b';
         static constexpr char KEY_ENTER = '\r';

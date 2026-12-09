@@ -2,6 +2,7 @@
 
 #include "Engine/Collision/Collider.h"
 #include "Engine/Components/Camera.h"
+#include "Engine/Components/Panel.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Components/TextComp.h"
@@ -13,6 +14,7 @@
 #include "../Backgrounds/BackgroundHandler.h"
 #include "../Enemies/BaseEnemy.h"
 #include "../Other/LevelObjects/BalanceLift.h"
+#include "../../Helpers/MarioHelpers.h"
 #include "../../Helpers/WorldBuilder.h"
 #include "../../Singletons/GameData.h"
 #include "../../Singletons/GameManager.h"
@@ -1279,6 +1281,7 @@ void superMarioBros::Selector::CreateRefusalText()
     const sf::Vector2f position{ static_cast<float>(window::VIEWPORT.x) * 0.5f, static_cast<float>(window::VIEWPORT.y) * editorData.refusalTextViewportY };
     m_RefusalText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_SelectorRefusalText", std::move(go), position);
     m_RefusalText->SetActive(false);
+    MarioHelpers::SpawnCanvasPanel("ZZ_SelectorRefusalPanel")->AddTarget(m_RefusalText);
 }
 
 void superMarioBros::Selector::ShowRefusal(const std::string& message)
@@ -1425,6 +1428,9 @@ void superMarioBros::Selector::SpawnMarkerText(const sf::Vector2i& cell, const s
     for (const auto line : std::views::split(text, '\n'))
         lines.emplace_back(line.begin(), line.end());
 
+    diji::Panel* markerPanel = MarioHelpers::SpawnWorldPanel("X_MarkerTextPanel", center, gameData.GetEditorData().markerRenderLayer - 1);
+    m_MarkerObjects.push_back(markerPanel->GetOwner());
+
     for (size_t index = 0; index < lines.size(); ++index)
     {
         auto go = std::make_unique<diji::GameObject>();
@@ -1438,6 +1444,7 @@ void superMarioBros::Selector::SpawnMarkerText(const sf::Vector2i& cell, const s
         diji::GameObject* marker = diji::SceneManager::GetInstance().SpawnGameObject("X_MarkerText", std::move(go), sf::Vector2f{ center.x, center.y + lineOffset });
         marker->SetRenderLayer(gameData.GetEditorData().markerRenderLayer);
         m_MarkerObjects.push_back(marker);
+        markerPanel->AddTarget(marker);
     }
 }
 

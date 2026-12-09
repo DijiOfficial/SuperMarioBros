@@ -5,6 +5,11 @@
 #include <string>
 #include <vector>
 
+namespace diji
+{
+    class Panel;
+}
+
 namespace superMarioBros
 {
     class MusicMenu final : public MenuItem
@@ -30,6 +35,7 @@ namespace superMarioBros
 
         std::unique_ptr<diji::GameObject> m_TextTemplateUPtr = nullptr;
         std::vector<MusicEntry> m_Entries;
+        diji::Panel* m_Panel = nullptr;
         int m_SelectedIndex = 0;
 
         void ClearEntries();

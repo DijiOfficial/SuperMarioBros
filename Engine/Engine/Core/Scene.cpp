@@ -213,7 +213,7 @@ diji::GameObject* diji::Scene::CreateCanvasObjectFromTemplate(const std::string&
     m_CanvasObjectsUPtrMap[finalName] = std::make_unique<GameObject>();
     original->CreateDuplicate(m_CanvasObjectsUPtrMap[finalName].get());
     m_CanvasObjectsUPtrMap[finalName]->SetName(finalName);
-    m_CanvasRenderMap[0].insert(m_CanvasObjectsUPtrMap[finalName].get());
+    m_CanvasRenderMap[m_CanvasObjectsUPtrMap[finalName]->GetRenderLayer()].insert(m_CanvasObjectsUPtrMap[finalName].get());
     return m_CanvasObjectsUPtrMap[finalName].get();
 }
 
@@ -232,7 +232,7 @@ diji::GameObject* diji::Scene::AddObjectToCanvas(std::unique_ptr<GameObject> obj
 
     m_CanvasObjectsUPtrMap[finalName] = std::move(object);
     m_CanvasObjectsUPtrMap[finalName]->SetName(finalName);
-    m_CanvasRenderMap[0].insert(m_CanvasObjectsUPtrMap[finalName].get());
+    m_CanvasRenderMap[m_CanvasObjectsUPtrMap[finalName]->GetRenderLayer()].insert(m_CanvasObjectsUPtrMap[finalName].get());
     return m_CanvasObjectsUPtrMap[finalName].get();
 }
 
@@ -263,7 +263,7 @@ diji::GameObject* diji::Scene::OverwriteCanvasObjectFromTemplate(const std::stri
     m_CanvasObjectsUPtrMap[name] = std::make_unique<GameObject>();
     original->CreateDuplicate(m_CanvasObjectsUPtrMap[name].get());
     m_CanvasObjectsUPtrMap[name]->SetName(name);
-    m_CanvasRenderMap[0].insert(m_CanvasObjectsUPtrMap[name].get());
+    m_CanvasRenderMap[m_CanvasObjectsUPtrMap[name]->GetRenderLayer()].insert(m_CanvasObjectsUPtrMap[name].get());
 
     return m_CanvasObjectsUPtrMap[name].get();
 }
@@ -292,7 +292,7 @@ diji::GameObject* diji::Scene::OverwriteObjectInCanvas(std::unique_ptr<GameObjec
 
     m_CanvasObjectsUPtrMap[name] = std::move(object);
     m_CanvasObjectsUPtrMap[name]->SetName(name);
-    m_CanvasRenderMap[0].insert(m_CanvasObjectsUPtrMap[name].get());
+    m_CanvasRenderMap[m_CanvasObjectsUPtrMap[name]->GetRenderLayer()].insert(m_CanvasObjectsUPtrMap[name].get());
     return m_CanvasObjectsUPtrMap[name].get();
 }
 
@@ -724,6 +724,22 @@ void diji::Scene::UpdateGameObjectRenderLayerInChunk(const GameObject* gameObjec
     const auto newLayer = gameObject->GetRenderLayer();
 
     if (oldLayer == newLayer)
+        return;
+
+    if (const auto canvasIt = m_CanvasObjectsUPtrMap.find(gameObject->GetName()); canvasIt != m_CanvasObjectsUPtrMap.end() && canvasIt->second.get() == gameObject)
+    {
+        if (const auto layerIt = m_CanvasRenderMap.find(oldLayer); layerIt != m_CanvasRenderMap.end())
+        {
+            layerIt->second.erase(gameObject);
+            if (layerIt->second.empty())
+                m_CanvasRenderMap.erase(layerIt);
+        }
+
+        m_CanvasRenderMap[newLayer].insert(gameObject);
+        return;
+    }
+
+    if (const auto worldIt = m_ObjectsUPtrMap.find(gameObject->GetName()); worldIt == m_ObjectsUPtrMap.end() || worldIt->second.get() != gameObject)
         return;
 
     if (IsAlwaysRendered(gameObject, oldLayer))

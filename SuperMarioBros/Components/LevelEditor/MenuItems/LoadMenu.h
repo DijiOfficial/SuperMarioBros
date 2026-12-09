@@ -9,6 +9,7 @@
 
 namespace diji
 {
+    class Panel;
     class Transform;
 }
 
@@ -46,6 +47,7 @@ namespace superMarioBros
         diji::Transform*  m_TransformCompPtr = nullptr;
         std::unique_ptr<diji::GameObject> m_ItemTemplateUPtr = nullptr;
         std::vector<diji::GameObject*> m_LevelNameObjects;
+        diji::Panel* m_Panel = nullptr;
         std::vector<LoadingLevelData> m_LevelData;
 
         int m_SpecialMenuIndex = 0;

@@ -36,6 +36,7 @@
     <ClInclude Include="Engine\Components\InlineFiles\Component.inl" />
     <ClInclude Include="Engine\Components\Render.h" />
     <ClInclude Include="Engine\Components\ScoreCounter.h" />
+    <ClInclude Include="Engine\Components\Panel.h" />
     <ClInclude Include="Engine\Components\ShapeRender.h" />
     <ClInclude Include="Engine\Components\Sprite.h" />
     <ClInclude Include="Engine\Components\SpriteRenderComp.h" />
@@ -86,6 +87,7 @@
     <ClCompile Include="Engine\Components\FPSCounter.cpp" />
     <ClCompile Include="Engine\Components\Render.cpp" />
     <ClCompile Include="Engine\Components\ScoreCounter.cpp" />
+    <ClCompile Include="Engine\Components\Panel.cpp" />
     <ClCompile Include="Engine\Components\ShapeRender.cpp" />
     <ClCompile Include="Engine\Components\Sprite.cpp" />
     <ClCompile Include="Engine\Components\SpriteRenderComp.cpp" />

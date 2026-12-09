@@ -1,10 +1,12 @@
 ﻿#include "ExitMenu.h"
 
+#include "Engine/Components/Panel.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/TextComp.h"
 #include "Engine/Core/Engine.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "../../../Helpers/MarioHelpers.h"
 #include "../../../Core/GameState.h"
 
 void superMarioBros::ExitMenu::Init()
@@ -17,6 +19,7 @@ void superMarioBros::ExitMenu::Init()
 
     m_ConfirmText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ExitConfirmText", m_TextTemplateUPtr.get(), sf::Vector2f{ window::VIEWPORT.x * 0.5f, window::VIEWPORT.y * 0.3f });
     m_ConfirmText->SetActive(false);
+    MarioHelpers::SpawnCanvasPanel("ZZ_ExitConfirmPanel")->AddTarget(m_ConfirmText);
 }
 
 bool superMarioBros::ExitMenu::ActivateMenu()

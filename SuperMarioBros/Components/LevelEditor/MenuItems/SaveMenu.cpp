@@ -1,12 +1,14 @@
 ﻿#include "SaveMenu.h"
 
 #include "Engine/Components/Blinking.h"
+#include "Engine/Components/Panel.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/TextComp.h"
 #include "Engine/Input/InputManager.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "../OnScreenKeyboard/OnScreenKeyboardManager.h"
+#include "../../../Helpers/MarioHelpers.h"
 #include "../../../Singletons/LevelEditorManager.h"
 
 void superMarioBros::SaveMenu::Init()
@@ -61,8 +63,15 @@ void superMarioBros::SaveMenu::Init()
     confirmText->GetComponent<diji::TextComp>()->GetText().setString("This level already exists. Overwrite?");
     m_YesNoMenu->SetActive(false);
 
+    diji::Panel* namePanel = MarioHelpers::SpawnCanvasPanel("ZZ_SaveNamePanel");
+    namePanel->AddTarget(m_LevelText);
+    namePanel->AddTarget(m_ConfirmMenu);
+    namePanel->AddTarget(m_KeyboardManagerRef->GetKeyboardObject());
+    MarioHelpers::SpawnCanvasPanel("ZZ_SaveOverwritePanel")->AddTarget(m_YesNoMenu);
+
     m_SaveErrorText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_SaveErrorText", m_ItemTemplateUPtr.get(), sf::Vector2f{ window::VIEWPORT.x * 0.5f, window::VIEWPORT.y * 0.3f });
     m_SaveErrorText->SetActive(false);
+    MarioHelpers::SpawnCanvasPanel("ZZ_SaveErrorPanel")->AddTarget(m_SaveErrorText);
 }
 
 bool superMarioBros::SaveMenu::ActivateMenu()

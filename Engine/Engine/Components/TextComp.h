@@ -36,6 +36,7 @@ namespace diji
 
         void SetFont(const sf::Font& font);
         [[nodiscard]] sf::Text& GetText() { return m_Text; }
+        [[nodiscard]] const sf::Text& GetText() const { return m_Text; }
         void SetCentered(const bool isCentered) { m_IsCentered = isCentered; }
         [[nodiscard]] bool GetIsCentered() const { return m_IsCentered; }
 

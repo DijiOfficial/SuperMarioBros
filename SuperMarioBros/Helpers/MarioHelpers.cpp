@@ -1,6 +1,7 @@
 ﻿#include "MarioHelpers.h"
 
 #include "Engine/Collision/Collider.h"
+#include "Engine/Components/Panel.h"
 #include "Engine/Components/SpriteRenderComp.h"
 #include "Engine/Components/Transform.h"
 #include "Engine/Interfaces/ISoundSystem.h"
@@ -88,4 +89,22 @@ void superMarioBros::MarioHelpers::SpawnCoinAboveBlock(const sf::Vector2f& colli
     coinTest->AddComponent<SmallCoinScript>();
     coinTest->SetRenderLayer(GameData::GetInstance().GetWorldData().coinRenderLayer);
     diji::SceneManager::GetInstance().SpawnGameObject("G_SmallCoin", std::move(coinTest), { colliderCenterPos.x, colliderCenterPos.y - 50.0f });
+}
+
+diji::Panel* superMarioBros::MarioHelpers::SpawnCanvasPanel(const std::string& name)
+{
+    auto panelObject = std::make_unique<diji::GameObject>();
+    panelObject->AddComponent<diji::Panel>(GameData::GetInstance().GetPanelStyle());
+    panelObject->SetRenderLayer(GameData::GetInstance().GetHudData().panelCanvasRenderLayer);
+
+    return diji::SceneManager::GetInstance().AddGameObjectToCanvas(name, std::move(panelObject), sf::Vector2f{ 0.0f, 0.0f })->GetComponent<diji::Panel>();
+}
+
+diji::Panel* superMarioBros::MarioHelpers::SpawnWorldPanel(const std::string& name, const sf::Vector2f& position, const int renderLayer)
+{
+    auto panelObject = std::make_unique<diji::GameObject>();
+    panelObject->AddComponent<diji::Panel>(GameData::GetInstance().GetPanelStyle());
+    panelObject->SetRenderLayer(renderLayer);
+
+    return diji::SceneManager::GetInstance().SpawnGameObject(name, std::move(panelObject), position)->GetComponent<diji::Panel>();
 }

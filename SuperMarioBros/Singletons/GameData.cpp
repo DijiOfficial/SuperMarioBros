@@ -1,5 +1,6 @@
 #include "GameData.h"
 
+#include "Engine/Components/Panel.h"
 #include "Engine/Singleton/JSONLoader.h"
 
 #include <cstdint>
@@ -942,8 +943,14 @@ void superMarioBros::GameData::LoadHudData()
         .pauseMenuContinueText = data.at("pauseMenuContinueText").get<std::string>(),
         .pauseMenuReturnText = data.at("pauseMenuReturnText").get<std::string>(),
         .pauseMenuFirstOptionViewportY = data.at("pauseMenuFirstOptionViewportY").get<float>(),
-        .pauseMenuOptionSpacingViewportY = data.at("pauseMenuOptionSpacingViewportY").get<float>()
+        .pauseMenuOptionSpacingViewportY = data.at("pauseMenuOptionSpacingViewportY").get<float>(),
+        .panelFillColor = ReadColor(data, "panelFillColor"),
+        .panelOutlineColor = ReadColor(data, "panelOutlineColor"),
+        .panelOutlineThickness = data.at("panelOutlineThickness").get<float>(),
+        .panelPaddingRatio = data.at("panelPaddingRatio").get<float>(),
+        .panelCanvasRenderLayer = data.at("panelCanvasRenderLayer").get<int>()
     };
+    m_HudData.panelFillColor.a = data.at("panelFillAlpha").get<std::uint8_t>();
 }
 
 void superMarioBros::GameData::LoadEditorData()
@@ -1137,4 +1144,15 @@ void superMarioBros::GameData::LoadMusicData()
             .lengthSample = loopData.at("lengthSample").get<std::uint64_t>()
         });
     }
+}
+
+diji::PanelStyle superMarioBros::GameData::GetPanelStyle() const
+{
+    return diji::PanelStyle
+    {
+        .fillColor = m_HudData.panelFillColor,
+        .outlineColor = m_HudData.panelOutlineColor,
+        .outlineThickness = m_HudData.panelOutlineThickness,
+        .paddingRatio = m_HudData.panelPaddingRatio
+    };
 }

@@ -1,10 +1,12 @@
 ﻿#include "LoadMenu.h"
 
+#include "Engine/Components/Panel.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/TextComp.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "../../../Helpers/MarioHelpers.h"
 #include "../../../Singletons/LevelEditorManager.h"
 
 #include <algorithm>
@@ -23,6 +25,7 @@ void superMarioBros::LoadMenu::Init()
     m_ItemTemplateUPtr->AddComponent<diji::Render>();
 
     m_TransformCompPtr = GetOwner()->GetRootComponent();
+    m_Panel = MarioHelpers::SpawnCanvasPanel("ZZ_LoadMenuPanel");
 }
 
 void superMarioBros::LoadMenu::Start()
@@ -43,6 +46,7 @@ void superMarioBros::LoadMenu::CloseMenu()
     for (const auto level : m_LevelNameObjects)
         level->SetActive(false);
 
+    m_Panel->ClearTargets();
     m_MenuArrow->SetActive(false);
 }
 
@@ -305,6 +309,7 @@ void superMarioBros::LoadMenu::ShowEntries(const std::vector<std::string>& entri
 
     m_LevelNameObjects.clear();
     m_LevelData.clear();
+    m_Panel->ClearTargets();
 
     const float xPos = m_TransformCompPtr->GetWorldPosition().x + m_EditorData.loadMenuInitialSpacing;
     float yPos = m_TransformCompPtr->GetWorldPosition().y + m_EditorData.loadMenuInitialSpacing;
@@ -315,6 +320,7 @@ void superMarioBros::LoadMenu::ShowEntries(const std::vector<std::string>& entri
         CreateMenuItem(entry, xPos, yPos);
     }
 
+    m_Panel->AddTarget(m_MenuArrow);
     m_SpecialMenuIndex = std::clamp(selectedIndex, 0, static_cast<int>(m_LevelData.size()) - 1);
     m_MenuArrow->SetObjectPosition(m_LevelData[m_SpecialMenuIndex].Position);
 }
@@ -323,6 +329,7 @@ void superMarioBros::LoadMenu::CreateMenuItem(const std::string& levelName, cons
 {
     const auto& levelNameObject = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_LevelName", m_ItemTemplateUPtr.get(), sf::Vector2f{ xPos, yPos });
     m_LevelNameObjects.emplace_back(levelNameObject);
+    m_Panel->AddTarget(levelNameObject);
 
     auto& textComp = levelNameObject->GetComponent<diji::TextComp>()->GetText();
     textComp.setString(levelName);

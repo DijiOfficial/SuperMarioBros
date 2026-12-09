@@ -1,11 +1,13 @@
 ﻿#include "CameraLockMenu.h"
 
+#include "Engine/Components/Panel.h"
 #include "Engine/Components/Render.h"
 #include "Engine/Components/TextComp.h"
 #include "Engine/Components/TextureComp.h"
 #include "Engine/Core/Engine.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "../../../Helpers/MarioHelpers.h"
 #include "../../../Singletons/LevelEditorManager.h"
 
 void superMarioBros::CameraLockMenu::Init()
@@ -20,6 +22,7 @@ void superMarioBros::CameraLockMenu::Init()
 
     m_ErrorText = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_CameraLockErrorText", m_TextTemplateUPtr.get(), sf::Vector2f{ window::VIEWPORT.x * 0.5f, window::VIEWPORT.y * 0.3f });
     m_ErrorText->SetActive(false);
+    MarioHelpers::SpawnCanvasPanel("ZZ_CameraLockErrorPanel")->AddTarget(m_ErrorText);
 
     LevelEditorManager::GetInstance().OnLevelLoadedEvent.AddListener(this, &CameraLockMenu::RefreshIcon);
     LevelEditorManager::GetInstance().OnMapInfoChangedEvent.AddListener(this, &CameraLockMenu::RefreshIcon);

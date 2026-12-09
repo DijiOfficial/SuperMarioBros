@@ -12,6 +12,11 @@
 #include <SFML/Graphics/Rect.hpp>
 #include <SFML/System/Vector2.hpp>
 
+namespace diji
+{
+    struct PanelStyle;
+}
+
 namespace superMarioBros
 {
     static const std::string DATA_PATH = "../SuperMarioBros/Resources/data/";
@@ -730,6 +735,11 @@ namespace superMarioBros
         std::string pauseMenuReturnText;
         float pauseMenuFirstOptionViewportY{};
         float pauseMenuOptionSpacingViewportY{};
+        sf::Color panelFillColor{};
+        sf::Color panelOutlineColor{};
+        float panelOutlineThickness{};
+        float panelPaddingRatio{};
+        int panelCanvasRenderLayer{};
     };
 
     struct EditorData
@@ -815,6 +825,7 @@ namespace superMarioBros
         [[nodiscard]] const AirBubbleData& GetAirBubbleData() const { return m_AirBubbleData; }
         [[nodiscard]] const VineData& GetVineData() const { return m_VineData; }
         [[nodiscard]] const HudData& GetHudData() const { return m_HudData; }
+        [[nodiscard]] diji::PanelStyle GetPanelStyle() const;
         [[nodiscard]] const EditorData& GetEditorData() const { return m_EditorData; }
         [[nodiscard]] const std::unordered_map<TileId, TileInfo>& GetTiles() const { return m_Tiles; }
         [[nodiscard]] const TileInfo& GetTileInfo(TileId tileId) const;
