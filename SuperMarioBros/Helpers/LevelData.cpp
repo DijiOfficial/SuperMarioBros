@@ -104,6 +104,12 @@ namespace
             }
         }
 
+        if (mapData.contains("hardEnemies"))
+        {
+            for (const auto& hardEnemyData : mapData.at("hardEnemies"))
+                mapInfo.hardEnemies.push_back(ParseCell(hardEnemyData));
+        }
+
         if (mapData.contains("castleWalls"))
         {
             for (const auto& castleWallData : mapData.at("castleWalls"))
@@ -287,6 +293,19 @@ namespace
                 balanceLiftsData.push_back(JSONLoader::json{ { "left", WriteCell(balanceLift.left) }, { "right", WriteCell(balanceLift.right) } });
 
             mapData["balanceLifts"] = balanceLiftsData;
+        }
+
+        if (mapInfo.hardEnemies.empty())
+        {
+            mapData.erase("hardEnemies");
+        }
+        else
+        {
+            JSONLoader::json hardEnemiesData = JSONLoader::json::array();
+            for (const sf::Vector2i& hardEnemy : mapInfo.hardEnemies)
+                hardEnemiesData.push_back(WriteCell(hardEnemy));
+
+            mapData["hardEnemies"] = hardEnemiesData;
         }
 
         if (mapInfo.castleWalls.empty())

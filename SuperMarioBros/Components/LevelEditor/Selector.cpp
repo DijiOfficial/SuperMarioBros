@@ -48,6 +48,8 @@ void superMarioBros::Selector::Init()
     m_PlatformArrowTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(PLATFORM_ARROWS_SHEET, sf::Vector2i{ 50, 50 }, 1, 1.0f);
     m_MazeLoopMarkerTemplateUPtr = std::make_unique<diji::GameObject>();
     m_MazeLoopMarkerTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(MAZE_LOOP_MARKERS_SHEET, sf::Vector2i{ 50, 50 }, 1, 1.0f);
+    m_HardEnemyBadgeTemplateUPtr = std::make_unique<diji::GameObject>();
+    m_HardEnemyBadgeTemplateUPtr->AddComponent<diji::SpriteRenderComponent>(HARD_ENEMY_BADGE, sf::Vector2i{ 50, 50 }, 1, 1.0f);
 
     LevelEditorManager::GetInstance().OnLevelLoadedEvent.AddListener(this, &Selector::CreateAllSpecialBlocks);
     LevelEditorManager::GetInstance().OnMapInfoChangedEvent.AddListener(this, &Selector::RefreshMarkers);
@@ -114,6 +116,12 @@ void superMarioBros::Selector::TryPlaceItem()
     }
 
     const GridPos gridPos{ .row= row, .col= col };
+    if (itemTileId == tileIds::HARD_TOOL)
+    {
+        ToggleHardEnemy(gridPos);
+        return;
+    }
+
     if (itemTileId == tileIds::CHECK_POINT)
     {
         TryPlaceCheckPoint(gridPos);
@@ -504,6 +512,14 @@ bool superMarioBros::Selector::HandleSpecialItems(const TileId item, const GridP
         return true;
     }
 
+    if (item == tileIds::HARD_TOOL)
+    {
+        LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+        if (IsEnemyTile(levelEditorManager.GetLevelInfoAtPos(gridPos.col, gridPos.row)))
+            levelEditorManager.SetHardEnemy(sf::Vector2i{ gridPos.col, gridPos.row }, true);
+        return true;
+    }
+
     const GameData& gameData = GameData::GetInstance();
     const TileInfo& itemInfo = gameData.GetTileInfo(item);
 
@@ -594,6 +610,8 @@ void superMarioBros::Selector::CreateAllSpecialBlocks()
         const int row = index / cols;
         const int col = index % cols;
         const GridPos gridPos = { .row = row, .col = col };
+        if (isPlayTesting && LevelEditorManager::GetInstance().GetCurrentMapInfo().hardMode == false && LevelEditorManager::GetInstance().IsHardEnemy(sf::Vector2i{ col, row }))
+            continue;
 
         CreateItemAtGridPos(item, { .row = row, .col = col });
         if (isPlayTesting == false)
@@ -638,6 +656,12 @@ void superMarioBros::Selector::DeleteItemAt(const GridPos& gridPos)
     if (levelEditorManager.FindFireBarInfo(cell) != nullptr)
     {
         RemoveFireBarAt(gridPos);
+        return;
+    }
+
+    if (levelEditorManager.IsHardEnemy(cell))
+    {
+        levelEditorManager.SetHardEnemy(cell, false);
         return;
     }
 
@@ -1225,6 +1249,9 @@ void superMarioBros::Selector::RefreshMarkers()
     if (mapInfo.dropZoneMarker.has_value())
         SpawnMarker(mapInfo.dropZoneMarker.value(), DROP_ZONE_TOOL_FRAME);
 
+    for (const sf::Vector2i& hardEnemy : mapInfo.hardEnemies)
+        SpawnMarker(hardEnemy, sf::Vector2i{ 0, 0 }, m_HardEnemyBadgeTemplateUPtr.get());
+
     for (const WarpInfo& warp : mapInfo.warps)
     {
         SpawnMarker(warp.entrance.cell, WARP_TOOL_FRAME);
@@ -1654,6 +1681,25 @@ void superMarioBros::Selector::PlaceFireBarAt(const TileId fireBarTool, const Gr
         levelEditorManager.SetFireBarInfo(FireBarInfo{ .cell = cell });
 
     RespawnFireBar(gridPos);
+}
+
+void superMarioBros::Selector::ToggleHardEnemy(const GridPos& gridPos)
+{
+    LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+    if (IsEnemyTile(levelEditorManager.GetLevelInfoAtPos(gridPos.col, gridPos.row)) == false)
+    {
+        ShowRefusal("The hard mark only goes on an enemy");
+        return;
+    }
+
+    const sf::Vector2i cell{ gridPos.col, gridPos.row };
+    levelEditorManager.SetHardEnemy(cell, levelEditorManager.IsHardEnemy(cell) == false);
+}
+
+bool superMarioBros::Selector::IsEnemyTile(const TileId tileId)
+{
+    const TileInfo* tile = GameData::GetInstance().FindTileInfo(tileId);
+    return tile != nullptr && tile->paletteSheet == PaletteSheet::Enemies && tile->builder != TileBuilder::EditorTool;
 }
 
 void superMarioBros::Selector::RespawnFireBar(const GridPos& gridPos)

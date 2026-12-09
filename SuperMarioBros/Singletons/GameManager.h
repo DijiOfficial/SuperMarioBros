@@ -210,6 +210,7 @@ namespace superMarioBros
         void ReadLevelInfo(const std::string& filepath);
         void CreateWorld();
         static void ReadLevelFile(const std::string& filepath, std::vector<TileId>& levelInfo, int& rows, int& cols);
+        static void RemoveHardEnemies(std::vector<TileId>& levelInfo, int cols, const MapInfo& mapInfo);
         void ResetBonusArea();
         void LoadBonusArea(const WarpInfo& warp);
         void LoadBonusAreaForWarp(const WarpInfo& warp);

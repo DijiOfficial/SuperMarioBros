@@ -723,6 +723,8 @@ namespace superMarioBros
         std::string repeatZonePathText{};
         std::string cameraUnlockedIcon{};
         std::string cameraLockedIcon{};
+        std::string hardModeOffIcon{};
+        std::string hardModeOnIcon{};
     };
 
     using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;

@@ -1519,6 +1519,24 @@
                     "isLong": false
                 }
             ],
+            "hardEnemies": [
+                [
+                    20,
+                    5
+                ],
+                [
+                    109,
+                    5
+                ],
+                [
+                    113,
+                    5
+                ],
+                [
+                    131,
+                    5
+                ]
+            ],
             "hardMode": true,
             "platforms": [
                 {
@@ -1853,6 +1871,20 @@
                     "isLong": false
                 }
             ],
+            "hardEnemies": [
+                [
+                    27,
+                    5
+                ],
+                [
+                    33,
+                    5
+                ],
+                [
+                    132,
+                    5
+                ]
+            ],
             "hardMode": true,
             "platforms": [
                 {
@@ -1873,6 +1905,24 @@
         "Level 7-1": {
             "background": "backgroundTrees.png",
             "file": "Level 7-1.txt",
+            "hardEnemies": [
+                [
+                    26,
+                    10
+                ],
+                [
+                    44,
+                    10
+                ],
+                [
+                    65,
+                    10
+                ],
+                [
+                    86,
+                    6
+                ]
+            ],
             "hardMode": true,
             "start": [
                 2,
@@ -1901,6 +1951,36 @@
         "Level 7-2": {
             "background": "backgroundWater.png",
             "file": "Level 7-2.txt",
+            "hardEnemies": [
+                [
+                    25,
+                    6
+                ],
+                [
+                    52,
+                    6
+                ],
+                [
+                    77,
+                    5
+                ],
+                [
+                    90,
+                    10
+                ],
+                [
+                    150,
+                    7
+                ],
+                [
+                    173,
+                    10
+                ],
+                [
+                    179,
+                    10
+                ]
+            ],
             "hardMode": true,
             "start": [
                 2,
@@ -1923,6 +2003,36 @@
         "Level 7-3": {
             "background": "backgroundClouds.png",
             "file": "Level 7-3.txt",
+            "hardEnemies": [
+                [
+                    39,
+                    6
+                ],
+                [
+                    52,
+                    6
+                ],
+                [
+                    79,
+                    7
+                ],
+                [
+                    95,
+                    7
+                ],
+                [
+                    119,
+                    10
+                ],
+                [
+                    140,
+                    5
+                ],
+                [
+                    172,
+                    6
+                ]
+            ],
             "hardMode": true,
             "start": [
                 2,

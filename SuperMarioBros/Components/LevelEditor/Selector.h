@@ -87,6 +87,7 @@ namespace superMarioBros
         inline static const std::string TILES_SHEET = "graphics/tiles_sheet.png";
         inline static const std::string PLATFORM_ARROWS_SHEET = "graphics/editor_platform_arrows.png";
         inline static const std::string MAZE_LOOP_MARKERS_SHEET = "graphics/editor_maze_loop_markers.png";
+        inline static const std::string HARD_ENEMY_BADGE = "graphics/editor_hard_badge.png";
         inline static const std::string MARKER_FONT = "fonts/PressStart2P-vaV7.ttf";
 
         std::string m_TilesSelectionSheet = TILES_SELECTION_SHEET;
@@ -105,6 +106,7 @@ namespace superMarioBros
         std::unique_ptr<diji::GameObject> m_EnemyTemplateUPtr = nullptr;
         std::unique_ptr<diji::GameObject> m_PlatformArrowTemplateUPtr = nullptr;
         std::unique_ptr<diji::GameObject> m_MazeLoopMarkerTemplateUPtr = nullptr;
+        std::unique_ptr<diji::GameObject> m_HardEnemyBadgeTemplateUPtr = nullptr;
         std::optional<PlatformInfo> m_EditingPlatform;
         std::optional<FireBarInfo> m_EditingFireBar;
         std::optional<FireBarInfo> m_FireBarBeforeEdit;
@@ -198,6 +200,8 @@ namespace superMarioBros
         void MoveEditingFireBar(const sf::Vector2f& direction);
         void ApplyFireBarInfo(const FireBarInfo& fireBarInfo);
         void PlaceFireBarAt(TileId fireBarTool, const GridPos& gridPos);
+        void ToggleHardEnemy(const GridPos& gridPos);
+        [[nodiscard]] static bool IsEnemyTile(TileId tileId);
         void RespawnFireBar(const GridPos& gridPos);
         void RemoveFireBarAt(const GridPos& gridPos);
 

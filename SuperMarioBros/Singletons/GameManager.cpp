@@ -60,6 +60,7 @@ void superMarioBros::GameManager::LoadLevel()
     });
 
     ReadLevelInfo(MAPS_PATH + mapInfo.file);
+    RemoveHardEnemies(m_LevelInfo, m_Cols, mapInfo);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
     if (mapInfo.mazeLoops.empty())
         m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, mapInfo.platforms, mapInfo.balanceLifts, mapInfo.fireBars, mapInfo.theme, mapInfo.bowserDisguise, mapInfo.hardMode, mapInfo.bowserAttack);
@@ -889,6 +890,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_LevelTheme = exitMapInfo.theme;
     m_LevelMusic = GetAreaMusic(exitMapInfo);
     ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
+    RemoveHardEnemies(m_LevelInfo, m_Cols, exitMapInfo);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
     if (exitMapInfo.mazeLoops.empty())
         m_WorldGameObject = WorldBuilder::CreateWorld(m_LevelInfo, m_Rows, m_Cols, 0, exitMapInfo.platforms, exitMapInfo.balanceLifts, exitMapInfo.fireBars, exitMapInfo.theme, exitMapInfo.bowserDisguise, exitMapInfo.hardMode, exitMapInfo.bowserAttack);
@@ -968,6 +970,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaTheme = bonusMapInfo.theme;
     m_BonusAreaMusic = GetAreaMusic(bonusMapInfo);
     ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
+    RemoveHardEnemies(m_BonusAreaInfo, m_BonusAreaCols, bonusMapInfo);
     const WorldData& worldData = GameData::GetInstance().GetWorldData();
     m_BonusAreaColumnOffset = std::min(worldData.bonusAreaColumnOffset, -(m_BonusAreaCols + worldData.bonusAreaGapColumns));
 
@@ -1093,6 +1096,19 @@ std::vector<bool> superMarioBros::GameManager::BuildCastleWallColumns(const std:
     }
 
     return castleWallColumns;
+}
+
+void superMarioBros::GameManager::RemoveHardEnemies(std::vector<TileId>& levelInfo, const int cols, const MapInfo& mapInfo)
+{
+    if (mapInfo.hardMode)
+        return;
+
+    for (const sf::Vector2i& cell : mapInfo.hardEnemies)
+    {
+        const int index = cell.y * cols + cell.x;
+        if (cell.x >= 0 && cell.x < cols && index >= 0 && index < static_cast<int>(levelInfo.size()))
+            levelInfo[static_cast<size_t>(index)] = tileIds::EMPTY;
+    }
 }
 
 void superMarioBros::GameManager::ReadLevelFile(const std::string& filepath, std::vector<TileId>& levelInfo, int& rows, int& cols)

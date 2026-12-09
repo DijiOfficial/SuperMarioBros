@@ -23,5 +23,7 @@
     "repeatZoneToText": "REPEAT\nZONE {}\nUP TO HERE",
     "repeatZonePathText": "ZONE {}\nPATH",
     "cameraUnlockedIcon": "graphics/level_editor_camera_unlocked.png",
-    "cameraLockedIcon": "graphics/level_editor_camera_locked.png"
+    "cameraLockedIcon": "graphics/level_editor_camera_locked.png",
+    "hardModeOffIcon": "graphics/level_editor_hard_off.png",
+    "hardModeOnIcon": "graphics/level_editor_hard_on.png"
 }

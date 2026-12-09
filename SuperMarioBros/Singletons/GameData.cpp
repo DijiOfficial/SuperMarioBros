@@ -948,7 +948,9 @@ void superMarioBros::GameData::LoadEditorData()
         .repeatZoneToText = data.at("repeatZoneToText").get<std::string>(),
         .repeatZonePathText = data.at("repeatZonePathText").get<std::string>(),
         .cameraUnlockedIcon = data.at("cameraUnlockedIcon").get<std::string>(),
-        .cameraLockedIcon = data.at("cameraLockedIcon").get<std::string>()
+        .cameraLockedIcon = data.at("cameraLockedIcon").get<std::string>(),
+        .hardModeOffIcon = data.at("hardModeOffIcon").get<std::string>(),
+        .hardModeOnIcon = data.at("hardModeOnIcon").get<std::string>()
     };
 }
 

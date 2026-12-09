@@ -364,6 +364,13 @@ void superMarioBros::LevelEditorManager::SetCameraLocked(const bool isLocked)
     OnMapInfoChangedEvent.Broadcast();
 }
 
+void superMarioBros::LevelEditorManager::SetHardMode(const bool isHardMode)
+{
+    m_CurrentMapInfo.hardMode = isHardMode;
+    OnMapInfoChangedEvent.Broadcast();
+    ReloadWorld();
+}
+
 void superMarioBros::LevelEditorManager::SetTheme(const AreaTheme theme)
 {
     if (m_CurrentMapInfo.theme == theme)
@@ -421,6 +428,24 @@ const superMarioBros::FireBarInfo* superMarioBros::LevelEditorManager::FindFireB
 {
     const auto it = std::ranges::find(m_CurrentMapInfo.fireBars, cell, &FireBarInfo::cell);
     return it != m_CurrentMapInfo.fireBars.end() ? &*it : nullptr;
+}
+
+bool superMarioBros::LevelEditorManager::IsHardEnemy(const sf::Vector2i& cell) const
+{
+    return std::ranges::find(m_CurrentMapInfo.hardEnemies, cell) != m_CurrentMapInfo.hardEnemies.end();
+}
+
+void superMarioBros::LevelEditorManager::SetHardEnemy(const sf::Vector2i& cell, const bool isHard)
+{
+    if (IsHardEnemy(cell) == isHard)
+        return;
+
+    if (isHard)
+        m_CurrentMapInfo.hardEnemies.push_back(cell);
+    else
+        std::erase(m_CurrentMapInfo.hardEnemies, cell);
+
+    OnMapInfoChangedEvent.Broadcast();
 }
 
 void superMarioBros::LevelEditorManager::SetFireBarInfo(const FireBarInfo& fireBarInfo)
@@ -727,6 +752,9 @@ int superMarioBros::LevelEditorManager::SetTileAtPosition(const int x, const int
 
     const TileId previousValue = m_LevelInfo[y * m_LevelWidth + x];
     m_LevelInfo[y * m_LevelWidth + x] = value;
+
+    if (value != previousValue)
+        SetHardEnemy(sf::Vector2i{ x, y }, false);
 
     const bool wasVineBlock = previousValue == tileIds::BRICK_VINE || previousValue == tileIds::LUCKY_BLOCK_VINE;
     if (wasVineBlock && value != previousValue)

@@ -111,6 +111,7 @@
         { "id": 903, "name": "VineTool", "builder": "editorTool", "toolItem": "vine", "paletteCells": [[5, 1]] },
         { "id": 901, "name": "StarTool", "builder": "editorTool", "toolItem": "star", "paletteCells": [[3, 1]] },
         { "id": 904, "name": "FireBarTool", "builder": "editorTool", "paletteCells": [[6, 8]] },
-        { "id": 905, "name": "FireBarBlockTool", "builder": "editorTool", "paletteCells": [[0, 8]] }
+        { "id": 905, "name": "FireBarBlockTool", "builder": "editorTool", "paletteCells": [[0, 8]] },
+        { "id": 906, "name": "HardTool", "builder": "editorTool", "paletteSheet": "enemies", "paletteCells": [[5, 4]] }
     ]
 }

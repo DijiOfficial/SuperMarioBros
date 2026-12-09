@@ -35,6 +35,7 @@ namespace superMarioBros
         inline constexpr TileId USED_BLOCK = 130;
         inline constexpr TileId FIRE_BAR_TOOL = 904;
         inline constexpr TileId FIRE_BAR_BLOCK_TOOL = 905;
+        inline constexpr TileId HARD_TOOL = 906;
         inline constexpr TileId AXE = 323;
         inline constexpr TileId BRICK_VINE = 105;
         inline constexpr TileId LUCKY_BLOCK_VINE = 115;
@@ -167,6 +168,7 @@ namespace superMarioBros
         std::vector<FireBarInfo> fireBars;
         std::vector<MazeLoopInfo> mazeLoops;
         std::vector<CastleWallInfo> castleWalls;
+        std::vector<sf::Vector2i> hardEnemies;
         std::string background = "background.png";
         std::string bowserDisguise;
         std::string music;

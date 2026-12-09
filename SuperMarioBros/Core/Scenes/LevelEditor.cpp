@@ -17,6 +17,7 @@
 #include "../../Components/LevelEditor/MenuItems/BlockSelector.h"
 #include "../../Components/LevelEditor/MenuItems/CameraLockMenu.h"
 #include "../../Components/LevelEditor/MenuItems/EnemySelector.h"
+#include "../../Components/LevelEditor/MenuItems/HardModeMenu.h"
 #include "../../Components/LevelEditor/MenuItems/LoadMenu.h"
 #include "../../Components/LevelEditor/MenuItems/MusicMenu.h"
 #include "../../Components/LevelEditor/MenuItems/PlayMenu.h"
@@ -191,6 +192,13 @@ void SceneLoader::LevelEditor()
     cameraLockMenu->AddComponent<superMarioBros::CameraLockMenu>();
     scene->SetGameObjectAsCanvasObject(cameraLockMenu);
 
+    const auto hardModeMenu = scene->CreateGameObject("UI_HardMode");
+    hardModeMenu->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.325f, menuYPosition });
+    hardModeMenu->AddComponent<TextureComp>(superMarioBros::GameData::GetInstance().GetEditorData().hardModeOffIcon);
+    hardModeMenu->AddComponent<Render>(renderRatio);
+    hardModeMenu->AddComponent<superMarioBros::HardModeMenu>();
+    scene->SetGameObjectAsCanvasObject(hardModeMenu);
+
     const auto play = scene->CreateGameObject("UI_Play");
     play->SetObjectPosition({ static_cast<float>(window::VIEWPORT.x) * 0.150f, menuYPosition });
     play->AddComponent<TextureComp>("graphics/level_editor_play.png");
@@ -213,6 +221,7 @@ void SceneLoader::LevelEditor()
     menuTransforms.push_back(themeMenu->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(musicMenu->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(cameraLockMenu->GetComponent<superMarioBros::MenuItem>());
+    menuTransforms.push_back(hardModeMenu->GetComponent<superMarioBros::MenuItem>());
     menuTransforms.push_back(play->GetComponent<superMarioBros::MenuItem>());
     // menuTransforms.push_back(secondItem->GetComponent<superMarioBros::MenuItem>());
     selector->GetComponent<superMarioBros::SelectorControls>()->SetMenuTransform(menuTransforms);

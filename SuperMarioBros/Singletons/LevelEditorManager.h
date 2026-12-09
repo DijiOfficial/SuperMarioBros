@@ -62,12 +62,15 @@ namespace superMarioBros
         void SetTheme(AreaTheme theme);
         void SetMusic(const std::string& music);
         void SetCameraLocked(bool isLocked);
+        void SetHardMode(bool isHardMode);
         static void ApplyEditorTheme(AreaTheme theme);
         [[nodiscard]] const PlatformInfo* FindPlatformInfo(const sf::Vector2i& cell) const;
         void SetPlatformInfo(const PlatformInfo& platformInfo);
         void ReplaceRowPlatforms(int row, const std::vector<PlatformInfo>& platforms);
         [[nodiscard]] const FireBarInfo* FindFireBarInfo(const sf::Vector2i& cell) const;
         void SetFireBarInfo(const FireBarInfo& fireBarInfo);
+        [[nodiscard]] bool IsHardEnemy(const sf::Vector2i& cell) const;
+        void SetHardEnemy(const sf::Vector2i& cell, bool isHard);
         void RemoveFireBarInfo(const sf::Vector2i& cell);
 
         [[nodiscard]] bool IsPlayTesting() const { return m_IsPlayTesting; }
