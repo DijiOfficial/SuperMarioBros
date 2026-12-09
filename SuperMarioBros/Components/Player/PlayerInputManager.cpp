@@ -38,6 +38,16 @@ void superMarioBros::PlayerInputManager::Update()
     CheckIfPlayerIsGrounded();
     UpdateCrouchHitbox();
 
+    if (m_JumpBufferTimer > 0.0f)
+    {
+        m_JumpBufferTimer -= m_TimeSingletonInstance.GetDeltaTime();
+        if (m_IsOnGround)
+        {
+            m_JumpBufferTimer = 0.0f;
+            Jump();
+        }
+    }
+
     if (m_StoppedSprinting && m_PlayerSwimmingCompPtr->IsSwimming() == false)
         DecelerateAfterSprint();
 }
@@ -297,7 +307,13 @@ void superMarioBros::PlayerInputManager::Jump()
         m_PlayerSwimmingCompPtr->Stroke();
         return;
     }
-    if (m_IsOnGround == false || m_IsJumping) return;
+    if (m_IsOnGround == false)
+    {
+        if (m_CanJump && m_IsJumping == false)
+            m_JumpBufferTimer = m_PlayerData.jumpBufferTime;
+        return;
+    }
+    if (m_IsJumping) return;
     if (m_CanJump == false) return;
     if (m_IsPushedOutOfCeiling) return;
 
@@ -306,6 +322,7 @@ void superMarioBros::PlayerInputManager::Jump()
     m_IsOnGround = false;
     m_IsJumping = true;
     m_CanJump = false;
+    m_JumpBufferTimer = 0.0f;
     m_MinJumpTime = m_PlayerData.maxJumpTime * 0.15f;
     
     const std::string sound = m_PlayerCharacterCompPtr->IsSmallMario() ? "sound/smb_jump-small.wav" : "sound/smb_jump-super.wav";
@@ -460,6 +477,7 @@ void superMarioBros::PlayerInputManager::StopClimbing()
 
 void superMarioBros::PlayerInputManager::ClearJump()
 {
+    m_JumpBufferTimer = 0.0f;
     m_JumpTime = 0;
     m_CanJump = true;
     m_IsJumping = false;

@@ -13,6 +13,8 @@
     "jumpForce": 900.0,
     "maxJumpTime": 0.5,
     "minJumpTime": 0.25,
+    "jumpBufferTime": 0.1,
+    "pipeEntryBufferTime": 0.1,
     "sprintDecelerationTime": 1.0,
     "fireballCooldown": 0.1,
     "ceilingPushSpeed": 180.0,

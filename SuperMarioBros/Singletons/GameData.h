@@ -195,6 +195,8 @@ namespace superMarioBros
         float jumpForce{};
         float maxJumpTime{};
         float minJumpTime{};
+        float jumpBufferTime{};
+        float pipeEntryBufferTime{};
         float sprintDecelerationTime{};
         float fireballCooldown{};
         float ceilingPushSpeed{};

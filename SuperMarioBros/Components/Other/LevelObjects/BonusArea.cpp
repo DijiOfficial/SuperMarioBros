@@ -4,6 +4,7 @@
 #include "Engine/Components/Transform.h"
 #include "Engine/Core/GameObject.h"
 #include "Engine/Input/InputManager.h"
+#include "Engine/Singleton/TimeSingleton.h"
 #include "../../Player/PlayerInputManager.h"
 #include "../../../Input/CustomCommands.h"
 #include "../../../Singletons/GameData.h"
@@ -40,6 +41,15 @@ void superMarioBros::BonusArea::Start()
     }
 }
 
+void superMarioBros::BonusArea::Update()
+{
+    if (m_EntryBufferTimer <= 0.0f || m_IsAlreadyTriggered)
+        return;
+
+    m_EntryBufferTimer -= diji::TimeSingleton::GetInstance().GetDeltaTime();
+    (void)TryEnter();
+}
+
 void superMarioBros::BonusArea::OnTriggerEnter(const diji::Collider* collider, const diji::CollisionInfo&)
 {
     m_PlayerIsOnTarget = collider->GetTag() == "player";
@@ -56,14 +66,23 @@ void superMarioBros::BonusArea::OnTriggerExit(const diji::Collider* collider, co
 
 void superMarioBros::BonusArea::TryTriggerBonusArea()
 {
-    if (m_IsAlreadyTriggered || m_PlayerIsOnTarget == false)
+    if (m_IsAlreadyTriggered || TryEnter())
         return;
 
-    if (IsPlayerAlignedWithPipe() == false)
-        return;
+    const bool isPressEntrance = m_BonusAreaEntranceDirection == diji::Directions::Down || m_BonusAreaEntranceDirection == diji::Directions::Up;
+    if (isPressEntrance)
+        m_EntryBufferTimer = GameData::GetInstance().GetPlayerData().pipeEntryBufferTime;
+}
+
+bool superMarioBros::BonusArea::TryEnter()
+{
+    if (m_PlayerIsOnTarget == false || IsPlayerAlignedWithPipe() == false)
+        return false;
 
     GameManager::GetInstance().TriggerWarp(m_BonusAreaEntranceDirection, m_TargetMap, m_TargetLevel);
     m_IsAlreadyTriggered = true;
+    m_EntryBufferTimer = 0.0f;
+    return true;
 }
 
 bool superMarioBros::BonusArea::IsPlayerAlignedWithPipe() const

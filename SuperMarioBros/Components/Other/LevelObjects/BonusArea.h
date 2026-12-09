@@ -16,7 +16,7 @@ namespace superMarioBros
         void OnEnable() override {}
         void Start() override;
         
-        void Update() override {}
+        void Update() override;
         void FixedUpdate() override {}
         void LateUpdate() override {}
 
@@ -34,9 +34,11 @@ namespace superMarioBros
         std::string m_TargetLevel;
         bool m_PlayerIsOnTarget = false;
         bool m_IsAlreadyTriggered = false;
+        float m_EntryBufferTimer = 0.0f;
 
         diji::Directions m_BonusAreaEntranceDirection = diji::Directions::None;
 
         [[nodiscard]] bool IsPlayerAlignedWithPipe() const;
+        [[nodiscard]] bool TryEnter();
     };
 }

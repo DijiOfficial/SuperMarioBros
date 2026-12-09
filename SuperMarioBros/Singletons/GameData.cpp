@@ -294,6 +294,8 @@ void superMarioBros::GameData::LoadPlayerData()
         .jumpForce = data.at("jumpForce").get<float>(),
         .maxJumpTime = data.at("maxJumpTime").get<float>(),
         .minJumpTime = data.at("minJumpTime").get<float>(),
+        .jumpBufferTime = data.at("jumpBufferTime").get<float>(),
+        .pipeEntryBufferTime = data.at("pipeEntryBufferTime").get<float>(),
         .sprintDecelerationTime = data.at("sprintDecelerationTime").get<float>(),
         .fireballCooldown = data.at("fireballCooldown").get<float>(),
         .ceilingPushSpeed = data.at("ceilingPushSpeed").get<float>(),

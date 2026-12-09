@@ -86,6 +86,7 @@ namespace superMarioBros
         float m_Acceleration = m_PlayerData.baseAcceleration;
         float m_JumpTime = 0.0f;
         float m_MinJumpTime = m_PlayerData.minJumpTime;
+        float m_JumpBufferTimer = 0.0f;
         float m_SprintDecelerationTimer = 0.0f;
         float m_CeilingPushDirection = 0.0f;
 
