@@ -47,6 +47,7 @@ void superMarioBros::Bowser::Start()
 void superMarioBros::Bowser::FixedUpdate()
 {
     const float deltaTime = diji::TimeSingleton::GetInstance().GetFixedUpdateDeltaTime();
+    m_LastFireBallHitPtr = nullptr;
 
     if (m_Paused == false && m_IsDead == false && m_IsFrozen == false)
     {
@@ -62,13 +63,35 @@ void superMarioBros::Bowser::FixedUpdate()
     }
 
     ApplyGravity(deltaTime);
+    UpdateHitboxes();
 }
 
 void superMarioBros::Bowser::OnHitEvent(const diji::Collider* other, const diji::CollisionInfo&)
 {
-    if (m_IsDead || other->GetTag() != "fireBall") return;
+    if (other->GetTag() != "fireBall") return;
 
-    TakeFireballHit();
+    TakeFireballHit(other);
+}
+
+void superMarioBros::Bowser::SetHead(const diji::GameObject* head)
+{
+    m_HeadTransformCompPtr = head->GetRootComponent();
+    m_HeadColliderCompPtr = head->GetComponent<diji::Collider>();
+    GetOwner()->GetComponent<diji::Collider>()->IgnoreCollider(m_HeadColliderCompPtr);
+}
+
+void superMarioBros::Bowser::UpdateHitboxes() const
+{
+    if (m_HeadTransformCompPtr == nullptr) return;
+
+    const float frontDirection = m_IsFacingRight ? 1.0f : -1.0f;
+    const float halfWidth = m_BowserData.hitbox.x * 0.5f;
+    const float bodyOffsetY = (static_cast<float>(m_BowserData.frameSize.y) - m_BowserData.hitbox.y) * 0.5f;
+    m_ColliderCompPtr->SetColliderOffset(sf::Vector2f{ -frontDirection * halfWidth, bodyOffsetY });
+
+    const sf::Vector2f headOffset{ frontDirection * halfWidth, bodyOffsetY - m_BowserData.headRaise };
+    m_HeadTransformCompPtr->SetWorldPosition(m_TransformCompPtr->GetWorldPosition() + headOffset);
+    m_HeadColliderCompPtr->SyncTransform();
 }
 
 void superMarioBros::Bowser::FreezeForAxe()
@@ -242,8 +265,11 @@ sf::Vector2f superMarioBros::Bowser::GetHammerHoldPosition() const
     return m_TransformCompPtr->GetWorldPosition() + offset;
 }
 
-void superMarioBros::Bowser::TakeFireballHit()
+void superMarioBros::Bowser::TakeFireballHit(const diji::Collider* fireBall)
 {
+    if (m_IsDead || fireBall == m_LastFireBallHitPtr) return;
+    m_LastFireBallHitPtr = fireBall;
+
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest(m_BowserData.hitSound, false);
 
     ++m_HitsTaken;
@@ -267,6 +293,8 @@ void superMarioBros::Bowser::Kill()
     m_ColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Ignore);
     m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
     m_ColliderCompPtr->ApplyImpulse(m_BowserData.deathImpulse);
+    if (m_HeadColliderCompPtr != nullptr)
+        m_HeadColliderCompPtr->SetCollisionResponse(diji::Collider::CollisionResponse::Ignore);
 
     const std::string points = std::to_string(m_BowserData.killPoints);
     GameManager::SpawnPointsText(m_TransformCompPtr->GetWorldPosition(), points);

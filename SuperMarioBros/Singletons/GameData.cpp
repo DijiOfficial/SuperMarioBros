@@ -753,6 +753,7 @@ void superMarioBros::GameData::LoadBowserData()
         .frameSize = ReadVector2i(data.at("frameSize")),
         .frameDuration = data.at("frameDuration").get<float>(),
         .hitbox = ReadVector2f(data, "hitbox"),
+        .headRaise = data.at("headRaise").get<float>(),
         .mass = data.at("mass").get<float>(),
         .activationDistance = data.at("activationDistance").get<int>(),
         .walkSpeed = data.at("walkSpeed").get<float>(),

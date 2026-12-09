@@ -25,6 +25,7 @@
 #include "../Components/Enemies/Bowser.h"
 #include "../Components/Enemies/BowserFire.h"
 #include "../Components/Enemies/BowserFlameSpawner.h"
+#include "../Components/Enemies/BowserHead.h"
 #include "../Components/Enemies/BulletBill.h"
 #include "../Components/Enemies/BulletBillCannon.h"
 #include "../Components/Enemies/CheepCheep.h"
@@ -631,8 +632,9 @@ void superMarioBros::WorldBuilder::Init()
         go->SetObjectPosition(center);
         go->AddComponent<diji::SpriteRenderComponent>(bowserData.texture, bowserData.frameSize, 2, bowserData.frameDuration);
         go->SetRenderLayer(GetWorldData().enemyRenderLayer);
+        const float bodyOffsetY = (frameSize.y - bowserData.hitbox.y) * 0.5f;
         go->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, bowserData.hitbox);
-        go->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ 0.0f, (frameSize.y - bowserData.hitbox.y) * 0.5f });
+        go->GetComponent<diji::Collider>()->SetColliderOffset(sf::Vector2f{ bowserData.hitbox.x * 0.5f, bodyOffsetY });
         const BowserDisguise& disguise = GameData::GetInstance().GetBowserDisguise(m_CurrentBowserDisguise);
         go->AddComponent<Bowser>(GetThemedTexture(disguise.texture, disguise.theme.value_or(m_CurrentTheme)), disguise.frameSize, disguise.frame, m_IsCurrentMapHardMode, m_CurrentBowserAttack);
         go->GetComponent<Bowser>()->SetActivationMilestone(col - bowserData.activationDistance);
@@ -647,8 +649,27 @@ void superMarioBros::WorldBuilder::Init()
 
         GameManager::GetInstance().AddEnemyCollider(collider);
 
+        Bowser* bowserCompPtr = go->GetComponent<Bowser>();
         const auto object = diji::SceneManager::GetInstance().SpawnGameObject("bowser", std::move(go), center);
         AttachToWorldObject(world, object);
+
+        const sf::Vector2f headCenter = center + sf::Vector2f{ -bowserData.hitbox.x * 0.5f, bodyOffsetY - bowserData.headRaise };
+        auto head = std::make_unique<diji::GameObject>();
+        head->SetObjectPosition(headCenter);
+        head->AddComponent<diji::Collider>(diji::CollisionShape::ShapeType::RECT, bowserData.hitbox);
+        head->AddComponent<BowserHead>(bowserCompPtr);
+        head->SetActive(false);
+
+        const auto headCollider = head->GetComponent<diji::Collider>();
+        headCollider->SetIsMoveable(false);
+        headCollider->SetCanSleep(false);
+        headCollider->SetAffectedByGravity(false);
+        headCollider->SetCollisionResponse(diji::Collider::CollisionResponse::Overlap);
+        headCollider->SetTag("bowser");
+
+        const auto headObject = diji::SceneManager::GetInstance().SpawnGameObject("bowserHead", std::move(head), headCenter);
+        headObject->AttachToObject(object, true);
+        bowserCompPtr->SetHead(headObject);
         return 1;
     };
 

@@ -192,6 +192,7 @@
     <ClCompile Include="Components\Enemies\Bowser.cpp" />
     <ClCompile Include="Components\Enemies\BowserFire.cpp" />
     <ClCompile Include="Components\Enemies\BowserFlameSpawner.cpp" />
+    <ClCompile Include="Components\Enemies\BowserHead.cpp" />
     <ClCompile Include="Components\Enemies\BulletBill.cpp" />
     <ClCompile Include="Components\Enemies\BulletBillCannon.cpp" />
     <ClCompile Include="Components\Enemies\CheepCheep.cpp" />
@@ -285,6 +286,7 @@
     <ClInclude Include="Components\Enemies\Bowser.h" />
     <ClInclude Include="Components\Enemies\BowserFire.h" />
     <ClInclude Include="Components\Enemies\BowserFlameSpawner.h" />
+    <ClInclude Include="Components\Enemies\BowserHead.h" />
     <ClInclude Include="Components\Enemies\BulletBill.h" />
     <ClInclude Include="Components\Enemies\BulletBillCannon.h" />
     <ClInclude Include="Components\Enemies\CheepCheep.h" />

@@ -26,6 +26,8 @@ namespace superMarioBros
         void Kill(bool, const bool = true) override {}
 
         void FreezeForAxe();
+        void SetHead(const diji::GameObject* head);
+        void TakeFireballHit(const diji::Collider* fireBall);
 
     private:
         struct HeldHammer
@@ -53,6 +55,9 @@ namespace superMarioBros
         bool m_IsFrozen = false;
         bool m_IsHardMode = false;
         bool m_IsFacingRight = false;
+        diji::Transform* m_HeadTransformCompPtr = nullptr;
+        diji::Collider* m_HeadColliderCompPtr = nullptr;
+        const diji::Collider* m_LastFireBallHitPtr = nullptr;
         BowserAttack m_Attack = BowserAttack::Fire;
 
         void ApplyGravity(float deltaTime) const;
@@ -69,7 +74,7 @@ namespace superMarioBros
         void DropHeldHammers();
         void OnHammerDestroyed();
         [[nodiscard]] sf::Vector2f GetHammerHoldPosition() const;
-        void TakeFireballHit();
+        void UpdateHitboxes() const;
         void Kill();
         [[nodiscard]] static float PickRandom(const std::vector<float>& values);
         [[nodiscard]] bool IsOnScreen() const;

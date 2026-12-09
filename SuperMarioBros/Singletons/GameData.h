@@ -569,6 +569,7 @@ namespace superMarioBros
         sf::Vector2i frameSize{};
         float frameDuration{};
         sf::Vector2f hitbox{};
+        float headRaise{};
         float mass{};
         int activationDistance{};
         float walkSpeed{};
