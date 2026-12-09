@@ -693,7 +693,7 @@ float superMarioBros::PlayerCharacter::GetPlayerHeight() const
 void superMarioBros::PlayerCharacter::HandleStarPickup()
 {
     diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/smb_powerup.wav", false);
-    diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/InvincibilityNew.mp3", true);
+    diji::ServiceLocator::GetSoundSystem().AddSoundRequest("sound/InvincibilityLoop.ogg", true);
 
     m_IsStartPoweredUp = true;
     m_StarPowerTimer = 0;

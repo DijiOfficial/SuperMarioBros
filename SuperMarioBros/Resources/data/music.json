@@ -1,17 +1,20 @@
 {
     "themeMusic": {
-        "overworld": "sound/LevelMusic.mp3",
-        "underground": "sound/UndergroundMusic.mp3",
-        "castle": "sound/CastleMusic.mp3",
-        "water": "sound/UnderwaterMusic.mp3",
-        "night": "sound/LevelMusic.mp3"
+        "overworld": "sound/LevelMusicLoop.ogg",
+        "underground": "sound/UndergroundMusicLoop.ogg",
+        "castle": "sound/CastleMusicLoop.ogg",
+        "water": "sound/UnderwaterMusicLoop.ogg",
+        "night": "sound/LevelMusicLoop.ogg"
     },
     "automaticTrackName": "Automatic",
     "tracks": [
-        { "name": "Overworld", "file": "sound/LevelMusic.mp3" },
-        { "name": "Underground", "file": "sound/UndergroundMusic.mp3" },
-        { "name": "Castle", "file": "sound/CastleMusic.mp3" },
-        { "name": "Underwater", "file": "sound/UnderwaterMusic.mp3" },
-        { "name": "Star", "file": "sound/InvincibilityNew.mp3" }
+        { "name": "Overworld", "file": "sound/LevelMusicLoop.ogg" },
+        { "name": "Underground", "file": "sound/UndergroundMusicLoop.ogg" },
+        { "name": "Castle", "file": "sound/CastleMusicLoop.ogg" },
+        { "name": "Underwater", "file": "sound/UnderwaterMusicLoop.ogg" },
+        { "name": "Star", "file": "sound/InvincibilityLoop.ogg" }
+    ],
+    "loops": [
+        { "file": "sound/LevelMusicLoop.ogg", "startSample": 109651, "lengthSample": 3803969 }
     ]
 }

@@ -47,6 +47,8 @@ void SceneLoader::GameStartUp()
 #endif
 
     superMarioBros::GameData::GetInstance().Load();
+    for (const auto& [file, startSample, lengthSample] : superMarioBros::GameData::GetInstance().GetMusicLoops())
+        ServiceLocator::GetSoundSystem().SetMusicLoop(file, startSample, lengthSample);
 
     //todo: this would be better if it was part of the CreateScene function.
     SceneManager::GetInstance().RegisterScene(static_cast<int>(superMarioBros::superMarioBrosState::Level), Level);

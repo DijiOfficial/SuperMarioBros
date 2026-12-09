@@ -1112,4 +1112,15 @@ void superMarioBros::GameData::LoadMusicData()
     m_MusicTracks.clear();
     for (const JSONLoader::json& trackData : data.at("tracks"))
         m_MusicTracks.push_back(MusicTrack{ .name = trackData.at("name").get<std::string>(), .file = trackData.at("file").get<std::string>() });
+
+    m_MusicLoops.clear();
+    for (const JSONLoader::json& loopData : data.at("loops"))
+    {
+        m_MusicLoops.push_back(MusicLoop
+        {
+            .file = loopData.at("file").get<std::string>(),
+            .startSample = loopData.at("startSample").get<std::uint64_t>(),
+            .lengthSample = loopData.at("lengthSample").get<std::uint64_t>()
+        });
+    }
 }

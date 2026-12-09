@@ -654,6 +654,13 @@ namespace superMarioBros
         std::string file;
     };
 
+    struct MusicLoop
+    {
+        std::string file;
+        std::uint64_t startSample{};
+        std::uint64_t lengthSample{};
+    };
+
     struct BackgroundData
     {
         std::string texture;
@@ -803,6 +810,7 @@ namespace superMarioBros
         [[nodiscard]] int GetThemeFrameRow(const std::string& texturePath, AreaTheme theme) const;
         [[nodiscard]] const std::string& GetThemeMusic(AreaTheme theme) const;
         [[nodiscard]] const std::vector<MusicTrack>& GetMusicTracks() const { return m_MusicTracks; }
+        [[nodiscard]] const std::vector<MusicLoop>& GetMusicLoops() const { return m_MusicLoops; }
         [[nodiscard]] const std::string& GetAutomaticMusicName() const { return m_AutomaticMusicName; }
         [[nodiscard]] const BackgroundData& GetBackgroundData(const std::string& background) const;
         [[nodiscard]] const CellColourSwaps* FindCellColourSwaps(const std::string& texturePath, AreaTheme theme) const;
@@ -847,6 +855,7 @@ namespace superMarioBros
         std::unordered_map<std::string, std::unordered_map<AreaTheme, std::vector<CellCopy>>> m_TextureCellCopies;
         std::unordered_map<AreaTheme, std::string> m_ThemeMusic;
         std::vector<MusicTrack> m_MusicTracks;
+        std::vector<MusicLoop> m_MusicLoops;
         std::string m_AutomaticMusicName;
         std::unordered_map<std::string, BackgroundData> m_Backgrounds;
 

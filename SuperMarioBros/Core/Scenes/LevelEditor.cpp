@@ -34,7 +34,7 @@ using namespace diji;
 
 void SceneLoader::LevelEditor()
 {
-    // ServiceLocator::GetSoundSystem().AddSoundRequest("sound/LevelMusic.mp3", true);
+    // ServiceLocator::GetSoundSystem().AddSoundRequest("sound/LevelMusicLoop.ogg", true);
 
     SceneManager::GetInstance().SetActiveScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor));
     const auto& scene = SceneManager::GetInstance().CreateScene(static_cast<int>(superMarioBros::superMarioBrosState::LevelEditor));

@@ -236,7 +236,7 @@
                 11
             ],
             "file": "BonusAreaE.txt",
-            "music": "sound/InvincibilityNew.mp3",
+            "music": "sound/InvincibilityLoop.ogg",
             "platforms": [
                 {
                     "cell": [
@@ -1791,7 +1791,7 @@
             ],
             "file": "Level 6-3.txt",
             "hardMode": true,
-            "music": "sound/LevelMusic.mp3",
+            "music": "sound/LevelMusicLoop.ogg",
             "platforms": [
                 {
                     "cell": [
