@@ -128,7 +128,7 @@ namespace superMarioBros
         bool m_HasStompedThisStep = false;
         bool m_HasCrouchHitbox = false;
         bool m_IsDebugGodMode = false;
-        bool m_WasGodModeKeyDown = false;
+        // bool m_WasGodModeKeyDown = false;
 
         void HandleDeathSequence();
         void PlayDeathSequence() const;

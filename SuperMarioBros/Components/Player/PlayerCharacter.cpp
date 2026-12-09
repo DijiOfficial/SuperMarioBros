@@ -34,7 +34,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <SFML/Window/Keyboard.hpp>
+// #include <SFML/Window/Keyboard.hpp>
 
 void superMarioBros::PlayerCharacter::Init()
 {
@@ -68,20 +68,20 @@ void superMarioBros::PlayerCharacter::Start()
 void superMarioBros::PlayerCharacter::Update()
 {
     // temp
-    const bool hasWindowFocus = window::g_window_ptr->hasFocus();
-    if (hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::T))
-        m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ 9000, 200 });
-
-    if (hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::R))
-    {
-        GameManager::GetInstance().AddLife();
-        PlayDeathSequence();
-    }
-
-    const bool isGodModeKeyDown = hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::G);
-    if (isGodModeKeyDown && m_WasGodModeKeyDown == false)
-        m_IsDebugGodMode = !m_IsDebugGodMode;
-    m_WasGodModeKeyDown = isGodModeKeyDown;
+    // const bool hasWindowFocus = window::g_window_ptr->hasFocus();
+    // if (hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::T))
+    //     m_TransformCompPtr->SetWorldPosition(sf::Vector2f{ 9000, 200 });
+    //
+    // if (hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::R))
+    // {
+    //     GameManager::GetInstance().AddLife();
+    //     PlayDeathSequence();
+    // }
+    //
+    // const bool isGodModeKeyDown = hasWindowFocus && sf::Keyboard::isKeyPressed(sf::Keyboard::Scancode::G);
+    // if (isGodModeKeyDown && m_WasGodModeKeyDown == false)
+    //     m_IsDebugGodMode = !m_IsDebugGodMode;
+    // m_WasGodModeKeyDown = isGodModeKeyDown;
     
     if (m_IsDead || m_IsPaused) return;
 
