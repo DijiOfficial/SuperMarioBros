@@ -15,6 +15,7 @@ namespace superMarioBros
             , m_IsFlyingHorizontally{ isFlyingHorizontally }
             , m_IsFireproof{ isBuzzyBeetle }
             , m_ShellFrame{ isBuzzyBeetle ? GameData::GetInstance().GetBuzzyBeetleData().shellFrame : m_KoopaData.shellFrame }
+            , m_FlippedShellFrame{ isBuzzyBeetle ? GameData::GetInstance().GetBuzzyBeetleData().flippedShellFrame : m_KoopaData.flippedShellFrame }
             , m_ShellWakeFrameCount{ isBuzzyBeetle ? GameData::GetInstance().GetBuzzyBeetleData().shellWakeFrameCount : m_KoopaData.shellWakeFrameCount }
         {
         }
@@ -45,9 +46,12 @@ namespace superMarioBros
         bool m_IsFlyingHorizontally = false;
         bool m_IsFireproof = false;
         int m_ShellFrame = 0;
+        int m_FlippedShellFrame = 0;
         int m_ShellWakeFrameCount = 0;
         sf::Vector2f m_FlightTop{};
         float m_FlightTime = 0.0f;
+        bool m_IsShellFlipped = false;
+        bool m_IsBumpHopping = false;
 
         enum class KoopaTroopaState : uint8_t
         {
@@ -70,6 +74,7 @@ namespace superMarioBros
         void FacePlayer();
         void HandleBumped();
         void HandleStopBumpMovement();
+        void LandBumpHop();
 
         void SetRespawnTimer();
         void SetShellAppearance() const;

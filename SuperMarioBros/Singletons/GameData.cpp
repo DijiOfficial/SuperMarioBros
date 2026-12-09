@@ -377,6 +377,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .shellSpeed = koopaData.at("shellSpeed").get<float>(),
         .baseComboIndex = koopaData.at("baseComboIndex").get<int>(),
         .killImpulse = ReadVector2f(koopaData, "killImpulse"),
+        .bumpHopVelocity = ReadVector2f(koopaData, "bumpHopVelocity"),
         .shellWakeUpDelay = koopaData.at("shellWakeUpDelay").get<float>(),
         .shellWakeUpDuration = koopaData.at("shellWakeUpDuration").get<float>(),
         .ledgeLookAhead = koopaData.at("ledgeLookAhead").get<float>(),
@@ -391,6 +392,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .hopGravityScale = koopaData.at("hopGravityScale").get<float>(),
         .hopMaxFallSpeed = koopaData.at("hopMaxFallSpeed").get<float>(),
         .shellFrame = koopaData.at("shellFrame").get<int>(),
+        .flippedShellFrame = koopaData.at("flippedShellFrame").get<int>(),
         .shellWakeFrameCount = koopaData.at("shellWakeFrameCount").get<int>()
     };
 
@@ -400,6 +402,7 @@ void superMarioBros::GameData::LoadEnemyData()
         .texture = buzzyBeetleData.at("texture").get<std::string>(),
         .frameSize = ReadVector2i(buzzyBeetleData.at("frameSize")),
         .shellFrame = buzzyBeetleData.at("shellFrame").get<int>(),
+        .flippedShellFrame = buzzyBeetleData.at("flippedShellFrame").get<int>(),
         .shellWakeFrameCount = buzzyBeetleData.at("shellWakeFrameCount").get<int>()
     };
 

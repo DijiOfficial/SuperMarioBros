@@ -7,6 +7,7 @@
     "shellSpeed": 470.0,
     "baseComboIndex": 4,
     "killImpulse": [300.0, -1200.0],
+    "bumpHopVelocity": [187.5, -562.5],
     "shellWakeUpDelay": 4.0,
     "shellWakeUpDuration": 1.5,
     "ledgeLookAhead": 2.0,
@@ -21,5 +22,6 @@
     "hopGravityScale": 0.42,
     "hopMaxFallSpeed": 562.0,
     "shellFrame": 4,
+    "flippedShellFrame": 6,
     "shellWakeFrameCount": 2
 }

@@ -244,6 +244,7 @@ namespace superMarioBros
         float shellSpeed{};
         int baseComboIndex{};
         sf::Vector2f killImpulse{};
+        sf::Vector2f bumpHopVelocity{};
         float shellWakeUpDelay{};
         float shellWakeUpDuration{};
         float ledgeLookAhead{};
@@ -258,6 +259,7 @@ namespace superMarioBros
         float hopGravityScale{};
         float hopMaxFallSpeed{};
         int shellFrame{};
+        int flippedShellFrame{};
         int shellWakeFrameCount{};
     };
 
@@ -266,6 +268,7 @@ namespace superMarioBros
         std::string texture{};
         sf::Vector2i frameSize{};
         int shellFrame{};
+        int flippedShellFrame{};
         int shellWakeFrameCount{};
     };
 

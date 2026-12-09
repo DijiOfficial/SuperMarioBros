@@ -47,6 +47,9 @@ void superMarioBros::KoopaTroopa::FixedUpdate()
         return;
     }
 
+    if (m_IsBumpHopping && m_ColliderCompPtr->GetVelocity().y >= 0.0f && IsGroundBelow(0.0f))
+        LandBumpHop();
+
     if (IsAtLedge())
     {
         m_Speed = -m_Speed;
@@ -128,8 +131,35 @@ void superMarioBros::KoopaTroopa::OnTriggerEnter(const diji::Collider* other, co
     }
 }
 
-void superMarioBros::KoopaTroopa::HandleBumpedBehavior(const bool, const bool)
+void superMarioBros::KoopaTroopa::HandleBumpedBehavior(const bool, const bool addPoints)
 {
+    if (m_IsDead) return;
+
+    if (m_KoopaTroopaState == KoopaTroopaState::Flying || m_KoopaTroopaState == KoopaTroopaState::Hopping)
+        LoseWings();
+
+    diji::TimerManager::GetInstance().ClearTimer(m_TimerHandle);
+    SetRespawnTimer();
+
+    m_CurrentComboIndex = m_KoopaData.baseComboIndex;
+    m_ColliderCompPtr->ClearAllOverlappedCollider();
+    m_ColliderCompPtr->OverlapCollider(m_EnemyColliderCompPtr);
+    m_ColliderCompPtr->SetStatic(false);
+    m_ColliderCompPtr->SetIsMoveable(true);
+    m_KoopaTroopaState = KoopaTroopaState::Stomped;
+
+    m_IsShellFlipped = true;
+    SetShellAppearance();
+
+    const bool isPlayerOnLeft = m_PlayerTransformCompPtr->GetWorldPosition().x < m_TransformCompPtr->GetWorldPosition().x;
+    m_Speed = isPlayerOnLeft ? m_KoopaData.bumpHopVelocity.x : -m_KoopaData.bumpHopVelocity.x;
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ m_Speed, m_KoopaData.bumpHopVelocity.y });
+    m_IsBumpHopping = true;
+    m_Paused = false;
+
+    if (addPoints == false) return;
+    SpawnPointsText("100");
+    GameManager::GetInstance().OnScoreAddedEvent.Broadcast(100);
     // m_TransformCompPtr->SetRotation(180.0f);
     // GetOwner()->GetComponent<diji::SpriteRenderComponent>()->Pause();
     //
@@ -327,6 +357,7 @@ void superMarioBros::KoopaTroopa::HandleBumped()
     diji::TimerManager::GetInstance().ClearTimer(m_TimerHandle);
     SetShellAppearance();
     
+    m_IsBumpHopping = false;
     m_ColliderCompPtr->SetIsMoveable(true);
     m_KoopaTroopaState = KoopaTroopaState::Bumped;
     m_ColliderCompPtr->SetStatic(false);
@@ -356,6 +387,8 @@ void superMarioBros::KoopaTroopa::SetRespawnTimer()
             m_ColliderCompPtr->SetIsMoveable(true);
             m_ColliderCompPtr->SetStatic(false);
             m_KoopaTroopaState = KoopaTroopaState::Alive;
+            m_IsShellFlipped = false;
+            m_IsBumpHopping = false;
                 
             m_SpriteRenderCompPtr->SetStartingFrame(0, 0);
             m_SpriteRenderCompPtr->SetTotalAnimationFrames(2);
@@ -376,7 +409,7 @@ void superMarioBros::KoopaTroopa::SetRespawnTimer()
 
 void superMarioBros::KoopaTroopa::SetShellAppearance() const
 {
-    m_SpriteRenderCompPtr->SetStartingFrame(m_ShellFrame, 0);
+    m_SpriteRenderCompPtr->SetStartingFrame(m_IsShellFlipped ? m_FlippedShellFrame : m_ShellFrame, 0);
     m_SpriteRenderCompPtr->SetTotalAnimationFrames(0);
     m_SpriteRenderCompPtr->SetFrameDuration(0.1f);
     m_SpriteRenderCompPtr->SetLooping(false);
@@ -411,6 +444,15 @@ void superMarioBros::KoopaTroopa::HandleStopBumpMovement()
     m_ColliderCompPtr->SetStatic(true);
     m_KoopaTroopaState = KoopaTroopaState::Stomped;
     m_Speed = 0.0f;
+}
+
+void superMarioBros::KoopaTroopa::LandBumpHop()
+{
+    m_IsBumpHopping = false;
+    m_Speed = 0.0f;
+    m_ColliderCompPtr->SetVelocity(sf::Vector2f{ 0.0f, 0.0f });
+    m_ColliderCompPtr->SetIsMoveable(false);
+    m_ColliderCompPtr->SetStatic(true);
 }
 
 void superMarioBros::KoopaTroopa::UpdateFacingDirection() const
