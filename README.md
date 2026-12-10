@@ -7,7 +7,7 @@
   <br><em>Beating the 1-4 Bowser with fireballs: he was a Goomba all along</em>
 </p>
 
-### [▶ Play it in your browser](#) <!-- TODO: portfolio link --> · [⬇ Download for Windows](../../releases)
+### [▶ Play it in your browser](https://dijiofficial.github.io/MyPortfolio/Projects/SMB.html) · [⬇ Download for Windows](../../releases)
 
 ---
 
@@ -143,7 +143,9 @@ Move the cursor to the top of the screen to reach the two menu bars. The top row
 
 # Running it
 
-- **In the browser:** [play it on my portfolio](#). <!-- TODO: portfolio link -->
+> **Note:** in the browser version, saving custom levels and high scores may not work properly yet. Uploading and loading custom levels will be integrated soon.
+
+- **In the browser:** [play it on my portfolio](https://dijiofficial.github.io/MyPortfolio/Projects/SMB.html).
 - **On Windows:** download the latest build from the [Releases page](https://github.com/DijiOfficial/SuperMarioBros/releases/tag/v2.0), unzip it and run `SuperMarioBros.exe`.
 - **From source:** clone the repository, open `SuperMarioBros.sln` in Visual Studio 2022 or your IDE of choice and build the `SuperMarioBros` project in `x64`. SFML 3 and the JSON library are already in `3rdParty`.
 
@@ -361,7 +363,6 @@ With an ECS, an entity is only an id, its components are plain data, and systems
 
 # What's next
 
-- **Web version:** in progress. <!-- TODO: remove once the portfolio link is live -->
 - **Corner correction:** when Mario's head clips the corner of a block by a pixel or two, he currently bumps it and loses his jump. In the original he gets nudged sideways past the corner and keeps his momentum. The same should happen here.
 - **Sharing custom levels online:** let the editor upload levels to an online database and download other players' levels, Mario Maker style.
 - **ECS:** entities fully described in data (see [Going data-driven](#going-data-driven)).
