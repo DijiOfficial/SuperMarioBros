@@ -61,7 +61,7 @@ void superMarioBros::GameManager::LoadLevel()
         ApplyBackground(background);
     });
 
-    ReadLevelInfo(MAPS_PATH + mapInfo.file);
+    ReadLevelInfo(LevelData::GetMapFilePath(mapInfo.file));
     RemoveHardEnemies(m_LevelInfo, m_Cols, mapInfo);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
     if (mapInfo.mazeLoops.empty())
@@ -385,7 +385,7 @@ void superMarioBros::GameManager::LoadLevel(const std::string& levelFilePath)
 
     diji::TimerManager::GetInstance().DelayUntilNextTick([&]
     {
-        ReadLevelInfo(std::format("../SuperMarioBros/Resources/levels/{}", levelFilePath));  //todo:  literal string
+        ReadLevelInfo(LevelData::GetMapFilePath(levelFilePath));
         CreateWorld();
     });
 }
@@ -906,7 +906,7 @@ superMarioBros::AreaArrival superMarioBros::GameManager::LoadExitArea(const std:
     m_BackgroundCovers = exitMapInfo.backgroundCovers;
     m_LevelTheme = exitMapInfo.theme;
     m_LevelMusic = GetAreaMusic(exitMapInfo);
-    ReadLevelInfo(MAPS_PATH + exitMapInfo.file);
+    ReadLevelInfo(LevelData::GetMapFilePath(exitMapInfo.file));
     RemoveHardEnemies(m_LevelInfo, m_Cols, exitMapInfo);
     ApplyLevelCameraBounds(GetCameraLockColumns(m_LevelInfo, m_Cols));
     if (exitMapInfo.mazeLoops.empty())
@@ -987,7 +987,7 @@ void superMarioBros::GameManager::LoadBonusArea(const WarpInfo& warp)
     m_BonusAreaBackgroundCovers = bonusMapInfo.backgroundCovers;
     m_BonusAreaTheme = bonusMapInfo.theme;
     m_BonusAreaMusic = GetAreaMusic(bonusMapInfo);
-    ReadLevelFile(MAPS_PATH + bonusMapInfo.file, m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
+    ReadLevelFile(LevelData::GetMapFilePath(bonusMapInfo.file), m_BonusAreaInfo, m_BonusAreaRows, m_BonusAreaCols);
     RemoveHardEnemies(m_BonusAreaInfo, m_BonusAreaCols, bonusMapInfo);
     const WorldData& worldData = GameData::GetInstance().GetWorldData();
     m_BonusAreaColumnOffset = std::min(worldData.bonusAreaColumnOffset, -(m_BonusAreaCols + worldData.bonusAreaGapColumns));

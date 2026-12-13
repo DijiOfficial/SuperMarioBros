@@ -88,6 +88,7 @@ namespace diji
         }
 
         void ResetCommands() { m_CommandUMap = std::unordered_map<CommandKey, std::vector<PlayerCommand>, CommandKeyHash>(); }
+        void RemoveCommandsForActor(const GameObject* actor);
         void StartTextInput(std::function<void(char32_t)> onTextEntered, std::unordered_set<sf::Keyboard::Scancode> passThroughKeys);
         void StopTextInput();
         [[nodiscard]] bool IsTextInputActive() const { return m_IsTextInputActive; }
@@ -151,6 +152,7 @@ namespace diji
         std::unordered_map<CommandKey, std::vector<PlayerCommand>, CommandKeyHash> m_CommandUMap;
         // using separate container for mouse movements as there's no need for O(1) lookup, playerIdx or State/InputType
         std::vector<std::unique_ptr<GameActorCommands>> m_MouseMoveCommandsVec;
+        std::vector<std::unique_ptr<GameActorCommands>> m_RemovedCommandsVec;
 
         struct ControllerButtonHash
         {

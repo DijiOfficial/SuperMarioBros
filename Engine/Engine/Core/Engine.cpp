@@ -19,6 +19,11 @@
 #include <stdexcept>
 #include <thread>
 
+#ifdef __EMSCRIPTEN__
+#include <emscripten/emscripten.h>
+#include <iostream>
+#endif
+
 diji::Engine::Engine(const std::string& dataPath, const std::string& title, const bool useScreenResolution)
 {
 	window::VIEWPORT = useScreenResolution ? sf::Vector2u{ sf::VideoMode::getDesktopMode().size.x, sf::VideoMode::getDesktopMode().size.y } : sf::Vector2u{ 1920, 1080 };
@@ -50,57 +55,35 @@ void diji::Engine::Run(const std::function<void()>& load)
 	// window::g_window_ptr->setVerticalSyncEnabled(true);
 	// constexpr bool isFrameRateTooLow = useFixedFrameRate && (FRAME_RATE <= FIXED_TIME_STEP);
 	
-	const auto& renderer = Renderer::GetInstance();
 	auto& sceneManager = SceneManager::GetInstance();
-	auto& input = InputManager::GetInstance();
-	const auto& pause = PauseSingleton::GetInstance();
-	auto& time = TimeSingleton::GetInstance();
-
-	auto lastFrameTime = std::chrono::steady_clock::now();
-	// auto nextFrameTime = lastFrameTime;
-
-	float lag = 0.0f;
 
 	sceneManager.Init();
 	sceneManager.Start();
 
-	time.SetFixedUpdateDeltaTime(FIXED_TIME_STEP);
-	
+	TimeSingleton::GetInstance().SetFixedUpdateDeltaTime(FIXED_TIME_STEP);
+
+#ifdef __EMSCRIPTEN__
+	static FrameState frameState{ .lastFrameTime = std::chrono::steady_clock::now() };
+	emscripten_set_main_loop_arg([](void* frameStatePtr)
+	{
+		try
+		{
+			RunFrame(*static_cast<FrameState*>(frameStatePtr));
+		}
+		catch (const std::exception& exception)
+		{
+			std::cerr << "Game stopped after an error: " << exception.what() << std::endl;
+			emscripten_cancel_main_loop();
+		}
+	}, &frameState, 0, true);
+#else
+	FrameState frameState{ .lastFrameTime = std::chrono::steady_clock::now() };
+	// auto nextFrameTime = frameState.lastFrameTime;
+
 	while (window::g_window_ptr->isOpen())
 	{
-		const auto currentTime = std::chrono::steady_clock::now();
-		const float deltaTime = std::chrono::duration<float>(currentTime - lastFrameTime).count();
-		lastFrameTime = currentTime;
-
-		TimeSingleton::GetInstance().SetDeltaTime(deltaTime);
-		if (input.ProcessInput() == false)
+		if (RunFrame(frameState) == false)
 			break;
-		
-		if (pause.GetIsPaused())
-		{
-			renderer.Render();
-			continue;
-		}
-
-		time.TickGlobalClock(deltaTime);
-
-		lag += deltaTime;
-		while (lag >= FIXED_TIME_STEP)
-		{
-			sceneManager.FixedUpdate(); // todo: pass down fixed time step instead of getting it from the singleton
-			lag -= FIXED_TIME_STEP;
-		}
-
-		time.SetFixedTimeAlpha(lag / FIXED_TIME_STEP);
-		// time.SetFixedTimeAlpha(isFrameRateTooLow ? 1.0f : lag / FIXED_TIME_STEP);
-		// starting to consider passing the deltaTime to Update methods with [[maybe_unused]] attribute
-		// TimeSingleton is useful for other purposes but gets annoying to use in update methods and mostly optimizing the call
-		sceneManager.Update();
-		sceneManager.LateUpdate();
-		
-		renderer.Render();
-		
-		sceneManager.EndFrameUpdate();
 
 		// if (!useFixedFrameRate) continue;
 		// nextFrameTime += FRAME_DURATION;
@@ -110,10 +93,55 @@ void diji::Engine::Run(const std::function<void()>& load)
 		// else
 		// 	nextFrameTime = frameEnd;
 	}
+#endif
 	
 	window::g_window_ptr->close();
 	
 	sceneManager.OnDestroy();
+}
+
+bool diji::Engine::RunFrame(FrameState& frameState)
+{
+	const auto& renderer = Renderer::GetInstance();
+	auto& sceneManager = SceneManager::GetInstance();
+	auto& input = InputManager::GetInstance();
+	const auto& pause = PauseSingleton::GetInstance();
+	auto& time = TimeSingleton::GetInstance();
+
+	const auto currentTime = std::chrono::steady_clock::now();
+	const float deltaTime = std::chrono::duration<float>(currentTime - frameState.lastFrameTime).count();
+	frameState.lastFrameTime = currentTime;
+
+	time.SetDeltaTime(deltaTime);
+	if (input.ProcessInput() == false)
+		return false;
+	
+	if (pause.GetIsPaused())
+	{
+		renderer.Render();
+		return true;
+	}
+
+	time.TickGlobalClock(deltaTime);
+
+	frameState.lag += deltaTime;
+	while (frameState.lag >= FIXED_TIME_STEP)
+	{
+		sceneManager.FixedUpdate(); // todo: pass down fixed time step instead of getting it from the singleton
+		frameState.lag -= FIXED_TIME_STEP;
+	}
+
+	time.SetFixedTimeAlpha(frameState.lag / FIXED_TIME_STEP);
+	// time.SetFixedTimeAlpha(isFrameRateTooLow ? 1.0f : frameState.lag / FIXED_TIME_STEP);
+	// starting to consider passing the deltaTime to Update methods with [[maybe_unused]] attribute
+	// TimeSingleton is useful for other purposes but gets annoying to use in update methods and mostly optimizing the call
+	sceneManager.Update();
+	sceneManager.LateUpdate();
+	
+	renderer.Render();
+	
+	sceneManager.EndFrameUpdate();
+	return true;
 }
 
 unsigned int diji::Engine::QueryRefreshRate()

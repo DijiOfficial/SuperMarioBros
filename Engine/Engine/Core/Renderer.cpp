@@ -156,6 +156,15 @@ void diji::Renderer::DrawShape(const sf::Shape& shape) const
 	m_WindowPtr->draw(shape);
 }
 
+sf::Vector2f diji::Renderer::SnapToPixelGrid(const sf::Vector2f& position) const
+{
+	const sf::View& view = m_WindowPtr->getView();
+	const sf::Vector2f windowSize = static_cast<sf::Vector2f>(m_WindowPtr->getSize());
+	const sf::Vector2f pixelsPerUnit{ windowSize.x * view.getViewport().size.x / view.getSize().x, windowSize.y * view.getViewport().size.y / view.getSize().y };
+
+	return sf::Vector2f{ std::round(position.x * pixelsPerUnit.x) / pixelsPerUnit.x, std::round(position.y * pixelsPerUnit.y) / pixelsPerUnit.y };
+}
+
 void diji::Renderer::RenderSprite(const sf::Sprite& sprite) const
 {
 	const sf::Texture& texture = sprite.getTexture();

@@ -24,15 +24,24 @@ void diji::Collider::Start()
         SetActive(false);
 }
 
-void diji::Collider::Update()
+void diji::Collider::SyncManualMove()
 {
-    if (m_IsStatic) return;
-    if (m_SleepState == SleepState::Sleeping) return;
+    const sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
+    if (Helpers::AreVectorsEqual(position, m_NewPosition))
+        return;
 
-    // todo: I don't like having to do this duplicate position update. it should be done once and the rest synced properly
-    const auto pos = Helpers::lerp(m_LastPosition, m_NewPosition, m_TimeSingletonInstance.GetFixedTimeAlpha());
-    m_TransformCompPtr->SetWorldPosition(pos);
-    m_Shape->SetPosition(pos);
+    m_LastPosition = position;
+    m_NewPosition = position;
+    m_Shape->SetPosition(position);
+}
+
+sf::Vector2f diji::Collider::GetInterpolatedPosition() const
+{
+    const sf::Vector2f position = m_TransformCompPtr->GetWorldPosition();
+    if (m_IsStatic || m_SleepState == SleepState::Sleeping || Helpers::AreVectorsEqual(position, m_NewPosition) == false)
+        return position;
+
+    return Helpers::lerp(m_LastPosition, m_NewPosition, m_TimeSingletonInstance.GetFixedTimeAlpha());
 }
 
 void diji::Collider::SyncTransform()

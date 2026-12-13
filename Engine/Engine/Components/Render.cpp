@@ -53,8 +53,9 @@ void diji::Render::RenderFrame() const
     // todo: it would be better if every object had a render component and that render comp was different than a component. You could then regardless of the component call a virtual Render function on it, making the use of custom renderer much rarer
     if (m_TextureCompPtr) // todo: optimize this later, TextureComp doesn't need to know about the scale and rotation, it's based on the owner's transform now. Also optimize the call to the owner.
     {
+        const sf::Vector2f renderPos = Renderer::GetInstance().SnapToPixelGrid(GetOwner()->GetRenderPosition());
         if (m_TextureHandle.IsValid())
-            Renderer::GetInstance().RenderTexture(m_TextureHandle.Get(), m_TextureCompPtr->GetOrigin(), GetOwner()->GetObjectRotation(), pos.x, pos.y, m_TextureCompPtr->GetScaleX(), m_TextureCompPtr->GetScaleY());
+            Renderer::GetInstance().RenderTexture(m_TextureHandle.Get(), m_TextureCompPtr->GetOrigin(), GetOwner()->GetObjectRotation(), renderPos.x, renderPos.y, m_TextureCompPtr->GetScaleX(), m_TextureCompPtr->GetScaleY());
     }
     else if (m_TextCompPtr)
     {

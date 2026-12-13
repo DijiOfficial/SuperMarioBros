@@ -67,11 +67,14 @@ void superMarioBros::MovingPlatform::FixedUpdate()
     sf::Vector2f newPosition = GetOwner()->GetObjectPosition() + delta;
     const bool hasWrapped = m_Range == 0 && TryWrapAroundLevel(newPosition);
     GetOwner()->SetObjectPosition(newPosition);
-    m_ColliderCompPtr->SyncTransform();
 
     if (hasWrapped)
+    {
+        m_ColliderCompPtr->SyncManualMove();
         return;
+    }
 
+    m_ColliderCompPtr->SyncTransform();
     m_Riders.Carry(delta);
 }
 

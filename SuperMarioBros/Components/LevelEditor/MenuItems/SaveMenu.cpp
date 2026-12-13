@@ -6,10 +6,16 @@
 #include "Engine/Components/TextComp.h"
 #include "Engine/Input/InputManager.h"
 #include "Engine/Singleton/Helpers.h"
+#include "Engine/Singleton/JSONLoader.h"
 #include "Engine/Singleton/SceneManager.h"
 #include "../OnScreenKeyboard/OnScreenKeyboardManager.h"
+#include "../../../Helpers/LevelData.h"
 #include "../../../Helpers/MarioHelpers.h"
+#include "../../../Helpers/WebFileBridge.h"
 #include "../../../Singletons/LevelEditorManager.h"
+
+#include <exception>
+#include <optional>
 
 void superMarioBros::SaveMenu::Init()
 {
@@ -39,6 +45,15 @@ void superMarioBros::SaveMenu::Init()
     m_FakeCursor->SetActive(false);
     
     buttonReturn->GetComponent<diji::TextComp>()->GetText().setString("RETURN");
+#ifdef __EMSCRIPTEN__
+    const auto& buttonDownload = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonDownload", m_ItemTemplateUPtr.get(), sf::Vector2f{ 0, 0 });
+    buttonDownload->GetComponent<diji::TextComp>()->GetText().setString("DOWNLOAD");
+    const auto& buttonUpload = diji::SceneManager::GetInstance().AddGameObjectToCanvas("ZZ_ButtonUpload", m_ItemTemplateUPtr.get(), sf::Vector2f{ 0, 0 });
+    buttonUpload->GetComponent<diji::TextComp>()->GetText().setString("UPLOAD");
+    LayOutButtonRow({ buttonSave, buttonDownload, buttonUpload, buttonReturn });
+    buttonDownload->AttachToObject(m_ConfirmMenu, false);
+    buttonUpload->AttachToObject(m_ConfirmMenu, false);
+#endif
     buttonSave->AttachToObject(m_ConfirmMenu, false);
     buttonReturn->AttachToObject(m_ConfirmMenu, false);
 
@@ -46,8 +61,12 @@ void superMarioBros::SaveMenu::Init()
     m_ConfirmMenu->SetActive(false);
     m_LevelText->SetActive(false);
     
-    m_YesPosition = GetSelectorPosition(buttonSave);
-    m_NoPosition  = GetSelectorPosition(buttonReturn);
+    m_Buttons = { SaveButton::Save, SaveButton::Return };
+    m_ButtonPositions = { GetSelectorPosition(buttonSave), GetSelectorPosition(buttonReturn) };
+#ifdef __EMSCRIPTEN__
+    m_Buttons.insert(m_Buttons.begin() + 1, { SaveButton::Download, SaveButton::Upload });
+    m_ButtonPositions.insert(m_ButtonPositions.begin() + 1, { GetSelectorPosition(buttonDownload), GetSelectorPosition(buttonUpload) });
+#endif
 
     //yes no confirmation menu
     m_YesNoMenu = diji::SceneManager::GetInstance().SpawnGameObject("X_YesNoMenu", std::make_unique<diji::GameObject>(), sf::Vector2f{ window::VIEWPORT.x * 0.5f, window::VIEWPORT.y * 0.5f });
@@ -61,6 +80,8 @@ void superMarioBros::SaveMenu::Init()
     yes->GetComponent<diji::TextComp>()->GetText().setString("YES");
     no->GetComponent<diji::TextComp>()->GetText().setString("NO");
     confirmText->GetComponent<diji::TextComp>()->GetText().setString("This level already exists. Overwrite?");
+    m_YesPosition = GetSelectorPosition(yes);
+    m_NoPosition = GetSelectorPosition(no);
     m_YesNoMenu->SetActive(false);
 
     diji::Panel* namePanel = MarioHelpers::SpawnCanvasPanel("ZZ_SaveNamePanel");
@@ -74,11 +95,40 @@ void superMarioBros::SaveMenu::Init()
     MarioHelpers::SpawnCanvasPanel("ZZ_SaveErrorPanel")->AddTarget(m_SaveErrorText);
 }
 
+void superMarioBros::SaveMenu::Update()
+{
+#ifdef __EMSCRIPTEN__
+    const std::optional<WebResult> uploadResult = WebFileBridge::TakeResult(WebRequest::Upload);
+    if (uploadResult.has_value() == false)
+        return;
+
+    if (uploadResult->isSuccess == false)
+    {
+        ShowSaveError(uploadResult->text);
+        return;
+    }
+
+    const JSONLoader::json resultData = JSONLoader::json::parse(uploadResult->text, nullptr, false);
+    if (resultData.is_object() && resultData.contains("code") && resultData.at("code").is_string())
+    {
+        const std::string code = resultData.at("code").get<std::string>();
+        if (resultData.contains("deleteKey") && resultData.at("deleteKey").is_string())
+            LevelData::SaveUploadKey(code, resultData.at("deleteKey").get<std::string>());
+
+        ShowSaveError("Uploaded! Level code: " + code);
+    }
+    else
+        ShowSaveError("Uploaded!");
+#endif
+}
+
 bool superMarioBros::SaveMenu::ActivateMenu()
 {
-    const std::string& levelName = LevelEditorManager::GetInstance().GetCurrentLevelName() == "New Level" ? "Custom Level" : LevelEditorManager::GetInstance().GetCurrentLevelName();
+    const bool isNewLevel = LevelEditorManager::GetInstance().GetCurrentLevelName() == "New Level";
+    const std::string& levelName = isNewLevel ? "Custom Level" : LevelEditorManager::GetInstance().GetCurrentLevelName();
 
     m_LevelNameText->GetText().setString(levelName);
+    m_IsFirstTimeEditing = isNewLevel;
     m_ConfirmMenu->SetActive(true);
     m_MenuArrow->SetActive(true);
     m_LevelText->SetActive(true);
@@ -98,7 +148,7 @@ void superMarioBros::SaveMenu::CloseMenu()
         m_IsConfirmChoice = false;
         m_YesNoMenu->SetActive(false);
         m_ConfirmMenu->SetActive(true);
-        m_MenuArrow->SetObjectPosition(m_IsSaveSelected ? m_YesPosition : m_NoPosition);
+        m_MenuArrow->SetObjectPosition(m_ButtonPositions[m_SelectedButtonIndex]);
         return;
     }
     
@@ -155,9 +205,9 @@ void superMarioBros::SaveMenu::Move(const sf::Vector2f& direction, const bool is
     {
         if (m_IsEditingLevelName)
         {
-            m_MenuArrow->SetObjectPosition(m_YesPosition);
+            m_SelectedButtonIndex = 0;
+            m_MenuArrow->SetObjectPosition(m_ButtonPositions[m_SelectedButtonIndex]);
             m_IsEditingLevelName = false;
-            m_IsSaveSelected = true;
         }
         else
         {
@@ -171,8 +221,9 @@ void superMarioBros::SaveMenu::Move(const sf::Vector2f& direction, const bool is
     if (m_IsEditingLevelName)
         return;
     
-    m_IsSaveSelected = m_IsSaveSelected == false;
-    m_MenuArrow->SetObjectPosition(m_IsSaveSelected ? m_YesPosition : m_NoPosition);
+    const int buttonCount = static_cast<int>(m_Buttons.size());
+    m_SelectedButtonIndex = (m_SelectedButtonIndex + (direction.x > 0.0f ? 1 : -1) + buttonCount) % buttonCount;
+    m_MenuArrow->SetObjectPosition(m_ButtonPositions[m_SelectedButtonIndex]);
 }
 
 bool superMarioBros::SaveMenu::Select()
@@ -189,7 +240,7 @@ bool superMarioBros::SaveMenu::Select()
         }
         
         m_ConfirmMenu->SetActive(true);
-        m_MenuArrow->SetObjectPosition(m_IsSaveSelected ? m_YesPosition : m_NoPosition);
+        m_MenuArrow->SetObjectPosition(m_ButtonPositions[m_SelectedButtonIndex]);
         return true;
     }
     
@@ -218,7 +269,19 @@ bool superMarioBros::SaveMenu::Select()
         return true;
     }
 
-    if (m_IsSaveSelected)
+    if (m_Buttons[m_SelectedButtonIndex] == SaveButton::Download)
+    {
+        DownloadLevel();
+        return false;
+    }
+
+    if (m_Buttons[m_SelectedButtonIndex] == SaveButton::Upload)
+    {
+        UploadLevel();
+        return false;
+    }
+
+    if (m_Buttons[m_SelectedButtonIndex] == SaveButton::Save)
     {
         if (LevelEditorManager::GetInstance().DoesLevelExist(m_LevelNameText->GetText().getString()))
         {
@@ -292,7 +355,7 @@ void superMarioBros::SaveMenu::HandleTypedCharacter(const char32_t character)
         if (levelName.isEmpty() == false)
             levelName.erase(levelName.getSize() - 1);
     }
-    else if (IsAllowedLevelNameCharacter(character) && levelName.getSize() < 20)
+    else if (IsAllowedLevelNameCharacter(character) && static_cast<int>(levelName.getSize()) < m_EditorData.levelNameMaxLength)
     {
         levelName += character;
     }
@@ -313,6 +376,74 @@ void superMarioBros::SaveMenu::SaveLevel()
     const std::string levelName = m_LevelNameText->GetText().getString();
     LevelEditorManager::GetInstance().SaveNewMap(levelName, levelName + ".txt");
     OnSaveLevelEvent.Broadcast(levelName);
+}
+
+void superMarioBros::SaveMenu::DownloadLevel()
+{
+#ifdef __EMSCRIPTEN__
+    std::string levelName;
+    std::string levelFile;
+    if (TryCreateLevelFile(levelName, levelFile))
+        WebFileBridge::DownloadTextFile(levelName + ".json", levelFile);
+#endif
+}
+
+void superMarioBros::SaveMenu::UploadLevel()
+{
+#ifdef __EMSCRIPTEN__
+    std::string levelName;
+    std::string levelFile;
+    if (TryCreateLevelFile(levelName, levelFile) == false)
+        return;
+
+    WebFileBridge::UploadLevelFile(levelFile);
+    ShowSaveError("Uploading " + levelName + "...");
+#endif
+}
+
+bool superMarioBros::SaveMenu::TryCreateLevelFile(std::string& levelName, std::string& levelFile)
+{
+    const LevelEditorManager& levelEditorManager = LevelEditorManager::GetInstance();
+    if (levelEditorManager.GetCurrentMapInfo().type != MapType::Level)
+    {
+        ShowSaveError("Only levels can be shared");
+        return false;
+    }
+
+    const std::string missingRequirement = levelEditorManager.GetMissingSaveRequirement();
+    if (missingRequirement.empty() == false)
+    {
+        ShowSaveError(missingRequirement);
+        return false;
+    }
+
+    levelName = m_LevelNameText->GetText().getString();
+    try
+    {
+        levelFile = levelEditorManager.CreateLevelFile(levelName);
+    }
+    catch (const std::exception&)
+    {
+        ShowSaveError("Could not create the level file");
+        return false;
+    }
+
+    return true;
+}
+
+void superMarioBros::SaveMenu::LayOutButtonRow(const std::vector<diji::GameObject*>& buttons) const
+{
+    float totalWidth = m_EditorData.saveMenuItemSpacing * static_cast<float>(buttons.size() - 1);
+    for (const diji::GameObject* button : buttons)
+        totalWidth += button->GetComponent<diji::TextComp>()->GetText().getGlobalBounds().size.x;
+
+    float left = -totalWidth * 0.5f;
+    for (diji::GameObject* button : buttons)
+    {
+        const float width = button->GetComponent<diji::TextComp>()->GetText().getGlobalBounds().size.x;
+        button->SetObjectPosition(sf::Vector2f{ left + width * 0.5f, 0.0f });
+        left += width + m_EditorData.saveMenuItemSpacing;
+    }
 }
 
 void superMarioBros::SaveMenu::ShowSaveError(const std::string& message)

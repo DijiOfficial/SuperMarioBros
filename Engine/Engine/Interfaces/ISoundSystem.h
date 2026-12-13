@@ -1,10 +1,15 @@
 ﻿#pragma once
+#include <condition_variable>
 #include <cstdint>
 #include <memory>
 #include <queue>
 #include <mutex>
 #include <string>
 #include <unordered_map>
+
+#ifndef __EMSCRIPTEN__
+#include <thread>
+#endif
 
 namespace diji 
 {
@@ -67,7 +72,9 @@ namespace diji
 	
 		std::string m_LastMusicPlayed;
 		std::unordered_map<std::string, MusicLoop> m_MusicLoops;
+#ifndef __EMSCRIPTEN__
 		std::jthread m_SoundThread;
+#endif
 		std::queue<std::pair<std::pair<bool, int>, std::string>> m_SoundQueue;
 		std::mutex soundMutex_;
 		bool m_IsRunning = false;

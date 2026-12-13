@@ -127,7 +127,7 @@ void onScreenKeyboard::OnScreenKeyboardManager::CreateItemTemplate()
 onScreenKeyboard::OnScreenKeyboardManager::KeyGrid onScreenKeyboard::OnScreenKeyboardManager::BuildKeyboard()
 {
     const auto& sceneManager = diji::SceneManager::GetInstance();
-    m_KeyboardRef = sceneManager.AddGameObjectToCanvas("Z_OnScreenKeyboardObject", std::make_unique<diji::GameObject>(), sf::Vector2f{960, 540}); // todo: should be camera space
+    m_KeyboardRef = sceneManager.AddGameObjectToCanvas("Z_OnScreenKeyboardObject", std::make_unique<diji::GameObject>(), sf::Vector2f{ window::VIEWPORT.x * 0.5f, window::VIEWPORT.y * 0.5f }); // todo: should be camera space
 
     KeyGrid grid;
     grid.resize(m_LetterLayout.size());
@@ -139,7 +139,7 @@ onScreenKeyboard::OnScreenKeyboardManager::KeyGrid onScreenKeyboard::OnScreenKey
     {
         const auto& layoutRow = m_LetterLayout[y];
         const float currentRowWidth = (layoutRow.size() * m_EditorData.keyboardKeySize.x) + ((layoutRow.size() - 1) * m_EditorData.keyboardKeySpacing.x);
-        const float rowOffsetX = (maxRowWidth - currentRowWidth) * 0.5f;
+        const float rowOffsetX = (maxRowWidth - currentRowWidth) * 0.5f - (maxRowWidth - m_EditorData.keyboardKeySize.x) * 0.5f;
 
         grid[y].resize(layoutRow.size());
         for(size_t x = 0; x < layoutRow.size(); x++)

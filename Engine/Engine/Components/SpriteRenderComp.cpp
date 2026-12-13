@@ -51,9 +51,9 @@ void diji::SpriteRenderComponent::Start()
 
 void diji::SpriteRenderComponent::LateUpdate()
 {
-    const sf::Vector2f worldPosition = m_TransformCompPtr->GetWorldPosition();
-    if (Helpers::AreVectorsEqual(m_Sprite.getPosition(), worldPosition) == false)
-        m_Sprite.setPosition(worldPosition);
+    const sf::Vector2f renderPosition = Renderer::GetInstance().SnapToPixelGrid(GetOwner()->GetRenderPosition());
+    if (Helpers::AreVectorsEqual(m_Sprite.getPosition(), renderPosition) == false)
+        m_Sprite.setPosition(renderPosition);
 
     const sf::Angle worldRotation = m_TransformCompPtr->GetWorldRotation();
     if (Helpers::AreFloatEqual(m_Sprite.getRotation().asDegrees(), worldRotation.asDegrees()) == false)

@@ -49,9 +49,11 @@ namespace diji
         void Start() override;
 
         void FixedUpdate() override {}
-        void Update() override;
+        void Update() override {}
         void LateUpdate() override {}
         void SyncTransform();
+        void SyncManualMove();
+        [[nodiscard]] sf::Vector2f GetInterpolatedPosition() const;
 
         void OnDisable() override {}
         void OnDestroy() override;

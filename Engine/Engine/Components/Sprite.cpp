@@ -7,6 +7,12 @@
 #include <future>
 #include <thread>
 
+#ifdef __EMSCRIPTEN__
+constexpr auto MAP_GENERATION_LAUNCH_POLICY = std::launch::deferred;
+#else
+constexpr auto MAP_GENERATION_LAUNCH_POLICY = std::launch::async;
+#endif
+
 diji::Sprite::Sprite(GameObject* ownerPtr)
     : Component(ownerPtr)
 {
@@ -104,7 +110,7 @@ void diji::Sprite::GenerateMap()
     };
 
     // threading the map generation
-    const int threadCount = static_cast<int>(std::thread::hardware_concurrency());
+    const int threadCount = std::max(1, static_cast<int>(std::thread::hardware_concurrency()));
     const int rowsPerThread = tilesY / threadCount + 1;
     std::vector<std::future<void>> tasks;
 
@@ -113,7 +119,7 @@ void diji::Sprite::GenerateMap()
         const int startY = t * rowsPerThread;
         const int endY = std::min(tilesY, startY + rowsPerThread);
 
-        tasks.emplace_back(std::async(std::launch::async, [startY, endY, tilesX, SetVertices, tilesY, SetTexCoords, wallTopLeft, wallBottomRight, wall, this]()
+        tasks.emplace_back(std::async(MAP_GENERATION_LAUNCH_POLICY, [startY, endY, tilesX, SetVertices, tilesY, SetTexCoords, wallTopLeft, wallBottomRight, wall, this]()
         {
             for (int y = startY; y < endY; ++y)
             {

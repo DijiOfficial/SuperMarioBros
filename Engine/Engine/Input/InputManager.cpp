@@ -7,6 +7,7 @@
 
 bool diji::InputManager::ProcessInput()
 {
+	m_RemovedCommandsVec.clear();
 	ResetPressedStates();
 
 	if (!PollEvents())
@@ -15,6 +16,24 @@ bool diji::InputManager::ProcessInput()
 	ProcessAllInputMaps();
 	
 	return m_Continue;
+}
+
+void diji::InputManager::RemoveCommandsForActor(const GameObject* actor)
+{
+	for (auto& commandsVec : m_CommandUMap | std::views::values)
+	{
+		for (auto& [playerIdx, commandUPtr] : commandsVec)
+		{
+			if (commandUPtr && commandUPtr->IsBoundTo(actor))
+				m_RemovedCommandsVec.push_back(std::move(commandUPtr));
+		}
+	}
+
+	for (auto& commandUPtr : m_MouseMoveCommandsVec)
+	{
+		if (commandUPtr && commandUPtr->IsBoundTo(actor))
+			m_RemovedCommandsVec.push_back(std::move(commandUPtr));
+	}
 }
 
 void diji::InputManager::ResetPressedStates()

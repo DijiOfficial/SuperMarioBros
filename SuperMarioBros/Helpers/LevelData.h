@@ -16,6 +16,11 @@ namespace superMarioBros
 {
     static const std::string MAPS_PATH = "../SuperMarioBros/Resources/levels/";
     static const std::string LEVEL_DATA_PATH = MAPS_PATH + "levelData.json";
+#ifdef __EMSCRIPTEN__
+    static const std::string CUSTOM_MAPS_PATH = "/persist/levels/";
+    static const std::string CUSTOM_LEVEL_DATA_PATH = CUSTOM_MAPS_PATH + "customLevelData.json";
+    static const std::string UPLOAD_KEYS_PATH = "/persist/uploadKeys.json";
+#endif
 
     using TileId = std::uint16_t;
 
@@ -203,6 +208,16 @@ namespace superMarioBros
     public:
         [[nodiscard]] static LevelDataFile Load();
         static void SaveMapInfo(const std::string& mapName, const MapInfo& mapInfo);
+        [[nodiscard]] static std::string GetMapFilePath(const std::string& file);
+        [[nodiscard]] static std::string GetMapSavePath(const std::string& file);
+        static void FlushSavedFiles();
+        [[nodiscard]] static std::string CreateLevelFile(const std::string& levelName, const MapInfo& mapInfo, const std::string& levelText);
+        [[nodiscard]] static std::string ImportLevelFile(const std::string& fileText, std::string& importedLevelName);
+#ifdef __EMSCRIPTEN__
+        static void SaveUploadKey(const std::string& code, const std::string& deleteKey);
+        [[nodiscard]] static std::optional<std::string> GetUploadKey(const std::string& code);
+        static void RemoveUploadKey(const std::string& code);
+#endif
         [[nodiscard]] static AreaTheme StringToAreaTheme(const std::string& theme);
         [[nodiscard]] static std::string AreaThemeToString(AreaTheme theme);
         [[nodiscard]] static BowserAttack StringToBowserAttack(const std::string& attack);

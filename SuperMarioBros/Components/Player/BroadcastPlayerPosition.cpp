@@ -4,6 +4,8 @@
 #include "Engine/Core/GameObject.h"
 #include "../../Singletons/GameData.h"
 
+#include <cmath>
+
 void superMarioBros::BroadcastPlayerPosition::Init()
 {
     m_TransformCompPtr = GetOwner()->GetRootComponent();

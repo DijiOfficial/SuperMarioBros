@@ -37,16 +37,7 @@ void superMarioBros::LevelEditorManager::Init()
     GameManager::GetInstance().SetCastleWalls({});
     GameManager::GetInstance().SetBackgroundCovers({});
 
-    const LevelDataFile levelData = LevelData::Load();
-
-    m_LevelNameToFileUMap.clear();
-    m_MapTypes.clear();
-
-    for (const auto& [mapName, mapInfo] : levelData.maps)
-    {
-        m_LevelNameToFileUMap[mapName] = mapInfo.file;
-        m_MapTypes[mapName] = mapInfo.type;
-    }
+    ReloadMapList();
 
     GameManager::GetInstance().CreateEmptyWorld();
     WorldBuilder::Init();
@@ -95,10 +86,12 @@ void superMarioBros::LevelEditorManager::SaveNewMap(const std::string& levelName
     m_LevelNameToFileUMap[levelName] = levelPath;
     m_MapTypes[levelName] = m_CurrentMapInfo.type;
     m_CurrentMapInfo.file = levelPath;
+    m_CurrentLevelName = levelName;
 
     LevelData::SaveMapInfo(levelName, m_CurrentMapInfo);
 
-    SaveLevelInfo(MAPS_PATH + levelPath);
+    SaveLevelInfo(LevelData::GetMapSavePath(levelPath));
+    LevelData::FlushSavedFiles();
 }
 
 void superMarioBros::LevelEditorManager::SaveMap()
@@ -136,6 +129,48 @@ std::vector<std::string> superMarioBros::LevelEditorManager::GetLevelOrderNames(
         levelNames.push_back(level.name);
 
     return levelNames;
+}
+
+std::vector<std::string> superMarioBros::LevelEditorManager::GetCustomLevelNames() const
+{
+    std::vector<std::string> customLevels;
+    for (const std::string& mapName : GetMapNames(MapType::Level))
+    {
+        if (IsCustomLevel(mapName))
+            customLevels.push_back(mapName);
+    }
+
+    return customLevels;
+}
+
+bool superMarioBros::LevelEditorManager::IsCustomLevel(const std::string& mapName) const
+{
+    const auto it = m_MapTypes.find(mapName);
+    return it != m_MapTypes.end() && it->second == MapType::Level && m_CampaignMaps.contains(mapName) == false;
+}
+
+void superMarioBros::LevelEditorManager::ReloadMapList()
+{
+    const LevelDataFile levelData = LevelData::Load();
+
+    m_LevelNameToFileUMap.clear();
+    m_MapTypes.clear();
+    m_CampaignMaps.clear();
+
+    for (const auto& [mapName, mapInfo] : levelData.maps)
+    {
+        m_LevelNameToFileUMap[mapName] = mapInfo.file;
+        m_MapTypes[mapName] = mapInfo.type;
+    }
+
+    m_CampaignMaps.insert(levelData.transitionMap);
+    for (const LevelEntry& level : levelData.levels)
+        m_CampaignMaps.insert(level.map);
+}
+
+std::string superMarioBros::LevelEditorManager::CreateLevelFile(const std::string& levelName) const
+{
+    return LevelData::CreateLevelFile(levelName, m_CurrentMapInfo, FormatLevelInfo());
 }
 
 std::string superMarioBros::LevelEditorManager::GetMissingSaveRequirement() const
@@ -766,12 +801,13 @@ void superMarioBros::LevelEditorManager::CreateMap(const std::string& mapName, c
 {
     LevelData::SaveMapInfo(mapName, mapInfo);
 
-    const std::ofstream file(MAPS_PATH + mapInfo.file);
+    const std::ofstream file(LevelData::GetMapSavePath(mapInfo.file));
     if (file.is_open() == false)
         throw std::runtime_error("Could not create level file: " + mapInfo.file);
 
     m_LevelNameToFileUMap[mapName] = mapInfo.file;
     m_MapTypes[mapName] = mapInfo.type;
+    LevelData::FlushSavedFiles();
 }
 
 int superMarioBros::LevelEditorManager::SetTileAtPosition(const int x, const int y, const TileId value)
@@ -876,32 +912,41 @@ superMarioBros::TileId superMarioBros::LevelEditorManager::GetLevelInfoAtPos(con
 
 void superMarioBros::LevelEditorManager::SaveLevelInfo(const std::string& filepath) const
 {
-    if (m_LevelInfo.size() % static_cast<size_t>(GameData::GetInstance().GetWorldData().maxLevelHeight) != 0)
-        throw std::runtime_error("Level data is not divisible by 13.");
+    const std::string levelText = FormatLevelInfo();
 
-    const int rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
-    const int cols = static_cast<int>(m_LevelInfo.size()) / rows;
-    
     std::ofstream file(filepath);
 
     if (file.is_open() == false)
         throw std::runtime_error("Could not save level file: " + filepath);
 
+    file << levelText;
+    file.close();
+}
+
+std::string superMarioBros::LevelEditorManager::FormatLevelInfo() const
+{
+    if (m_LevelInfo.size() % static_cast<size_t>(GameData::GetInstance().GetWorldData().maxLevelHeight) != 0)
+        throw std::runtime_error("Level data is not divisible by 13.");
+
+    const int rows = GameData::GetInstance().GetWorldData().maxLevelHeight;
+    const int cols = static_cast<int>(m_LevelInfo.size()) / rows;
+
+    std::string levelText;
     for (int row = 0; row < rows; ++row)
     {
         for (int col = 0; col < cols; ++col)
         {
             if (col > 0)
-                file << ' ';
+                levelText += ' ';
 
             const int index = row * cols + col;
-            file << std::format("{:03}", m_LevelInfo[index]);
+            levelText += std::format("{:03}", m_LevelInfo[index]);
         }
 
-        file << '\n';
+        levelText += '\n';
     }
 
-    file.close();
+    return levelText;
 }
 
 void superMarioBros::LevelEditorManager::RecalculateLevelWidth()

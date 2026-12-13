@@ -777,6 +777,15 @@ namespace superMarioBros
         std::string coverModeBadgeSheet{};
         std::string exitIcon{};
         std::string exitConfirmText{};
+        int loadMenuMaxVisibleItems{};
+        std::string loadMenuMoreItemsText{};
+        float menuInitialScrollDelay{};
+        float menuRepeatScrollDelay{};
+        int levelNameMaxLength{};
+        int levelFileMaxBytes{};
+        int levelFileMaxColumns{};
+        int levelFileMaxMaps{};
+        std::string levelServerUrl{};
     };
 
     using ColourSwaps = std::vector<std::pair<sf::Color, sf::Color>>;

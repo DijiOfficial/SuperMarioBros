@@ -11,6 +11,8 @@ namespace diji
         explicit GameActorCommands(GameObject* actor) : m_ActorPtr{ actor } {}
         ~GameActorCommands() noexcept override = default;
 
+        [[nodiscard]] bool IsBoundTo(const GameObject* actor) const { return m_ActorPtr == actor; }
+
     protected:
         [[nodiscard]] GameObject* GetGameActor() const { return m_ActorPtr; }
 

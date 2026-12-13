@@ -4,6 +4,7 @@
 #include "../Core/GameObject.h"
 #include "../Singleton/TimeSingleton.h"
 
+#include <cmath>
 #include <format>
 
 diji::FPSCounter::FPSCounter(GameObject* ownerPtr) 

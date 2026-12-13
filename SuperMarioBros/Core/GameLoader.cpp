@@ -17,6 +17,7 @@
 #include "Engine/Interfaces/ISoundSystem.h"
 #include "Engine/Singleton/GameStateManager.h"
 #include "Engine/Singleton/SceneManager.h"
+#include "Engine/Singleton/TimerManager.h"
 #include "GameState.h"
 #include "../Components/Backgrounds/BackgroundHandler.h"
 #include "../Components/Backgrounds/CustomBackgroundRenderer.h"
@@ -479,7 +480,10 @@ void SceneLoader::GameOverMenu()
 
 void SceneLoader::TransitionToNextLevel()
 {
-    ServiceLocator::GetSoundSystem().AddSoundRequest("sound/Transition.mp3", false);
+    TimerManager::GetInstance().DelayUntilNextTick([]
+    {
+        ServiceLocator::GetSoundSystem().AddSoundRequest("sound/Transition.mp3", false);
+    });
 
     SceneManager::GetInstance().SetActiveScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel));
     const auto& scene = SceneManager::GetInstance().CreateScene(static_cast<int>(superMarioBros::superMarioBrosState::TransitionToNextLevel));

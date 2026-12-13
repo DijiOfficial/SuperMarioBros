@@ -991,7 +991,16 @@ void superMarioBros::GameData::LoadEditorData()
         .coverBackgroundIcon = data.at("coverBackgroundIcon").get<std::string>(),
         .coverModeBadgeSheet = data.at("coverModeBadgeSheet").get<std::string>(),
         .exitIcon = data.at("exitIcon").get<std::string>(),
-        .exitConfirmText = data.at("exitConfirmText").get<std::string>()
+        .exitConfirmText = data.at("exitConfirmText").get<std::string>(),
+        .loadMenuMaxVisibleItems = data.at("loadMenuMaxVisibleItems").get<int>(),
+        .loadMenuMoreItemsText = data.at("loadMenuMoreItemsText").get<std::string>(),
+        .menuInitialScrollDelay = data.at("menuInitialScrollDelay").get<float>(),
+        .menuRepeatScrollDelay = data.at("menuRepeatScrollDelay").get<float>(),
+        .levelNameMaxLength = data.at("levelNameMaxLength").get<int>(),
+        .levelFileMaxBytes = data.at("levelFileMaxBytes").get<int>(),
+        .levelFileMaxColumns = data.at("levelFileMaxColumns").get<int>(),
+        .levelFileMaxMaps = data.at("levelFileMaxMaps").get<int>(),
+        .levelServerUrl = data.at("levelServerUrl").get<std::string>()
     };
 }
 

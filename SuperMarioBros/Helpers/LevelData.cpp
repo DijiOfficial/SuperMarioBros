@@ -2,9 +2,18 @@
 
 #include "Engine/Singleton/Helpers.h"
 #include "Engine/Singleton/JSONLoader.h"
+#include "../Singletons/GameData.h"
 
 #include <algorithm>
+#include <filesystem>
 #include <format>
+#include <sstream>
+#include <string_view>
+#include <unordered_set>
+
+#ifdef __EMSCRIPTEN__
+#include <emscripten.h>
+#endif
 
 // todo: replace the manual level data parsing with C++26 static reflection once MSVC supports it
 namespace
@@ -411,6 +420,91 @@ namespace
 
         mapData["warps"] = warpsData;
     }
+
+    const std::string LEVEL_FILE_FORMAT = "SuperMarioBrosLevel";
+    constexpr int LEVEL_FILE_VERSION = 1;
+
+    struct ImportedMap
+    {
+        std::string name;
+        superMarioBros::MapInfo info;
+        std::string levelText;
+    };
+
+    std::string ReadTextFile(const std::string& filepath)
+    {
+        std::ifstream file(filepath);
+        if (file.is_open() == false)
+            throw std::runtime_error("Could not open level file: " + filepath);
+
+        std::ostringstream contents;
+        contents << file.rdbuf();
+        return contents.str();
+    }
+
+    bool IsValidMapName(const std::string& name, const int maxLength)
+    {
+        if (name.empty() || static_cast<int>(name.size()) > maxLength)
+            return false;
+
+        return std::ranges::all_of(name, [](const char character)
+        {
+            return character >= ' ' && character <= '~' && std::string_view{ "\\/:*?\"<>|" }.find(character) == std::string_view::npos;
+        });
+    }
+
+    std::string GetLevelTextError(const std::string& levelText, const int rows, const int maxColumns)
+    {
+        std::vector<std::string> lines;
+        std::istringstream stream(levelText);
+        for (std::string line; std::getline(stream, line);)
+        {
+            if (line.empty() == false && line.back() == '\r')
+                line.pop_back();
+
+            if (line.empty() == false)
+                lines.push_back(line);
+        }
+
+        if (static_cast<int>(lines.size()) != rows)
+            return "Level file has the wrong level height";
+
+        int columns = -1;
+        for (const std::string& line : lines)
+        {
+            int lineColumns = 0;
+            std::istringstream lineStream(line);
+            for (std::string tile; lineStream >> tile;)
+            {
+                if (tile.size() != 3 || std::ranges::all_of(tile, [](const char character) { return character >= '0' && character <= '9'; }) == false)
+                    return "Level file has an unknown tile";
+
+                ++lineColumns;
+            }
+
+            if (columns != -1 && lineColumns != columns)
+                return "Level file rows have different lengths";
+
+            columns = lineColumns;
+        }
+
+        if (columns < 1 || columns > maxColumns)
+            return "Level file is too wide";
+
+        return {};
+    }
+
+    std::string GetUniqueMapName(const std::string& name, const std::unordered_map<std::string, superMarioBros::MapInfo>& existingMaps, const std::unordered_set<std::string>& reservedNames, const int maxLength)
+    {
+        std::string candidate = name;
+        for (int index = 2; existingMaps.contains(candidate) || reservedNames.contains(candidate); ++index)
+        {
+            const std::string suffix = " " + std::to_string(index);
+            candidate = name.substr(0, static_cast<size_t>(maxLength) - suffix.size()) + suffix;
+        }
+
+        return candidate;
+    }
 }
 
 superMarioBros::LevelDataFile superMarioBros::LevelData::Load()
@@ -426,16 +520,252 @@ superMarioBros::LevelDataFile superMarioBros::LevelData::Load()
     for (const auto& mapItem : data.at("maps").items())
         levelData.maps[mapItem.key()] = ParseMapInfo(mapItem.value());
 
+#ifdef __EMSCRIPTEN__
+    if (std::filesystem::exists(CUSTOM_LEVEL_DATA_PATH))
+    {
+        const JSONLoader::json customData = JSONLoader::Load(CUSTOM_LEVEL_DATA_PATH);
+        for (const auto& mapItem : customData.at("maps").items())
+            levelData.maps[mapItem.key()] = ParseMapInfo(mapItem.value());
+    }
+#endif
+
     return levelData;
 }
 
 void superMarioBros::LevelData::SaveMapInfo(const std::string& mapName, const MapInfo& mapInfo)
 {
+#ifdef __EMSCRIPTEN__
+    std::filesystem::create_directories(CUSTOM_MAPS_PATH);
+    JSONLoader::json data = std::filesystem::exists(CUSTOM_LEVEL_DATA_PATH) ? JSONLoader::Load(CUSTOM_LEVEL_DATA_PATH) : JSONLoader::json{ { "maps", JSONLoader::json::object() } };
+
+    if (data["maps"].contains(mapName) == false)
+    {
+        const JSONLoader::json shippedData = JSONLoader::Load(LEVEL_DATA_PATH);
+        if (shippedData.at("maps").contains(mapName))
+            data["maps"][mapName] = shippedData.at("maps").at(mapName);
+    }
+
+    WriteMapInfo(data["maps"][mapName], mapInfo);
+
+    JSONLoader::Save(CUSTOM_LEVEL_DATA_PATH, data);
+#else
     JSONLoader::json data = JSONLoader::Load(LEVEL_DATA_PATH);
 
     WriteMapInfo(data["maps"][mapName], mapInfo);
 
     JSONLoader::Save(LEVEL_DATA_PATH, data);
+#endif
+}
+
+std::string superMarioBros::LevelData::GetMapFilePath(const std::string& file)
+{
+#ifdef __EMSCRIPTEN__
+    if (std::filesystem::exists(CUSTOM_MAPS_PATH + file))
+        return CUSTOM_MAPS_PATH + file;
+#endif
+
+    return MAPS_PATH + file;
+}
+
+std::string superMarioBros::LevelData::GetMapSavePath(const std::string& file)
+{
+#ifdef __EMSCRIPTEN__
+    std::filesystem::create_directories(CUSTOM_MAPS_PATH);
+    return CUSTOM_MAPS_PATH + file;
+#else
+    return MAPS_PATH + file;
+#endif
+}
+
+#ifdef __EMSCRIPTEN__
+void superMarioBros::LevelData::SaveUploadKey(const std::string& code, const std::string& deleteKey)
+{
+    JSONLoader::json keys = std::filesystem::exists(UPLOAD_KEYS_PATH) ? JSONLoader::Load(UPLOAD_KEYS_PATH) : JSONLoader::json::object();
+    keys[code] = deleteKey;
+    JSONLoader::Save(UPLOAD_KEYS_PATH, keys);
+    FlushSavedFiles();
+}
+
+std::optional<std::string> superMarioBros::LevelData::GetUploadKey(const std::string& code)
+{
+    if (std::filesystem::exists(UPLOAD_KEYS_PATH) == false)
+        return std::nullopt;
+
+    const JSONLoader::json keys = JSONLoader::Load(UPLOAD_KEYS_PATH);
+    if (keys.contains(code) == false || keys.at(code).is_string() == false)
+        return std::nullopt;
+
+    return keys.at(code).get<std::string>();
+}
+
+void superMarioBros::LevelData::RemoveUploadKey(const std::string& code)
+{
+    if (std::filesystem::exists(UPLOAD_KEYS_PATH) == false)
+        return;
+
+    JSONLoader::json keys = JSONLoader::Load(UPLOAD_KEYS_PATH);
+    keys.erase(code);
+    JSONLoader::Save(UPLOAD_KEYS_PATH, keys);
+    FlushSavedFiles();
+}
+#endif
+
+void superMarioBros::LevelData::FlushSavedFiles()
+{
+#ifdef __EMSCRIPTEN__
+    EM_ASM(
+        FS.syncfs(false, (error) =>
+        {
+            if (error)
+                console.error('Could not store saved files: ' + error);
+        });
+    );
+#endif
+}
+
+std::string superMarioBros::LevelData::CreateLevelFile(const std::string& levelName, const MapInfo& mapInfo, const std::string& levelText)
+{
+    const LevelDataFile levelData = Load();
+    const JSONLoader::json shippedMaps = JSONLoader::Load(LEVEL_DATA_PATH).at("maps");
+
+    JSONLoader::json fileData;
+    fileData["format"] = LEVEL_FILE_FORMAT;
+    fileData["version"] = LEVEL_FILE_VERSION;
+    fileData["level"] = levelName;
+
+    JSONLoader::json& mapsData = fileData["maps"];
+    const auto addMap = [&mapsData](const std::string& mapName, const MapInfo& info, const std::string& text)
+    {
+        JSONLoader::json infoData;
+        WriteMapInfo(infoData, info);
+        infoData.erase("file");
+        mapsData[mapName] = JSONLoader::json{ { "info", infoData }, { "tiles", text } };
+    };
+
+    addMap(levelName, mapInfo, levelText);
+
+    std::vector<std::string> pendingMaps;
+    for (const WarpInfo& warp : mapInfo.warps)
+        pendingMaps.push_back(warp.targetMap);
+
+    while (pendingMaps.empty() == false)
+    {
+        const std::string mapName = pendingMaps.back();
+        pendingMaps.pop_back();
+
+        if (mapName.empty() || mapsData.contains(mapName) || shippedMaps.contains(mapName))
+            continue;
+
+        const auto it = levelData.maps.find(mapName);
+        if (it == levelData.maps.end())
+            continue;
+
+        addMap(mapName, it->second, ReadTextFile(GetMapFilePath(it->second.file)));
+        for (const WarpInfo& warp : it->second.warps)
+            pendingMaps.push_back(warp.targetMap);
+    }
+
+    return fileData.dump(4);
+}
+
+std::string superMarioBros::LevelData::ImportLevelFile(const std::string& fileText, std::string& importedLevelName)
+{
+    const EditorData& editorData = GameData::GetInstance().GetEditorData();
+    const int levelHeight = GameData::GetInstance().GetWorldData().maxLevelHeight;
+
+    if (static_cast<int>(fileText.size()) > editorData.levelFileMaxBytes)
+        return "Level file is too big";
+
+    const JSONLoader::json fileData = JSONLoader::json::parse(fileText, nullptr, false);
+    if (fileData.is_discarded() || fileData.is_object() == false || fileData.value("format", std::string{}) != LEVEL_FILE_FORMAT)
+        return "This is not a level file";
+
+    if (fileData.value("version", 0) != LEVEL_FILE_VERSION)
+        return "Unsupported level file version";
+
+    if (fileData.contains("level") == false || fileData.at("level").is_string() == false || fileData.contains("maps") == false || fileData.at("maps").is_object() == false)
+        return "Level file is damaged";
+
+    const std::string levelName = fileData.at("level").get<std::string>();
+    const JSONLoader::json& mapsData = fileData.at("maps");
+    if (mapsData.contains(levelName) == false)
+        return "Level file is damaged";
+
+    if (static_cast<int>(mapsData.size()) > editorData.levelFileMaxMaps)
+        return "Level file has too many areas";
+
+    const LevelDataFile levelData = Load();
+    const JSONLoader::json shippedMaps = JSONLoader::Load(LEVEL_DATA_PATH).at("maps");
+
+    std::vector<ImportedMap> importedMaps;
+    std::unordered_map<std::string, std::string> renamedMaps;
+    std::unordered_set<std::string> reservedNames;
+
+    for (const auto& [mapName, mapData] : mapsData.items())
+    {
+        if (IsValidMapName(mapName, editorData.levelNameMaxLength) == false)
+            return "Level file has an invalid area name";
+
+        if (mapData.is_object() == false || mapData.contains("info") == false || mapData.at("info").is_object() == false || mapData.contains("tiles") == false || mapData.at("tiles").is_string() == false)
+            return "Level file is damaged";
+
+        MapInfo info;
+        try
+        {
+            JSONLoader::json infoData = mapData.at("info");
+            infoData["file"] = std::string{};
+            info = ParseMapInfo(infoData);
+        }
+        catch (const std::exception&)
+        {
+            return "Level file is damaged";
+        }
+
+        const std::string levelText = mapData.at("tiles").get<std::string>();
+        if (const std::string levelTextError = GetLevelTextError(levelText, levelHeight, editorData.levelFileMaxColumns); levelTextError.empty() == false)
+            return levelTextError;
+
+        const std::string importedName = GetUniqueMapName(mapName, levelData.maps, reservedNames, editorData.levelNameMaxLength);
+        reservedNames.insert(importedName);
+        renamedMaps[mapName] = importedName;
+        importedMaps.push_back(ImportedMap{ .name = importedName, .info = std::move(info), .levelText = levelText });
+    }
+
+    const auto mainMap = std::ranges::find(importedMaps, renamedMaps.at(levelName), &ImportedMap::name);
+    if (mainMap->info.type != MapType::Level)
+        return "Level file does not contain a level";
+
+    for (ImportedMap& importedMap : importedMaps)
+    {
+        for (WarpInfo& warp : importedMap.info.warps)
+        {
+            if (warp.targetMap.empty())
+                continue;
+
+            if (const auto it = renamedMaps.find(warp.targetMap); it != renamedMaps.end())
+                warp.targetMap = it->second;
+            else if (shippedMaps.contains(warp.targetMap) == false)
+                return "Level file is missing the area " + warp.targetMap;
+        }
+    }
+
+    for (ImportedMap& importedMap : importedMaps)
+    {
+        importedMap.info.file = importedMap.name + ".txt";
+
+        std::ofstream file(GetMapSavePath(importedMap.info.file));
+        if (file.is_open() == false)
+            return "Could not save " + importedMap.name;
+
+        file << importedMap.levelText;
+        file.close();
+
+        SaveMapInfo(importedMap.name, importedMap.info);
+    }
+
+    FlushSavedFiles();
+    importedLevelName = renamedMaps.at(levelName);
+    return {};
 }
 
 superMarioBros::AreaTheme superMarioBros::LevelData::StringToAreaTheme(const std::string& theme)

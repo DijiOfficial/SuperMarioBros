@@ -46,7 +46,7 @@ void superMarioBros::HudManager::FixedUpdate()
 
 void superMarioBros::HudManager::Handle100CoinsCollected() const
 {
-    m_CoinsCounterCompPtr->Reset();
+    m_CoinsCounterCompPtr->DecreaseScore(m_CoinsCounterCompPtr->GetScore());
     GameManager::GetInstance().AddLife();
 }
 

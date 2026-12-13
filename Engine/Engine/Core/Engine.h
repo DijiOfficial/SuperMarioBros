@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 #include <string>
 #include <functional>
 #include <memory>
@@ -27,7 +28,14 @@ namespace diji
 		static void Run(const std::function<void()>& load);
 
 	private:
+		struct FrameState
+		{
+			std::chrono::steady_clock::time_point lastFrameTime{};
+			float lag = 0.0f;
+		};
+
 		static constexpr float FIXED_TIME_STEP{ 1 / 60.f };
+		static bool RunFrame(FrameState& frameState);
 		static unsigned int QueryRefreshRate();
 		static void ValidateVSync();
 	};

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Super Mario Bros - Nameless Engine</title>
+    <style>
+        html, body { margin: 0; height: 100%; background: #000; color: #fff; font-family: sans-serif; }
+        #frame { position: relative; width: min(100vw, calc(100vh * 16 / 9)); aspect-ratio: 16 / 9; margin: 0 auto; top: 50%; transform: translateY(-50%); }
+        #canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; outline: none; }
+        #overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; background: rgba(0, 0, 0, 0.85); cursor: pointer; }
+        #overlay.hidden { display: none; }
+        #status { font-size: 18px; }
+        progress { width: 40%; }
+    </style>
+</head>
+<body>
+    <div id="frame">
+        <canvas id="canvas" width="1920" height="1080" tabindex="-1" oncontextmenu="event.preventDefault()"></canvas>
+        <div id="overlay">
+            <div id="status">Downloading...</div>
+            <progress id="progress" value="0" max="100"></progress>
+        </div>
+    </div>
+    <script>
+        const statusElement = document.getElementById('status');
+        const progressElement = document.getElementById('progress');
+        const overlayElement = document.getElementById('overlay');
+        const canvasElement = document.getElementById('canvas');
+
+        var Module = {
+            canvas: canvasElement,
+            noInitialRun: true,
+            locateFile: (path) => 'build/' + path,
+            print: (text) => console.log(text),
+            printErr: (text) => console.error(text),
+            setStatus: (text) => {
+                const match = text.match(/([^(]+)\((\d+(\.\d+)?)\/(\d+)\)/);
+                if (match) {
+                    statusElement.textContent = match[1];
+                    progressElement.value = parseInt(match[2]) * 100;
+                    progressElement.max = parseInt(match[4]) * 100;
+                    progressElement.hidden = false;
+                } else if (text) {
+                    statusElement.textContent = text;
+                }
+            },
+            onRuntimeInitialized: () => {
+                statusElement.textContent = 'Click to play';
+                progressElement.hidden = true;
+                overlayElement.addEventListener('click', () => {
+                    overlayElement.classList.add('hidden');
+                    canvasElement.focus();
+                    Module.callMain([]);
+                }, { once: true });
+            }
+        };
+
+        window.addEventListener('error', () => { statusElement.textContent = 'Something went wrong, see the console'; overlayElement.classList.remove('hidden'); });
+    </script>
+    <script async src="build/SuperMarioBros.js"></script>
+</body>
+</html>

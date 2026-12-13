@@ -2,7 +2,9 @@
 #include "Engine/Singleton/TimerManager.h"
 #include "MenuItem.h"
 
+#include <cstdint>
 #include <memory>
+#include <vector>
 
 namespace onScreenKeyboard
 {
@@ -22,6 +24,7 @@ namespace superMarioBros
         using MenuItem::MenuItem;
 
         void Init() override;
+        void Update() override;
         
         [[nodiscard]] bool ActivateMenu() override;
         void CloseMenu() override;
@@ -32,6 +35,14 @@ namespace superMarioBros
         diji::Event<const std::string&> OnSaveLevelEvent;
 
     private:
+        enum class SaveButton : std::uint8_t
+        {
+            Save,
+            Download,
+            Upload,
+            Return
+        };
+
         onScreenKeyboard::OnScreenKeyboardManager* m_KeyboardManagerRef = nullptr;
         diji::GameObject* m_ConfirmMenu = nullptr;
         diji::GameObject* m_YesNoMenu = nullptr;
@@ -44,8 +55,10 @@ namespace superMarioBros
         sf::Vector2f m_YesPosition;
         sf::Vector2f m_NoPosition;
         sf::Vector2f m_LevelNamePosition;
+        std::vector<SaveButton> m_Buttons;
+        std::vector<sf::Vector2f> m_ButtonPositions;
+        int m_SelectedButtonIndex = 0;
         bool m_IsEditingLevelName;
-        bool m_IsSaveSelected = true;
         bool m_IsYesSelected = true;
         bool m_IsTyping;
         bool m_IsFirstTimeEditing = true;
@@ -59,6 +72,10 @@ namespace superMarioBros
         void StartTyping();
         void HandleTypedCharacter(char32_t character);
         void SaveLevel();
+        void DownloadLevel();
+        void UploadLevel();
+        [[nodiscard]] bool TryCreateLevelFile(std::string& levelName, std::string& levelFile);
+        void LayOutButtonRow(const std::vector<diji::GameObject*>& buttons) const;
         void ShowSaveError(const std::string& message);
 
         bool IsAllowedLevelNameCharacter(const char32_t character) const

@@ -31,5 +31,14 @@
     "coverBackgroundIcon": "graphics/level_editor_cover_background.png",
     "coverModeBadgeSheet": "graphics/editor_cover_mode_badges.png",
     "exitIcon": "graphics/level_editor_exit.png",
-    "exitConfirmText": "PRESS AGAIN TO EXIT, UNSAVED CHANGES WILL BE LOST"
+    "exitConfirmText": "PRESS AGAIN TO EXIT, UNSAVED CHANGES WILL BE LOST",
+    "loadMenuMaxVisibleItems": 10,
+    "loadMenuMoreItemsText": "v",
+    "menuInitialScrollDelay": 0.3,
+    "menuRepeatScrollDelay": 0.07,
+    "levelNameMaxLength": 20,
+    "levelFileMaxBytes": 1048576,
+    "levelFileMaxColumns": 1000,
+    "levelFileMaxMaps": 10,
+    "levelServerUrl": "https://smb-levels.dylan-burgisser.workers.dev"
 }

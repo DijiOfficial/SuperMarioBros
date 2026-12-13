@@ -2,7 +2,20 @@
 
 #include "../Collision/Collider.h"
 #include "../Components/Render.h"
+#include "../Input/InputManager.h"
 #include "../Singleton/SceneManager.h"
+
+#include <stdexcept>
+
+void diji::GameObject::CacheRenderComponent(Component* component)
+{
+    m_RenderCompPtr = dynamic_cast<diji::Render*>(component);
+}
+
+void diji::GameObject::CacheColliderComponent(Component* component)
+{
+    m_ColliderCompPtr = dynamic_cast<Collider*>(component);
+}
 
 diji::GameObject::GameObject()
     : GameObject{ sf::Vector2f{ 0, 0 } }
@@ -10,6 +23,7 @@ diji::GameObject::GameObject()
 }
 
 diji::GameObject::GameObject(const sf::Vector2f& position)
+    : m_CreationIndex{ s_NextCreationIndex++ }
 {
     m_RootTransform = std::make_unique<Transform>(position, this);
 }
@@ -70,7 +84,7 @@ void diji::GameObject::Update() const
     if (!m_IsActive) return;
 
     if (m_SimulatesPhysics)
-        m_ColliderCompPtr->SyncTransform();
+        m_ColliderCompPtr->SyncManualMove();
     
     for (const auto& component : m_ComponentsPtrVec)
     {
@@ -117,6 +131,8 @@ void diji::GameObject::OnDestroy() const
     {
         EventRegistry::GetInstance().RemoveAllListenersForObject(component.get());
     }
+
+    InputManager::GetInstance().RemoveCommandsForActor(this);
 }
 
 void diji::GameObject::SetActive(const bool isActive)
@@ -185,7 +201,7 @@ void diji::GameObject::NotifyTriggerEvent(const Collider* other, const EventType
             component->OnHitEvent(other, hitInfo);
             break;
         default:  // NOLINT(clang-diagnostic-covered-switch-default)
-            throw std::exception("Unknown trigger event");
+            throw std::runtime_error("Unknown trigger event");
         }
     }
 }
@@ -203,6 +219,18 @@ void diji::GameObject::SetRenderLayer(const RenderLayer layer)
     const RenderLayer oldLayer = m_RenderLayer;
     m_RenderLayer = layer;
     SceneManager::GetInstance().UpdateGameObjectRenderLayerInChunk(this, oldLayer);
+}
+
+sf::Vector2f diji::GameObject::GetRenderPosition() const
+{
+    if (m_SimulatesPhysics)
+        return m_ColliderCompPtr->GetInterpolatedPosition();
+
+    Transform* parent = m_RootTransform->GetParent();
+    if (parent == nullptr)
+        return m_RootTransform->GetWorldPosition();
+
+    return parent->GetGameObject()->GetRenderPosition() + (m_RootTransform->GetWorldPosition() - parent->GetWorldPosition());
 }
 
 sf::Vector2f diji::GameObject::GetObjectPosition() const

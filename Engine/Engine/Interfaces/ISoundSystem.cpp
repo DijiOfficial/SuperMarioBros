@@ -58,11 +58,13 @@ namespace diji
 
 	ISFMLSoundSystem::ISFMLSoundSystem()
 	{
+#ifndef __EMSCRIPTEN__
 		if (!m_IsRunning)
 		{
 			m_IsRunning = true;
 			m_SoundThread = std::jthread([this]() { ProcessSounds(); });
 		}
+#endif
 	}
 
 	ISFMLSoundSystem::~ISFMLSoundSystem() noexcept
@@ -76,6 +78,10 @@ namespace diji
 
 	void ISFMLSoundSystem::AddSoundRequest(const std::string& audio, bool isMusic, int volume)
 	{
+#ifdef __EMSCRIPTEN__
+		if (m_IsPaused == false)
+			PlayAudio(audio, isMusic, volume);
+#else
 		std::lock_guard<std::mutex> lock(soundMutex_);
 
 		if (m_IsPaused)
@@ -90,6 +96,7 @@ namespace diji
 
 		m_SoundQueue.push({ { isMusic, volume }, audio });
 		condition_.notify_one();
+#endif
 	}
 
 	void ISFMLSoundSystem::Pause()

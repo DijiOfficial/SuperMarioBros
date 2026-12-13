@@ -105,11 +105,12 @@ void diji::SceneManager::EndFrameUpdate()
         // Clear Physics World
         m_PhysicsWorldUPtr->Reset();
 
-        // Clear Timeline Manager
-        m_TimelineManagerUPtr->ClearAll();
-        
         // Destroy current scene
         OnDestroy();
+
+        // Clear Timeline Manager
+        m_TimelineManagerUPtr->ClearAll();
+
         m_ScenesUPtrMap.erase(m_ActiveSceneId);
         m_PendingDestroyVec.clear();
         m_HasPendingDestroy = false;

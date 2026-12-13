@@ -4,6 +4,7 @@
 #include "../Components/Transform.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <memory>
 #include <vector>
 #include <SFML/System/Vector2.hpp>
@@ -54,6 +55,7 @@ namespace diji
 		void NotifyTriggerEvent(const Collider* other, const EventType& eventType, const CollisionInfo& hitInfo) const;
 		std::optional<sf::FloatRect> GetBoundingBox() const;
 		[[nodiscard]] const std::string& GetName() const { return m_Name; }
+		[[nodiscard]] std::uint64_t GetCreationIndex() const { return m_CreationIndex; }
 		[[nodiscard]] Collider* GetCollider() const { return m_ColliderCompPtr; }
 
 		using RenderLayer = int;
@@ -83,11 +85,11 @@ namespace diji
 
 			if constexpr (std::is_base_of_v<diji::Render, T>)
 			{
-				m_RenderCompPtr = dynamic_cast<diji::Render*>(m_ComponentsPtrVec.back().get());
+				CacheRenderComponent(m_ComponentsPtrVec.back().get());
 			}
 			else if constexpr (std::is_same_v<T, Collider>)
 			{
-				m_ColliderCompPtr = dynamic_cast<Collider*>(m_ComponentsPtrVec.back().get());
+				CacheColliderComponent(m_ComponentsPtrVec.back().get());
 				m_SimulatesPhysics = true;
 			}
 
@@ -158,6 +160,7 @@ namespace diji
 		}
 #pragma endregion Components
 #pragma region Tranform
+		[[nodiscard]] sf::Vector2f GetRenderPosition() const;
 		[[nodiscard]] sf::Vector2f GetObjectPosition() const; // todo: get and set position should work implicitly with canvas objects so I don't have to manually handle canvas positions in the game code
 		void SetObjectPosition(const sf::Vector2f& position) const;
 
@@ -190,6 +193,11 @@ namespace diji
 		bool m_SimulatesPhysics = false;
 		mutable bool m_IsPendingDestroy = false;
 		std::string m_Name = "GameObject";
+		std::uint64_t m_CreationIndex = 0;
+		inline static std::uint64_t s_NextCreationIndex = 0;
+
+		void CacheRenderComponent(Component* component);
+		void CacheColliderComponent(Component* component);
 		
 		diji::Render* m_RenderCompPtr = nullptr;
 		Collider* m_ColliderCompPtr = nullptr;

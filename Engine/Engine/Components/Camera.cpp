@@ -37,7 +37,8 @@ diji::Camera::Camera(GameObject* ownerPtr, const sf::Vector2u size)
 
 void diji::Camera::Init()
 {
-    m_TransformCompPtr = GetOwner()->GetRootComponent();
+    if (m_TransformCompPtr == nullptr)
+        m_TransformCompPtr = GetOwner()->GetRootComponent();
     window::g_window_ptr->setView(m_CameraView);
     SceneManager::GetInstance().SetMainCamera(GetOwner());
 }
@@ -52,7 +53,7 @@ void diji::Camera::LateUpdate()
         return;
     }
 
-    sf::Vector2f cameraPos = m_TransformCompPtr->GetWorldPosition() + m_CameraOffset;
+    sf::Vector2f cameraPos = m_TransformCompPtr->GetGameObject()->GetRenderPosition() + m_CameraOffset;
 
     if (m_IsClamped)
         Clamp(cameraPos);

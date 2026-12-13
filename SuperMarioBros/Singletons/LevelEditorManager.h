@@ -6,6 +6,7 @@
 #include <optional>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 #include <vector>
 #include <SFML/System/Vector2.hpp>
 
@@ -28,6 +29,10 @@ namespace superMarioBros
         [[nodiscard]] std::vector<std::string> GetLevelNames() const;
         [[nodiscard]] std::vector<std::string> GetMapNames(MapType type) const;
         [[nodiscard]] static std::vector<std::string> GetLevelOrderNames();
+        [[nodiscard]] std::vector<std::string> GetCustomLevelNames() const;
+        [[nodiscard]] bool IsCustomLevel(const std::string& mapName) const;
+        void ReloadMapList();
+        [[nodiscard]] std::string CreateLevelFile(const std::string& levelName) const;
         [[nodiscard]] sf::Vector2f m_SelectorPosition;
 
         [[nodiscard]] const std::string& GetCurrentLevelName() const { return m_CurrentLevelName; }
@@ -105,6 +110,7 @@ namespace superMarioBros
         int m_LevelWidth = -1;
         std::unordered_map<std::string, std::string> m_LevelNameToFileUMap;
         std::unordered_map<std::string, MapType> m_MapTypes;
+        std::unordered_set<std::string> m_CampaignMaps;
         std::vector<TileId> m_LevelInfo;
         MapInfo m_CurrentMapInfo;
         std::optional<WarpInfo> m_PendingWarp;
@@ -116,6 +122,7 @@ namespace superMarioBros
         bool m_IsReloadingWorld = false;
 
         void SaveLevelInfo(const std::string& filepath) const;
+        [[nodiscard]] std::string FormatLevelInfo() const;
         void ReloadWorld();
         void SpawnPlayer() const;
         void RecalculateLevelWidth();

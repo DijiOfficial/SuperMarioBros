@@ -63,6 +63,9 @@ void diji::PhysicsWorld::RemoveCollider(Collider* collider)
 
 void diji::PhysicsWorld::FixedUpdate()
 {
+    for (Collider* collider : m_DynamicColliders)
+        collider->SyncManualMove();
+
     if (m_IsEnabled == false)
         return;
     

@@ -43,7 +43,7 @@ void superMarioBros::CameraClamping::LateUpdate()
     const float viewHalf = viewWidth * 0.5f;
 
     // compute desired camera-left based on player position and clamp it to previous arena boundaries
-    float desiredLeft = playerX - viewHalf;
+    float desiredLeft = GetOwner()->GetRenderPosition().x - viewHalf;
     const float minLeft = m_Arena.position.x;
     const float maxLeft = m_Arena.position.x + m_Arena.size.x - viewWidth;
     desiredLeft = std::clamp(desiredLeft, minLeft, maxLeft);

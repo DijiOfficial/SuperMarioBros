@@ -1,0 +1,17 @@
+{
+    "name": "smb-levels",
+    "main": "src/index.js",
+    "compatibility_date": "2026-11-01",
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "smb-levels",
+            "database_id": "a57e22e5-4dfc-4446-97aa-20641482f10b"
+        }
+    ],
+    "vars": {
+        "ALLOWED_ORIGINS": "https://dijiofficial.github.io,http://localhost:8765,http://127.0.0.1:5500",
+        "UPLOADS_PER_HOUR": 5,
+        "LEVELS_PER_PAGE": 50
+    }
+}

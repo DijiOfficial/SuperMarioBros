@@ -6,9 +6,24 @@
 #include "../Components/Camera.h"
 
 #include <algorithm>
+#include <charconv>
 #include <format>
 #include <ranges>
 #include <stdexcept>
+
+namespace
+{
+    std::vector<diji::GameObject*> GetInCreationOrder(const std::unordered_map<std::string, std::unique_ptr<diji::GameObject>>& objects)
+    {
+        std::vector<diji::GameObject*> orderedObjects;
+        orderedObjects.reserve(objects.size());
+        for (const auto& gameObject : objects | std::views::values)
+            orderedObjects.push_back(gameObject.get());
+
+        std::ranges::sort(orderedObjects, {}, &diji::GameObject::GetCreationIndex);
+        return orderedObjects;
+    }
+}
 
 diji::Scene::~Scene() noexcept
 {
@@ -18,12 +33,12 @@ diji::Scene::~Scene() noexcept
 
 void diji::Scene::Init()
 {
-    for (const auto& gameObject : m_ObjectsUPtrMap | std::views::values)
+    for (const auto* gameObject : GetInCreationOrder(m_ObjectsUPtrMap))
     {
         gameObject->Init();
     }
 
-    for (const auto& gameObject : m_CanvasObjectsUPtrMap | std::views::values)
+    for (const auto* gameObject : GetInCreationOrder(m_CanvasObjectsUPtrMap))
     {
         gameObject->Init();
     }
@@ -34,12 +49,12 @@ void diji::Scene::Init()
 
 void diji::Scene::Start()
 {
-    for (const auto& gameObject : m_ObjectsUPtrMap | std::views::values)
+    for (auto* gameObject : GetInCreationOrder(m_ObjectsUPtrMap))
     {
         gameObject->Start();
     }
 
-    for (const auto& gameObject : m_CanvasObjectsUPtrMap | std::views::values)
+    for (auto* gameObject : GetInCreationOrder(m_CanvasObjectsUPtrMap))
     {
         gameObject->Start();
     }

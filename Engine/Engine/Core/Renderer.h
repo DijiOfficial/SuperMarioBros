@@ -57,6 +57,7 @@ namespace diji
 		void RenderSpriteWithShader(const sf::Sprite& sprite, const sf::Shader* shader) const;
 
 		void SetView(const sf::View& view) const;
+		[[nodiscard]] sf::Vector2f SnapToPixelGrid(const sf::Vector2f& position) const;
 		void FlushSpriteBatch() const;
 
 		[[nodiscard]] const sf::Color& GetBackgroundColor() const { return m_ClearColor; }
